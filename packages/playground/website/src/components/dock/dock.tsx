@@ -13,7 +13,7 @@ import type {
 	PointerEvent as ReactPointerEvent,
 } from 'react';
 import { CSSTransition } from 'react-transition-group';
-import { Icon, Tooltip } from '@wordpress/components';
+import { Button, Icon, Tooltip } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { close, code, pencil, plus } from '@wordpress/icons';
 import type { DockPaneSection } from '../../lib/state/redux/slice-ui';
@@ -1177,6 +1177,17 @@ export function Dock({
 							</button>
 						) : section === 'transfer' ? (
 							toolAction
+						) : section === 'updates' ? (
+							<Button
+								className={css.updatesClose}
+								icon={close}
+								iconSize={20}
+								size="compact"
+								variant="tertiary"
+								label="Close updates"
+								disabled={paneCloseBlocked}
+								onClick={() => dispatch(setDockPaneOpen(false))}
+							/>
 						) : undefined
 					}
 					headerOverride={paneHeaderOverride}
@@ -1185,6 +1196,7 @@ export function Dock({
 							Boolean(activeSiteError) ||
 							(!dockPaneIsOpen && paneExitComplete),
 						[css.paneWide]: isWideSection,
+						[css.paneUpdates]: section === 'updates',
 					})}
 					style={paneStyle}
 					isEditor={isEditorSection}
