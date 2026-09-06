@@ -287,6 +287,23 @@ const definitions = [
 		panelClassName: `${css.tabContents} ${css.toolTabContents}`,
 	},
 	{
+		section: 'updates',
+		get label() {
+			return __('What’s new', 'playground-website');
+		},
+		get ariaLabel() {
+			return __('What’s new', 'playground-website');
+		},
+		group: 'hidden',
+		get title() {
+			return __('What’s new in Playground', 'playground-website');
+		},
+		get description() {
+			return __('From make.wordpress.org/playground', 'playground-website');
+		},
+		layout: 'compact',
+	},
+	{
 		section: 'save',
 		get label() {
 			return __('Store permanently', 'playground-website');
