@@ -1,7 +1,7 @@
 const dependencyFilename = new URL('./8_3_37/php_8_3.wasm', import.meta.url)
 	.href;
 export { dependencyFilename };
-export const dependenciesTotalSize = 18067183;
+export const dependenciesTotalSize = 18067195;
 const phpVersionString = '8.3.37';
 export function init(RuntimeName, PHPLoader) {
 	// The rest of the code comes from the built php.js file and esm-suffix.js
