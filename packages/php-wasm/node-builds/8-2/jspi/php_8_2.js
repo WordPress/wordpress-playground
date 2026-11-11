@@ -15,7 +15,7 @@ const currentDirPath =
 		: path.dirname(fileURLToPath(import.meta.url));
 const dependencyFilename = path.join(currentDirPath, '8_2_36', 'php_8_2.wasm');
 export { dependencyFilename };
-export const dependenciesTotalSize = 22869945;
+export const dependenciesTotalSize = 22869944;
 const phpVersionString = '8.2.36';
 export function init(RuntimeName, PHPLoader) {
 	// The rest of the code comes from the built php.js file and esm-suffix.js
@@ -11802,7 +11802,7 @@ export function init(RuntimeName, PHPLoader) {
 
 	var _timelib_timezone_db_data_builtin = (Module[
 		'_timelib_timezone_db_data_builtin'
-	] = 1022096);
+	] = 1022080);
 
 	var _timelib_error_messages = (Module['_timelib_error_messages'] =
 		11848768);
@@ -11825,7 +11825,7 @@ export function init(RuntimeName, PHPLoader) {
 		12058768);
 
 	var __pcre2_default_tables_8 = (Module['__pcre2_default_tables_8'] =
-		1385792);
+		1385776);
 
 	var __pcre2_default_compile_context_8 = (Module[
 		'__pcre2_default_compile_context_8'
@@ -11839,60 +11839,60 @@ export function init(RuntimeName, PHPLoader) {
 		'__pcre2_default_convert_context_8'
 	] = 12029276);
 
-	var __pcre2_OP_lengths_8 = (Module['__pcre2_OP_lengths_8'] = 1386880);
+	var __pcre2_OP_lengths_8 = (Module['__pcre2_OP_lengths_8'] = 1386864);
 
-	var __pcre2_hspace_list_8 = (Module['__pcre2_hspace_list_8'] = 1387056);
+	var __pcre2_hspace_list_8 = (Module['__pcre2_hspace_list_8'] = 1387040);
 
-	var __pcre2_vspace_list_8 = (Module['__pcre2_vspace_list_8'] = 1387136);
+	var __pcre2_vspace_list_8 = (Module['__pcre2_vspace_list_8'] = 1387120);
 
 	var __pcre2_callout_start_delims_8 = (Module[
 		'__pcre2_callout_start_delims_8'
-	] = 1387168);
+	] = 1387152);
 
 	var __pcre2_callout_end_delims_8 = (Module['__pcre2_callout_end_delims_8'] =
-		1387216);
+		1387200);
 
-	var __pcre2_utf8_table1 = (Module['__pcre2_utf8_table1'] = 1387264);
+	var __pcre2_utf8_table1 = (Module['__pcre2_utf8_table1'] = 1387248);
 
 	var __pcre2_utf8_table1_size = (Module['__pcre2_utf8_table1_size'] =
-		1387288);
+		1387272);
 
-	var __pcre2_utf8_table2 = (Module['__pcre2_utf8_table2'] = 1387296);
+	var __pcre2_utf8_table2 = (Module['__pcre2_utf8_table2'] = 1387280);
 
-	var __pcre2_utf8_table3 = (Module['__pcre2_utf8_table3'] = 1387328);
+	var __pcre2_utf8_table3 = (Module['__pcre2_utf8_table3'] = 1387312);
 
-	var __pcre2_utf8_table4 = (Module['__pcre2_utf8_table4'] = 1387360);
+	var __pcre2_utf8_table4 = (Module['__pcre2_utf8_table4'] = 1387344);
 
-	var __pcre2_ucp_gentype_8 = (Module['__pcre2_ucp_gentype_8'] = 1387424);
+	var __pcre2_ucp_gentype_8 = (Module['__pcre2_ucp_gentype_8'] = 1387408);
 
-	var __pcre2_ucp_gbtable_8 = (Module['__pcre2_ucp_gbtable_8'] = 1387552);
+	var __pcre2_ucp_gbtable_8 = (Module['__pcre2_ucp_gbtable_8'] = 1387536);
 
-	var __pcre2_utt_names_8 = (Module['__pcre2_utt_names_8'] = 1387616);
+	var __pcre2_utt_names_8 = (Module['__pcre2_utt_names_8'] = 1387600);
 
-	var __pcre2_utt_8 = (Module['__pcre2_utt_8'] = 1391200);
+	var __pcre2_utt_8 = (Module['__pcre2_utt_8'] = 1391184);
 
-	var __pcre2_utt_size_8 = (Module['__pcre2_utt_size_8'] = 1394116);
+	var __pcre2_utt_size_8 = (Module['__pcre2_utt_size_8'] = 1394100);
 
 	var __pcre2_unicode_version_8 = (Module['__pcre2_unicode_version_8'] =
 		12029296);
 
 	var __pcre2_ucd_caseless_sets_8 = (Module['__pcre2_ucd_caseless_sets_8'] =
-		1394128);
+		1394112);
 
 	var __pcre2_ucd_digit_sets_8 = (Module['__pcre2_ucd_digit_sets_8'] =
-		1394576);
+		1394560);
 
 	var __pcre2_ucd_script_sets_8 = (Module['__pcre2_ucd_script_sets_8'] =
-		1394848);
+		1394832);
 
 	var __pcre2_ucd_boolprop_sets_8 = (Module['__pcre2_ucd_boolprop_sets_8'] =
-		1395616);
+		1395600);
 
-	var __pcre2_ucd_records_8 = (Module['__pcre2_ucd_records_8'] = 1397040);
+	var __pcre2_ucd_records_8 = (Module['__pcre2_ucd_records_8'] = 1397024);
 
-	var __pcre2_ucd_stage1_8 = (Module['__pcre2_ucd_stage1_8'] = 1413952);
+	var __pcre2_ucd_stage1_8 = (Module['__pcre2_ucd_stage1_8'] = 1413936);
 
-	var __pcre2_ucd_stage2_8 = (Module['__pcre2_ucd_stage2_8'] = 1431360);
+	var __pcre2_ucd_stage2_8 = (Module['__pcre2_ucd_stage2_8'] = 1431344);
 
 	var _pcre_globals = (Module['_pcre_globals'] = 1277e4);
 
@@ -11946,7 +11946,7 @@ export function init(RuntimeName, PHPLoader) {
 
 	var _MonthNameLong = (Module['_MonthNameLong'] = 12069936);
 
-	var _monthsPerYear = (Module['_monthsPerYear'] = 1530192);
+	var _monthsPerYear = (Module['_monthsPerYear'] = 1530176);
 
 	var _JewishMonthNameLeap = (Module['_JewishMonthNameLeap'] = 12069616);
 
@@ -12077,15 +12077,15 @@ export function init(RuntimeName, PHPLoader) {
 
 	var _fileinfo_module_entry = (Module['_fileinfo_module_entry'] = 12089708);
 
-	var _php_magic_database = (Module['_php_magic_database'] = 1532816);
+	var _php_magic_database = (Module['_php_magic_database'] = 1532800);
 
 	var _file_formats = (Module['_file_formats'] = 12859488);
 
 	var _file_names = (Module['_file_names'] = 12859696);
 
-	var _file_nformats = (Module['_file_nformats'] = 1532804);
+	var _file_nformats = (Module['_file_nformats'] = 1532788);
 
-	var _file_nnames = (Module['_file_nnames'] = 1532808);
+	var _file_nnames = (Module['_file_nnames'] = 1532792);
 
 	var _accept_ranges = (Module['_accept_ranges'] = 12088672);
 
@@ -13473,38 +13473,38 @@ export function init(RuntimeName, PHPLoader) {
 
 	var _file_globals = (Module['_file_globals'] = 12908808);
 
-	var _php_sig_gif = (Module['_php_sig_gif'] = 1527153);
+	var _php_sig_gif = (Module['_php_sig_gif'] = 1527137);
 
-	var _php_sig_psd = (Module['_php_sig_psd'] = 1527156);
+	var _php_sig_psd = (Module['_php_sig_psd'] = 1527140);
 
-	var _php_sig_bmp = (Module['_php_sig_bmp'] = 1527160);
+	var _php_sig_bmp = (Module['_php_sig_bmp'] = 1527144);
 
-	var _php_sig_swf = (Module['_php_sig_swf'] = 1527162);
+	var _php_sig_swf = (Module['_php_sig_swf'] = 1527146);
 
-	var _php_sig_swc = (Module['_php_sig_swc'] = 1527165);
+	var _php_sig_swc = (Module['_php_sig_swc'] = 1527149);
 
-	var _php_sig_jpg = (Module['_php_sig_jpg'] = 1527168);
+	var _php_sig_jpg = (Module['_php_sig_jpg'] = 1527152);
 
-	var _php_sig_png = (Module['_php_sig_png'] = 1527171);
+	var _php_sig_png = (Module['_php_sig_png'] = 1527155);
 
-	var _php_sig_tif_ii = (Module['_php_sig_tif_ii'] = 1527179);
+	var _php_sig_tif_ii = (Module['_php_sig_tif_ii'] = 1527163);
 
-	var _php_sig_tif_mm = (Module['_php_sig_tif_mm'] = 1527183);
+	var _php_sig_tif_mm = (Module['_php_sig_tif_mm'] = 1527167);
 
-	var _php_sig_jpc = (Module['_php_sig_jpc'] = 1527187);
+	var _php_sig_jpc = (Module['_php_sig_jpc'] = 1527171);
 
-	var _php_sig_jp2 = (Module['_php_sig_jp2'] = 1527190);
+	var _php_sig_jp2 = (Module['_php_sig_jp2'] = 1527174);
 
-	var _php_sig_iff = (Module['_php_sig_iff'] = 1527202);
+	var _php_sig_iff = (Module['_php_sig_iff'] = 1527186);
 
-	var _php_sig_ico = (Module['_php_sig_ico'] = 1527206);
+	var _php_sig_ico = (Module['_php_sig_ico'] = 1527190);
 
-	var _php_sig_riff = (Module['_php_sig_riff'] = 1527210);
+	var _php_sig_riff = (Module['_php_sig_riff'] = 1527194);
 
-	var _php_sig_webp = (Module['_php_sig_webp'] = 1527214);
+	var _php_sig_webp = (Module['_php_sig_webp'] = 1527198);
 
 	var _php_tiff_bytes_per_format = (Module['_php_tiff_bytes_per_format'] =
-		1527232);
+		1527216);
 
 	var _assert_globals = (Module['_assert_globals'] = 12769208);
 
@@ -13706,11 +13706,11 @@ export function init(RuntimeName, PHPLoader) {
 
 	var _php_output_default_handler_name = (Module[
 		'_php_output_default_handler_name'
-	] = 1529664);
+	] = 1529648);
 
 	var _php_output_devnull_handler_name = (Module[
 		'_php_output_devnull_handler_name'
-	] = 1529696);
+	] = 1529680);
 
 	var _php_optidx = (Module['_php_optidx'] = 12031756);
 
