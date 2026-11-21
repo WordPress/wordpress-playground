@@ -856,6 +856,101 @@ describe.each(phpVersions)(
 			});
 		});
 
+		describe('internal redirect when the file is missing', () => {
+			it('should set PHP_SELF to the redirect target, not the requested path', async () => {
+				const php = await handler.getPrimaryPhp();
+				php.writeFile(
+					'/var/www/index.php',
+					`<?php
+						echo json_encode([
+							'REQUEST_URI' => $_SERVER['REQUEST_URI'],
+							'SCRIPT_NAME' => $_SERVER['SCRIPT_NAME'],
+							'PHP_SELF' => $_SERVER['PHP_SELF'],
+						]);
+					`
+				);
+				handler.getFileNotFoundAction = () => ({
+					type: 'internal-redirect',
+					uri: '/index.php',
+				});
+
+				const response = await handler.request({
+					url: '/some/missing/path',
+				});
+
+				const result = response.json;
+				// REQUEST_URI stays the path the client asked for.
+				expect(result['REQUEST_URI']).toEqual('/some/missing/path');
+				// The front controller is the script that actually runs.
+				expect(result['SCRIPT_NAME']).toEqual('/index.php');
+				// PHP_SELF is SCRIPT_NAME plus PATH_INFO. There is no
+				// PATH_INFO after an internal redirect to /index.php, so
+				// PHP_SELF matches SCRIPT_NAME. Apache, nginx try_files,
+				// and the PHP built-in server all do this.
+				expect(result['PHP_SELF']).toEqual('/index.php');
+			});
+
+			it('should keep the query string and leave PATH_INFO unset', async () => {
+				const php = await handler.getPrimaryPhp();
+				php.writeFile(
+					'/var/www/index.php',
+					`<?php echo json_encode($_SERVER);`
+				);
+				handler.getFileNotFoundAction = () => ({
+					type: 'internal-redirect',
+					uri: '/index.php',
+				});
+
+				const response = await handler.request({
+					url: '/some/missing/path?foo=bar',
+				});
+
+				const result = response.json;
+				expect(result['REQUEST_URI']).toEqual(
+					'/some/missing/path?foo=bar'
+				);
+				expect(result['SCRIPT_NAME']).toEqual('/index.php');
+				expect(result['PHP_SELF']).toEqual('/index.php');
+				expect(result['QUERY_STRING']).toEqual('foo=bar');
+				expect(result).not.toHaveProperty('PATH_INFO');
+			});
+
+			it('should keep the site path prefix in PHP_SELF', async () => {
+				(await handler.getPrimaryPhp()).exit();
+				// Reassigned so that afterEach() cleans it up.
+				handler = new PHPRequestHandler({
+					documentRoot: '/var/www',
+					absoluteUrl: 'http://127.0.0.1:8000/scope:my-site',
+					phpFactory: async () =>
+						new PHP(await loadNodeRuntime(phpVersion)),
+					maxPhpInstances: 1,
+					getFileNotFoundAction: () => ({
+						type: 'internal-redirect',
+						uri: '/index.php',
+					}),
+				});
+				const php = await handler.getPrimaryPhp();
+				php.mkdirTree('/var/www');
+				php.writeFile(
+					'/var/www/index.php',
+					`<?php echo json_encode($_SERVER);`
+				);
+
+				const response = await handler.request({
+					url: '/scope:my-site/some/missing/path',
+				});
+
+				const result = response.json;
+				expect(result['REQUEST_URI']).toEqual(
+					'/scope:my-site/some/missing/path'
+				);
+				// SCRIPT_NAME is relative to the document root, so it has
+				// no site path prefix. PHP_SELF is a URL path, so it does.
+				expect(result['SCRIPT_NAME']).toEqual('/index.php');
+				expect(result['PHP_SELF']).toEqual('/scope:my-site/index.php');
+			});
+		});
+
 		describe('Apache vanilla request scenario', () => {
 			it('should set $_SERVER variables correctly for vanilla request with query string', async () => {
 				const php = await handler.getPrimaryPhp();
