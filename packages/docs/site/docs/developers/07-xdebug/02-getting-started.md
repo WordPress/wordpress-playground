@@ -19,7 +19,7 @@ For this guide, we'll use `@wp-playground/cli`. If you're not familiar with the 
 
 ## Quick start with `npx`
 
-The fastest way to get started is using npx, which doesn't require installation:
+The fastest way to get started is npx, which runs Playground CLI without a separate install:
 
 ```bash
 npx @wp-playground/cli@latest server --xdebug
@@ -81,7 +81,7 @@ Run the following command from the plugin directory.
 npx @wp-playground/cli@latest server --xdebug --experimental-unsafe-ide-integration=vscode --auto-mount
 ```
 
-If you don't have a `.vscode/launch.json` file, the terminal will create a file similar to this:
+If you don't have a `.vscode/launch.json` file, the CLI creates one similar to this:
 
 ```JSON
 {
@@ -143,7 +143,7 @@ XDebug receiver running on 127.0.0.1:9003
 Running a PHP script with Xdebug enabled...
 ```
 
-![Chrome Devtools integrated with Xdebug](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/developers/xdebug/playground-xdebug-on-devtools.webp)
+![Chrome DevTools showing the WordPress files in the Sources panel](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/developers/xdebug/playground-xdebug-on-devtools.webp)
 
 If you ran the previous command, close its DevTools window and stop the server with `Ctrl+C`. Run the following command from the `test-xdebug` directory.
 
@@ -153,6 +153,6 @@ npx @wp-playground/cli@latest server --xdebug --experimental-devtools --auto-mou
 
 The Playground CLI automatically mounts and activates the plugin. Open the DevTools URL from the terminal and set a breakpoint inside `sam_display_admin_message()`. Append `/wp-admin/plugins.php` to the WordPress URL printed by the CLI and open the resulting URL in your browser to hit the breakpoint. If WordPress asks you to sign in, use `admin` as the username and `password` as the password.
 
-![Chrome Devtools integrated with Xdebug](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/developers/xdebug/playground-cli-running-xdebug-on-devtools.webp)
+![Chrome DevTools paused at a breakpoint in the sample plugin](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/developers/xdebug/playground-cli-running-xdebug-on-devtools.webp)
 
 This feature is in experimental mode. Until it's finished, we'll need your feedback. Please connect with us in the [#playground Slack channel](https://wordpress.slack.com/archives/C04EWKGDJ0K) and share your thoughts.
