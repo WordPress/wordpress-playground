@@ -314,8 +314,8 @@ export default function PreviewPRForm({
 					});
 				} else if (error === 'no_ci_runs') {
 					setFeedback({
-						title: 'Preview build not started',
-						message: `GitHub hasn’t started a preview build for PR ${ref}. Check that its preview workflow is enabled, then try again.`,
+						title: 'No preview build found',
+						message: `Playground couldn’t find a preview build for PR ${ref}. Check that its preview workflow ran, then try again.`,
 						status: 'error',
 					});
 				} else if (
