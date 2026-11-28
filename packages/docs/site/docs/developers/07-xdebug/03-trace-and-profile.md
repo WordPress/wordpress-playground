@@ -36,7 +36,9 @@ npx @wp-playground/cli@latest server \
 	--php-ini xdebug.profiler_output_name cachegrind.out.%u.%p
 ```
 
-Then request the page you want to measure with the `XDEBUG_TRIGGER` parameter:
+Then request the page you want to measure with the `XDEBUG_TRIGGER` parameter.
+Use the URL the CLI prints at startup. The example below assumes the default
+`http://127.0.0.1:9400`:
 
 ```bash
 curl "http://127.0.0.1:9400/wp-json/wp/v2/posts?XDEBUG_TRIGGER=1"
@@ -77,9 +79,10 @@ above. Running with `--workers=1` also keeps the output predictable.
 
 PHP reads `php.ini` before extension-specific ini files, so settings in
 `xdebug.ini` take precedence over matching settings in `php.ini`. The
-Playground CLI writes `xdebug.*` entries to `xdebug.ini` and all other entries
-to `php.ini`. When using `@php-wasm/node` directly, pass the Xdebug ini path to
-`setPhpIniEntries()`:
+Playground CLI writes each entry to the ini file of the extension it is named
+after, when that extension has one (`xdebug.mode` goes to `xdebug.ini`), and
+all other entries to `php.ini`. When using `@php-wasm/node` directly, pass the
+Xdebug ini path to `setPhpIniEntries()`:
 
 ```ts
 import { PHP, PHP_EXTENSIONS_DIR, setPhpIniEntries } from '@php-wasm/universal';
@@ -124,3 +127,8 @@ xdebug_stop_trace();
 
 This is the narrowest option. It records one block of code instead of a whole
 request, which keeps the trace file small enough to read by hand.
+
+Xdebug adds `.xt` to the file name, so running this code again overwrites
+`checkout.xt`. Change the name for each recording, or call
+`xdebug_start_trace()` without a file name to use `xdebug.output_dir` and
+`xdebug.trace_output_name`.
