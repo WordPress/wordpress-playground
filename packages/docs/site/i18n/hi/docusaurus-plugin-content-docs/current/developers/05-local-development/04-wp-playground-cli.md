@@ -29,8 +29,8 @@ Playground CLI supports auto-mounting a directory with a plugin, theme, or WordP
 <!-- - **`start`** (Simplified): Auto-detects your project type, persists sites between sessions, and opens a browser automatically.
 - **`server`** (Advanced): Provides full manual control over configuration. Best for custom setups, CI/CD pipelines, or when you need fine-grained control. -->
 
-- **`start`** (सरल): आपके प्रोजेक्ट का प्रकार अपने-आप पहचानता है, साइटों को एक सेशन से दूसरे सेशन तक सहेजकर रखता है और ब्राउज़र अपने-आप खोलता है।
-- **`server`** (उन्नत): कॉन्फ़िगरेशन पर पूरा मैन्युअल नियंत्रण देता है। कस्टम सेटअप, CI/CD पाइपलाइन, या जब आपको बारीक नियंत्रण चाहिए, तब के लिए यह सबसे अच्छा है।
+- **`start`** (सरल): आपके प्रोजेक्ट का प्रकार अपने-आप पहचानती है, साइटों को एक सेशन से दूसरे सेशन तक सहेजकर रखती है और ब्राउज़र अपने-आप खोलती है।
+- **`server`** (उन्नत): कॉन्फ़िगरेशन पर पूरा मैन्युअल नियंत्रण देती है। कस्टम सेटअप, CI/CD पाइपलाइन, या जब आपको बारीक नियंत्रण चाहिए, तब के लिए यह सबसे अच्छी है।
 
 <!-- ## Requirements -->
 
@@ -62,7 +62,7 @@ npx @wp-playground/cli@latest start
 
 <!-- When run inside a plugin or theme directory, `start` automatically mounts your project: -->
 
-किसी प्लगइन या थीम की डायरेक्टरी के अंदर चलाने पर `start` आपके प्रोजेक्ट को अपने-आप माउंट करता है:
+किसी प्लगइन या थीम की डायरेक्टरी के अंदर चलाने पर `start` आपके प्रोजेक्ट को अपने-आप माउंट करती है:
 
 ```bash
 cd my-plugin
@@ -303,7 +303,7 @@ npx @wp-playground/cli@latest server --mount-before-install=./wp-content:/wordpr
 <!-- When `start` manages the WordPress root directory, Playground CLI
 **automatically persists** your WordPress site in a dedicated directory: -->
 
-जब `start` WordPress की रूट डायरेक्टरी खुद संभालता है, तो Playground CLI आपकी WordPress साइट को एक अलग डायरेक्टरी में **अपने-आप सहेजकर रखता है**:
+जब `start` WordPress की रूट डायरेक्टरी खुद संभालती है, तो Playground CLI आपकी WordPress साइट को एक अलग डायरेक्टरी में **अपने-आप सहेजकर रखता है**:
 
 ```
 ~/.wordpress-playground/sites/<path-hash>/
@@ -424,10 +424,10 @@ command: -->
   where you ran the command. -->
 
 - पहले `wp-now` में `--path=./plugin` से प्रोजेक्ट और सहेजी गई साइट, दोनों चुनी जाती थीं।
-- Playground CLI में `start` मौजूदा डायरेक्टरी के लिए साइट सहेजता है। सबसे मिलते-जुलते व्यवहार के लिए पहले `cd` करके प्रोजेक्ट में जाएँ, फिर `start` चलाएँ।
+- Playground CLI में `start` मौजूदा डायरेक्टरी के लिए साइट सहेजती है। सबसे मिलते-जुलते व्यवहार के लिए पहले `cd` करके प्रोजेक्ट में जाएँ, फिर `start` चलाएँ।
 - जब Playground CLI आपके लिए WordPress बनाता है, तो WordPress फ़ाइलें `~/.wordpress-playground/sites/<path-hash>/` में रखता है।
 - अगर आप इसे पूरी WordPress डायरेक्टरी पर चलाते हैं, या किसी डायरेक्टरी को `/wordpress` पर माउंट करते हैं, तो वही डायरेक्टरी WordPress साइट होती है। बदलाव वहीं लिखे जाते हैं।
-- `start --path=./plugin` अब भी उस फ़ोल्डर को माउंट करता है, लेकिन `./plugin` को सहेजी गई साइट नहीं बनाता। सहेजी गई साइट अब भी उसी डायरेक्टरी की रहती है, जहाँ आपने कमांड चलाई थी।
+- `start --path=./plugin` अब भी उस फ़ोल्डर को माउंट करती है, लेकिन `./plugin` को सहेजी गई साइट नहीं बनाती। सहेजी गई साइट अब भी उसी डायरेक्टरी की रहती है, जहाँ आपने कमांड चलाई थी।
 
 <!-- Use `start` for the familiar wp-now-style flow. Use `server` only when you want
 to spell out mounts, storage, or automation yourself. -->
@@ -449,11 +449,11 @@ Playground CLI सरल है और इसे कॉन्फ़िगर क
 - **`build-snapshot`**: Builds a ZIP snapshot of a WordPress site based on a Blueprint.
 - **`php`**: Runs a PHP script or command in the Playground PHP runtime. -->
 
-- **`start`**: (सरल) प्रोजेक्ट की अपने-आप पहचान, साइट को सहेजने और ब्राउज़र खोलने की सुविधा के साथ लोकल WordPress सर्वर शुरू करता है।
-- **`server`**: (उन्नत) कॉन्फ़िगरेशन पर पूरे मैन्युअल नियंत्रण के साथ लोकल WordPress सर्वर शुरू करता है।
-- **`run-blueprint`**: वेब सर्वर शुरू किए बिना ब्लूप्रिंट फ़ाइल चलाता है।
-- **`build-snapshot`**: ब्लूप्रिंट के आधार पर WordPress साइट का ZIP स्नैपशॉट बनाता है।
-- **`php`**: Playground के PHP रनटाइम में कोई PHP स्क्रिप्ट या कमांड चलाता है।
+- **`start`**: (सरल) प्रोजेक्ट की अपने-आप पहचान, साइट को सहेजने और ब्राउज़र खोलने की सुविधा के साथ लोकल WordPress सर्वर शुरू करती है।
+- **`server`**: (उन्नत) कॉन्फ़िगरेशन पर पूरे मैन्युअल नियंत्रण के साथ लोकल WordPress सर्वर शुरू करती है।
+- **`run-blueprint`**: वेब सर्वर शुरू किए बिना ब्लूप्रिंट फ़ाइल चलाती है।
+- **`build-snapshot`**: ब्लूप्रिंट के आधार पर WordPress साइट का ZIP स्नैपशॉट बनाती है।
+- **`php`**: Playground के PHP रनटाइम में कोई PHP स्क्रिप्ट या कमांड चलाती है।
 
 <!-- The `start` command supports these common optional arguments. Run
 `npx @wp-playground/cli@latest start --help` for the full list: -->
@@ -624,4 +624,4 @@ npx @wp-playground/cli@latest server --help
 using the `runCLI` function. See the [Programmatic Usage guide](/guides/programmatic-playground-cli)
 for details on automation and testing. -->
 
-Playground CLI को `runCLI` फ़ंक्शन का उपयोग करके JavaScript/TypeScript से प्रोग्राम के ज़रिए भी नियंत्रित किया जा सकता है। ऑटोमेशन और परीक्षण की जानकारी के लिए [प्रोग्रामैटिक उपयोग की मार्गदर्शिका](/guides/programmatic-playground-cli) देखें।
+Playground CLI को `runCLI` फ़ंक्शन का उपयोग करके JavaScript/TypeScript से प्रोग्राम के ज़रिए भी नियंत्रित किया जा सकता है। ऑटोमेशन और परीक्षण की जानकारी के लिए [प्रोग्रामैटिक उपयोग की गाइड](/guides/programmatic-playground-cli) देखें।
