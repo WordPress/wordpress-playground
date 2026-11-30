@@ -143,7 +143,7 @@ domínio.
 - Usa o formato padrão e portátil do WordPress para troca de conteúdo.
 - Preserva tipos de post, taxonomias, metadados de posts, autores, comentários e
   relações de conteúdo representadas na exportação.
-- Pode obter anexos e reescrever URLs de conteúdo antigas para o novo site.
+- Pode obter apêndices e reescrever URLs de conteúdo antigas para o novo site.
 - Mantém o conteúdo separado do núcleo do WordPress, dos plugins, dos temas e da
   maioria das configurações do site de destino.
 - É fácil de inspecionar, pode ser editado manualmente por qualquer editor de texto, versionar e editar porque a origem está em XML.
