@@ -16,6 +16,7 @@ import type {
 } from './types';
 import type { BlueprintBundle } from '../types';
 import { logger } from '@php-wasm/logger';
+import { GitAuthenticationError } from '@wp-playground/storage';
 
 // @TODO: Configure this in the `wp-cli` step, not here.
 const { wpCLI, ...otherStepHandlers } = allStepHandlers;
@@ -745,7 +746,10 @@ function compileStep<S extends StepDefinition>(
 			} catch (error) {
 				// The step handler applies `onError`, but it never runs when a resource
 				// cannot be resolved, e.g. when a plugin slug does not exist.
-				if (!skipsFailedInstallation(step)) {
+				// A private repository is never skipped: signing in fixes it, and the
+				// caller needs the error to ask for GitHub credentials.
+				const requiresSignIn = error instanceof GitAuthenticationError;
+				if (!skipsFailedInstallation(step) || requiresSignIn) {
 					throw error;
 				}
 				logger.warn(

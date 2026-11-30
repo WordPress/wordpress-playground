@@ -133,16 +133,7 @@ export async function resolveBlueprintFromURL(
 		return {
 			blueprint: {
 				steps: [
-					// A plugin that cannot be installed, e.g. because of a mistyped
-					// slug, must not prevent the remaining plugins from installing.
-					...query.getAll('plugin').map(
-						(plugin) =>
-							({
-								step: 'installPlugin',
-								pluginData: getPluginShorthandReference(plugin),
-								options: { onError: 'skip-plugin' },
-							}) as StepDefinition
-					),
+					...query.getAll('plugin').map(createPluginQueryInstallStep),
 					importWxrQueryArg &&
 						/^(http(s?)):\/\//i.test(importWxrQueryArg) &&
 						({
@@ -323,7 +314,16 @@ function applyQueryOverridesToDeclaration(
 		const refType = query.has('gutenberg-pr') ? 'pr' : 'branch';
 		const refLabel = query.has('gutenberg-pr') ? 'PR' : 'branch';
 		blueprint.steps = blueprint.steps || [];
-		blueprint.steps.unshift(
+		// `?plugin=` installs lead a Query API Blueprint. Install the requested build
+		// after them so a stable `?plugin=gutenberg` cannot overwrite it.
+		const pluginQueryInstallCount = blueprint.steps.findIndex(
+			(step) => !isPluginQueryInstallStep(step)
+		);
+		blueprint.steps.splice(
+			pluginQueryInstallCount === -1
+				? blueprint.steps.length
+				: pluginQueryInstallCount,
+			0,
 			{
 				step: 'writeFile',
 				path: '/tmp/gutenberg.zip',
@@ -359,4 +359,31 @@ function applyQueryOverridesToDeclaration(
 	}
 
 	return blueprint;
+}
+
+/**
+ * Turns a `?plugin=` value into its install step.
+ *
+ * A plugin that cannot be installed, e.g. because of a mistyped slug, must not
+ * prevent the remaining plugins from installing.
+ */
+function createPluginQueryInstallStep(plugin: string): StepDefinition {
+	return {
+		step: 'installPlugin',
+		pluginData: getPluginShorthandReference(plugin),
+		options: { onError: 'skip-plugin' },
+	} as StepDefinition;
+}
+
+/**
+ * Recognizes the steps `createPluginQueryInstallStep()` creates.
+ */
+function isPluginQueryInstallStep(step: unknown): boolean {
+	return (
+		!!step &&
+		typeof step === 'object' &&
+		(step as StepDefinition).step === 'installPlugin' &&
+		(step as { options?: { onError?: string } }).options?.onError ===
+			'skip-plugin'
+	);
 }

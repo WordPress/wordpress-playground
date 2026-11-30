@@ -8,7 +8,10 @@ import type {
 } from '@wp-playground/client';
 import { resolveRuntimeConfiguration } from '@wp-playground/blueprints';
 import { InMemoryFilesystem } from '@wp-playground/storage';
-import { applyQueryOverrides } from './resolve-blueprint-from-url';
+import {
+	applyQueryOverrides,
+	resolveBlueprintFromURL,
+} from './resolve-blueprint-from-url';
 
 const createBlueprint = {
 	v1: (networking: boolean): Blueprint => ({ features: { networking } }),
@@ -100,5 +103,24 @@ describe('applyQueryOverrides', () => {
 			preferredVersions: { php: '8.3', wp: false },
 			features: { networking: false },
 		});
+	});
+});
+
+describe('Query API Blueprint', () => {
+	it('installs a requested Gutenberg build after the ?plugin= installs', async () => {
+		const url = new URL(
+			'https://playground.test/?plugin=gutenberg&gutenberg-pr=123'
+		);
+		const { blueprint } = await resolveBlueprintFromURL(url);
+		const { steps } = (await applyQueryOverrides(
+			blueprint as BlueprintV1Declaration,
+			url.searchParams
+		)) as BlueprintV1Declaration;
+
+		const installedResources = steps!
+			.filter((step: any) => step?.step === 'installPlugin')
+			.map((step: any) => step.pluginData.resource);
+		// The stable plugin from wordpress.org first, then the PR build from /tmp.
+		expect(installedResources).toEqual(['wordpress.org/plugins', 'vfs']);
 	});
 });

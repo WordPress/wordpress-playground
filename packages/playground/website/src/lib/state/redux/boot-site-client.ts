@@ -399,6 +399,9 @@ export function bootSiteClient(
 		const connectedPlayground = playground as PlaygroundClient;
 
 		if (skippedPlugins.length > 0) {
+			// Temporary sites run their Blueprint again on reload. Saved sites boot
+			// from their stored files, so reloading them won't retry the install.
+			const reloadRetriesInstall = site.metadata.storage === 'none';
 			dispatch(
 				setDockOperationNotice({
 					status: 'error',
@@ -406,7 +409,9 @@ export function bootSiteClient(
 						skippedPlugins.length === 1
 							? 'Couldn’t install a plugin'
 							: 'Couldn’t install some plugins',
-					message: `Skipped: ${skippedPlugins.join(', ')}. Check the plugin name and your connection, then reload to try again.`,
+					message: `Skipped: ${skippedPlugins.join(', ')}. Check the plugin name and your connection${
+						reloadRetriesInstall ? ', then reload to try again' : ''
+					}.`,
 				})
 			);
 		}
