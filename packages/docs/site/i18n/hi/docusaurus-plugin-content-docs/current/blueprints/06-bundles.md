@@ -232,6 +232,10 @@ Playground, ZIP फ़ाइल में `blueprint.json` को इस क्�
 
 इसका मतलब है कि macOS में राइट क्लिक करके "Compress" से बनी ZIP फ़ाइलें (जो कंटेंट को एक फ़ोल्डर में रख देती हैं) अपने आप काम करती हैं।
 
+<!-- This lookup applies to ZIP files loaded from a URL. The CLI reads a local ZIP file as it is, so a local ZIP file needs `blueprint.json` at its root. -->
+
+यह खोज URL से लोड की गई ZIP फ़ाइलों पर लागू होती है। CLI लोकल ZIP फ़ाइल को जैसी है वैसी ही पढ़ता है, इसलिए लोकल ZIP फ़ाइल में `blueprint.json` रूट पर होनी चाहिए।
+
 <!-- **Example: Both of these ZIP structures work:** -->
 
 **उदाहरण: ये दोनों ZIP ढाँचे काम करते हैं:**
@@ -265,14 +269,14 @@ my-bundle.zip/
 अगर ब्लूप्रिंट बंडल के साथ कोई समस्या आए:
 
 <!--
-1. Ensure your `blueprint.json` file is at the root level of your ZIP file or inside a single top-level directory
+1. Ensure your `blueprint.json` file is at the root level of your ZIP file or, for a ZIP file loaded from a URL, inside a single top-level directory
 2. Check that all paths in your bundled resource references are correct
 3. Verify that your ZIP file is properly formatted
 4. When using the CLI, check if you need the `--blueprint-may-read-adjacent-files` flag
 5. Ensure all required resources are included in the bundle
 -->
 
-1. पक्का करें कि आपकी `blueprint.json` फ़ाइल ZIP फ़ाइल के रूट लेवल पर हो, या सबसे ऊपरी लेवल की एक अकेली डायरेक्टरी के अंदर हो
+1. पक्का करें कि आपकी `blueprint.json` फ़ाइल ZIP फ़ाइल के रूट लेवल पर हो, या URL से लोड की गई ZIP फ़ाइल में सबसे ऊपरी लेवल की एक अकेली डायरेक्टरी के अंदर हो
 2. जाँचें कि बंडल किए गए रिसोर्स के सभी पाथ सही हैं
 3. पक्का करें कि आपकी ZIP फ़ाइल सही फ़ॉर्मेट में है
 4. CLI इस्तेमाल करते समय देखें कि कहीं आपको `--blueprint-may-read-adjacent-files` फ़्लैग की ज़रूरत तो नहीं है

@@ -152,6 +152,8 @@ Playground looks for `blueprint.json` in a ZIP file in this order:
 
 This means ZIP files created with macOS's right-click "Compress" feature (which wraps contents in a folder) work automatically.
 
+This lookup applies to ZIP files loaded from a URL. The CLI reads a local ZIP file as it is, so a local ZIP file needs `blueprint.json` at its root.
+
 **Example: Both of these ZIP structures work:**
 
 ```
@@ -176,7 +178,7 @@ If there is no `blueprint.json` at the root and the ZIP contains more than one t
 
 If you encounter issues with Blueprint bundles:
 
-1. Ensure your `blueprint.json` file is at the root level of your ZIP file or inside a single top-level directory
+1. Ensure your `blueprint.json` file is at the root level of your ZIP file or, for a ZIP file loaded from a URL, inside a single top-level directory
 2. Check that all paths in your bundled resource references are correct
 3. Verify that your ZIP file is properly formatted
 4. When using the CLI, check if you need the `--blueprint-may-read-adjacent-files` flag
