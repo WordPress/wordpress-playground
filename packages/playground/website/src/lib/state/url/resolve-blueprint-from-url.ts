@@ -294,25 +294,6 @@ function applyQueryOverridesToDeclaration(
 		blueprint.landingPage = query.get('url')!;
 	}
 
-	/*
-	 * The 6.3 release includes a caching bug where
-	 * registered styles aren't enqueued when they
-	 * should be. This isn't present in all environments
-	 * but it does here in the Playground. For now,
-	 * the fix is to define `WP_DEVELOPMENT_MODE = all`
-	 * to bypass the style cache.
-	 *
-	 * @see https://core.trac.wordpress.org/ticket/59056
-	 */
-	if (blueprint.preferredVersions?.wp === '6.3') {
-		blueprint.steps?.unshift({
-			step: 'defineWpConfigConsts',
-			consts: {
-				WP_DEVELOPMENT_MODE: 'all',
-			},
-		});
-	}
-
 	// Handle WordPress core PR preview
 	const coreRef = query.get('core-pr');
 	if (coreRef) {
@@ -329,7 +310,8 @@ function applyQueryOverridesToDeclaration(
 		const refLabel = query.has('gutenberg-pr') ? 'PR' : 'branch';
 		blueprint.steps = blueprint.steps || [];
 		// `?plugin=` installs lead a Query API Blueprint. Install the requested build
-		// after them so a stable `?plugin=gutenberg` cannot overwrite it.
+		// after them so a stable `?plugin=gutenberg` cannot overwrite it. Steps that
+		// must run first are prepended below, after this search.
 		const pluginQueryInstallCount = blueprint.steps.findIndex(
 			(step) => !isPluginQueryInstallStep(step)
 		);
@@ -355,6 +337,25 @@ function applyQueryOverridesToDeclaration(
 				},
 			}
 		);
+	}
+
+	/*
+	 * The 6.3 release includes a caching bug where
+	 * registered styles aren't enqueued when they
+	 * should be. This isn't present in all environments
+	 * but it does here in the Playground. For now,
+	 * the fix is to define `WP_DEVELOPMENT_MODE = all`
+	 * to bypass the style cache.
+	 *
+	 * @see https://core.trac.wordpress.org/ticket/59056
+	 */
+	if (blueprint.preferredVersions?.wp === '6.3') {
+		blueprint.steps?.unshift({
+			step: 'defineWpConfigConsts',
+			consts: {
+				WP_DEVELOPMENT_MODE: 'all',
+			},
+		});
 	}
 
 	return blueprint;
