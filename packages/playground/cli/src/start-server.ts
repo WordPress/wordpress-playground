@@ -22,8 +22,7 @@ export interface ServerOptions {
 	siteUrl?: string;
 	onBind: (
 		server: Server,
-		port: number,
-		siteUrl?: string
+		port: number
 	) => Promise<RunCLIServer | number | void>;
 	/**
 	 * Handler for requests. Always returns StreamedPHPResponse.
@@ -119,7 +118,7 @@ export async function startServer(
 	}
 
 	try {
-		return await options.onBind(server, port, options.siteUrl);
+		return await options.onBind(server, port);
 	} catch (error) {
 		// The server is already listening when onBind runs. If onBind
 		// throws (e.g., a blueprint file is missing, port allocation

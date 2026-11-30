@@ -1122,18 +1122,19 @@ export async function runCLI(
 	let wordPressReady = false;
 	let isFirstRequest = true;
 
+	const siteUrl = args['site-url']?.trim();
+
 	const server = await startServer({
 		port: args.port
 			? args.port
 			: !(await isPortInUse(selectedPort))
 				? selectedPort
 				: 0,
-		siteUrl: args['site-url'],
+		siteUrl,
 		codespacesPublicPort: args.codespacesPublicPort,
-		onBind: async (server: Server, port: number, url?: string) => {
+		onBind: async (server: Server, port: number) => {
 			const host = '127.0.0.1';
 			const serverUrl = `http://${host}:${port}`;
-			const siteUrl = url || serverUrl;
 
 			if (args['experimental-multi-worker'] !== undefined) {
 				logger.warn(
@@ -1542,12 +1543,12 @@ export async function runCLI(
 				}
 				if (useBlueprintsV2Handler) {
 					handler = new BlueprintsV2Handler(args, {
-						siteUrl,
+						siteUrl: siteUrl || serverUrl,
 						cliOutput,
 					});
 				} else {
 					handler = new BlueprintsV1Handler(args, {
-						siteUrl,
+						siteUrl: siteUrl || serverUrl,
 						cliOutput,
 					});
 				}

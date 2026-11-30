@@ -191,6 +191,27 @@ describe.each(blueprintVersions)(
 			expect(text).toContain('http://127.0.0.1:9500');
 		});
 
+		test('should use default site-url when it is only whitespace', async () => {
+			await using cliServer = await runCLI({
+				...suiteCliArgs,
+				port: 9500,
+				command: 'server',
+				'site-url': ' ',
+			});
+			await cliServer.playground.writeFile(
+				'/wordpress/site-url.php',
+				'<?php require_once "/wordpress/wp-load.php"; echo get_option("siteurl"); ?>'
+			);
+			const siteUrlTestUrl = new URL(
+				'/site-url.php',
+				cliServer.serverUrl
+			);
+			const response = await fetch(siteUrlTestUrl);
+			expect(response.status).toBe(200);
+			const text = await response.text();
+			expect(text).toContain('http://127.0.0.1:9500');
+		});
+
 		test('should set WordPress version', async () => {
 			const { MinifiedWordPressVersionsList } =
 				await import('@wp-playground/wordpress-builds');
