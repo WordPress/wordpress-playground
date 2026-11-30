@@ -682,6 +682,7 @@ describe('Mounting', () => {
 		const outsideDir = path.join(tempDir, 'outside');
 		fs.mkdirSync(mountDir);
 		fs.mkdirSync(outsideDir);
+		fs.mkdirSync(path.join(outsideDir, 'corge'));
 		fs.writeFileSync(path.join(mountDir, 'foo.txt'), 'foo');
 		fs.writeFileSync(path.join(mountDir, 'bar.txt'), 'bar');
 		fs.writeFileSync(path.join(outsideDir, 'baz.txt'), 'baz');
@@ -694,10 +695,11 @@ describe('Mounting', () => {
 					'write' => @file_put_contents('/mnt/..\outside\qux.txt', 'qux'),
 					'read' => @file_get_contents('/mnt/..\outside\qux.txt'),
 					'rename' => @rename('/mnt/bar.txt', '/mnt/..\outside\quux.txt'),
-					'delete' => @unlink('/mnt/..\outside\quux.txt'),
-					'mkdir' => @mkdir('/mnt/..\outside\corge'),
+					'delete' => @unlink('/mnt/..\outside\baz.txt'),
+					'mkdir' => @mkdir('/mnt/..\outside\grault'),
 					'rmdir' => @rmdir('/mnt/..\outside\corge'),
-					'symlink' => @symlink('/mnt/foo.txt', '/mnt/..\outside\grault.txt'),
+					'symlink' => @symlink('/mnt/foo.txt', '/mnt/..\outside\garply.txt'),
+					'parent' => @scandir('/mnt/.. '),
 					'inside' => file_get_contents('/mnt/foo.txt'),
 				]);`,
 			});
@@ -712,6 +714,7 @@ describe('Mounting', () => {
 					mkdir: false,
 					rmdir: false,
 					symlink: false,
+					parent: false,
 					inside: 'foo',
 				});
 			} else {
@@ -720,14 +723,15 @@ describe('Mounting', () => {
 					write: 3,
 					read: 'qux',
 					rename: true,
-					delete: true,
+					delete: false,
 					mkdir: true,
-					rmdir: true,
+					rmdir: false,
 					symlink: true,
+					parent: false,
 					inside: 'foo',
 				});
 			}
-			expect(fs.readdirSync(outsideDir)).toEqual(['baz.txt']);
+			expect(fs.readdirSync(outsideDir)).toEqual(['baz.txt', 'corge']);
 			expect(
 				fs.readFileSync(path.join(outsideDir, 'baz.txt'), 'utf8')
 			).toBe('baz');

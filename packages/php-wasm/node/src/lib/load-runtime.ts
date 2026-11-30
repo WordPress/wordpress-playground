@@ -14,6 +14,7 @@ import type { WasmUserSpaceAPI, WasmUserSpaceContext } from './wasm-user-space';
 import { bindUserSpace } from './wasm-user-space';
 import fs from 'fs';
 import { platform } from 'os';
+import path from 'path';
 import { getPHPLoaderModule } from '.';
 import { createFileLockManager } from './create-file-lock-manager';
 import { withNetworking } from './networking/with-networking';
@@ -312,7 +313,7 @@ export async function loadNodeRuntime(
 							? dirname(symlinkMountPath)
 							: symlinkMountPath;
 						const mountRoot = sourceStat.isFile()
-							? dirname(normalizedPath)
+							? path.dirname(absoluteSourcePath)
 							: absoluteSourcePath;
 
 						const mountNode =
