@@ -54,13 +54,13 @@ npx @wp-playground/cli --blueprint=./my-blueprint.zip server
 npx @wp-playground/cli --blueprint=https://example.com/my-blueprint.zip server
 
 # Using a local directory
-npx @wp-playground/cli --blueprint=./my-blueprint-directory --blueprint-may-read-adjacent-files server
+npx @wp-playground/cli server --blueprint=./my-blueprint-directory --blueprint-may-read-adjacent-files
 ```
 
 By default, the CLI restricts access to local files for security reasons. If your Blueprint needs to access files in the same parent directory, you need to explicitly grant permission using the `--blueprint-may-read-adjacent-files` flag:
 
 ```bash
-npx @wp-playground/cli --blueprint=./my-blueprint.json --blueprint-may-read-adjacent-files server
+npx @wp-playground/cli server --blueprint=./my-blueprint.json --blueprint-may-read-adjacent-files
 ```
 
 ## Creating Blueprint Bundles
