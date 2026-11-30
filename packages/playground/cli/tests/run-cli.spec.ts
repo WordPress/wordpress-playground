@@ -659,6 +659,11 @@ describe.each(blueprintVersions)(
 				path.join(hostTmpDir, 'baz.txt'),
 				'outside the mount'
 			);
+			mkdirSync(path.join(hostTmpDir, 'qux'));
+			writeFileSync(
+				path.join(hostTmpDir, 'qux', 'quux.txt'),
+				'outside the mount'
+			);
 			const pluginUrl = '/wp-content/plugins/foo';
 
 			try {
@@ -693,6 +698,9 @@ describe.each(blueprintVersions)(
 					`${pluginUrl}/..%5cbaz.txt`,
 					`${pluginUrl}/..%255cbaz.txt`,
 					`${pluginUrl}/bar.php%5c..%5c..%5cbaz.txt`,
+					`${pluginUrl}/..%5cqux/quux.txt`,
+					`${pluginUrl}/..%255cqux/quux.txt`,
+					`${pluginUrl}/..%20/qux/quux.txt`,
 				]) {
 					const response = await fetch(
 						new URL(requestPath, cliServer.serverUrl)
@@ -1694,6 +1702,9 @@ describe('php command', () => {
 						'-r',
 						String.raw`echo json_encode([
 							'read' => @file_get_contents('/mnt/..\outside\secret.txt'),
+							'nested' => @file_get_contents('/mnt/..\outside/secret.txt'),
+							'list' => @scandir('/mnt/..\outside'),
+							'padded' => @file_get_contents('/mnt/.. /outside/secret.txt'),
 							'write' => @file_put_contents('/mnt/..\outside\target.txt', 'qux'),
 							'delete' => @unlink('/mnt/..\outside\secret.txt'),
 							'rename' => @rename('/mnt/inside.txt', '/mnt/..\outside\quux.txt'),
@@ -1711,6 +1722,9 @@ describe('php command', () => {
 				expect(exitCode).toBe(0);
 				expect(JSON.parse(stdoutChunks.join(''))).toEqual({
 					read: false,
+					nested: false,
+					list: false,
+					padded: false,
 					write: false,
 					delete: false,
 					rename: false,
