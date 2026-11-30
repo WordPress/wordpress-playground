@@ -1751,8 +1751,8 @@ wp-includes/css/dashicons.min.css
 wp-includes/css/wp-block-template-skip-link-rtl.min.css
 wp-includes/css/wp-pointer.css
 wp-includes/css/buttons.min.css
+wp-content/database/.ht.1b394b19523f84afac9b1bf9dc28c4d2/.htaccess
 wp-content/database/.htaccess
-wp-content/database/.ht.3e80e02e28ebf31767c98527b19651d7/.htaccess
 wp-content/database/.ht.sqlite.lock
 wp-content/themes/ipsum/.nvmrc
 wp-content/themes/ipsum/package-lock.json
