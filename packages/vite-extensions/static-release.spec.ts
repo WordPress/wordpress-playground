@@ -233,6 +233,15 @@ describe('static release documents', () => {
 		).toBe(source);
 	});
 
+	it('accepts SVG text that disables font ligatures', async () => {
+		await mkdir(joinPaths(directory, 'wp-6.9'));
+		await writeFile(
+			joinPaths(directory, 'wp-6.9/image.svg'),
+			'<svg xmlns="http://www.w3.org/2000/svg"><g font-variant-ligatures="none"><text>foo</text></g></svg>'
+		);
+		await validateWordPressStaticDocuments(directory);
+	});
+
 	// Contract: each path accepts any of its reviewed hashes, never other bytes/paths.
 	// Different WP versions can carry different defects at the same path; the XML
 	// parse failure and hash-list lookup are independent paths that can regress.

@@ -147,6 +147,7 @@ export async function validateWordPressStaticDocuments(directory) {
 					'underline-thickness',
 					'bbox',
 					'panose-1',
+					'font-variant-ligatures',
 				],
 				FORBID_TAGS: [
 					'animate',
