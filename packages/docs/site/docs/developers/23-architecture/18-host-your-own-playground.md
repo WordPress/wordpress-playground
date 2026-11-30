@@ -55,8 +55,11 @@ Or dynamically loaded by passing the remote URL to the [Playground Client](/deve
 ```ts
 import { startPlaygroundWeb } from '@wp-playground/client';
 
+const iframe = document.createElement('iframe');
+document.body.append(iframe);
+
 const client = await startPlaygroundWeb({
-	iframe: document.getElementById('wp'),
+	iframe,
 	remoteUrl: `https://my-playground.com/remote.html`,
 });
 ```
