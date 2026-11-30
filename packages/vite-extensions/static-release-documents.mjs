@@ -129,13 +129,30 @@ export async function validateWordPressStaticDocuments(directory) {
 					);
 			if (!isHtml) appendBrowserMarkup(root, document.documentElement);
 			const original = root.cloneNode(true);
-			createDOMPurify(dom.window).sanitize(root, {
+			const purify = createDOMPurify(dom.window);
+			// DOMPurify drops <use> because it can load another document. A reference
+			// to its own document only repeats markup that this check also inspects.
+			// Read the untrimmed value: DOMPurify trims Unicode spaces that a URL keeps
+			// as the name of another file.
+			purify.addHook('uponSanitizeElement', (node, data) => {
+				if (data.tagName !== 'use') return;
+				for (const attribute of node.attributes) {
+					if (
+						/^href$/i.test(attribute.localName) &&
+						!attribute.value.startsWith('#')
+					)
+						throw new Error(
+							'SVG use elements may only reference their own document.'
+						);
+				}
+			});
+			purify.sanitize(root, {
 				IN_PLACE: true,
 				WHOLE_DOCUMENT: isHtml,
 				// No trusted app code runs in these documents. Preserve legitimate
 				// IDs and passive legacy SVG font metadata rather than clobber-proofing.
 				SANITIZE_DOM: false,
-				ADD_TAGS: ['font-face', 'missing-glyph'],
+				ADD_TAGS: ['font-face', 'missing-glyph', 'use'],
 				ADD_ATTR: [
 					'horiz-adv-x',
 					'enable-background',

@@ -207,6 +207,18 @@ describe('static release documents', () => {
 			'image.svg',
 			'<svg xmlns="http://www.w3.org/2000/svg"><set attributeName="onload" to="alert(1)"/></svg>',
 		],
+		[
+			'image.svg',
+			'<svg xmlns="http://www.w3.org/2000/svg"><use href="foo.svg#bar"/></svg>',
+		],
+		[
+			'image.svg',
+			'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="foo.svg#bar"/></svg>',
+		],
+		[
+			'image.svg',
+			'<svg xmlns="http://www.w3.org/2000/svg"><use href="&#xA0;#foo"/></svg>',
+		],
 	])('rejects active content in %s', async (name, source) => {
 		await mkdir(joinPaths(directory, 'wp-6.9'));
 		await writeFile(joinPaths(directory, 'wp-6.9', name), source);
@@ -231,6 +243,15 @@ describe('static release documents', () => {
 		expect(
 			await readFile(joinPaths(directory, 'wp-6.9/index.html'), 'utf8')
 		).toBe(source);
+	});
+
+	it('accepts SVG use elements that reference their own document', async () => {
+		await mkdir(joinPaths(directory, 'wp-6.9'));
+		await writeFile(
+			joinPaths(directory, 'wp-6.9/image.svg'),
+			'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="foo" d="M0 0"/></defs><use href="#foo"/><use xlink:href="#foo"/></svg>'
+		);
+		await validateWordPressStaticDocuments(directory);
 	});
 
 	it('accepts SVG text that disables font ligatures', async () => {
