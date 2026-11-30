@@ -2044,6 +2044,16 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		await expect(
 			website.page.getByLabel('Allow network access')
 		).not.toBeChecked();
+
+		await website.page.getByLabel('Allow network access').check();
+		await applySettingsButton.click();
+		await website.waitForNestedIframes();
+		await expect
+			.poll(() => isNetworkTransportEnabled(website.page))
+			.toBe(true);
+		expect(await getActivePlaygroundSite(website.page)).toMatchObject({
+			slug: originalSite.slug,
+		});
 	});
 
 	test('should create exactly one fresh Playground for structural settings', async ({
@@ -2068,12 +2078,18 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			(version) =>
 				!['beta', 'default', currentWpVersion].includes(version)
 		)!;
-		await wpSelect.selectOption(nextWpVersion);
 
 		const mainAction = website.page.getByRole('button', {
 			name: 'Create a fresh Playground',
 			exact: true,
 		});
+		await wpSelect.selectOption('');
+		await mainAction.click();
+		await expect(wpSelect).toHaveValue('');
+		await expect(
+			website.page.getByText('WordPress Version is required')
+		).toBeVisible();
+		await wpSelect.selectOption(nextWpVersion);
 		await expect(mainAction).toBeEnabled();
 		await website.page
 			.getByRole('button', { name: 'More settings actions' })
