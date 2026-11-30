@@ -46,6 +46,54 @@ export function joinPaths(...paths: string[]) {
 }
 
 /**
+ * Resolves a path and returns it only when it stays under a parent path.
+ *
+ * Absolute paths are checked as-is. Relative paths are resolved from the
+ * parent path. The parent itself is not considered to be under the parent.
+ * Paths containing null bytes are rejected before resolution.
+ *
+ * @param path The absolute or relative path to resolve.
+ * @param parentPath The path the result must stay under.
+ * @returns The normalized resolved path, or undefined when it is not a child.
+ */
+export function resolvePathUnder(path: string, parentPath: string) {
+	if (path.includes('\0') || parentPath.includes('\0')) {
+		return undefined;
+	}
+	const normalizedParentPath = normalizePath(parentPath);
+	if (!normalizedParentPath) {
+		return undefined;
+	}
+	const resolvedPath = normalizePath(
+		path.startsWith('/') ? path : joinPaths(normalizedParentPath, path)
+	);
+	if (
+		resolvedPath === normalizedParentPath ||
+		!isParentOf(normalizedParentPath, resolvedPath)
+	) {
+		return undefined;
+	}
+	return resolvedPath;
+}
+
+/**
+ * Joins a path to a root directory and returns the result only when it
+ * stays inside that root.
+ *
+ * Unlike `resolvePathUnder()`, the path is always relative to the root,
+ * even with a leading slash, and the root itself is a valid result.
+ * This matches how a web server maps a URL path to its document root.
+ *
+ * @param root The directory the result must stay in.
+ * @param path The path to join to the root.
+ * @returns The normalized path, or undefined when it is outside the root.
+ */
+export function joinPathUnderRoot(root: string, path: string) {
+	const joinedPath = normalizePath(joinPaths(root, path));
+	return isParentOf(root, joinedPath) ? joinedPath : undefined;
+}
+
+/**
  * Returns the directory name of a path.
  *
  * @param path

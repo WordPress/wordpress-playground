@@ -150,10 +150,12 @@ The `start` command supports these common optional arguments. Run `npx @wp-playg
 - `--skip-browser`: Do not open the site in your default browser.
 - `--reset`: Delete the stored site directory and start fresh.
 - `--no-auto-mount`: Disable automatic project detection.
+- `--codespaces-public-port`: In GitHub Codespaces, make the forwarded port public so anyone with the URL can open the site without signing in to GitHub. Ports stay private by default. Turns off the default auto-login unless you also pass `--login`.
 
 The `server` command supports these common optional arguments. Run `npx @wp-playground/cli@latest server --help` for the full list:
 
 - `--port=<port>`: The port number for the server to listen on. Defaults to 9400.
+- `--codespaces-public-port`: In GitHub Codespaces, make the forwarded port public so anyone with the URL can open the site without signing in to GitHub. Ports stay private by default. ⚠️ Combined with `--login`, every visitor is signed in as an administrator and can change mounted files.
 - `--wp=<version>`: The version of WordPress to use. Defaults to the latest.
 - `--php=<version>`: PHP version to use. Defaults to PHP 8.3.
 - `--auto-mount`: Automatically mount the current directory (plugin, theme, wp-content, etc.).
@@ -164,6 +166,7 @@ The `server` command supports these common optional arguments. Run `npx @wp-play
 - `--blueprint=<path>`: The path to a JSON Blueprint file to execute.
 - `--blueprint-may-read-adjacent-files`: Consent flag: Allow "bundled" resources in a local blueprint to read files in the same directory as the blueprint file.
 - `--login`: Automatically log the user in as an administrator.
+- `--mode=<mode>`: Choose how Blueprint v2 prepares the site: `create-new-site`, `apply-to-existing-site`, or `mount-only`. Cannot be combined with `--auto-mount`, `--wordpress-install-mode`, or `--skip-sqlite-setup`.
 - `--wordpress-install-mode <mode>`: Control how Playground prepares WordPress before booting. Defaults to `download-and-install`. Other options: `install-from-existing-files` (install using files you've mounted), `install-from-existing-files-if-needed` (same, but skip setup when an existing site is detected), and `do-not-attempt-installing` (never download or install WordPress).
 - `--skip-sqlite-setup`: Do not set up the SQLite database integration.
 - `--verbosity`: Output logs and progress messages (choices: "quiet", "normal", "debug"). Defaults to "normal".
@@ -272,6 +275,13 @@ To use a Blueprint, create a file (e.g., my-blueprint.json) and run the followin
 ```bash
 npx @wp-playground/cli@latest server --blueprint=./my-blueprint.json
 ```
+
+Blueprint v2 declarations are routed to the native TypeScript v2 runner
+automatically.
+
+CLI runtime flags such as `--php`, `--wp`, and `--login` fill missing v2
+runtime fields. When the Blueprint declares `phpVersion`, `wordpressVersion`,
+or WordPress Playground login settings, the Blueprint value takes precedence.
 
 ## Programmatic Usage with JavaScript
 

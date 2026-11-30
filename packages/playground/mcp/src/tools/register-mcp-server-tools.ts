@@ -55,6 +55,12 @@ function paramsToZodSchema(params: ToolParam[]): Record<string, z.ZodType> {
 			case 'object':
 				zodType = z.record(z.string(), z.unknown());
 				break;
+			case 'string_or_object':
+				zodType = z.union([
+					z.string(),
+					z.record(z.string(), z.unknown()),
+				]);
+				break;
 			default:
 				throw new Error(
 					`Unknown param type "${param.type}" for "${param.name}"`
@@ -348,6 +354,10 @@ export function registerMcpServerTools(
 						fileExists: (...args) =>
 							sendCommand(id, 'fileExists', args) as ReturnType<
 								ToolClient['fileExists']
+							>,
+						listEmails: () =>
+							sendCommand(id, 'listEmails', []) as ReturnType<
+								ToolClient['listEmails']
 							>,
 					};
 					const result = await executor(client, input);

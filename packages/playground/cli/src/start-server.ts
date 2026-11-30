@@ -14,11 +14,20 @@ const exec = promisify(execCb);
 
 export interface ServerOptions {
 	port: number;
-	onBind: (server: Server, port: number) => Promise<RunCLIServer | void>;
+	onBind: (
+		server: Server,
+		port: number
+	) => Promise<RunCLIServer | number | void>;
 	/**
 	 * Handler for requests. Always returns StreamedPHPResponse.
 	 */
 	handleRequest: (request: PHPRequest) => Promise<StreamedPHPResponse>;
+	/**
+	 * Make the forwarded port public when running in GitHub Codespaces.
+	 * Codespaces ports are private by default, so only the codespace owner
+	 * can reach them.
+	 */
+	codespacesPublicPort?: boolean;
 }
 
 export function isPortInUse(port: number): Promise<boolean> {
@@ -36,7 +45,7 @@ export function isPortInUse(port: number): Promise<boolean> {
 
 export async function startServer(
 	options: ServerOptions
-): Promise<RunCLIServer | void> {
+): Promise<RunCLIServer | number | void> {
 	const app = express();
 
 	const server = await new Promise<
@@ -77,14 +86,36 @@ export async function startServer(
 	const address = server.address();
 	const port = (address! as AddressInfo).port;
 
-	// Codespaces ports default to private, breaking CORS.
-	// Publish once the tunnel is ready.
+	// Codespaces ports default to private. Publishing one exposes the site to
+	// anyone with the URL, so only do it on request.
 	const codespaceName = process.env['CODESPACE_NAME'];
 	if (codespaceName) {
-		setCodespacesPortPublic(port, codespaceName);
+		if (options.codespacesPublicPort) {
+			setCodespacesPortPublic(port, codespaceName);
+		} else {
+			logger.log(
+				`Playground does not change the visibility of port ${port}. To make it public, run: ` +
+					`gh codespace ports visibility ${port}:public -c ${codespaceName}`
+			);
+		}
 	}
 
-	return await options.onBind(server, port);
+	try {
+		return await options.onBind(server, port);
+	} catch (error) {
+		// The server is already listening when onBind runs. If onBind
+		// throws (e.g., a blueprint file is missing, port allocation
+		// races, etc.), the listening socket would otherwise stay open
+		// and keep library callers' processes alive. Close it here so
+		// callers only need to handle the rejection.
+		if (server.listening) {
+			await new Promise<void>((resolve) => {
+				server.close(() => resolve());
+				server.closeAllConnections();
+			});
+		}
+		throw error;
+	}
 }
 
 /**

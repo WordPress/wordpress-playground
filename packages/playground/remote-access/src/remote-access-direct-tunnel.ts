@@ -4,6 +4,7 @@ import { zipWpContent } from '@wp-playground/blueprints';
 import {
 	addIceCandidateIfCurrent,
 	bufferRemoteCandidate,
+	buildHostTokenHeaders,
 	createAttemptSignal,
 	flushRemoteCandidates,
 	formatBackupFilename,
@@ -47,6 +48,7 @@ interface CreateSessionResponse {
 	sessionId: string;
 	shareUrl: string;
 	accessCode: string;
+	hostToken: string;
 }
 
 interface TunnelRequest {
@@ -268,8 +270,14 @@ export function assembleChunkedDataChannelResponse(
 		if (!chunk) {
 			return new Error(errorMessage);
 		}
+		if (offset + chunk.length > pending.totalBytes) {
+			return new Error(errorMessage);
+		}
 		bytes.set(chunk, offset);
 		offset += chunk.length;
+	}
+	if (offset !== pending.totalBytes) {
+		return new Error(errorMessage);
 	}
 	return {
 		requestId: '',
@@ -298,6 +306,9 @@ function assembleDataChannelChunks(
 	let offset = 0;
 	for (const chunk of pending.chunks) {
 		if (!chunk) {
+			return new Error(errorMessage);
+		}
+		if (offset + chunk.length > pending.totalBytes) {
 			return new Error(errorMessage);
 		}
 		bytes.set(chunk, offset);
@@ -437,6 +448,7 @@ export class DirectTunnelHost {
 	private sessionId: string | null = null;
 	private shareUrl: string | null = null;
 	private accessCode: string | null = null;
+	private hostToken: string | null = null;
 	private isActive = false;
 	private signalCursor = 0;
 	private status: TunnelHostStatus = 'disconnected';
@@ -507,6 +519,7 @@ export class DirectTunnelHost {
 		this.sessionId = data.sessionId;
 		this.shareUrl = data.shareUrl;
 		this.accessCode = data.accessCode;
+		this.hostToken = data.hostToken;
 		this.isActive = true;
 
 		this.updateMetrics({ handshakeState: 'Waiting for remote device' });
@@ -517,6 +530,7 @@ export class DirectTunnelHost {
 
 	async stopSharing(): Promise<void> {
 		const sessionIdToClose = this.sessionId;
+		const hostTokenToClose = this.hostToken;
 		this.isActive = false;
 		this.stopHeartbeat();
 		this.stopDataChannelOpenTimeout();
@@ -533,6 +547,7 @@ export class DirectTunnelHost {
 		this.sessionId = null;
 		this.shareUrl = null;
 		this.accessCode = null;
+		this.hostToken = null;
 		this.setStatus('disconnected');
 		this.updateMetrics({
 			pending: 0,
@@ -546,7 +561,11 @@ export class DirectTunnelHost {
 					buildRemoteAccessRelayEndpointUrl(this.relayUrl, 'close', {
 						sessionId: sessionIdToClose,
 					}),
-					{ method: 'POST', keepalive: true }
+					{
+						method: 'POST',
+						headers: buildHostTokenHeaders(hostTokenToClose),
+						keepalive: true,
+					}
 				);
 			} catch (e) {
 				logger.warn('[DirectTunnelHost] Close request failed:', e);
@@ -936,9 +955,7 @@ export class DirectTunnelHost {
 			const siteName =
 				(await getWordPressSiteName(this.playgroundClient)) ||
 				'playground';
-			const bytes = await zipWpContent(this.playgroundClient, {
-				selfContained: true,
-			});
+			const bytes = await zipWpContent(this.playgroundClient);
 			const totalChunks = Math.ceil(
 				bytes.length / DATA_CHANNEL_CHUNK_SIZE
 			);
@@ -1249,7 +1266,8 @@ export class DirectTunnelHost {
 						sessionId: this.sessionId,
 						to: 'host',
 						since: this.signalCursor,
-					})
+					}),
+					{ headers: buildHostTokenHeaders(this.hostToken) }
 				);
 				if (!response.ok) {
 					throw new Error(
@@ -1383,13 +1401,16 @@ export class DirectTunnelHost {
 		if (!this.sessionId) {
 			return;
 		}
-		await fetch(
+		const response = await fetch(
 			buildRemoteAccessRelayEndpointUrl(this.relayUrl, 'signal', {
 				sessionId: this.sessionId,
 			}),
 			{
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
+				headers: {
+					'Content-Type': 'application/json',
+					...buildHostTokenHeaders(this.hostToken),
+				},
 				body: JSON.stringify({
 					from: 'host',
 					to,
@@ -1398,6 +1419,11 @@ export class DirectTunnelHost {
 				}),
 			}
 		);
+		if (!response.ok) {
+			throw new Error(
+				`Signal post failed: ${await getResponseErrorMessage(response)}`
+			);
+		}
 	}
 
 	private emit<K extends keyof TunnelHostEvents>(
@@ -2117,7 +2143,7 @@ export class DirectTunnelGuest {
 		type: SignalType,
 		data: unknown
 	): Promise<void> {
-		await fetch(
+		const response = await fetch(
 			buildRemoteAccessRelayEndpointUrl(this.relayUrl, 'signal', {
 				sessionId: this.sessionId,
 			}),
@@ -2132,5 +2158,10 @@ export class DirectTunnelGuest {
 				}),
 			}
 		);
+		if (!response.ok) {
+			throw new Error(
+				`Signal post failed: ${await getResponseErrorMessage(response)}`
+			);
+		}
 	}
 }
