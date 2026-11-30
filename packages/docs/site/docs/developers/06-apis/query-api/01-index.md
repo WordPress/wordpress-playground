@@ -56,6 +56,11 @@ Use `language=browser` to choose a WordPress translation from the browser's pref
 language. If no translation matches, WordPress uses US English (`en_US`). For example:
 [Open Playground in your browser's language](https://playground.wordpress.net/?language=browser&networking=yes).
 
+The **Gutenberg Branch** control in **Site Settings** provides shortcuts for
+`trunk`, `wp/next`, and `wp/latest`. WordPress Core branch artifacts are not
+available through a `core-branch` parameter; use the **WordPress Version**
+control for release, beta, and trunk builds instead.
+
 For example, the following code embeds a Playground with a preinstalled Gutenberg plugin and opens the post editor:
 
 ```html
