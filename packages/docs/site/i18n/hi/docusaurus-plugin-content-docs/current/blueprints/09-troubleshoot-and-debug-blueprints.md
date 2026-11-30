@@ -798,7 +798,7 @@ You can also inspect a Playground instance from the browser console through
 
 ```js
 await playground.isDir('/wordpress/wp-content/plugins');
-await playground.listFiles('/wordpress/wp-content/plugins');
+await playground.फ़ाइलेंसूचीबद्धकरें('/wordpress/wp-content/plugins');
 ```
 
 <!-- See the full [PlaygroundClient API](/api/client/interface/PlaygroundClient). -->
