@@ -8,10 +8,15 @@ import { defineWpConfigConsts } from '../../lib/steps/define-wp-config-consts';
 import { RecommendedPHPVersion } from '@wp-playground/common';
 import { PHPRequestHandler } from '@php-wasm/universal';
 import { loadNodeRuntime } from '@php-wasm/node';
-import { expect, describe, it, beforeEach, test } from 'vitest';
+import { expect, describe, it, beforeEach, test, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import { ZipFilesystem, InMemoryFilesystem } from '@wp-playground/storage';
+import {
+	GitAuthenticationError,
+	ZipFilesystem,
+	InMemoryFilesystem,
+} from '@wp-playground/storage';
+import { VFSResource } from '../../lib/v1/resources';
 
 describe('Blueprints', () => {
 	let php: PHP;
@@ -66,6 +71,40 @@ describe('Blueprints', () => {
 			php
 		);
 		expect(php.fileExists('/after-skipped-plugin.txt')).toBe(true);
+	});
+
+	it('aborts on a plugin that needs repository sign-in even when onError is skip-plugin', async () => {
+		const resolve = vi
+			.spyOn(VFSResource.prototype, 'resolve')
+			.mockRejectedValue(
+				new GitAuthenticationError(
+					'https://github.com/example/private',
+					401
+				)
+			);
+		try {
+			await expect(
+				runBlueprintV1Steps(
+					await compileBlueprintV1({
+						steps: [
+							{
+								step: 'installPlugin',
+								pluginData: {
+									resource: 'vfs',
+									path: '/private-plugin.zip',
+								},
+								options: { onError: 'skip-plugin' },
+							},
+						],
+					}),
+					php
+				)
+			).rejects.toMatchObject({
+				cause: expect.any(GitAuthenticationError),
+			});
+		} finally {
+			resolve.mockRestore();
+		}
 	});
 
 	it('aborts on an unresolvable plugin by default', async () => {
