@@ -13,14 +13,31 @@ description: ব্লুপ্রিন্ট JSON ফরম্যাট এব
 <!--
 Blueprints are defined in JSON format, but the underlying implementation uses JavaScript functions to execute the steps. While JSON is the most convenient way of interacting with Blueprints, you can also use the underlying functions directly.
 
-JSON is merely a wrapper around the functions. Whether you use the JSON steps or the exported functions, you'll have to provide the same parameters (except for the step name):
-
-You can use Blueprints both with the web and the node.js versions of WordPress Playground.
+JSON is merely a wrapper around the functions. Whether you use the JSON steps or the exported functions, you pass the same step parameters (without the `step` property in the function call), except that a direct function call takes the Playground client as its first argument and the step options object as its second. For example, the following JSON step and function call are equivalent:
 -->
 
 ব্লুপ্রিন্টগুলো JSON ফরম্যাটে সংজ্ঞায়িত করা হয়, তবে এর অন্তর্নিহিত বাস্তবায়ন স্টেপগুলো চালানোর জন্য JavaScript ফাংশন ব্যবহার করে। ব্লুপ্রিন্টের সাথে কাজ করার সবচেয়ে সুবিধাজনক উপায় JSON হলেও, আপনি সরাসরি অন্তর্নিহিত ফাংশনগুলোও ব্যবহার করতে পারেন।
 
-JSON হলো কেবল ফাংশনগুলোর ওপর একটি র‍্যাপার। আপনি JSON স্টেপ বা এক্সপোর্ট করা ফাংশন—যাই ব্যবহার করুন না কেন, আপনাকে একই প্যারামিটার প্রদান করতে হবে (স্টেপের নাম ছাড়া):
+JSON হলো কেবল ফাংশনগুলোর ওপর একটি র‍্যাপার। আপনি JSON স্টেপ বা এক্সপোর্ট করা ফাংশন—যাই ব্যবহার করুন না কেন, উভয় ক্ষেত্রেই একই স্টেপ প্যারামিটার প্রদান করতে হয় (ফাংশন কলে `step` প্রোপার্টিটি বাদে); পার্থক্য কেবল এই যে, সরাসরি ফাংশন কল করার সময় প্রথম আর্গুমেন্ট হিসেবে Playground ক্লায়েন্ট এবং দ্বিতীয় আর্গুমেন্ট হিসেবে স্টেপ অপশন অবজেক্টটি পাস করতে হয়। উদাহরণস্বরূপ, নিচের JSON স্টেপ এবং ফাংশন কল দুটি সমতুল্য:
+
+```json
+{
+	"step": "writeFile",
+	"path": "/wordpress/example.txt",
+	"data": "hello"
+}
+```
+
+```ts
+await writeFile(playground, {
+	path: '/wordpress/example.txt',
+	data: 'hello',
+});
+```
+
+<!--
+You can use Blueprints both with the web and the node.js versions of WordPress Playground.
+-->
 
 আপনি WordPress Playground-এর ওয়েব এবং node.js উভয় সংস্করণের সাথেই ব্লুপ্রিন্ট ব্যবহার করতে পারেন।
 
