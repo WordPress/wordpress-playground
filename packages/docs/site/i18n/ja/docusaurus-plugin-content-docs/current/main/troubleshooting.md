@@ -1,7 +1,7 @@
 ---
-title: Troubleshooting
+title: トラブルシューティングページ
 slug: /troubleshooting
-description: Diagnose common WordPress Playground website errors, including boot failures, SQLite issues, browser storage, and saved Playground recovery.
+description: WordPress Playground サイトでよく発生するエラー（起動失敗、SQLite関連の問題、ブラウザストレージの問題、保存済み Playground の復旧など）を診断します。
 ---
 
 # WordPress Playground のトラブルシューティング
@@ -18,7 +18,7 @@ browser storage, and WordPress boot. For Blueprint-specific errors, see
 [Troubleshoot and debug Blueprints](/blueprints/troubleshoot-and-debug).
 -->
 
-## プレイグラウンドが壊れているようです
+## Playground が壊れているようです {#playground-looks-broken}
 
 <!--
 ## Playground looks broken
@@ -57,14 +57,8 @@ You may see a WordPress error page like this:
 -->
 
 ```text
-お使いの PHP 環境には、WordPress で必要とされる MySQL 拡張機能が不足しているようです。
-```
-
-<!--
-```text
 Your PHP installation appears to be missing the MySQL extension which is required by WordPress.
 ```
--->
 
 Playground において、これは通常、WordPress が SQLite 統合を読み込めていないことを意味します。この統合により、WordPress は MySQL なしで動作できるようになります。Playground は WordPress を WebAssembly 上で実行し、MySQL サーバーの代わりに SQLite を使用します。
 
@@ -188,14 +182,8 @@ You may see this exact message:
 -->
 
 ```text
-現在のコンテキストにおいて、ユーザーエージェントまたはプラットフォームによってそのリクエストは許可されていません。
-```
-
-<!--
-```text
 The request is not allowed by the user agent or the platform in the current context.
 ```
--->
 
 試す：
 
@@ -239,14 +227,8 @@ You may see this exact message:
 -->
 
 ```text
-基盤となるファイルシステムの状態が原因で変更できないファイルまたはディレクトリに対して、書き込みを試みました。
-```
-
-<!--
-```text
 An attempt was made to write to a file or directory which could not be modified due to the state of the underlying filesystem.
 ```
--->
 
 試す:
 
@@ -268,20 +250,20 @@ Try:
 - Use [Playground CLI](/developers/local-development/wp-playground-cli) for local development that needs reliable filesystem persistence.
 -->
 
-## 保存済みのプレイグラウンドを再読み込みできません
+## 保存済みの Playground を再読み込みできません
 
 <!--
 ## Saved Playground cannot reload
 -->
 
-保存されたプレイグラウンドは、ブラウザのストレージ、または指定したローカルディレクトリに格納されます。これらはリモートサーバー上にはホストされません。
+保存された Playground は、ブラウザのストレージ、または指定したローカルディレクトリに格納されます。これらはリモートサーバー上にはホストされません。
 
 <!--
 Saved Playgrounds are stored in browser storage or in a local directory you
 selected. They are not hosted on a remote server.
 -->
 
-保存済みのプレイグラウンドを再読み込みできない場合：
+保存済みの Playground を再読み込みできない場合：
 
 <!--
 If a saved Playground cannot reload:
@@ -301,13 +283,13 @@ If a saved Playground cannot reload:
 - Recreate the saved site from its original Blueprint or import ZIP if storage was lost.
 -->
 
-## ブラウザストレージと永続性
+## ブラウザストレージと永続性 {#browser-storage-and-persistence}
 
 <!--
 ## Browser storage and persistence
 -->
 
-新しいプレイグラウンドは、ブラウザーのストレージと保存が利用可能な場合に自動保存されます。最近の自動保存または保存されたプレイグラウンドを復元するには、Dock で **あなたのプレイグラウンド** を開きます。 Playground には、最近の自動保存が最大 5 つ保存されます。
+新しい Playground は、ブラウザーのストレージと保存が利用可能な場合に自動保存されます。最近の自動保存または保存された Playground を復元するには、Dock で **　Your Playgrounds ** を開きます。 Playground には、最近の自動保存が最大 5 つ保存されます。
 
 <!--
 New Playgrounds are autosaved when browser storage and saving are available. Open **Your Playgrounds** in the Dock to recover recent autosaves or saved Playgrounds. Playground keeps up to five recent autosaves.
@@ -343,7 +325,7 @@ See [the Dock guide](/web-instance) for the current Dock destinations and export
 ## When to start fresh
 -->
 
-次のような場合には、新しいプレイグラウンドを開始してください：
+次のような場合には、新しい Playground を開始してください：
 
 <!--
 Start a fresh Playground when:
@@ -371,7 +353,7 @@ Use this URL for a clean site:
 https://playground.wordpress.net/
 ```
 
-## プレイグラウンドの問題を報告する
+## Playground の問題を報告する
 
 <!--
 ## Report a Playground issue
