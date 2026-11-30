@@ -400,14 +400,6 @@ export async function preloadSqliteIntegration(
 	if (isLegacyPHPVersion(options.phpVersion)) {
 		return preloadLegacySqliteIntegration(php, sqliteZip, options);
 	}
-	if (await php.isDir('/tmp/sqlite-database-integration')) {
-		await php.rmdir('/tmp/sqlite-database-integration', {
-			recursive: true,
-		});
-	}
-	await php.mkdir('/tmp/sqlite-database-integration');
-	await unzipFile(php, sqliteZip, '/tmp/sqlite-database-integration');
-
 	const documentRoot = normalizePath(await php.documentRoot);
 	const { isOnDisk, isMuPlugins, pluginFolder } =
 		resolveSqliteIntegrationPluginTarget(
@@ -415,11 +407,27 @@ export async function preloadSqliteIntegration(
 			options.sqliteIntegrationPluginPath
 		);
 
+	const defaultStagingDir = '/tmp/sqlite-database-integration';
+	const stagingDir =
+		pluginFolder === defaultStagingDir ||
+		isParentOf(defaultStagingDir, pluginFolder) ||
+		isParentOf(pluginFolder, defaultStagingDir)
+			? '/tmp/sqlite-database-integration-staging'
+			: defaultStagingDir;
+
+	if (await php.isDir(stagingDir)) {
+		await php.rmdir(stagingDir, {
+			recursive: true,
+		});
+	}
+	await php.mkdir(stagingDir);
+	await unzipFile(php, sqliteZip, stagingDir);
+
 	// The SQLite integration plugin was extracted into the sole subdirectory
-	// of /tmp/sqlite-database-integration. Move it to pluginFolder.
+	// of stagingDir. Move it to pluginFolder.
 	const temporarySqlitePluginFolder = joinPaths(
-		'/tmp/sqlite-database-integration',
-		(await php.listFiles('/tmp/sqlite-database-integration'))[0]
+		stagingDir,
+		(await php.listFiles(stagingDir))[0]
 	);
 	await php.mkdir(dirname(pluginFolder));
 	if (await php.isDir(pluginFolder)) {

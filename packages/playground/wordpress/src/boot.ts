@@ -54,7 +54,12 @@ export async function bootWordPressAndRequestHandler(
 	options: BootRequestHandlerOptions & BootWordPressOptions
 ) {
 	const requestHandler = await bootRequestHandler(options);
-	await bootWordPress(requestHandler, options);
+	try {
+		await bootWordPress(requestHandler, options);
+	} catch (error) {
+		await requestHandler[Symbol.asyncDispose]();
+		throw error;
+	}
 	return requestHandler;
 }
 
