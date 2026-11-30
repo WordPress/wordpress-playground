@@ -407,30 +407,12 @@ export async function preloadSqliteIntegration(
 			options.sqliteIntegrationPluginPath
 		);
 
-	const defaultStagingDir = '/tmp/sqlite-database-integration';
-	const stagingDir =
-		pluginFolder === defaultStagingDir ||
-		isParentOf(defaultStagingDir, pluginFolder) ||
-		isParentOf(pluginFolder, defaultStagingDir)
-			? '/tmp/sqlite-database-integration-staging'
-			: defaultStagingDir;
-
-	if (await php.isDir(stagingDir)) {
-		await php.rmdir(stagingDir, {
-			recursive: true,
-		});
-	}
-	await php.mkdir(stagingDir);
-	await unzipFile(php, sqliteZip, stagingDir);
-
-	// The SQLite integration plugin was extracted into the sole subdirectory
-	// of stagingDir. Move it to pluginFolder.
-	const temporarySqlitePluginFolder = joinPaths(
-		stagingDir,
-		(await php.listFiles(stagingDir))[0]
-	);
-	await php.mkdir(dirname(pluginFolder));
-	if (await php.isDir(pluginFolder)) {
+	if (await php.fileExists(pluginFolder)) {
+		if (!(await php.isDir(pluginFolder))) {
+			throw new Error(
+				`Refusing to overwrite existing file at sqliteIntegrationPluginPath: "${pluginFolder}".`
+			);
+		}
 		if (isOnDisk) {
 			const existingEntries = await php.listFiles(pluginFolder);
 			const isExistingSqlitePluginDir =
@@ -442,9 +424,38 @@ export async function preloadSqliteIntegration(
 				);
 			}
 		}
-		await php.rmdir(pluginFolder, { recursive: true });
 	}
-	await php.mv(temporarySqlitePluginFolder, pluginFolder);
+
+	let stagingDir: string;
+	do {
+		stagingDir = `/tmp/sqlite-database-integration-${Math.random().toString(36).slice(2)}`;
+	} while (
+		(await php.fileExists(stagingDir)) ||
+		stagingDir === documentRoot ||
+		isParentOf(stagingDir, documentRoot) ||
+		isParentOf(documentRoot, stagingDir) ||
+		stagingDir === pluginFolder ||
+		isParentOf(stagingDir, pluginFolder) ||
+		isParentOf(pluginFolder, stagingDir)
+	);
+
+	await php.mkdir(stagingDir);
+	try {
+		await unzipFile(php, sqliteZip, stagingDir);
+		const temporarySqlitePluginFolder = joinPaths(
+			stagingDir,
+			(await php.listFiles(stagingDir))[0]
+		);
+		await php.mkdir(dirname(pluginFolder));
+		if (await php.isDir(pluginFolder)) {
+			await php.rmdir(pluginFolder, { recursive: true });
+		}
+		await php.mv(temporarySqlitePluginFolder, pluginFolder);
+	} finally {
+		if (await php.isDir(stagingDir)) {
+			await php.rmdir(stagingDir, { recursive: true });
+		}
+	}
 
 	// WP 5.0–6.1 compat: the SQLite plugin declares
 	// `private $allow_unsafe_unquoted_parameters` on WP_SQLite_DB and
@@ -491,9 +502,8 @@ export async function preloadSqliteIntegration(
 			pluginFolder
 		);
 		const dbPhp = dbCopy
-			.replace("'{SQLITE_IMPLEMENTATION_FOLDER_PATH}'", folderExpr)
-			.replaceAll(
-				"'{SQLITE_PLUGIN}'",
+			.replace("'{SQLITE_IMPLEMENTATION_FOLDER_PATH}'", () => folderExpr)
+			.replaceAll("'{SQLITE_PLUGIN}'", () =>
 				phpStringLiteral('sqlite-database-integration/load.php')
 			);
 		// Preserve a custom non-SQLite user db.php, but create or refresh
@@ -534,12 +544,10 @@ export async function preloadSqliteIntegration(
 		);
 	} else {
 		const dbPhp = dbCopy
-			.replace(
-				"'{SQLITE_IMPLEMENTATION_FOLDER_PATH}'",
+			.replace("'{SQLITE_IMPLEMENTATION_FOLDER_PATH}'", () =>
 				phpVar(pluginFolder)
 			)
-			.replace(
-				"'{SQLITE_PLUGIN}'",
+			.replace("'{SQLITE_PLUGIN}'", () =>
 				phpVar(joinPaths(pluginFolder, 'load.php'))
 			);
 		await php.writeFile(
