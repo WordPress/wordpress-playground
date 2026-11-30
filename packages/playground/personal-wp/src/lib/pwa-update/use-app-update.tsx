@@ -79,7 +79,12 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 
 	const checkForUpdate = useCallback(
 		async (isInitialCheck = false) => {
-			const result = await checkAppVersion();
+			if (!isInitialCheck && stateRef.current.isApplying) {
+				return;
+			}
+			const result = await checkAppVersion({
+				priority: isInitialCheck ? undefined : 'low',
+			});
 			if (result.status === 'update-available') {
 				markUpdateAvailable(
 					result.deployedVersion,
@@ -141,6 +146,9 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 		const onFocus = () => {
 			void checkForUpdate();
 		};
+		const onOnline = () => {
+			void checkForUpdate();
+		};
 		const onVisibilityChange = () => {
 			if (!document.hidden) {
 				void checkForUpdate();
@@ -148,6 +156,7 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 		};
 
 		window.addEventListener('focus', onFocus);
+		window.addEventListener('online', onOnline);
 		document.addEventListener('visibilitychange', onVisibilityChange);
 		const interval = window.setInterval(() => {
 			if (!document.hidden) {
@@ -157,11 +166,102 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 
 		return () => {
 			window.removeEventListener('focus', onFocus);
+			window.removeEventListener('online', onOnline);
 			document.removeEventListener(
 				'visibilitychange',
 				onVisibilityChange
 			);
 			window.clearInterval(interval);
+		};
+	}, [checkForUpdate]);
+
+	useEffect(() => {
+		if (
+			typeof navigator === 'undefined' ||
+			!('serviceWorker' in navigator)
+		) {
+			return;
+		}
+
+		const serviceWorker = navigator.serviceWorker;
+		let isDisposed = false;
+		const cleanups: Array<() => void> = [];
+
+		const triggerBackgroundCheck = () => {
+			if (!isDisposed) {
+				void checkForUpdate();
+			}
+		};
+
+		serviceWorker.addEventListener(
+			'controllerchange',
+			triggerBackgroundCheck
+		);
+		cleanups.push(() => {
+			serviceWorker.removeEventListener(
+				'controllerchange',
+				triggerBackgroundCheck
+			);
+		});
+
+		const watchedRegistrations = new WeakSet<ServiceWorkerRegistration>();
+		const watchRegistration = (registration: ServiceWorkerRegistration) => {
+			if (isDisposed || watchedRegistrations.has(registration)) {
+				return;
+			}
+			watchedRegistrations.add(registration);
+			if (registration.waiting) {
+				triggerBackgroundCheck();
+			}
+
+			const watchWorker = (worker: ServiceWorker | null) => {
+				if (!worker) {
+					return;
+				}
+				const onStateChange = () => {
+					if (
+						worker.state === 'installed' ||
+						worker.state === 'activated'
+					) {
+						triggerBackgroundCheck();
+					}
+				};
+				worker.addEventListener('statechange', onStateChange);
+				cleanups.push(() => {
+					worker.removeEventListener('statechange', onStateChange);
+				});
+			};
+
+			watchWorker(registration.installing);
+			const onUpdateFound = () => {
+				watchWorker(registration.installing);
+			};
+			registration.addEventListener('updatefound', onUpdateFound);
+			cleanups.push(() => {
+				registration.removeEventListener('updatefound', onUpdateFound);
+			});
+		};
+
+		void serviceWorker
+			.getRegistration()
+			.then((registration) => {
+				if (registration) {
+					watchRegistration(registration);
+				}
+			})
+			.catch(() => {});
+
+		void serviceWorker.ready
+			.then((registration) => {
+				watchRegistration(registration);
+			})
+			.catch(() => {});
+
+		return () => {
+			isDisposed = true;
+			for (const cleanup of cleanups) {
+				cleanup();
+			}
 		};
 	}, [checkForUpdate]);
 

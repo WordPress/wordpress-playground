@@ -26,11 +26,14 @@ type AppVersionPayload = {
 	buildVersion: string;
 };
 
+type FetchPriority = 'high' | 'low' | 'auto';
+
 type FetchAppVersionOptions = {
 	currentVersion?: string;
 	endpoint?: string;
 	fetchImpl?: typeof fetch;
 	now?: () => number;
+	priority?: FetchPriority;
 	timeoutMs?: number;
 };
 
@@ -39,6 +42,7 @@ export async function checkAppVersion({
 	endpoint = APP_VERSION_ENDPOINT,
 	fetchImpl = globalThis.fetch?.bind(globalThis),
 	now = Date.now,
+	priority,
 	timeoutMs = APP_VERSION_CHECK_TIMEOUT_MS,
 }: FetchAppVersionOptions = {}): Promise<AppVersionCheckResult> {
 	if (!fetchImpl) {
@@ -60,13 +64,21 @@ export async function checkAppVersion({
 	}
 
 	try {
-		const response = await fetchImpl(getCacheBustedUrl(endpoint, now), {
+		const requestInit: RequestInit & { priority?: FetchPriority } = {
 			cache: 'no-store',
 			headers: {
 				Accept: 'application/json',
 			},
 			signal: controller?.signal,
-		});
+		};
+		if (priority) {
+			requestInit.priority = priority;
+		}
+
+		const response = await fetchImpl(
+			getCacheBustedUrl(endpoint, now),
+			requestInit
+		);
 
 		if (!response.ok) {
 			return {

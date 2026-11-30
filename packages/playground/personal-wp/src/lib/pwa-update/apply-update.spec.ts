@@ -17,7 +17,8 @@ describe('applyAppUpdate', () => {
 		expect(reload).toHaveBeenCalledOnce();
 	});
 
-	it('updates the service worker and reloads after controllerchange', async () => {
+	it('updates the service worker and reloads after controllerchange without leaving timers', async () => {
+		vi.useFakeTimers();
 		const reload = vi.fn();
 		const registration = {
 			update: vi.fn(async () => {}),
@@ -50,6 +51,7 @@ describe('applyAppUpdate', () => {
 
 		expect(registration.update).toHaveBeenCalledOnce();
 		expect(reload).toHaveBeenCalledOnce();
+		expect(vi.getTimerCount()).toBe(0);
 	});
 
 	it('reloads after the timeout when update fails', async () => {

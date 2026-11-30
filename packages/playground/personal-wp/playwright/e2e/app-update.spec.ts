@@ -20,6 +20,50 @@ test('blocks site boot when a newer app version is deployed', async ({
 		page.getByRole('heading', { name: 'Update My WordPress' })
 	).toBeVisible();
 	await expect(page.locator('#playground-viewport')).not.toBeVisible();
+
+	// Required update gate is a native modal dialog that Escape cannot dismiss.
+	await page.keyboard.press('Escape');
+	await expect(
+		page.getByRole('heading', { name: 'Update My WordPress' })
+	).toBeVisible();
+});
+
+test('shows the update notice when the service worker updates mid-session', async ({
+	website,
+	page,
+}) => {
+	const versionRouteState: VersionRouteState = {};
+	await mockAppVersionEndpoint(page, versionRouteState);
+
+	await website.goto('./');
+
+	versionRouteState.deployedVersion = 'newer-sw-build';
+
+	// Trigger a real browser service worker update by registering the SW with a
+	// new script URL on the existing scope. The new worker runs skipWaiting()
+	// and clients.claim(), firing updatefound and controllerchange on the tab.
+	const updated = await page.evaluate(async () => {
+		const registration =
+			(await navigator.serviceWorker?.getRegistration()) ??
+			(await navigator.serviceWorker?.ready);
+		const currentUrl =
+			registration?.active?.scriptURL ??
+			navigator.serviceWorker?.controller?.scriptURL;
+		if (!registration || !currentUrl) {
+			return false;
+		}
+
+		const nextUrl = new URL(currentUrl);
+		nextUrl.searchParams.set('sw-update', String(Date.now()));
+		await navigator.serviceWorker.register(nextUrl.toString(), {
+			scope: registration.scope,
+			type: 'module',
+		});
+		return true;
+	});
+	expect(updated).toBe(true);
+
+	await expect(updateNotice(page)).toContainText('Update available');
 });
 
 test('shows a dismissible update notice after the app is already running', async ({

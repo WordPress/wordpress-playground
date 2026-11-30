@@ -61,8 +61,13 @@ export async function applyAppUpdate({
 		await updateServiceWorker(serviceWorker);
 		await controllerChanged;
 	})();
-	await Promise.race([updateAndWaitForController, delay(timeoutMs)]);
-	removeControllerChangeListener();
+	const timeout = createCancellableDelay(timeoutMs);
+	try {
+		await Promise.race([updateAndWaitForController, timeout.promise]);
+	} finally {
+		timeout.cancel();
+		removeControllerChangeListener();
+	}
 	reloadOnce();
 }
 
@@ -77,8 +82,20 @@ async function updateServiceWorker(serviceWorker: ServiceWorkerContainerLike) {
 	}
 }
 
-function delay(timeoutMs: number) {
-	return new Promise((resolve) => setTimeout(resolve, timeoutMs));
+function createCancellableDelay(timeoutMs: number) {
+	let timeoutId: ReturnType<typeof setTimeout> | undefined;
+	const promise = new Promise<void>((resolve) => {
+		timeoutId = setTimeout(resolve, timeoutMs);
+	});
+	return {
+		promise,
+		cancel() {
+			if (timeoutId !== undefined) {
+				clearTimeout(timeoutId);
+				timeoutId = undefined;
+			}
+		},
+	};
 }
 
 function getServiceWorker(): ServiceWorkerContainerLike | undefined {

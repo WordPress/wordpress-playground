@@ -93,6 +93,32 @@ describe('checkAppVersion', () => {
 		});
 	});
 
+	it('passes low fetch priority for background checks', async () => {
+		const fetchImpl = vi.fn(
+			async () =>
+				new Response(
+					JSON.stringify({
+						schema: APP_VERSION_SCHEMA,
+						buildVersion: 'current-build',
+					})
+				)
+		);
+
+		await checkAppVersion({
+			currentVersion: 'current-build',
+			fetchImpl,
+			priority: 'low',
+		});
+
+		expect(fetchImpl).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.objectContaining({
+				cache: 'no-store',
+				priority: 'low',
+			})
+		);
+	});
+
 	it('returns unknown for unsuccessful responses', async () => {
 		const fetchImpl = vi.fn(async () => new Response('', { status: 404 }));
 

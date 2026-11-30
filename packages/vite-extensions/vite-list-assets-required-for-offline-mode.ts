@@ -139,7 +139,7 @@ export const listAssetsRequiredForOfflineMode = ({
 							});
 					})
 				)
-			);
+			).sort();
 			writeFileSync(
 				join(outputDir, outputFile),
 				JSON.stringify(files, null, 2)
