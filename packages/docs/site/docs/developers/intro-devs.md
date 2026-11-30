@@ -27,4 +27,4 @@ This docs hub is focused on Developers info and is divided into the following ma
 
 - [Architecture](/developers/architecture): The specifics of WordPress Playground's architecture, including its various components and tools.
 
-- [Limitations](/developers/limitations/): Learn more about the current limitations of WordPress Playground, which include disabled network connections, browser persistence and recovery constraints, iframe quirks, PHP function execution requirements, and partial WP-CLI support.
+- [Limitations](/developers/limitations/): Learn more about the current limitations of WordPress Playground, which include browser persistence and recovery constraints, iframe quirks, PHP function execution requirements, and partial WP-CLI support.

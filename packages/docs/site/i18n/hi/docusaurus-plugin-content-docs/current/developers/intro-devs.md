@@ -51,6 +51,6 @@ id: intro
 
 - [आर्किटेक्चर](/developers/architecture): WordPress Playground के आर्किटेक्चर की बारीकियाँ, जिनमें इसके अलग-अलग कंपोनेंट और टूल शामिल हैं।
 
-<!-- - [Limitations](/developers/limitations/): Learn more about the current limitations of WordPress Playground, which include disabled network connections, browser persistence and recovery constraints, iframe quirks, PHP function execution requirements, and partial WP-CLI support. -->
+<!-- - [Limitations](/developers/limitations/): Learn more about the current limitations of WordPress Playground, which include browser persistence and recovery constraints, iframe quirks, PHP function execution requirements, and partial WP-CLI support. -->
 
-- [सीमाएँ](/developers/limitations/): WordPress Playground की मौजूदा सीमाओं के बारे में और जानें, जिनमें बंद नेटवर्क कनेक्शन, ब्राउज़र में डेटा सहेजने और रिकवरी की पाबंदियाँ, iframe की खामियाँ, PHP फ़ंक्शन चलाने की ज़रूरतें और WP-CLI का आंशिक सपोर्ट शामिल हैं।
+- [सीमाएँ](/developers/limitations/): WordPress Playground की मौजूदा सीमाओं के बारे में और जानें, जिनमें ब्राउज़र में डेटा सहेजने और रिकवरी की पाबंदियाँ, iframe की खामियाँ, PHP फ़ंक्शन चलाने की ज़रूरतें और WP-CLI का आंशिक सपोर्ट शामिल हैं।
