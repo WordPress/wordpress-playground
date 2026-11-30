@@ -50,10 +50,10 @@ Node.js में इसका जवाब है एक WebSocket से TCP �
 
 ब्राउज़र में नेटवर्किंग दो तरीकों से काम करती है:
 
-<!-- - A fast transport that translates `wp_safe_remote_get` calls into `fetch()` calls. -->
+<!--
+- A fast transport that translates `wp_safe_remote_get` calls into `fetch()` calls.
+- A slower transport for all other network calls that [parses the TLS transmission](https://github.com/WordPress/wordpress-playground/pull/1926) initiated by PHP and translates it to a `fetch()` call.
+-->
 
 - एक तेज़ ट्रांसपोर्ट, जो `wp_safe_remote_get` कॉल को `fetch()` कॉल में बदलता है।
-
-<!-- - A slower transport for all other network calls that [parses the TLS transmission](https://github.com/WordPress/wordpress-playground/pull/1926) initiated by PHP and translates it to a `fetch()` call. -->
-
 - बाकी सभी नेटवर्क कॉल के लिए एक धीमा ट्रांसपोर्ट, जो PHP के शुरू किए गए [TLS ट्रांसमिशन को पार्स करता है](https://github.com/WordPress/wordpress-playground/pull/1926) और उसे `fetch()` कॉल में बदलता है।
