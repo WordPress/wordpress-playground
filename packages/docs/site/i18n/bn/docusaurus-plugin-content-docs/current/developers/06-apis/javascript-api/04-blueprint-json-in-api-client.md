@@ -28,7 +28,7 @@ const client = await startPlaygroundWeb({
 		steps: [
 			{ step: 'login' },
 			{
-				step: 'installPlugin',
+				step: 'প্লাগইনইনস্টল',
 				pluginData: {
 					resource: 'wordpress.org/plugins',
 					slug: 'gutenberg',
@@ -37,7 +37,7 @@ const client = await startPlaygroundWeb({
 		],
 	},
 });
-await client.isReady();
+await client.প্রস্তুত();
 ```
 
 <!--
@@ -50,7 +50,7 @@ Running a JSON Blueprint is only possible during the initialization of the API c
 If this is sufficient for your needs, read more about [JSON Blueprints](/blueprints).
 -->
 
-এটি যদি আপনার প্রয়োজনের জন্য যথেষ্ট হয়, তবে [JSON ব্লুপ্রিন্ট](/blueprints) সম্পর্কে আরও পড়ুন।
+এতে আপনার প্রয়োজন মিটলে, [JSON ব্লুপ্রিন্ট](/blueprints) সম্পর্কে আরও পড়ুন।
 
 <!--
 If you need to work with an already initialized client, you should look into [Blueprint functions](/developers/apis/javascript-api/blueprint-functions-in-api-client).

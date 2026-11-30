@@ -171,7 +171,7 @@ If you don't have a `.vscode/launch.json` file, the terminal will create a file 
             "request": "launch",
             "port": 9003,
             "pathMappings": {
-                "/": "${workspaceFolder}/.playground-xdebug-root",
+                "/": "${কর্মক্ষেত্র}/.playground-xdebug-root",
                 "/wordpress/wp-content/plugins/test-xdebug": "${workspaceFolder}/"
             }
         }
