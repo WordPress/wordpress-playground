@@ -56,7 +56,7 @@ Use the URL the CLI prints at startup. The example below assumes the default
 फिर जिस पेज को मापना है, उसे `XDEBUG_TRIGGER` पैरामीटर के साथ रिक्वेस्ट करें। CLI शुरू होते समय जो URL प्रिंट करता है, उसी का उपयोग करें। नीचे का उदाहरण डिफ़ॉल्ट `http://127.0.0.1:9400` मानकर चलता है:
 
 ```bash
-curl "http://127.0.0.1:9400/wp-json/wp/v2/posts?XDEBUG_TRIGGER=1"
+curl -L "http://127.0.0.1:9400/wp-json/wp/v2/posts?XDEBUG_TRIGGER=1"
 ```
 
 <!-- `./xdebug-output` now holds one `trace.*.xt` file and one `cachegrind.out.*`

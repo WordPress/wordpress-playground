@@ -41,7 +41,7 @@ Use the URL the CLI prints at startup. The example below assumes the default
 `http://127.0.0.1:9400`:
 
 ```bash
-curl "http://127.0.0.1:9400/wp-json/wp/v2/posts?XDEBUG_TRIGGER=1"
+curl -L "http://127.0.0.1:9400/wp-json/wp/v2/posts?XDEBUG_TRIGGER=1"
 ```
 
 `./xdebug-output` now holds one `trace.*.xt` file and one `cachegrind.out.*`
