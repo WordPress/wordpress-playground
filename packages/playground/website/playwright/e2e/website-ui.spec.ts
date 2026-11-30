@@ -2044,6 +2044,9 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		await expect(
 			website.page.getByLabel('Allow network access')
 		).not.toBeChecked();
+		await expect
+			.poll(() => isNetworkTransportEnabled(website.page))
+			.toBe(false);
 
 		await website.page.getByLabel('Allow network access').check();
 		await applySettingsButton.click();
