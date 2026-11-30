@@ -83,6 +83,9 @@ php.exit();
 The same array can load external JSPI `.so` artifacts from a manifest:
 
 ```javascript
+import { PHP } from '@php-wasm/universal';
+import { loadNodeRuntime } from '@php-wasm/node';
+
 const php = new PHP(
 	await loadNodeRuntime('8.4', {
 		emscriptenOptions: { processId: 1 },
@@ -587,12 +590,13 @@ import fs from 'fs/promises';
 async function generateDocumentation() {
 	const php = new PHP(await loadNodeRuntime('8.3', { emscriptenOptions: { processId: 1 } }));
 
-	// Create output directory
-	php.mkdir('/output');
+	try {
+		// Create output directory
+		php.mkdir('/output');
 
-	// Generate documentation
-	const result = await php.runStream({
-		code: `<?php
+		// Generate documentation
+		const result = await php.runStream({
+			code: `<?php
 echo "Generating documentation...\\n";
 
 $summary = "# Generated Documentation\\n\\n";
@@ -601,20 +605,22 @@ $summary .= "Generated at: " . date('Y-m-d H:i:s') . "\\n\\n";
 file_put_contents('/output/summary.md', $summary);
 echo "Documentation generated successfully!\\n";
 ?>`,
-	});
+		});
 
-	console.log(await result.stdoutText);
+		console.log(await result.stdoutText);
 
-	// Extract generated docs back to Node.js file system
-	await fs.mkdir('./docs', { recursive: true });
-	const summaryContent = await php.readFileAsText('/output/summary.md');
-	await fs.writeFile('./docs/summary.md', summaryContent);
+		// Extract generated docs back to Node.js file system
+		await fs.mkdir('./docs', { recursive: true });
+		const summaryContent = await php.readFileAsText('/output/summary.md');
+		await fs.writeFile('./docs/summary.md', summaryContent);
 
-	console.log('Documentation saved to ./docs/summary.md');
-	php.exit();
+		console.log('Documentation saved to ./docs/summary.md');
+	} finally {
+		php.exit();
+	}
 }
 
-generateDocumentation().catch(console.error);
+await generateDocumentation();
 ```
 
 ## Advanced features
