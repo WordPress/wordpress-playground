@@ -45,8 +45,8 @@ npx @wp-playground/cli@latest server \
 	--php-ini xdebug.mode debug,develop,trace,profile \
 	--php-ini xdebug.start_with_request trigger \
 	--php-ini xdebug.output_dir /xdebug-output \
-	--php-ini xdebug.trace_output_name trace.%u.%p \
-	--php-ini xdebug.profiler_output_name cachegrind.out.%u.%p
+	--php-ini xdebug.trace_output_name trace.%u.%p.%r \
+	--php-ini xdebug.profiler_output_name cachegrind.out.%u.%p.%r
 ```
 
 <!-- Then request the page you want to measure with the `XDEBUG_TRIGGER` parameter.
@@ -100,11 +100,12 @@ for the default names. -->
 
 डिफ़ॉल्ट रूप से Xdebug दो रिकॉर्डिंग को एक ही फ़ाइल नाम दे सकता है, जिससे नई रिक्वेस्ट पिछली रिकॉर्डिंग को ओवरराइट कर सकती है। डिफ़ॉल्ट नामों के लिए [`xdebug.trace_output_name`](https://xdebug.org/docs/all_settings#trace_output_name) और [`xdebug.profiler_output_name`](https://xdebug.org/docs/all_settings#profiler_output_name) देखें।
 
-<!-- Adding `%u` (timestamp with microseconds) to `xdebug.trace_output_name` and
-`xdebug.profiler_output_name` keeps one file per request, as in the command
-above. Running with `--workers=1` also keeps the output predictable. -->
+<!-- Add `%r` (a random number) to both output names, as in the example above.
+In Playground, `%u` can have the same value for requests made within the same
+second. The random suffix reduces the chance of one recording overwriting
+another. Running with `--workers=1` also keeps the output predictable. -->
 
-ऊपर की कमांड की तरह, `xdebug.trace_output_name` और `xdebug.profiler_output_name` में `%u` (माइक्रोसेकंड के साथ टाइमस्टैम्प) जोड़ने से हर रिक्वेस्ट की अलग फ़ाइल बनती है। `--workers=1` के साथ चलाने से आउटपुट भी अनुमान के मुताबिक रहता है।
+ऊपर के उदाहरण की तरह, दोनों आउटपुट नामों में `%r` (एक रैंडम नंबर) जोड़ें। Playground में एक ही सेकंड के भीतर की गई रिक्वेस्ट के लिए `%u` की वैल्यू समान हो सकती है। रैंडम सफ़िक्स से एक रिकॉर्डिंग के दूसरी को ओवरराइट करने की संभावना कम होती है। `--workers=1` के साथ चलाने से आउटपुट भी अनुमान के मुताबिक रहता है।
 
 <!-- ## Using the library API -->
 
@@ -115,9 +116,10 @@ above. Running with `--workers=1` also keeps the output predictable. -->
 Playground CLI writes each entry to the ini file of the extension it is named
 after, when that extension has one (`xdebug.mode` goes to `xdebug.ini`), and
 all other entries to `php.ini`. When using `@php-wasm/node` directly, pass the
-Xdebug ini path to `setPhpIniEntries()`: -->
+Xdebug ini path to `setPhpIniEntries()`. The example uses one PHP instance with
+`processId: 1`, records a triggered request, and shuts down the runtime. -->
 
-PHP, एक्सटेंशन की अपनी ini फ़ाइलों से पहले `php.ini` पढ़ता है, इसलिए `xdebug.ini` की सेटिंग को `php.ini` में उसी नाम की सेटिंग पर प्राथमिकता मिलती है। Playground CLI हर एंट्री को उस एक्सटेंशन की ini फ़ाइल में लिखता है जिसके नाम पर वह एंट्री है, अगर उस एक्सटेंशन की ini फ़ाइल मौजूद हो (`xdebug.mode`, `xdebug.ini` में जाती है), और बाकी सभी एंट्री `php.ini` में। `@php-wasm/node` का सीधे उपयोग करते समय, Xdebug की ini फ़ाइल का पाथ `setPhpIniEntries()` को दें:
+PHP, एक्सटेंशन की अपनी ini फ़ाइलों से पहले `php.ini` पढ़ता है, इसलिए `xdebug.ini` की सेटिंग को `php.ini` में उसी नाम की सेटिंग पर प्राथमिकता मिलती है। Playground CLI हर एंट्री को उस एक्सटेंशन की ini फ़ाइल में लिखता है जिसके नाम पर वह एंट्री है, अगर उस एक्सटेंशन की ini फ़ाइल मौजूद हो (`xdebug.mode`, `xdebug.ini` में जाती है), और बाकी सभी एंट्री `php.ini` में। `@php-wasm/node` का सीधे उपयोग करते समय, Xdebug की ini फ़ाइल का पाथ `setPhpIniEntries()` को दें। उदाहरण में `processId: 1` वाला एक PHP इंस्टेंस एक ट्रिगर की गई रिक्वेस्ट रिकॉर्ड करता है और फिर रनटाइम बंद हो जाता है।
 
 ```ts
 import { PHP, PHP_EXTENSIONS_DIR, setPhpIniEntries } from '@php-wasm/universal';
@@ -125,22 +127,38 @@ import { joinPaths } from '@php-wasm/util';
 import { mkdirSync } from 'node:fs';
 import { loadNodeRuntime, createNodeFsMountHandler } from '@php-wasm/node';
 
-const php = new PHP(await loadNodeRuntime('8.5', { extensions: ['xdebug'] }));
-
-await setPhpIniEntries(
-	php,
-	{
-		'xdebug.mode': 'debug,develop,trace,profile',
-		'xdebug.start_with_request': 'trigger',
-		'xdebug.output_dir': '/xdebug-output',
-		'xdebug.trace_output_name': 'trace.%u.%p',
-		'xdebug.profiler_output_name': 'cachegrind.out.%u.%p',
-	},
-	joinPaths(PHP_EXTENSIONS_DIR, 'xdebug.ini')
+const php = new PHP(
+	await loadNodeRuntime('8.5', {
+		extensions: ['xdebug'],
+		emscriptenOptions: { processId: 1 },
+	})
 );
 
-mkdirSync('./xdebug-output', { recursive: true });
-await php.mount('/xdebug-output', createNodeFsMountHandler('./xdebug-output'));
+try {
+	await setPhpIniEntries(
+		php,
+		{
+			'xdebug.mode': 'debug,develop,trace,profile',
+			'xdebug.start_with_request': 'trigger',
+			'xdebug.output_dir': '/xdebug-output',
+			'xdebug.trace_output_name': 'trace.%u.%p.%r',
+			'xdebug.profiler_output_name': 'cachegrind.out.%u.%p.%r',
+		},
+		joinPaths(PHP_EXTENSIONS_DIR, 'xdebug.ini')
+	);
+
+	mkdirSync('./xdebug-output', { recursive: true });
+	await php.mount('/xdebug-output', createNodeFsMountHandler('./xdebug-output'));
+
+	const response = await php.runStream({
+		code: '<?php echo "Recorded with Xdebug";',
+		relativeUri: '/?XDEBUG_TRIGGER=1',
+	});
+	console.log(await response.stdoutText);
+	await response.finished;
+} finally {
+	php.exit();
+}
 ```
 
 <!-- Call `setPhpIniEntries()` before the first request runs. PHP parses the ini
