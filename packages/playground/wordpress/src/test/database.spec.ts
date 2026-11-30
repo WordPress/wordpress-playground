@@ -13,6 +13,7 @@ import {
 	readFileSync,
 	rmSync,
 	rmdirSync,
+	writeFileSync,
 } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -264,10 +265,27 @@ echo $GLOBALS['@pdo']->query('PRAGMA journal_mode')->fetchColumn();
 					'sqlite-database-integration'
 				);
 				const dbPhpOnDisk = join(siteDir, 'wp-content', 'db.php');
+				const muPluginStubOnDisk = join(
+					siteDir,
+					'wp-content',
+					'mu-plugins',
+					'0-sqlite.php'
+				);
 				expect(existsSync(join(pluginDirOnDisk, 'load.php'))).toBe(
 					true
 				);
 				expect(existsSync(dbPhpOnDisk)).toBe(true);
+				expect(existsSync(muPluginStubOnDisk)).toBe(true);
+				const muPluginStubContent = readFileSync(
+					muPluginStubOnDisk,
+					'utf-8'
+				);
+				expect(muPluginStubContent).toContain(
+					'SQLITE_DB_DROPIN_VERSION'
+				);
+				expect(muPluginStubContent).toContain(
+					"/sqlite-database-integration/load.php'"
+				);
 				const dbPhpContent = readFileSync(dbPhpOnDisk, 'utf-8');
 				expect(dbPhpContent).toContain(
 					"__DIR__ . '/mu-plugins/sqlite-database-integration'"
@@ -420,9 +438,13 @@ echo get_class($wpdb) . '|' . get_option('blogname');
 			for (const badPath of [
 				'/',
 				'/wordpress',
+				'/wordpress/',
 				'wp-content',
+				'wp-content/',
 				'wp-content/mu-plugins',
+				'wp-content/mu-plugins/',
 				'wp-content/plugins',
+				'wp-content/plugins/',
 			]) {
 				await expect(async () => {
 					// eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -437,6 +459,71 @@ echo get_class($wpdb) . '|' . get_option('blogname');
 						wordpressInstallMode: 'do-not-attempt-installing',
 					});
 				}).rejects.toThrow('Invalid sqliteIntegrationPluginPath');
+			}
+		}
+	);
+
+	it(
+		'should refuse to overwrite a non-empty non-SQLite directory at a custom sqliteIntegrationPluginPath',
+		{ timeout: 30_000 },
+		async () => {
+			const siteDir = mkdtempSync(join(tmpdir(), 'sqlite-nonempty-'));
+			const existingDir = join(siteDir, 'wp-content', 'custom-uploads');
+			try {
+				mkdirSync(existingDir, { recursive: true });
+				writeFileSync(join(existingDir, 'keep.txt'), 'important');
+
+				await expect(async () => {
+					// eslint-disable-next-line @typescript-eslint/no-unused-vars
+					await using handler = await bootWordPressAndRequestHandler({
+						createPhpRuntime: async () =>
+							await loadNodeRuntime(RecommendedPHPVersion),
+						siteUrl: 'http://playground-domain/',
+						wordPressZip: await getWordPressModule(),
+						sqliteIntegrationPluginZip:
+							await getSqliteDriverModule(),
+						sqliteIntegrationPluginPath:
+							'wp-content/custom-uploads',
+						wordpressInstallMode: 'do-not-attempt-installing',
+						hooks: {
+							beforeWordPressFiles: async (php) => {
+								await php.mount(
+									'/wordpress',
+									createNodeFsMountHandler(siteDir)
+								);
+							},
+						},
+					});
+				}).rejects.toThrow('Refusing to overwrite non-empty directory');
+
+				expect(
+					readFileSync(join(existingDir, 'keep.txt'), 'utf-8')
+				).toBe('important');
+			} finally {
+				rmSync(siteDir, { recursive: true, force: true });
+			}
+		}
+	);
+
+	it(
+		'should reject non-internal sqliteIntegrationPluginPath on legacy PHP versions',
+		{ timeout: 30_000 },
+		async () => {
+			const { preloadSqliteIntegration } = await import('../index');
+			const php = new PHP(await loadNodeRuntime(RecommendedPHPVersion));
+			try {
+				await expect(
+					preloadSqliteIntegration(
+						php,
+						await getSqliteDriverModule(),
+						{
+							phpVersion: '5.2' as any,
+							sqliteIntegrationPluginPath: 'mu-plugins',
+						}
+					)
+				).rejects.toThrow('not supported on legacy PHP versions');
+			} finally {
+				php.exit();
 			}
 		}
 	);
