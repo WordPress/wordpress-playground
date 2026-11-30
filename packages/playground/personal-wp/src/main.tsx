@@ -31,11 +31,16 @@ function PersonalWPApp() {
 	return (
 		<AppUpdateProvider>
 			<AppUpdateGate>
-				<AppUpdateNotice />
 				{remoteAccessSessionId ? (
-					<RemoteAccessViewer sessionId={remoteAccessSessionId} />
+					<>
+						<AppUpdateNotice />
+						<RemoteAccessViewer sessionId={remoteAccessSessionId} />
+					</>
 				) : isRemoteAccessConnectRoute() ? (
-					<RemoteAccessConnect />
+					<>
+						<AppUpdateNotice />
+						<RemoteAccessConnect />
+					</>
 				) : (
 					<PersonalWP />
 				)}
@@ -92,6 +97,7 @@ function PersonalWP() {
 
 	return (
 		<>
+			<AppUpdateNotice suppressed={reloadRequired} />
 			<Provider store={store}>
 				<EnsurePlaygroundSite>
 					<Layout />

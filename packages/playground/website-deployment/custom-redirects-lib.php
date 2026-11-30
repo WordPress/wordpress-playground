@@ -615,7 +615,7 @@ function playground_get_custom_response_headers( $requested_path ) {
 	} elseif (
 		'/' === $requested_path ||
 		'/index.html' === $requested_path ||
-		'/app-version.json' === $requested_path ||
+		'/personal-wp-version.json' === $requested_path ||
 		'/builder/builder.html' === $requested_path ||
 		'/api.html' === $requested_path
 	) {

@@ -114,7 +114,7 @@ test('allows app boot when the version check fails', async ({
 	website,
 	page,
 }) => {
-	await page.route('**/app-version.json*', async (route) => {
+	await page.route('**/personal-wp-version.json*', async (route) => {
 		await route.abort();
 	});
 
@@ -184,7 +184,7 @@ async function mockAppVersionEndpoint(
 	target: Page | BrowserContext,
 	state: VersionRouteState
 ) {
-	await target.route('**/app-version.json*', async (route) => {
+	await target.route('**/personal-wp-version.json*', async (route) => {
 		if (!state.deployedVersion) {
 			await route.fulfill({
 				status: 404,
@@ -197,7 +197,6 @@ async function mockAppVersionEndpoint(
 			status: 200,
 			contentType: 'application/json',
 			body: JSON.stringify({
-				schema: 'personal-wp-app-version/v1',
 				buildVersion: state.deployedVersion,
 			}),
 		});

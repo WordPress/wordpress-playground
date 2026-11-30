@@ -1,6 +1,8 @@
 export const APP_UPDATE_RELOAD_TIMEOUT_MS = 3000;
 
 type ServiceWorkerRegistrationLike = {
+	installing?: unknown;
+	waiting?: unknown;
 	update?: () => Promise<void>;
 };
 
@@ -58,8 +60,11 @@ export async function applyAppUpdate({
 	});
 
 	const updateAndWaitForController = (async () => {
-		await updateServiceWorker(serviceWorker);
-		await controllerChanged;
+		const shouldWaitForControllerChange =
+			await updateServiceWorker(serviceWorker);
+		if (shouldWaitForControllerChange) {
+			await controllerChanged;
+		}
 	})();
 	const timeout = createCancellableDelay(timeoutMs);
 	try {
@@ -71,14 +76,22 @@ export async function applyAppUpdate({
 	reloadOnce();
 }
 
-async function updateServiceWorker(serviceWorker: ServiceWorkerContainerLike) {
+async function updateServiceWorker(
+	serviceWorker: ServiceWorkerContainerLike
+): Promise<boolean> {
 	try {
 		const registration =
-			(await serviceWorker.getRegistration?.()) ??
-			(await serviceWorker.ready);
-		await registration?.update?.();
+			typeof serviceWorker.getRegistration === 'function'
+				? await serviceWorker.getRegistration()
+				: await serviceWorker.ready;
+		if (!registration) {
+			return false;
+		}
+		await registration.update?.();
+		return Boolean(registration.installing || registration.waiting);
 	} catch {
 		// Reload anyway. A fresh navigation can still pick up no-store HTML.
+		return false;
 	}
 }
 

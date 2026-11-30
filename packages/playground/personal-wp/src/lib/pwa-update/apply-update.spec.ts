@@ -21,6 +21,7 @@ describe('applyAppUpdate', () => {
 		vi.useFakeTimers();
 		const reload = vi.fn();
 		const registration = {
+			installing: {},
 			update: vi.fn(async () => {}),
 		};
 		const listeners = new Set<EventListener>();
@@ -54,7 +55,52 @@ describe('applyAppUpdate', () => {
 		expect(vi.getTimerCount()).toBe(0);
 	});
 
-	it('reloads after the timeout when update fails', async () => {
+	it('reloads immediately when no service worker is registered', async () => {
+		vi.useFakeTimers();
+		const reload = vi.fn();
+		const serviceWorker = {
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+			getRegistration: vi.fn(async () => undefined),
+			ready: new Promise<never>(() => {}),
+		};
+
+		await applyAppUpdate({
+			serviceWorker,
+			reload,
+			timeoutMs: 3000,
+		});
+
+		expect(reload).toHaveBeenCalledOnce();
+		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it('reloads immediately when no new worker is installing or waiting after update', async () => {
+		vi.useFakeTimers();
+		const reload = vi.fn();
+		const registration = {
+			installing: null,
+			waiting: null,
+			update: vi.fn(async () => {}),
+		};
+		const serviceWorker = {
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+			getRegistration: vi.fn(async () => registration),
+		};
+
+		await applyAppUpdate({
+			serviceWorker,
+			reload,
+			timeoutMs: 3000,
+		});
+
+		expect(registration.update).toHaveBeenCalledOnce();
+		expect(reload).toHaveBeenCalledOnce();
+		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it('reloads immediately when update fails', async () => {
 		vi.useFakeTimers();
 		const reload = vi.fn();
 		const serviceWorker = {
@@ -67,25 +113,22 @@ describe('applyAppUpdate', () => {
 			})),
 		};
 
-		const updatePromise = applyAppUpdate({
+		await applyAppUpdate({
 			serviceWorker,
 			reload,
-			timeoutMs: 50,
+			timeoutMs: 3000,
 		});
-		await Promise.resolve();
-		await vi.advanceTimersByTimeAsync(50);
-		await updatePromise;
 
 		expect(reload).toHaveBeenCalledOnce();
+		expect(vi.getTimerCount()).toBe(0);
 	});
 
-	it('reloads after the timeout when the service worker is never ready', async () => {
+	it('reloads after the timeout when ready never resolves and getRegistration is absent', async () => {
 		vi.useFakeTimers();
 		const reload = vi.fn();
 		const serviceWorker = {
 			addEventListener: vi.fn(),
 			removeEventListener: vi.fn(),
-			getRegistration: vi.fn(async () => undefined),
 			ready: new Promise<never>(() => {}),
 		};
 

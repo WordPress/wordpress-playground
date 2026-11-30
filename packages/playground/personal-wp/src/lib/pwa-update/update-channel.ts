@@ -19,7 +19,9 @@ export function openAppUpdateChannel(
 		const message = event.data;
 		if (
 			message?.type !== 'update-available' ||
-			message.senderId === senderId
+			message.senderId === senderId ||
+			typeof message.deployedVersion !== 'string' ||
+			message.deployedVersion.length === 0
 		) {
 			return;
 		}

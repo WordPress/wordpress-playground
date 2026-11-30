@@ -92,7 +92,7 @@ assert_equal(
     'My WordPress relay endpoint should not be edge cached'
 );
 
-$mywp_app_version_headers = playground_get_custom_response_headers( '/app-version.json' );
+$mywp_app_version_headers = playground_get_custom_response_headers( '/personal-wp-version.json' );
 assert_equal(
     true,
     in_array(

@@ -1,7 +1,7 @@
 import { buildVersion } from '../config';
+import { getAppBaseUrl } from '../state/url/app-base-url';
 
-export const APP_VERSION_ENDPOINT = '/app-version.json';
-export const APP_VERSION_SCHEMA = 'personal-wp-app-version/v1';
+export const APP_VERSION_ENDPOINT = 'personal-wp-version.json';
 export const APP_VERSION_CHECK_TIMEOUT_MS = 2500;
 
 export type AppVersionCheckResult =
@@ -22,7 +22,6 @@ export type AppVersionCheckResult =
 	  };
 
 type AppVersionPayload = {
-	schema: typeof APP_VERSION_SCHEMA;
 	buildVersion: string;
 };
 
@@ -125,9 +124,7 @@ export async function checkAppVersion({
 
 function getCacheBustedUrl(endpoint: string, now: () => number): string {
 	const baseUrl =
-		typeof window === 'undefined'
-			? 'http://localhost/'
-			: window.location.href;
+		typeof window === 'undefined' ? 'http://localhost/' : getAppBaseUrl();
 	const url = new URL(endpoint, baseUrl);
 	url.searchParams.set('_', String(now()));
 	return url.toString();
@@ -140,7 +137,6 @@ function isAppVersionPayload(value: unknown): value is AppVersionPayload {
 
 	const payload = value as Partial<AppVersionPayload>;
 	return (
-		payload.schema === APP_VERSION_SCHEMA &&
 		typeof payload.buildVersion === 'string' &&
 		payload.buildVersion.length > 0
 	);

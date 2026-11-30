@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-	APP_VERSION_ENDPOINT,
-	APP_VERSION_SCHEMA,
-	checkAppVersion,
-} from './app-version';
+import { APP_VERSION_ENDPOINT, checkAppVersion } from './app-version';
 
 describe('checkAppVersion', () => {
 	it('returns current when the deployed version matches', async () => {
@@ -11,7 +7,6 @@ describe('checkAppVersion', () => {
 			async () =>
 				new Response(
 					JSON.stringify({
-						schema: APP_VERSION_SCHEMA,
 						buildVersion: 'current-build',
 					})
 				)
@@ -29,7 +24,7 @@ describe('checkAppVersion', () => {
 			deployedVersion: 'current-build',
 		});
 		expect(fetchImpl).toHaveBeenCalledWith(
-			expect.stringContaining(`${APP_VERSION_ENDPOINT}?_=123`),
+			expect.stringContaining(`/${APP_VERSION_ENDPOINT}?_=123`),
 			expect.objectContaining({
 				cache: 'no-store',
 			})
@@ -41,7 +36,6 @@ describe('checkAppVersion', () => {
 			async () =>
 				new Response(
 					JSON.stringify({
-						schema: APP_VERSION_SCHEMA,
 						buildVersion: 'deployed-build',
 					})
 				)
@@ -61,7 +55,7 @@ describe('checkAppVersion', () => {
 
 	it('returns unknown for invalid payloads', async () => {
 		const fetchImpl = vi.fn(
-			async () => new Response(JSON.stringify({ buildVersion: 'next' }))
+			async () => new Response(JSON.stringify({ buildVersion: '' }))
 		);
 
 		await expect(
@@ -98,7 +92,6 @@ describe('checkAppVersion', () => {
 			async () =>
 				new Response(
 					JSON.stringify({
-						schema: APP_VERSION_SCHEMA,
 						buildVersion: 'current-build',
 					})
 				)

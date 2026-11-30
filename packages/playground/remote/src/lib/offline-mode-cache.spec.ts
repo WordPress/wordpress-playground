@@ -103,10 +103,10 @@ describe('offline asset scope', () => {
 		).toBe(false);
 	});
 
-	it('does not cache app-version.json', () => {
+	it('does not cache personal-wp-version.json', () => {
 		expect(
 			shouldCacheUrl(
-				new URL('https://playground.test:9443/app-version.json')
+				new URL('https://playground.test:9443/personal-wp-version.json')
 			)
 		).toBe(false);
 	});

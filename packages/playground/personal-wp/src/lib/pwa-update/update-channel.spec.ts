@@ -99,6 +99,28 @@ describe('app update channel', () => {
 		expect(onUpdateAvailable).not.toHaveBeenCalled();
 	});
 
+	it('ignores messages with an empty or non-string deployedVersion', () => {
+		const onUpdateAvailable = vi.fn();
+		openAppUpdateChannel('sender', onUpdateAvailable);
+
+		MockBroadcastChannel.instances[0].onmessage?.({
+			data: {
+				type: 'update-available',
+				deployedVersion: '',
+				senderId: 'other',
+			},
+		} as MessageEvent);
+		MockBroadcastChannel.instances[0].onmessage?.({
+			data: {
+				type: 'update-available',
+				deployedVersion: 123,
+				senderId: 'other',
+			},
+		} as MessageEvent);
+
+		expect(onUpdateAvailable).not.toHaveBeenCalled();
+	});
+
 	it('returns null when BroadcastChannel is unavailable', () => {
 		vi.stubGlobal('BroadcastChannel', undefined);
 

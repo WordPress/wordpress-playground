@@ -1,5 +1,4 @@
 /// <reference types="vitest" />
-import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { copyFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,12 +42,7 @@ const proxy: CommonServerOptions['proxy'] = {
 const path = (filename: string) => new URL(filename, import.meta.url).pathname;
 export default defineConfig(({ command, mode }) => {
 	const isProductionBuild = mode === 'production';
-	let deploymentVersion: string;
-	try {
-		deploymentVersion = execSync('git rev-parse HEAD').toString().trim();
-	} catch {
-		deploymentVersion = (Date.now() / 1000).toFixed(0);
-	}
+	const deploymentVersion = getBuildVersion();
 
 	const corsProxyUrl =
 		'CORS_PROXY_URL' in process.env
@@ -174,7 +168,6 @@ export default defineConfig(({ command, mode }) => {
 			}),
 			...viteGlobalExtensions,
 			buildVersionPlugin('website-config'),
-			appVersionPlugin(),
 			virtualModule({
 				name: 'cors-proxy-url',
 				content: `
@@ -317,25 +310,3 @@ export default defineConfig(({ command, mode }) => {
 		},
 	};
 });
-
-function appVersionPlugin(): Plugin {
-	return {
-		name: 'personal-wp-app-version',
-		apply: 'build',
-		generateBundle() {
-			this.emitFile({
-				type: 'asset',
-				fileName: 'app-version.json',
-				source:
-					JSON.stringify(
-						{
-							schema: 'personal-wp-app-version/v1',
-							buildVersion: getBuildVersion(),
-						},
-						null,
-						'\t'
-					) + '\n',
-			});
-		},
-	};
-}

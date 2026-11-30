@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button as WordPressButton } from '@wordpress/components';
-import Button from '../button';
 import { useAppUpdate } from '../../lib/pwa-update/use-app-update';
 import css from './style.module.css';
 
@@ -26,14 +25,19 @@ export function AppUpdateGate({ children }: { children: ReactNode }) {
 	return children;
 }
 
-export function AppUpdateNotice() {
+export function AppUpdateNotice({
+	suppressed = false,
+}: {
+	suppressed?: boolean;
+} = {}) {
 	const appUpdate = useAppUpdate();
 	const toastRef = useRef<HTMLDivElement>(null);
 	const priorFocusRef = useRef<HTMLElement | null>(null);
 	const [liveAnnouncement, setLiveAnnouncement] = useState('');
+	const isVisible = appUpdate.showUpdateNotice && !suppressed;
 
 	useEffect(() => {
-		if (!appUpdate.showUpdateNotice) {
+		if (!isVisible) {
 			setLiveAnnouncement('');
 			return;
 		}
@@ -49,17 +53,14 @@ export function AppUpdateNotice() {
 		} else {
 			setLiveAnnouncement(UPDATE_ANNOUNCEMENT);
 		}
-	}, [appUpdate.showUpdateNotice, appUpdate.deployedVersion]);
+	}, [isVisible, appUpdate.deployedVersion]);
 
 	useEffect(() => {
 		const toast = toastRef.current;
 		if (!toast) {
 			return;
 		}
-		if (
-			appUpdate.showUpdateNotice &&
-			typeof toast.showPopover === 'function'
-		) {
+		if (isVisible && typeof toast.showPopover === 'function') {
 			try {
 				if (!toast.matches(':popover-open')) {
 					toast.showPopover();
@@ -80,7 +81,7 @@ export function AppUpdateNotice() {
 				}
 			}
 		};
-	}, [appUpdate.showUpdateNotice]);
+	}, [isVisible]);
 
 	const handleDismiss = () => {
 		const toast = toastRef.current;
@@ -109,7 +110,7 @@ export function AppUpdateNotice() {
 			<div className={css.visuallyHidden} aria-live="polite">
 				{liveAnnouncement}
 			</div>
-			{appUpdate.showUpdateNotice && (
+			{isVisible && (
 				<div
 					ref={toastRef}
 					className={css.notice}
@@ -188,16 +189,16 @@ function AppUpdateRequired() {
 				This installed app is from an older release. Update before
 				opening your site so WordPress starts with the current files.
 			</p>
-			<Button
+			<WordPressButton
 				variant="primary"
-				size="large"
 				type="button"
 				autoFocus
 				onClick={appUpdate.applyUpdate}
 				disabled={appUpdate.isApplying}
+				isBusy={appUpdate.isApplying}
 			>
 				{appUpdate.isApplying ? 'Updating...' : 'Update now'}
-			</Button>
+			</WordPressButton>
 		</dialog>
 	);
 }

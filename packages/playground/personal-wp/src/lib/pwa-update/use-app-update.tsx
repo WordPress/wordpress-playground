@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 import { applyAppUpdate } from './apply-update';
 import { checkAppVersion } from './app-version';
 import { broadcastAppUpdate, openAppUpdateChannel } from './update-channel';
+import { buildVersion } from '../config';
 
 const CHECK_INTERVAL_MS = 10 * 60 * 1000;
 
@@ -44,6 +45,7 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 	const stateRef = useRef(state);
 	const channelRef = useRef<BroadcastChannel | null>(null);
 	const senderIdRef = useRef(createSenderId());
+	const inFlightCheckRef = useRef<Promise<void> | null>(null);
 
 	useEffect(() => {
 		stateRef.current = state;
@@ -77,33 +79,67 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 		[]
 	);
 
-	const checkForUpdate = useCallback(
+	const runUpdateCheck = useCallback(
 		async (isInitialCheck = false) => {
 			if (!isInitialCheck && stateRef.current.isApplying) {
 				return;
 			}
-			const result = await checkAppVersion({
-				priority: isInitialCheck ? undefined : 'low',
-			});
-			if (result.status === 'update-available') {
-				markUpdateAvailable(
-					result.deployedVersion,
-					isInitialCheck,
-					true
-				);
+			if (inFlightCheckRef.current) {
+				await inFlightCheckRef.current;
+				if (isInitialCheck) {
+					setState((current) =>
+						current.initialCheckCompleted
+							? current
+							: {
+									...current,
+									initialCheckCompleted: true,
+								}
+					);
+				}
+				return;
 			}
 
-			if (isInitialCheck) {
-				setState((current) => ({
-					...current,
-					initialCheckCompleted: true,
-				}));
+			const checkPromise = (async () => {
+				const result = await checkAppVersion({
+					priority: isInitialCheck ? undefined : 'low',
+				});
+				if (result.status === 'update-available') {
+					markUpdateAvailable(
+						result.deployedVersion,
+						isInitialCheck,
+						true
+					);
+				}
+
+				if (isInitialCheck) {
+					setState((current) => ({
+						...current,
+						initialCheckCompleted: true,
+					}));
+				}
+			})();
+
+			inFlightCheckRef.current = checkPromise;
+			try {
+				await checkPromise;
+			} finally {
+				if (inFlightCheckRef.current === checkPromise) {
+					inFlightCheckRef.current = null;
+				}
 			}
 		},
 		[markUpdateAvailable]
 	);
 
+	const checkForUpdate = useCallback(
+		() => runUpdateCheck(false),
+		[runUpdateCheck]
+	);
+
 	const applyUpdate = useCallback(async () => {
+		if (stateRef.current.isApplying) {
+			return;
+		}
 		setState((current) => ({
 			...current,
 			isApplying: true,
@@ -123,6 +159,9 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 		const channel = openAppUpdateChannel(
 			senderIdRef.current,
 			(deployedVersion) => {
+				if (deployedVersion === buildVersion) {
+					return;
+				}
 				markUpdateAvailable(
 					deployedVersion,
 					!stateRef.current.initialCheckCompleted,
@@ -139,8 +178,8 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 	}, [markUpdateAvailable]);
 
 	useEffect(() => {
-		void checkForUpdate(true);
-	}, [checkForUpdate]);
+		void runUpdateCheck(true);
+	}, [runUpdateCheck]);
 
 	useEffect(() => {
 		const onFocus = () => {

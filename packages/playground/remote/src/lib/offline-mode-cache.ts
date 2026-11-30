@@ -273,7 +273,7 @@ export function shouldCacheUrl(url: URL) {
 		return false;
 	}
 
-	if (url.pathname === '/app-version.json') {
+	if (url.pathname === '/personal-wp-version.json') {
 		return false;
 	}
 

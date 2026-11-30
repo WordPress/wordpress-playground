@@ -482,7 +482,7 @@ function resourceDownloadFailedView({
 			body: (
 				<>
 					<p className={css.errorLead}>
-						Safari could not start the browser worker that runs
+						The browser could not start the worker that runs
 						WordPress. This is usually caused by stale website data,
 						a service worker cache issue, or an interrupted update.
 					</p>
@@ -490,8 +490,8 @@ function resourceDownloadFailedView({
 						<li>Reload the page and try again.</li>
 						<li>
 							If the problem persists, remove website data for{' '}
-							<code>{window.location.hostname}</code> in Safari
-							and reload.
+							<code>{window.location.hostname}</code> in your
+							browser settings and reload.
 						</li>
 						<li>
 							Disable browser extensions or content blockers that
@@ -549,11 +549,23 @@ function resourceDownloadFailedView({
 }
 
 function isBrowserRuntimeStartupFailure(errorDetails: unknown): boolean {
-	const message = getErrorDetailsMessage(errorDetails).toLowerCase();
-	return (
-		message.includes('webworker failed to load') ||
-		message.includes('service worker context closed')
-	);
+	const seen = new WeakSet<object>();
+	let current: unknown = errorDetails;
+	while (current) {
+		const message = getErrorDetailsMessage(current).toLowerCase();
+		if (
+			message.includes('webworker failed to load') ||
+			message.includes('service worker context closed')
+		) {
+			return true;
+		}
+		if (typeof current !== 'object' || seen.has(current)) {
+			break;
+		}
+		seen.add(current);
+		current = (current as { cause?: unknown }).cause;
+	}
+	return false;
 }
 
 function getErrorDetailsMessage(errorDetails: unknown): string {
