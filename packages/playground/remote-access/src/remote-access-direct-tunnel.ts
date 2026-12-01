@@ -1154,14 +1154,16 @@ export class DirectTunnelHost {
 				lastStatus: phpResponse.httpStatusCode,
 			});
 		} catch (error) {
+			// A response discarded for a replaced attempt is not a failed request.
+			if (!this.isApprovedDataChannelCurrent(target)) {
+				logger.warn('[DirectTunnelHost] Request discarded:', error);
+				return;
+			}
 			this.updateMetrics({
 				failed: this.metrics.failed + 1,
 				lastStatus: 500,
 				lastError: (error as Error).message,
 			});
-			if (!this.isApprovedDataChannelCurrent(target)) {
-				return;
-			}
 			await this.sendDataChannelResponse(target, {
 				type: 'response',
 				requestId: request.requestId,

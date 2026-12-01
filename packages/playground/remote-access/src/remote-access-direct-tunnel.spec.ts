@@ -523,15 +523,15 @@ describe('remote access direct tunnel', () => {
 				headers: {},
 				bytes: new TextEncoder().encode('approved viewer only'),
 			});
-			await vi.waitFor(() =>
-				expect(
-					(host as unknown as { isProcessingRequest: boolean })
-						.isProcessingRequest
-				).toBe(false)
-			);
+			await waitForIdleRequestQueue(host);
 
 			expect(replacement.sent).toEqual([]);
 			expect(approved.sent).toEqual([]);
+			expect(host.getMetrics()).toMatchObject({
+				failed: 0,
+				lastStatus: null,
+				lastError: null,
+			});
 
 			host.queueDataChannelMessage(
 				JSON.stringify({
@@ -551,6 +551,38 @@ describe('remote access direct tunnel', () => {
 					status: 403,
 				}),
 			]);
+		});
+
+		it('does not deliver a pending HTTP error to the new channel', async () => {
+			const phpResponse = createDeferred<unknown>();
+			const replacement = createOpenChannel();
+			const { host, approved } = createApprovedHost(
+				{ request: vi.fn(() => phpResponse.promise) },
+				replacement.channel
+			);
+
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request',
+					requestId: 'request-1',
+					attemptId: 'attempt-1',
+					method: 'GET',
+					path: '/wp-admin/',
+					headers: {},
+				}),
+				'attempt-1'
+			);
+			await retryFromUnapprovedGuest(host);
+			phpResponse.reject(new Error('approved viewer only'));
+			await waitForIdleRequestQueue(host);
+
+			expect(replacement.sent).toEqual([]);
+			expect(approved.sent).toEqual([]);
+			expect(host.getMetrics()).toMatchObject({
+				failed: 0,
+				lastStatus: null,
+				lastError: null,
+			});
 		});
 
 		it('does not deliver a pending backup to the new channel', async () => {
@@ -658,6 +690,8 @@ describe('remote access direct tunnel', () => {
 
 	type HostInternals = {
 		currentAttemptId: string | null;
+		isProcessingRequest: boolean;
+		getMetrics: DirectTunnelHost['getMetrics'];
 		queueDataChannelMessage: (data: unknown, attemptId: string) => void;
 		handleSignals: (messages: unknown[]) => Promise<void>;
 	};
@@ -700,6 +734,10 @@ describe('remote access direct tunnel', () => {
 		};
 	}
 
+	async function waitForIdleRequestQueue(host: HostInternals) {
+		await vi.waitFor(() => expect(host.isProcessingRequest).toBe(false));
+	}
+
 	async function retryFromUnapprovedGuest(host: HostInternals) {
 		await host.handleSignals([
 			{
@@ -731,9 +769,11 @@ describe('remote access direct tunnel', () => {
 
 	function createDeferred<T>() {
 		let resolve!: (value: T) => void;
-		const promise = new Promise<T>((res) => {
+		let reject!: (error: Error) => void;
+		const promise = new Promise<T>((res, rej) => {
 			resolve = res;
+			reject = rej;
 		});
-		return { promise, resolve };
+		return { promise, resolve, reject };
 	}
 });
