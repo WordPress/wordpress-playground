@@ -524,6 +524,58 @@ describe('NodeJsFilesystem', () => {
 			expect(await streamToString(file.stream())).toBe('inside');
 		});
 
+		describe('when the directory changes during a read', () => {
+			const switchSubdirectoryToOutside = () => {
+				fs.writeFileSync(path.join(outsideDir, 'inside.txt'), 'secret');
+				fs.renameSync(
+					path.join(root, 'sub'),
+					path.join(root, 'sub-original')
+				);
+				fs.symlinkSync(outsideDir, path.join(root, 'sub'));
+			};
+			const restoreSubdirectory = () => {
+				fs.unlinkSync(path.join(root, 'sub'));
+				fs.renameSync(
+					path.join(root, 'sub-original'),
+					path.join(root, 'sub')
+				);
+			};
+
+			afterEach(() => {
+				vi.restoreAllMocks();
+			});
+
+			it('should refuse a file that moved outside the root before it was opened', async () => {
+				const open = fs.promises.open;
+				vi.spyOn(fs.promises, 'open').mockImplementationOnce(
+					(...args) => {
+						switchSubdirectoryToOutside();
+						return open(...args);
+					}
+				);
+
+				await expect(filesystem.read('sub/inside.txt')).rejects.toThrow(
+					'The file changed while it was being opened'
+				);
+			});
+
+			it('should refuse a file that was outside the root only while it was opened', async () => {
+				const open = fs.promises.open;
+				vi.spyOn(fs.promises, 'open').mockImplementationOnce(
+					async (...args) => {
+						switchSubdirectoryToOutside();
+						const handle = await open(...args);
+						restoreSubdirectory();
+						return handle;
+					}
+				);
+
+				await expect(filesystem.read('sub/inside.txt')).rejects.toThrow(
+					'The file changed while it was being opened'
+				);
+			});
+		});
+
 		// This fixture needs a filesystem that accepts 0xFF in a filename.
 		it.runIf(process.platform === 'linux')(
 			'should read a symlink target whose name is not valid UTF-8',

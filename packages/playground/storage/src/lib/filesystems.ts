@@ -411,6 +411,12 @@ export class FetchFilesystem implements ReadableFilesystemBackend {
 	}
 }
 
+interface OpenedNodeJsFile {
+	/** A `FileHandle` from the Node.js "fs" module. */
+	handle: any;
+	size: number;
+}
+
 /**
  * A Filesystem implementation that uses the "fs" and "path" modules from Node.js
  * to read files from the local file system.
@@ -454,61 +460,78 @@ export class NodeJsFilesystem implements ReadableFilesystemBackend {
 			);
 		}
 
-		// The lexical check above does not account for symlinks, so also
-		// require the resolved target to stay under the resolved root.
-		// Resolve the root on every read: it may be a symlink that is
-		// switched to another directory between reads.
-		let realRoot: Buffer;
-		let fullPath: Buffer;
+		let file: OpenedNodeJsFile | undefined;
 		try {
-			realRoot = await this.realpath(this.root);
-			fullPath = await this.realpath(filePath);
+			file = await this.openBelowRealRoot(filePath);
 		} catch (err: any) {
 			throw new Error(
 				`Failed to read file at ${filePath}: ${err.message}`
 			);
 		}
-		if (!this.isBelowDirectory(fullPath, realRoot)) {
+		if (!file) {
 			throw new Error(
 				`Refused to read a file outside of the root directory: ${filePath}`
 			);
 		}
 
-		return new Promise((resolve, reject) => {
-			const stream = this.fs.createReadStream(fullPath);
+		// Use the verified handle for both the size and the contents.
+		return new StreamedFile(
+			nodeStreamToReadableStream(file.handle.createReadStream()),
+			filePath,
+			{ filesize: file.size }
+		);
+	}
 
-			stream.on('error', (err: any) => {
-				reject(
-					new Error(
-						`Failed to read file at ${filePath}: ${err.message}`
-					)
-				);
-			});
+	/**
+	 * Returns undefined if the resolved file lies outside the root. Resolve the
+	 * root on each read because a root symlink can point to a different directory.
+	 *
+	 * After opening the file, check that the path still resolves to itself and
+	 * names the open file. These checks use separate filesystem operations, so
+	 * concurrent directory changes can still go undetected.
+	 */
+	private async openBelowRealRoot(
+		filePath: string
+	): Promise<OpenedNodeJsFile | undefined> {
+		const realRoot = await this.realpath(this.root);
+		const realPath = await this.realpath(filePath);
+		if (!this.isBelowDirectory(realPath, realRoot)) {
+			return undefined;
+		}
 
-			this.fs.stat(fullPath, (err: any, stats: any) => {
-				if (err) {
-					reject(
-						new Error(
-							`Failed to read file at ${filePath}: ${err.message}`
-						)
-					);
-				} else {
-					resolve(
-						new StreamedFile(
-							nodeStreamToReadableStream(stream),
-							filePath,
-							{
-								filesize: stats.size,
-							}
-						)
-					);
-				}
-			});
-		});
+		const handle = await this.fs.promises.open(realPath, 'r');
+		let isOpenedFileBelowRealRoot = false;
+		try {
+			const openedFile = await handle.stat({ bigint: true });
+			isOpenedFileBelowRealRoot = await this.isSymlinkFreePathTo(
+				realPath,
+				openedFile
+			);
+			if (!isOpenedFileBelowRealRoot) {
+				throw new Error('The file changed while it was being opened');
+			}
+			return { handle, size: Number(openedFile.size) };
+		} finally {
+			if (!isOpenedFileBelowRealRoot) {
+				await handle.close();
+			}
+		}
+	}
+
+	private async isSymlinkFreePathTo(
+		path: Buffer,
+		file: { dev: bigint; ino: bigint }
+	): Promise<boolean> {
+		const realPath = await this.realpath(path);
+		if (!realPath.equals(path)) {
+			return false;
+		}
+		const fileAtPath = await this.fs.promises.lstat(path, { bigint: true });
+		return fileAtPath.dev === file.dev && fileAtPath.ino === file.ino;
 	}
 
 	/** Keep filename bytes intact when a symlink target is not valid UTF-8. */
-	private realpath(path: string): Promise<Buffer> {
+	private realpath(path: string | Buffer): Promise<Buffer> {
 		return this.fs.promises.realpath(path, { encoding: 'buffer' });
 	}
 
