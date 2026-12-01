@@ -698,6 +698,39 @@ describe('remote access direct tunnel', () => {
 			expect(replacement.sent).toEqual([]);
 		});
 
+		it('frees the request queue when the channel is replaced during a paused transfer', async () => {
+			const replacement = createOpenChannel();
+			const { host, approved } = createApprovedHost(
+				{
+					request: vi.fn(async () => ({
+						httpStatusCode: 200,
+						headers: {},
+						bytes: new Uint8Array(40 * 1024),
+					})),
+				},
+				replacement.channel
+			);
+			// A full send buffer makes the host wait after the first chunk.
+			approved.channel.bufferedAmount = 1024 * 1024;
+
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request',
+					requestId: 'request-1',
+					attemptId: 'attempt-1',
+					method: 'GET',
+					path: '/wp-admin/',
+					headers: {},
+				}),
+				'attempt-1'
+			);
+			await vi.waitFor(() => expect(approved.sent).toHaveLength(2));
+			await retryFromUnapprovedGuest(host);
+			await waitForIdleRequestQueue(host);
+
+			expect(replacement.sent).toEqual([]);
+		});
+
 		it('does not export the site for a backup that was replaced first', async () => {
 			const siteName = createDeferred<{ text: string }>();
 			const replacement = createOpenChannel();
@@ -809,6 +842,36 @@ describe('remote access direct tunnel', () => {
 			await waitForIdleRequestQueue(host);
 
 			expect(approved.sent).toEqual([]);
+			expect(host.getMetrics().failed).toBe(1);
+		});
+
+		it('frees the request queue when the channel closes during a paused transfer', async () => {
+			const { host, approved } = createApprovedHost({
+				request: vi.fn(async () => ({
+					httpStatusCode: 200,
+					headers: {},
+					bytes: new Uint8Array(40 * 1024),
+				})),
+			});
+			// A full send buffer makes the host wait after the first chunk.
+			approved.channel.bufferedAmount = 1024 * 1024;
+
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request',
+					requestId: 'request-1',
+					attemptId: 'attempt-1',
+					method: 'GET',
+					path: '/wp-admin/',
+					headers: {},
+				}),
+				'attempt-1'
+			);
+			await vi.waitFor(() => expect(approved.sent).toHaveLength(2));
+			approved.channel.readyState = 'closed';
+			approved.channel.dispatchEvent(new Event('close'));
+			await waitForIdleRequestQueue(host);
+
 			expect(host.getMetrics().failed).toBe(1);
 		});
 

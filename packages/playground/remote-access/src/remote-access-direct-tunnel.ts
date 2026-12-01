@@ -196,6 +196,8 @@ type DataChannelHostMessage =
 interface ApprovedDataChannel {
 	attemptId: string;
 	channel: RTCDataChannel;
+	/** Aborts when the host closes the channel. */
+	closedByHost: AbortSignal;
 }
 
 type DataChannelGuestMessage =
@@ -454,6 +456,7 @@ export class DirectTunnelHost {
 	private readonly relayUrl: string;
 	private peerConnection: RTCPeerConnection | null = null;
 	private dataChannel: RTCDataChannel | null = null;
+	private dataChannelCloseController = new AbortController();
 	private sessionId: string | null = null;
 	private shareUrl: string | null = null;
 	private accessCode: string | null = null;
@@ -543,8 +546,7 @@ export class DirectTunnelHost {
 		this.isActive = false;
 		this.stopHeartbeat();
 		this.stopDataChannelOpenTimeout();
-		this.dataChannel?.close();
-		this.peerConnection?.close();
+		this.closePeerConnection();
 		this.dataChannel = null;
 		this.peerConnection = null;
 		this.requestQueue = [];
@@ -663,8 +665,7 @@ export class DirectTunnelHost {
 			remoteCandidates: 0,
 			handshakeState: 'Creating offer',
 		});
-		this.dataChannel?.close();
-		this.peerConnection?.close();
+		this.closePeerConnection();
 		const pc = createPeerConnection();
 		this.peerConnection = pc;
 		this.dataChannel = pc.createDataChannel('wordpress-http');
@@ -688,6 +689,17 @@ export class DirectTunnelHost {
 		} finally {
 			this.isCreatingOffer = false;
 		}
+	}
+
+	private closePeerConnection(): void {
+		this.dataChannel?.close();
+		this.peerConnection?.close();
+		/*
+		 * A channel that closes with its peer connection need not fire `close`,
+		 * so the host itself ends the transfers that wait on that channel.
+		 */
+		this.dataChannelCloseController.abort();
+		this.dataChannelCloseController = new AbortController();
 	}
 
 	private configurePeerConnection(
@@ -1005,7 +1017,7 @@ export class DirectTunnelHost {
 						)
 					),
 				});
-				await this.waitForDataChannelDrain(target.channel);
+				await this.waitForDataChannelDrain(target);
 			}
 			this.sendApprovedMessage(target, {
 				type: 'backup-complete',
@@ -1233,7 +1245,7 @@ export class DirectTunnelHost {
 					)
 				),
 			});
-			await this.waitForDataChannelDrain(target.channel);
+			await this.waitForDataChannelDrain(target);
 		}
 		this.sendApprovedMessage(target, {
 			type: 'response-complete',
@@ -1247,7 +1259,11 @@ export class DirectTunnelHost {
 		if (this.approvedAttemptId !== attemptId || !this.dataChannel) {
 			return null;
 		}
-		return { attemptId, channel: this.dataChannel };
+		return {
+			attemptId,
+			channel: this.dataChannel,
+			closedByHost: this.dataChannelCloseController.signal,
+		};
 	}
 
 	private isApprovedDataChannelCurrent(target: ApprovedDataChannel): boolean {
@@ -1293,9 +1309,10 @@ export class DirectTunnelHost {
 		});
 	}
 
-	private async waitForDataChannelDrain(
-		channel: RTCDataChannel
-	): Promise<void> {
+	private async waitForDataChannelDrain({
+		channel,
+		closedByHost,
+	}: ApprovedDataChannel): Promise<void> {
 		if (channel.readyState !== 'open') {
 			throw new Error('Remote access data channel is not open');
 		}
@@ -1314,15 +1331,24 @@ export class DirectTunnelHost {
 					'bufferedamountlow',
 					handleBufferedAmountLow
 				);
+				channel.removeEventListener('close', handleClose);
+				closedByHost.removeEventListener('abort', handleClose);
 			};
 			const handleBufferedAmountLow = () => {
 				cleanup();
 				resolve();
 			};
+			// A closed channel never drains, so do not wait for the timeout.
+			const handleClose = () => {
+				cleanup();
+				reject(new Error('Remote access data channel is not open'));
+			};
 			channel.addEventListener(
 				'bufferedamountlow',
 				handleBufferedAmountLow
 			);
+			channel.addEventListener('close', handleClose);
+			closedByHost.addEventListener('abort', handleClose);
 		});
 	}
 
