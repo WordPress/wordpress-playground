@@ -660,6 +660,7 @@ export class DirectTunnelHost {
 		this.pendingChunkedRequests.clear();
 		this.requestQueue = [];
 		this.updateMetrics({
+			pending: 0,
 			handshakeAttempts: this.metrics.handshakeAttempts + 1,
 			localCandidates: 0,
 			remoteCandidates: 0,
@@ -777,6 +778,13 @@ export class DirectTunnelHost {
 				this.isActive &&
 				isAttemptCurrent(this.currentAttemptId, attemptId)
 			) {
+				// The viewer cannot receive a reply, so its pending work fails.
+				this.updateMetrics({
+					pending: 0,
+					failed: this.metrics.failed + this.requestQueue.length,
+				});
+				this.requestQueue = [];
+				this.pendingChunkedRequests.clear();
 				this.failCurrentAttempt('Data channel closed');
 			}
 		};
@@ -1135,6 +1143,11 @@ export class DirectTunnelHost {
 	private async handleRequest(request: DataChannelRequest): Promise<void> {
 		const target = this.bindApprovedDataChannel(request.attemptId);
 		if (!target) {
+			return;
+		}
+		// Do not run a request for a viewer that can no longer receive the reply.
+		if (target.channel.readyState !== 'open') {
+			this.updateMetrics({ failed: this.metrics.failed + 1 });
 			return;
 		}
 		try {

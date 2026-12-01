@@ -918,6 +918,72 @@ describe('remote access direct tunnel', () => {
 			expect(host.getMetrics().failed).toBe(1);
 		});
 
+		it('fails queued requests without running them when the viewer disconnected', async () => {
+			const firstResponse = createDeferred<unknown>();
+			const request = vi.fn(() => firstResponse.promise);
+			const { host, approved } = createApprovedHost({ request });
+			host.configureDataChannel(approved.channel, 'attempt-1');
+
+			for (const requestId of ['request-1', 'request-2']) {
+				host.queueDataChannelMessage(
+					JSON.stringify({
+						type: 'request',
+						requestId,
+						attemptId: 'attempt-1',
+						method: 'GET',
+						path: '/wp-admin/',
+						headers: {},
+					}),
+					'attempt-1'
+				);
+			}
+			approved.channel.readyState = 'closed';
+			approved.channel.onclose!();
+			expect(host.getMetrics()).toMatchObject({ pending: 0, failed: 1 });
+			firstResponse.resolve({
+				httpStatusCode: 200,
+				headers: {},
+				bytes: new TextEncoder().encode('response'),
+			});
+			await waitForIdleRequestQueue(host);
+
+			expect(request).toHaveBeenCalledTimes(1);
+			// The queued request and the undeliverable response.
+			expect(host.getMetrics().failed).toBe(2);
+		});
+
+		it('fails a queued request without starting it while the channel is closing', async () => {
+			const firstResponse = createDeferred<unknown>();
+			const request = vi.fn(() => firstResponse.promise);
+			const { host, approved } = createApprovedHost({ request });
+
+			for (const requestId of ['request-1', 'request-2']) {
+				host.queueDataChannelMessage(
+					JSON.stringify({
+						type: 'request',
+						requestId,
+						attemptId: 'attempt-1',
+						method: 'GET',
+						path: '/wp-admin/',
+						headers: {},
+					}),
+					'attempt-1'
+				);
+			}
+			// The channel has not fired `close` yet.
+			approved.channel.readyState = 'closing';
+			firstResponse.resolve({
+				httpStatusCode: 200,
+				headers: {},
+				bytes: new TextEncoder().encode('response'),
+			});
+			await waitForIdleRequestQueue(host);
+
+			expect(request).toHaveBeenCalledTimes(1);
+			// The undeliverable response and the queued request.
+			expect(host.getMetrics().failed).toBe(2);
+		});
+
 		it('frees the request queue when the channel closes during a paused transfer', async () => {
 			const { host, approved } = createApprovedHost({
 				request: vi.fn(async () => ({
@@ -1142,6 +1208,7 @@ describe('remote access direct tunnel', () => {
 		isProcessingRequest: boolean;
 		getMetrics: DirectTunnelHost['getMetrics'];
 		approveRemoteAccess: DirectTunnelHost['approveRemoteAccess'];
+		configureDataChannel: (channel: unknown, attemptId: string) => void;
 		queueDataChannelMessage: (data: unknown, attemptId: string) => void;
 		handleSignals: (messages: unknown[]) => Promise<void>;
 		handleBackupRequest: (request: unknown) => Promise<void>;
@@ -1210,6 +1277,7 @@ describe('remote access direct tunnel', () => {
 			readyState: 'open',
 			bufferedAmount: 0,
 			bufferedAmountLowThreshold: 0,
+			onclose: null as (() => void) | null,
 			send: vi.fn((message: string) => {
 				sent.push(JSON.parse(message));
 			}),
