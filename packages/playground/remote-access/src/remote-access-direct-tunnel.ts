@@ -975,6 +975,13 @@ export class DirectTunnelHost {
 			const siteName =
 				(await getWordPressSiteName(this.playgroundClient)) ||
 				'playground';
+			// Do not export the site for a viewer that can no longer receive it.
+			if (
+				!this.isApprovedDataChannelCurrent(target) ||
+				target.channel.readyState !== 'open'
+			) {
+				return;
+			}
 			const bytes = await zipWpContent(this.playgroundClient);
 			const totalChunks = Math.ceil(
 				bytes.length / DATA_CHANNEL_CHUNK_SIZE

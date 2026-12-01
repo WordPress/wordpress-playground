@@ -629,6 +629,27 @@ describe('remote access direct tunnel', () => {
 			]);
 		});
 
+		it('does not export the site for a backup that was replaced first', async () => {
+			const siteName = createDeferred<{ text: string }>();
+			const replacement = createOpenChannel();
+			const { host } = createApprovedHost(
+				{ run: vi.fn(() => siteName.promise) },
+				replacement.channel
+			);
+
+			const backup = host.handleBackupRequest({
+				type: 'backup-request',
+				requestId: 'backup-1',
+				attemptId: 'attempt-1',
+			});
+			await retryFromUnapprovedGuest(host);
+			siteName.resolve({ text: 'Site' });
+			await backup;
+
+			expect(zipWpContent).not.toHaveBeenCalled();
+			expect(replacement.sent).toEqual([]);
+		});
+
 		it('does not answer late messages from the replaced channel on the new channel', async () => {
 			const replacement = createOpenChannel();
 			const { host, approved } = createApprovedHost(
@@ -742,6 +763,24 @@ describe('remote access direct tunnel', () => {
 
 			await expect(backup).resolves.toBeUndefined();
 			expect(approved.sent).toEqual([]);
+		});
+
+		it('does not export the site for a viewer that disconnected first', async () => {
+			const siteName = createDeferred<{ text: string }>();
+			const { host, approved } = createApprovedHost({
+				run: vi.fn(() => siteName.promise),
+			});
+
+			const backup = host.handleBackupRequest({
+				type: 'backup-request',
+				requestId: 'backup-1',
+				attemptId: 'attempt-1',
+			});
+			approved.channel.readyState = 'closed';
+			siteName.resolve({ text: 'Site' });
+			await backup;
+
+			expect(zipWpContent).not.toHaveBeenCalled();
 		});
 	});
 
