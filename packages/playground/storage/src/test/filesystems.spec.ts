@@ -10,6 +10,7 @@ import {
 import { StreamedFile } from '@php-wasm/stream-compression';
 import type { FileTree } from '@php-wasm/universal';
 import type { BlobReader, ZipReader } from '@zip.js/zip.js';
+import { execFileSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -440,6 +441,55 @@ describe('NodeJsFilesystem', () => {
 		await expect(filesystem.read('../../pygmalion.txt')).rejects.toThrow(
 			'Refused to read a file outside of the root directory'
 		);
+	});
+
+	it('should refuse to read a directory', async () => {
+		filesystem = new NodeJsFilesystem(__dirname);
+		await expect(filesystem.read('fixtures')).rejects.toThrow(
+			'Failed to read file at'
+		);
+	});
+
+	// mkfifo creates a POSIX FIFO.
+	it.skipIf(process.platform === 'win32')(
+		'should refuse to read a named pipe without waiting for a writer',
+		async () => {
+			const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nodejs-fs-'));
+			try {
+				execFileSync('mkfifo', [path.join(tmp, 'pipe')]);
+				filesystem = new NodeJsFilesystem(tmp);
+
+				await expect(filesystem.read('pipe')).rejects.toThrow(
+					'Not a regular file'
+				);
+			} finally {
+				fs.rmSync(tmp, { recursive: true, force: true });
+			}
+		}
+	);
+
+	it('should fail the returned stream when reading the file fails', async () => {
+		const open = fs.promises.open;
+		const openSpy = vi
+			.spyOn(fs.promises, 'open')
+			.mockImplementationOnce(async (...args) => {
+				const handle = await open(...args);
+				const createReadStream = handle.createReadStream.bind(handle);
+				handle.createReadStream = (...streamArgs) =>
+					createReadStream(...streamArgs).destroy(
+						new Error('Simulated read error')
+					);
+				return handle;
+			});
+
+		try {
+			const file = await filesystem.read('pygmalion.txt');
+			await expect(streamToString(file.stream())).rejects.toThrow(
+				'Simulated read error'
+			);
+		} finally {
+			openSpy.mockRestore();
+		}
 	});
 
 	it('should read files when the root is a filesystem root', async () => {

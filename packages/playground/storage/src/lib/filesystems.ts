@@ -499,10 +499,18 @@ export class NodeJsFilesystem implements ReadableFilesystemBackend {
 			return undefined;
 		}
 
-		const handle = await this.fs.promises.open(realPath, 'r');
+		// Open without waiting for a writer so the file type check can reject FIFOs.
+		const { O_RDONLY, O_NONBLOCK = 0 } = this.fs.constants;
+		const handle = await this.fs.promises.open(
+			realPath,
+			O_RDONLY | O_NONBLOCK
+		);
 		let isOpenedFileBelowRealRoot = false;
 		try {
 			const openedFile = await handle.stat({ bigint: true });
+			if (!openedFile.isFile()) {
+				throw new Error('Not a regular file');
+			}
 			isOpenedFileBelowRealRoot = await this.isSymlinkFreePathTo(
 				realPath,
 				openedFile
@@ -559,6 +567,7 @@ function nodeStreamToReadableStream(stream: any): ReadableStream {
 		start(controller) {
 			stream.on('data', (chunk: Buffer) => controller.enqueue(chunk));
 			stream.on('end', () => controller.close());
+			stream.on('error', (error: Error) => controller.error(error));
 		},
 	});
 	return readableStream;
