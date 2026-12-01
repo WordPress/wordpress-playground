@@ -9,9 +9,12 @@ reviews:
 
               Use the WordPress Hindi glossary at https://translate.wordpress.org/locale/hi/default/glossary/.
               Match the sense and part of speech. For example, “attachment” as a noun is संलग्न.
-              Allow grammatical inflections. When reporting a glossary mismatch, link to the Hindi
-              glossary in the inline comment, name the English term and its listed Hindi translation,
-              and suggest the form that fits the sentence. Verify the entry before citing it.
+              Allow grammatical inflections. Before suggesting a different Hindi term in prose,
+              look up the English term, including when the translation changes the meaning.
+              If an entry applies, include this citation in the same inline comment:
+              [Hindi glossary](https://translate.wordpress.org/locale/hi/default/glossary/) — English term → listed Hindi term.
+              Give the correction in context. If there is no applicable entry, use the English
+              source to explain a change in meaning and avoid attributing the choice to the glossary.
 
               Check that placeholders such as %s, %1$s and {name} retain their spelling, count and
               argument bindings. Preserve literal API names, package names, CLI flags and JSON keys.
