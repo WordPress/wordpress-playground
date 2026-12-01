@@ -866,7 +866,7 @@ export class DirectTunnelHost {
 			return;
 		}
 		if (this.approvedAttemptId !== attemptId) {
-			this.sendDataChannelMessage(this.dataChannel, {
+			this.replyOnCurrentChannel({
 				type: 'response',
 				requestId: request.requestId,
 				status: 403,
@@ -899,7 +899,7 @@ export class DirectTunnelHost {
 	): void {
 		if (this.approvedAttemptId !== message.attemptId) {
 			this.pendingChunkedRequests.delete(message.requestId);
-			this.sendDataChannelMessage(this.dataChannel, {
+			this.replyOnCurrentChannel({
 				type: 'response',
 				requestId: message.requestId,
 				status: 403,
@@ -941,7 +941,7 @@ export class DirectTunnelHost {
 			'Incomplete remote access relay request'
 		);
 		if (body instanceof Error) {
-			this.sendDataChannelMessage(this.dataChannel, {
+			this.replyOnCurrentChannel({
 				type: 'response',
 				requestId: message.requestId,
 				status: 400,
@@ -976,11 +976,11 @@ export class DirectTunnelHost {
 	): Promise<void> {
 		const target = this.bindApprovedDataChannel(request.attemptId);
 		if (!target) {
-			this.sendDataChannelBackupError(
-				this.dataChannel,
-				request.requestId,
-				'Waiting for approval on the host device.'
-			);
+			this.replyOnCurrentChannel({
+				type: 'backup-error',
+				requestId: request.requestId,
+				error: 'Waiting for approval on the host device.',
+			});
 			return;
 		}
 		try {
@@ -1070,29 +1070,25 @@ export class DirectTunnelHost {
 			| DataChannelBackupRequest
 	): void {
 		if (request.type === 'backup-request') {
-			this.sendDataChannelBackupError(
-				this.dataChannel,
-				request.requestId,
-				'Remote access attempt expired.'
-			);
+			this.replyOnCurrentChannel({
+				type: 'backup-error',
+				requestId: request.requestId,
+				error: 'Remote access attempt expired.',
+			});
 			return;
 		}
 		if (isChunkedRequestMessage(request)) {
 			this.pendingChunkedRequests.delete(request.requestId);
 		}
-		try {
-			this.sendDataChannelMessage(this.dataChannel, {
-				type: 'response',
-				requestId: request.requestId,
-				status: 409,
-				headers: { 'Content-Type': 'text/plain' },
-				body: uint8ArrayToBase64(
-					new TextEncoder().encode('Remote access attempt expired.')
-				),
-			});
-		} catch (error) {
-			logger.warn('[DirectTunnelHost] Stale request failed:', error);
-		}
+		this.replyOnCurrentChannel({
+			type: 'response',
+			requestId: request.requestId,
+			status: 409,
+			headers: { 'Content-Type': 'text/plain' },
+			body: uint8ArrayToBase64(
+				new TextEncoder().encode('Remote access attempt expired.')
+			),
+		});
 	}
 
 	private async processQueue(): Promise<void> {
@@ -1287,6 +1283,18 @@ export class DirectTunnelHost {
 		this.sendDataChannelMessage(target.channel, message);
 	}
 
+	/**
+	 * Replies on the current channel to a message that it just delivered.
+	 * A reply that cannot be sent is only logged: that viewer disconnected.
+	 */
+	private replyOnCurrentChannel(message: DataChannelGuestMessage): void {
+		try {
+			this.sendDataChannelMessage(this.dataChannel, message);
+		} catch (error) {
+			logger.warn('[DirectTunnelHost] Reply failed:', error);
+		}
+	}
+
 	private sendDataChannelMessage(
 		channel: RTCDataChannel | null,
 		message: DataChannelGuestMessage
@@ -1295,18 +1303,6 @@ export class DirectTunnelHost {
 			throw new Error('Remote access data channel is not open');
 		}
 		channel.send(JSON.stringify(message));
-	}
-
-	private sendDataChannelBackupError(
-		channel: RTCDataChannel | null,
-		requestId: string,
-		error: string
-	): void {
-		this.sendDataChannelMessage(channel, {
-			type: 'backup-error',
-			requestId,
-			error,
-		});
 	}
 
 	private async waitForDataChannelDrain({

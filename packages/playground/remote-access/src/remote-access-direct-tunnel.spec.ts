@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { logger } from '@php-wasm/logger';
 import {
 	assembleChunkedDataChannelResponse,
 	DirectTunnelGuest,
@@ -914,6 +915,37 @@ describe('remote access direct tunnel', () => {
 
 			expect(zipWpContent).not.toHaveBeenCalled();
 		});
+
+		it('only logs when an incomplete request cannot be rejected', () => {
+			const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+			const { host, approved } = createApprovedHost({});
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request-start',
+					requestId: 'request-1',
+					attemptId: 'attempt-1',
+					method: 'POST',
+					path: '/wp-admin/',
+					headers: {},
+					totalBytes: 1,
+					totalChunks: 1,
+				}),
+				'attempt-1'
+			);
+			approved.channel.readyState = 'closed';
+
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request-complete',
+					requestId: 'request-1',
+					attemptId: 'attempt-1',
+				}),
+				'attempt-1'
+			);
+
+			expect(warn).toHaveBeenCalledTimes(1);
+			expect(approved.sent).toEqual([]);
+		});
 	});
 
 	/*
@@ -969,6 +1001,68 @@ describe('remote access direct tunnel', () => {
 				lastError: 'PHP failed',
 			});
 		});
+	});
+
+	/*
+	 * The host rejects a request from an unapproved attempt at once. The
+	 * viewer can disconnect before the host sends that rejection.
+	 */
+	describe('when an unapproved channel closes', () => {
+		it.each([
+			{ type: 'request', method: 'GET', path: '/wp-admin/', headers: {} },
+			{
+				type: 'request-start',
+				method: 'POST',
+				path: '/wp-admin/',
+				headers: {},
+				totalBytes: 1,
+				totalChunks: 1,
+			},
+		])(
+			'only logs when a $type message cannot be rejected',
+			async (message) => {
+				const warn = vi
+					.spyOn(logger, 'warn')
+					.mockImplementation(() => {});
+				const { host, unapproved, attemptId } =
+					await createUnapprovedHost();
+				unapproved.channel.readyState = 'closed';
+
+				host.queueDataChannelMessage(
+					JSON.stringify({
+						...message,
+						requestId: 'request-1',
+						attemptId,
+					}),
+					attemptId
+				);
+
+				expect(warn).toHaveBeenCalledTimes(1);
+				expect(unapproved.sent).toEqual([]);
+			}
+		);
+
+		it('does not reject when a backup request cannot be rejected', async () => {
+			const { host, unapproved, attemptId } =
+				await createUnapprovedHost();
+			unapproved.channel.readyState = 'closed';
+
+			await expect(
+				host.handleBackupRequest({
+					type: 'backup-request',
+					requestId: 'backup-1',
+					attemptId,
+				})
+			).resolves.toBeUndefined();
+			expect(unapproved.sent).toEqual([]);
+		});
+
+		async function createUnapprovedHost() {
+			const unapproved = createOpenChannel();
+			const { host } = createApprovedHost({}, unapproved.channel);
+			const attemptId = await retryFromUnapprovedGuest(host);
+			return { host, unapproved, attemptId };
+		}
 	});
 
 	type HostInternals = {
