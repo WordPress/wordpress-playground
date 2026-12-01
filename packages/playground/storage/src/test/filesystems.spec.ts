@@ -505,11 +505,16 @@ describe('NodeJsFilesystem', () => {
 		);
 	});
 
-	describe.skipIf(process.platform === 'win32')('symlinks', () => {
+	describe('links', () => {
 		let tmp: string;
 		let root: string;
 		let outsideFile: string;
 		let outsideDir: string;
+
+		// Windows junctions work without symlink privileges and use absolute targets.
+		const linkDirectory = (absoluteTarget: string, link: string) =>
+			fs.symlinkSync(absoluteTarget, link, 'junction');
+		const itWithSymlinks = it.skipIf(process.platform === 'win32');
 
 		beforeEach(() => {
 			tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nodejs-fs-'));
@@ -527,47 +532,68 @@ describe('NodeJsFilesystem', () => {
 			fs.rmSync(tmp, { recursive: true, force: true });
 		});
 
-		it('should refuse a final-component symlink with an absolute outside target', async () => {
-			fs.symlinkSync(outsideFile, path.join(root, 'link.txt'));
-			await expect(filesystem.read('link.txt')).rejects.toThrow(
-				'Refused to read a file outside of the root directory'
-			);
-		});
+		itWithSymlinks(
+			'should refuse a final-component symlink with an absolute outside target',
+			async () => {
+				fs.symlinkSync(outsideFile, path.join(root, 'link.txt'));
+				await expect(filesystem.read('link.txt')).rejects.toThrow(
+					'Refused to read a file outside of the root directory'
+				);
+			}
+		);
 
-		it('should refuse a final-component symlink with a relative outside target', async () => {
-			fs.symlinkSync(
-				'../outside/secret.txt',
-				path.join(root, 'link.txt')
-			);
-			await expect(filesystem.read('link.txt')).rejects.toThrow(
-				'Refused to read a file outside of the root directory'
-			);
-		});
+		itWithSymlinks(
+			'should refuse a final-component symlink with a relative outside target',
+			async () => {
+				fs.symlinkSync(
+					'../outside/secret.txt',
+					path.join(root, 'link.txt')
+				);
+				await expect(filesystem.read('link.txt')).rejects.toThrow(
+					'Refused to read a file outside of the root directory'
+				);
+			}
+		);
 
-		it('should refuse an intermediate directory symlink pointing outside', async () => {
-			fs.symlinkSync(outsideDir, path.join(root, 'absdir'));
-			fs.symlinkSync('../outside', path.join(root, 'reldir'));
+		it('should refuse an intermediate directory link pointing outside', async () => {
+			linkDirectory(outsideDir, path.join(root, 'absdir'));
 			await expect(filesystem.read('absdir/secret.txt')).rejects.toThrow(
 				'Refused to read a file outside of the root directory'
 			);
-			await expect(filesystem.read('reldir/secret.txt')).rejects.toThrow(
-				'Refused to read a file outside of the root directory'
-			);
 		});
 
-		it('should allow symlinks that stay inside the root', async () => {
-			fs.symlinkSync('sub/inside.txt', path.join(root, 'link.txt'));
-			fs.symlinkSync(path.join(root, 'sub'), path.join(root, 'subdir'));
+		itWithSymlinks(
+			'should refuse an intermediate directory symlink with a relative outside target',
+			async () => {
+				fs.symlinkSync('../outside', path.join(root, 'reldir'));
+				await expect(
+					filesystem.read('reldir/secret.txt')
+				).rejects.toThrow(
+					'Refused to read a file outside of the root directory'
+				);
+			}
+		);
 
-			const viaFile = await filesystem.read('link.txt');
-			expect(await streamToString(viaFile.stream())).toBe('inside');
-			const viaDir = await filesystem.read('subdir/inside.txt');
-			expect(await streamToString(viaDir.stream())).toBe('inside');
+		it('should allow a directory link that stays inside the root', async () => {
+			linkDirectory(path.join(root, 'sub'), path.join(root, 'subdir'));
+
+			const file = await filesystem.read('subdir/inside.txt');
+			expect(await streamToString(file.stream())).toBe('inside');
 		});
 
-		it('should allow reads when the root itself is reached through a symlink', async () => {
+		itWithSymlinks(
+			'should allow a file symlink that stays inside the root',
+			async () => {
+				fs.symlinkSync('sub/inside.txt', path.join(root, 'link.txt'));
+
+				const file = await filesystem.read('link.txt');
+				expect(await streamToString(file.stream())).toBe('inside');
+			}
+		);
+
+		it('should allow reads when the root itself is reached through a link', async () => {
 			const rootLink = path.join(tmp, 'root-link');
-			fs.symlinkSync(root, rootLink);
+			linkDirectory(root, rootLink);
 			filesystem = new NodeJsFilesystem(rootLink);
 
 			const file = await filesystem.read('sub/inside.txt');
@@ -581,7 +607,7 @@ describe('NodeJsFilesystem', () => {
 					path.join(root, 'sub'),
 					path.join(root, 'sub-original')
 				);
-				fs.symlinkSync(outsideDir, path.join(root, 'sub'));
+				linkDirectory(outsideDir, path.join(root, 'sub'));
 			};
 			const restoreSubdirectory = () => {
 				fs.unlinkSync(path.join(root, 'sub'));
@@ -647,7 +673,7 @@ describe('NodeJsFilesystem', () => {
 			}
 		);
 
-		it('should follow a root symlink that is switched between reads', async () => {
+		it('should follow a root link that is switched between reads', async () => {
 			const nextRoot = path.join(tmp, 'next-root');
 			fs.mkdirSync(path.join(nextRoot, 'sub'), { recursive: true });
 			fs.writeFileSync(
@@ -655,32 +681,36 @@ describe('NodeJsFilesystem', () => {
 				'inside next'
 			);
 			const rootLink = path.join(tmp, 'root-link');
-			fs.symlinkSync(root, rootLink);
+			linkDirectory(root, rootLink);
 			filesystem = new NodeJsFilesystem(rootLink);
 
 			const before = await filesystem.read('sub/inside.txt');
 			expect(await streamToString(before.stream())).toBe('inside');
 
 			fs.unlinkSync(rootLink);
-			fs.symlinkSync(nextRoot, rootLink);
+			linkDirectory(nextRoot, rootLink);
 
 			const after = await filesystem.read('sub/inside.txt');
 			expect(await streamToString(after.stream())).toBe('inside next');
 		});
 
-		it('should allow reads when the root is a symlink to a filesystem root', async () => {
+		it('should allow reads when the root is a link to a filesystem root', async () => {
 			const filesystemRoot = path.parse(root).root;
 			const rootLink = path.join(tmp, 'root-link');
-			fs.symlinkSync(filesystemRoot, rootLink);
+			linkDirectory(filesystemRoot, rootLink);
 			filesystem = new NodeJsFilesystem(rootLink);
 
-			const file = await filesystem.read(
-				path.relative(
-					filesystemRoot,
-					path.join(root, 'sub', 'inside.txt')
-				)
-			);
-			expect(await streamToString(file.stream())).toBe('inside');
+			try {
+				const file = await filesystem.read(
+					path.relative(
+						filesystemRoot,
+						path.join(root, 'sub', 'inside.txt')
+					)
+				);
+				expect(await streamToString(file.stream())).toBe('inside');
+			} finally {
+				fs.unlinkSync(rootLink);
+			}
 		});
 	});
 });
