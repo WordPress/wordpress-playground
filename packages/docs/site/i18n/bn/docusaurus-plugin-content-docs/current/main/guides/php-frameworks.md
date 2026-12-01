@@ -37,14 +37,16 @@ a server, database, Node.js, Sass, or a local Composer install.
 ## WordPress বাদ দিলে কী পরিবর্তন হয় {#what-changes-when-you-skip-wordpress}
 
 <!--
-Set `preferredVersions.wp` to `false` in a standalone JSON Blueprint, or
-`wp="none"` on a `<php-snippet>`. Playground still downloads PHP, mounts a
-writable filesystem, runs Blueprint steps, and supports networking when
-`features.networking` is `true`. In `<php-snippet>` embeds and standalone JSON
-browser sessions, it skips downloading and booting WordPress.
+Set `preferredVersions.wp` to `false` in an inline JSON Blueprint (such as a
+URL `#` hash fragment or a `startPlaygroundWeb()` call), or `wp="none"` on a
+`<php-snippet>`. Playground still downloads PHP, mounts a writable filesystem,
+runs Blueprint steps, and supports networking when `features.networking` is
+`true`. In `<php-snippet>` embeds and inline JSON browser sessions (excluding
+JSON loaded via `blueprint-url`, which is wrapped as a bundle and still
+installs WordPress), it skips downloading and booting WordPress.
 -->
 
-একটি স্বতন্ত্র (standalone) JSON ব্লুপ্রিন্টে `preferredVersions.wp`-এর মান `false` সেট করুন, অথবা `<php-snippet>`-এ `wp="none"` দিন। Playground তখনও PHP ডাউনলোড করে, রাইটেবল ফাইল সিস্টেম মাউন্ট করে, ব্লুপ্রিন্টের স্টেপগুলো চালায় এবং `features.networking`-এর মান `true` হলে নেটওয়ার্কিং সমর্থন করে। `<php-snippet>` এমবেড এবং স্বতন্ত্র JSON ব্রাউজার সেশনে এটি WordPress ডাউনলোড ও বুট করা বাদ দেয়।
+একটি ইনলাইন JSON ব্লুপ্রিন্টে (যেমন URL `#` হ্যাশ ফ্র্যাগমেন্ট বা `startPlaygroundWeb()` কলে) `preferredVersions.wp`-এর মান `false` সেট করুন, অথবা `<php-snippet>`-এ `wp="none"` দিন। Playground তখনও PHP ডাউনলোড করে, রাইটেবল ফাইল সিস্টেম মাউন্ট করে, ব্লুপ্রিন্টের স্টেপগুলো চালায় এবং `features.networking`-এর মান `true` হলে নেটওয়ার্কিং সমর্থন করে। `<php-snippet>` এমবেড এবং ইনলাইন JSON ব্রাউজার সেশনে এটি WordPress ডাউনলোড ও বুট করা বাদ দেয় (তবে `blueprint-url`-এর মাধ্যমে লোড করা JSON একটি বান্ডেল হিসেবে মোড়ানো হয় বলে সেখানে এটি এখনও WordPress ইনস্টল করে)।
 
 <!--
 In Playground CLI, plain `run-blueprint` still installs WordPress even when the
@@ -252,14 +254,15 @@ directory can respond to browser requests.
 পূর্ণ-পেজের Playground ওয়েবসাইটের জন্য গ্যালারি ডেমোর মতো একটি ব্লুপ্রিন্ট ব্যবহার করুন। এটি Playground ডকুমেন্ট রুটে একটি ছোট রাউটার যোগ করে, যাতে Symfony-এর `public/` ডিরেক্টরি ব্রাউজারের রিকোয়েস্টগুলোতে সাড়া দিতে পারে।
 
 <!--
-Because that gallery demo uses a Blueprint bundle rather than a standalone JSON
-declaration, the browser runtime still installs WordPress alongside the
-Symfony app even though `preferredVersions.wp` is `false`. For CLI runs with
-`run-blueprint`, pass `--wordpress-install-mode=do-not-attempt-installing` to
-keep the session PHP-only.
+Because Blueprints loaded via `blueprint-url` (including that gallery demo) are
+resolved as Blueprint bundles rather than inline JSON declarations, the browser
+runtime still installs WordPress alongside the Symfony app even though
+`preferredVersions.wp` is `false`. For CLI runs with `run-blueprint`, pass
+`--wordpress-install-mode=do-not-attempt-installing` to keep the session
+PHP-only.
 -->
 
-যেহেতু ওই গ্যালারি ডেমোটি স্বতন্ত্র JSON ডিক্লারেশনের পরিবর্তে একটি ব্লুপ্রিন্ট বান্ডেল ব্যবহার করে, তাই `preferredVersions.wp`-এর মান `false` হওয়া সত্ত্বেও ব্রাউজার রানটাইম Symfony অ্যাপের পাশাপাশি WordPress ইনস্টল করে। `run-blueprint` দিয়ে CLI-তে চালানোর সময় সেশনটি শুধু-PHP হিসেবে রাখতে `--wordpress-install-mode=do-not-attempt-installing` পাস করুন।
+যেহেতু `blueprint-url`-এর মাধ্যমে লোড করা ব্লুপ্রিন্টগুলো (ওই গ্যালারি ডেমোসহ) ইনলাইন JSON ডিক্লারেশনের পরিবর্তে ব্লুপ্রিন্ট বান্ডেল হিসেবে রিজলভ হয়, তাই `preferredVersions.wp`-এর মান `false` হওয়া সত্ত্বেও ব্রাউজার রানটাইম Symfony অ্যাপের পাশাপাশি WordPress ইনস্টল করে। `run-blueprint` দিয়ে CLI-তে চালানোর সময় সেশনটি শুধু-PHP হিসেবে রাখতে `--wordpress-install-mode=do-not-attempt-installing` পাস করুন।
 
 <!--
 ## Keep the demo browser-friendly

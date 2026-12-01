@@ -20,11 +20,13 @@ a server, database, Node.js, Sass, or a local Composer install.
 
 ## What changes when you skip WordPress
 
-Set `preferredVersions.wp` to `false` in a standalone JSON Blueprint, or
-`wp="none"` on a `<php-snippet>`. Playground still downloads PHP, mounts a
-writable filesystem, runs Blueprint steps, and supports networking when
-`features.networking` is `true`. In `<php-snippet>` embeds and standalone JSON
-browser sessions, it skips downloading and booting WordPress.
+Set `preferredVersions.wp` to `false` in an inline JSON Blueprint (such as a
+URL `#` hash fragment or a `startPlaygroundWeb()` call), or `wp="none"` on a
+`<php-snippet>`. Playground still downloads PHP, mounts a writable filesystem,
+runs Blueprint steps, and supports networking when `features.networking` is
+`true`. In `<php-snippet>` embeds and inline JSON browser sessions (excluding
+JSON loaded via `blueprint-url`, which is wrapped as a bundle and still
+installs WordPress), it skips downloading and booting WordPress.
 
 In Playground CLI, plain `run-blueprint` still installs WordPress even when the
 Blueprint sets `preferredVersions.wp` to `false`. Pass
@@ -181,11 +183,12 @@ For a full-page Playground website, use a Blueprint like the gallery demo. It
 adds a tiny router at the Playground document root so the Symfony `public/`
 directory can respond to browser requests.
 
-Because that gallery demo uses a Blueprint bundle rather than a standalone JSON
-declaration, the browser runtime still installs WordPress alongside the
-Symfony app even though `preferredVersions.wp` is `false`. For CLI runs with
-`run-blueprint`, pass `--wordpress-install-mode=do-not-attempt-installing` to
-keep the session PHP-only.
+Because Blueprints loaded via `blueprint-url` (including that gallery demo) are
+resolved as Blueprint bundles rather than inline JSON declarations, the browser
+runtime still installs WordPress alongside the Symfony app even though
+`preferredVersions.wp` is `false`. For CLI runs with `run-blueprint`, pass
+`--wordpress-install-mode=do-not-attempt-installing` to keep the session
+PHP-only.
 
 ## Keep the demo browser-friendly
 
