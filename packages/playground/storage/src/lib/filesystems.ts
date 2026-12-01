@@ -619,6 +619,17 @@ function nodeStreamToReadableStream(stream: any): ReadableStream {
 			stream.on('end', () => controller.close());
 			stream.on('error', (error: Error) => controller.error(error));
 		},
+		async cancel() {
+			if (!stream.closed) {
+				await new Promise<void>((resolve) => {
+					stream.once('close', resolve);
+					stream.destroy();
+				});
+			}
+			if (stream.errored) {
+				throw stream.errored;
+			}
+		},
 	});
 	return readableStream;
 }

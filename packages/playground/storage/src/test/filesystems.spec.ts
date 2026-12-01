@@ -492,6 +492,48 @@ describe('NodeJsFilesystem', () => {
 		}
 	});
 
+	it('should close the file when the returned stream is cancelled', async () => {
+		const open = fs.promises.open;
+		let handle: fs.promises.FileHandle | undefined;
+		const openSpy = vi
+			.spyOn(fs.promises, 'open')
+			.mockImplementationOnce(async (...args) => {
+				handle = await open(...args);
+				return handle;
+			});
+
+		try {
+			const file = await filesystem.read('pygmalion.txt');
+			await file.stream().cancel();
+			// A closed FileHandle has no file descriptor.
+			expect(handle?.fd).toBe(-1);
+		} finally {
+			openSpy.mockRestore();
+		}
+	});
+
+	it('should reject cancellation if closing the file fails', async () => {
+		const open = fs.promises.open;
+		const error = new Error('Simulated close error');
+		const openSpy = vi
+			.spyOn(fs.promises, 'open')
+			.mockImplementationOnce(async (...args) => {
+				const handle = await open(...args);
+				const close = handle.close.bind(handle);
+				vi.spyOn(handle, 'close').mockImplementationOnce(async () => {
+					await close();
+					throw error;
+				});
+				return handle;
+			});
+		try {
+			const file = await filesystem.read('pygmalion.txt');
+			await expect(file.stream().cancel()).rejects.toBe(error);
+		} finally {
+			openSpy.mockRestore();
+		}
+	});
+
 	it('should read files on Windows volumes where the native realpath() fails', async () => {
 		const nativeError = new Error(
 			'EISDIR: illegal operation on a directory, realpath'
