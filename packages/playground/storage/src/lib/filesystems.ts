@@ -495,7 +495,7 @@ export class NodeJsFilesystem implements ReadableFilesystemBackend {
 	): Promise<OpenedNodeJsFile | undefined> {
 		const realRoot = await this.realpath(this.root);
 		const realPath = await this.realpath(filePath);
-		if (!this.isBelowDirectory(realPath, realRoot)) {
+		if (!(await this.isBelowDirectory(realPath, realRoot))) {
 			return undefined;
 		}
 
@@ -539,11 +539,32 @@ export class NodeJsFilesystem implements ReadableFilesystemBackend {
 	}
 
 	/** Keep filename bytes intact when a symlink target is not valid UTF-8. */
-	private realpath(path: string | Buffer): Promise<Buffer> {
-		return this.fs.promises.realpath(path, { encoding: 'buffer' });
+	private async realpath(path: string | Buffer): Promise<Buffer> {
+		const options = { encoding: 'buffer' };
+		try {
+			return await this.fs.promises.realpath(path, options);
+		} catch (nativeError) {
+			// Native realpath can fail on some Windows RAM disks. The JavaScript
+			// fallback uses strings, which can lose filename bytes on POSIX.
+			const isWindows = process.platform === 'win32';
+			if (!isWindows) {
+				throw nativeError;
+			}
+			return await new Promise((resolve, reject) => {
+				this.fs.realpath(
+					path,
+					options,
+					(error: Error | null, resolvedPath: Buffer) =>
+						error ? reject(error) : resolve(resolvedPath)
+				);
+			});
+		}
 	}
 
-	private isBelowDirectory(path: Buffer, directory: Buffer): boolean {
+	private async isBelowDirectory(
+		path: Buffer,
+		directory: Buffer
+	): Promise<boolean> {
 		const separator = Buffer.from(this.path.sep);
 		// A filesystem root such as `/` or `D:\` already ends with a separator.
 		const endsWithSeparator = directory
@@ -552,7 +573,36 @@ export class NodeJsFilesystem implements ReadableFilesystemBackend {
 		const prefix = endsWithSeparator
 			? directory
 			: Buffer.concat([directory, separator]);
-		return path.subarray(0, prefix.length).equals(prefix);
+		if (path.subarray(0, prefix.length).equals(prefix)) {
+			return true;
+		}
+		if (process.platform !== 'win32') {
+			return false;
+		}
+
+		// The fallback can preserve a different spelling of the same directory.
+		// Compare directory identities because Windows also supports case-sensitive names.
+		const root = await this.fs.promises.lstat(directory, { bigint: true });
+		if (!root.isDirectory()) {
+			return false;
+		}
+		let ancestor = this.path.dirname(path.toString());
+		while (true) {
+			const entry = await this.fs.promises.lstat(ancestor, {
+				bigint: true,
+			});
+			if (!entry.isDirectory()) {
+				return false;
+			}
+			if (entry.dev === root.dev && entry.ino === root.ino) {
+				return true;
+			}
+			const parent = this.path.dirname(ancestor);
+			if (parent === ancestor) {
+				return false;
+			}
+			ancestor = parent;
+		}
 	}
 
 	private withTrailingSeparator(directory: string): string {

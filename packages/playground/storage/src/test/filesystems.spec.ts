@@ -492,6 +492,23 @@ describe('NodeJsFilesystem', () => {
 		}
 	});
 
+	it('should read files on Windows volumes where the native realpath() fails', async () => {
+		const nativeError = new Error(
+			'EISDIR: illegal operation on a directory, realpath'
+		);
+		vi.spyOn(process, 'platform', 'get').mockReturnValue('win32');
+		vi.spyOn(fs.promises, 'realpath').mockRejectedValue(nativeError);
+
+		try {
+			const file = await filesystem.read('pygmalion.txt');
+			expect(await streamToString(file.stream())).toBe(
+				'PREFACE TO PYGMALION.\n\n'
+			);
+		} finally {
+			vi.restoreAllMocks();
+		}
+	});
+
 	it('should read files when the root is a filesystem root', async () => {
 		const fixture = path.join(__dirname, 'fixtures', 'pygmalion.txt');
 		const filesystemRoot = path.parse(fixture).root;
@@ -579,6 +596,81 @@ describe('NodeJsFilesystem', () => {
 
 			const file = await filesystem.read('subdir/inside.txt');
 			expect(await streamToString(file.stream())).toBe('inside');
+		});
+
+		describe('Windows realpath fallback', () => {
+			afterEach(() => {
+				vi.restoreAllMocks();
+			});
+
+			it.each([false, true])(
+				'should check directory identity across case aliases (native root lookup: %s)',
+				async (nativeRootLookup) => {
+					const otherSpelling = path.join(tmp, 'ROOT');
+					fs.mkdirSync(path.join(otherSpelling, 'sub'), {
+						recursive: true,
+					});
+					const rootStat = fs.statSync(root, { bigint: true });
+					const otherStat = fs.statSync(otherSpelling, {
+						bigint: true,
+					});
+					const sameDirectory =
+						rootStat.dev === otherStat.dev &&
+						rootStat.ino === otherStat.ino;
+					if (!sameDirectory) {
+						fs.writeFileSync(
+							path.join(otherSpelling, 'sub', 'inside.txt'),
+							'outside'
+						);
+					}
+					linkDirectory(
+						path.join(otherSpelling, 'sub'),
+						path.join(root, 'alias')
+					);
+					const realpath = fs.promises.realpath;
+					vi.spyOn(process, 'platform', 'get').mockReturnValue(
+						'win32'
+					);
+					vi.spyOn(fs.promises, 'realpath').mockImplementation(
+						async (filePath, options) => {
+							if (
+								nativeRootLookup &&
+								path.resolve(filePath.toString()) === root
+							) {
+								return realpath(filePath, options);
+							}
+							throw new Error('Native realpath unavailable');
+						}
+					);
+
+					if (sameDirectory) {
+						const file = await filesystem.read('alias/inside.txt');
+						expect(await streamToString(file.stream())).toBe(
+							'inside'
+						);
+					} else {
+						await expect(
+							filesystem.read('alias/inside.txt')
+						).rejects.toThrow(
+							'Refused to read a file outside of the root directory'
+						);
+					}
+				}
+			);
+
+			it('should refuse an outside directory when native realpath fails', async () => {
+				linkDirectory(outsideDir, path.join(root, 'alias'));
+				vi.spyOn(process, 'platform', 'get').mockReturnValue('win32');
+				vi.spyOn(fs.promises, 'realpath').mockRejectedValue(
+					new Error('Native realpath unavailable')
+				);
+
+				await expect(
+					filesystem.read('alias/secret.txt')
+				).rejects.toThrow(
+					'Refused to read a file outside of the root directory'
+				);
+			});
 		});
 
 		itWithSymlinks(
