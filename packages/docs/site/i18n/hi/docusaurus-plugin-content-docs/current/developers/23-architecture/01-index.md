@@ -60,9 +60,9 @@ Playground के पैकेज और प्रोजेक्ट के ब�
 
 WordPress Playground में कई NPM पैकेज, एक VS Code एक्सटेंशन, WordPress प्लगइन, एक वेब ऐप और GitHub की दूसरी रिलीज़ शामिल हैं। इन सबको दो मोनोरिपो में मैनेज किया जाता है: मुख्य [wordpress-playground](https://github.com/WordPress/wordpress-playground) और [Playground Tools](https://github.com/WordPress/playground-tools/)।
 
-<!-- We use [Lerna](https://lerna.js.org) to build, manage, and publish all JavaScript/TypeScript packages. Lerna handles everything simultaneously: it increments the version number, sets a new tag, and publishes the modified packages to `npm`. -->
+<!-- NX builds the packages, and we use [Lerna](https://lerna.js.org) to version and publish all JavaScript/TypeScript packages. Lerna handles everything simultaneously: it increments the version number, sets a new tag, and publishes the modified packages to `npm`. -->
 
-हम सभी JavaScript/TypeScript पैकेज बिल्ड करने, मैनेज करने और पब्लिश करने के लिए [Lerna](https://lerna.js.org) का इस्तेमाल करते हैं। Lerna सारे काम एक साथ करता है: यह वर्ज़न नंबर बढ़ाता है, एक नया टैग सेट करता है और बदले गए पैकेज `npm` पर पब्लिश करता है।
+पैकेज NX बिल्ड करता है, और सभी JavaScript/TypeScript पैकेज का वर्ज़न मैनेज करने और उन्हें पब्लिश करने के लिए हम [Lerna](https://lerna.js.org) का इस्तेमाल करते हैं। Lerna सारे काम एक साथ करता है: यह वर्ज़न नंबर बढ़ाता है, एक नया टैग सेट करता है और बदले गए पैकेज `npm` पर पब्लिश करता है।
 
 <!-- The published packages share the same version number, so when updating a single package, Lerna bumps the version number of all dependent packages. -->
 
