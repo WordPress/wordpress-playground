@@ -9,7 +9,6 @@ import { selectActiveSite, setActiveSite } from './store';
 import { opfsSiteStorage } from '../opfs/opfs-site-storage';
 import type { OriginalUrlParams } from '../original-url-params';
 import {
-	BlueprintReflection,
 	type RuntimeConfiguration,
 	resolveRuntimeConfiguration,
 	InvalidBlueprintError,
@@ -108,21 +107,6 @@ const sitesSlice = createSlice({
 		updateSite: sitesAdapter.updateOne,
 		removeSite: sitesAdapter.removeOne,
 
-		// Custom reducer for updating nested properties
-		updateSiteMetadata: (
-			state,
-			action: PayloadAction<{
-				slug: string;
-				metadata: Partial<SiteMetadata>;
-			}>
-		) => {
-			const { slug, metadata } = action.payload;
-			const site = state.entities[slug];
-			if (site) {
-				site.metadata = { ...site.metadata, ...metadata };
-			}
-		},
-
 		setSites: sitesAdapter.setAll,
 		setOPFSSitesLoadingState: (
 			state,
@@ -153,11 +137,6 @@ export const OPFSSitesLoaded = (sites: SiteInfo[]) => {
 		dispatch(setOPFSSitesLoadingState('loaded'));
 	};
 };
-
-// New selector for loading state
-export const getSitesLoadingState = (state: {
-	sites: ReturnType<typeof sitesSlice.reducer>;
-}) => state.sites.opfsSitesLoadingState;
 
 /**
  * Updates site metadata in redux and, for stored sites, in OPFS.
@@ -794,25 +773,21 @@ async function resolveSiteBlueprintFromUrl(playgroundUrlWithQueryApiArgs: URL) {
 }
 
 /**
- * Applies URL query overrides before storing Blueprint v1 declarations.
+ * Applies URL query overrides before storing the Blueprint.
  *
  * `resolveBlueprintFromURL()` loads the Blueprint source, but runtime query
- * params such as `php`, `wp`, and `networking` still need to be folded into v1
- * Blueprints so the stored site boots from the same setup the URL requested.
+ * params still need to be folded into the declaration so the site boots from
+ * the setup the URL requested. V2 supports the networking override here; the
+ * other overrides still only apply to v1.
  */
 async function prepareResolvedBlueprint(
 	resolvedBlueprint: ResolvedBlueprint,
 	playgroundUrlWithQueryApiArgs: URL
 ) {
-	const reflection = await BlueprintReflection.create(
-		resolvedBlueprint.blueprint
+	resolvedBlueprint.blueprint = await applyQueryOverrides(
+		resolvedBlueprint.blueprint,
+		playgroundUrlWithQueryApiArgs.searchParams
 	);
-	if (reflection.getVersion() === 1) {
-		resolvedBlueprint.blueprint = await applyQueryOverrides(
-			resolvedBlueprint.blueprint as any,
-			playgroundUrlWithQueryApiArgs.searchParams
-		);
-	}
 	return resolvedBlueprint;
 }
 
@@ -960,16 +935,6 @@ export const {
 export const selectSortedSites = createSelector(
 	[selectAllSites],
 	(sites: SiteInfo[]) => getSitesSortedByRecency(sites)
-);
-
-/**
- * Returns storage-backed Playgrounds, including autosaves, in recency order.
- * Temporary Playgrounds remain outside this list because they are only
- * available for the current session.
- */
-export const selectSortedStoredSites = createSelector(
-	[selectSortedSites],
-	(sites: SiteInfo[]) => sites.filter(isStoredSite)
 );
 
 export const selectTemporarySite = createSelector(
