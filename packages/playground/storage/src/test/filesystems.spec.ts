@@ -442,6 +442,19 @@ describe('NodeJsFilesystem', () => {
 		);
 	});
 
+	it('should read files when the root is a filesystem root', async () => {
+		const fixture = path.join(__dirname, 'fixtures', 'pygmalion.txt');
+		const filesystemRoot = path.parse(fixture).root;
+		filesystem = new NodeJsFilesystem(filesystemRoot);
+
+		const file = await filesystem.read(
+			path.relative(filesystemRoot, fixture)
+		);
+		expect(await streamToString(file.stream())).toBe(
+			'PREFACE TO PYGMALION.\n\n'
+		);
+	});
+
 	describe.skipIf(process.platform === 'win32')('symlinks', () => {
 		let tmp: string;
 		let root: string;
@@ -508,6 +521,21 @@ describe('NodeJsFilesystem', () => {
 			filesystem = new NodeJsFilesystem(rootLink);
 
 			const file = await filesystem.read('sub/inside.txt');
+			expect(await streamToString(file.stream())).toBe('inside');
+		});
+
+		it('should allow reads when the root is a symlink to a filesystem root', async () => {
+			const filesystemRoot = path.parse(root).root;
+			const rootLink = path.join(tmp, 'root-link');
+			fs.symlinkSync(filesystemRoot, rootLink);
+			filesystem = new NodeJsFilesystem(rootLink);
+
+			const file = await filesystem.read(
+				path.relative(
+					filesystemRoot,
+					path.join(root, 'sub', 'inside.txt')
+				)
+			);
 			expect(await streamToString(file.stream())).toBe('inside');
 		});
 	});

@@ -436,7 +436,9 @@ export class NodeJsFilesystem implements ReadableFilesystemBackend {
 				this.fs = require('fs');
 				this.path = require('path');
 			}
-			this.root = this.path.resolve(this.root) + this.path.sep;
+			this.root = this.withTrailingSeparator(
+				this.path.resolve(this.root)
+			);
 		}
 	}
 
@@ -463,11 +465,8 @@ export class NodeJsFilesystem implements ReadableFilesystemBackend {
 				`Failed to read file at ${filePath}: ${err.message}`
 			);
 		}
-		const realRoot = await this.getRealRoot();
-		if (
-			fullPath !== realRoot &&
-			!fullPath.startsWith(realRoot + this.path.sep)
-		) {
+		const realRoot = this.withTrailingSeparator(await this.getRealRoot());
+		if (!fullPath.startsWith(realRoot)) {
 			throw new Error(
 				`Refused to read a file outside of the root directory: ${filePath}`
 			);
@@ -511,6 +510,12 @@ export class NodeJsFilesystem implements ReadableFilesystemBackend {
 			this.realRoot = this.fs.promises.realpath(this.root);
 		}
 		return this.realRoot!;
+	}
+
+	private withTrailingSeparator(directory: string): string {
+		return directory.endsWith(this.path.sep)
+			? directory
+			: directory + this.path.sep;
 	}
 }
 
