@@ -524,6 +524,27 @@ describe('NodeJsFilesystem', () => {
 			expect(await streamToString(file.stream())).toBe('inside');
 		});
 
+		it('should follow a root symlink that is switched between reads', async () => {
+			const nextRoot = path.join(tmp, 'next-root');
+			fs.mkdirSync(path.join(nextRoot, 'sub'), { recursive: true });
+			fs.writeFileSync(
+				path.join(nextRoot, 'sub', 'inside.txt'),
+				'inside next'
+			);
+			const rootLink = path.join(tmp, 'root-link');
+			fs.symlinkSync(root, rootLink);
+			filesystem = new NodeJsFilesystem(rootLink);
+
+			const before = await filesystem.read('sub/inside.txt');
+			expect(await streamToString(before.stream())).toBe('inside');
+
+			fs.unlinkSync(rootLink);
+			fs.symlinkSync(nextRoot, rootLink);
+
+			const after = await filesystem.read('sub/inside.txt');
+			expect(await streamToString(after.stream())).toBe('inside next');
+		});
+
 		it('should allow reads when the root is a symlink to a filesystem root', async () => {
 			const filesystemRoot = path.parse(root).root;
 			const rootLink = path.join(tmp, 'root-link');
