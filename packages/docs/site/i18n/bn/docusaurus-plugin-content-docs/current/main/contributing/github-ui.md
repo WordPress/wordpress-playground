@@ -204,18 +204,18 @@ Look for:
 ## পরিবর্তনের প্রস্তাব দিন {#propose-the-change}
 
 <!--
-1. Scroll to the **Commit changes** section.
-2. Add a short commit message, such as `Fix typo in documentation guide`.
+1. Select the **Commit changes...** button above the editor to open the commit dialog.
+2. In the dialog, enter a short commit message in the **Commit message** field, such as `Fix typo in documentation guide`.
 3. Add a short description if the change needs context.
-4. Select the option to create a new branch for the commit.
+4. If prompted, select the option to create a new branch for the commit.
 5. Select **Propose changes**.
 6. On the next page, select **Create pull request**.
 -->
 
-1. **Commit changes** সেকশনে স্ক্রল করুন।
-2. একটি সংক্ষিপ্ত কমিট বার্তা লিখুন, যেমন `Fix typo in documentation guide`।
+1. কমিট ডায়ালগ খুলতে এডিটরের ওপরের **Commit changes...** বাটনটি সিলেক্ট করুন।
+2. ডায়ালগে থাকা **Commit message** ফিল্ডে একটি সংক্ষিপ্ত কমিট বার্তা লিখুন, যেমন `Fix typo in documentation guide`।
 3. পরিবর্তনের জন্য প্রেক্ষাপট প্রয়োজন হলে একটি সংক্ষিপ্ত বিবরণ যোগ করুন।
-4. কমিটের জন্য একটি নতুন ব্রাঞ্চ তৈরি করার অপশনটি সিলেক্ট করুন।
+4. প্রম্পট করা হলে কমিটের জন্য একটি নতুন ব্রাঞ্চ তৈরি করার অপশনটি সিলেক্ট করুন।
 5. **Propose changes** সিলেক্ট করুন।
 6. পরবর্তী পেজে গিয়ে **Create pull request** সিলেক্ট করুন।
 
