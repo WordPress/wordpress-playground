@@ -550,6 +550,7 @@ export class DirectTunnelHost {
 		this.dataChannel = null;
 		this.peerConnection = null;
 		this.requestQueue = [];
+		this.pendingChunkedRequests.clear();
 		this.isProcessingRequest = false;
 		this.currentAttemptId = null;
 		this.approvedAttemptId = null;

@@ -1203,11 +1203,41 @@ describe('remote access direct tunnel', () => {
 		}
 	});
 
+	/*
+	 * stopSharing() ends the session before it closes the channel, so the
+	 * close handler of that channel does not drop the viewer's pending work.
+	 */
+	describe('when the host stops sharing', () => {
+		it('drops an incomplete chunked upload', async () => {
+			const { host } = createApprovedHost({});
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request-start',
+					requestId: 'request-1',
+					attemptId: 'attempt-1',
+					method: 'POST',
+					path: '/wp-admin/',
+					headers: {},
+					totalBytes: 1,
+					totalChunks: 1,
+				}),
+				'attempt-1'
+			);
+			expect(host.pendingChunkedRequests.size).toBe(1);
+
+			await host.stopSharing();
+
+			expect(host.pendingChunkedRequests.size).toBe(0);
+		});
+	});
+
 	type HostInternals = {
 		currentAttemptId: string | null;
 		isProcessingRequest: boolean;
+		pendingChunkedRequests: Map<string, unknown>;
 		getMetrics: DirectTunnelHost['getMetrics'];
 		approveRemoteAccess: DirectTunnelHost['approveRemoteAccess'];
+		stopSharing: DirectTunnelHost['stopSharing'];
 		configureDataChannel: (channel: unknown, attemptId: string) => void;
 		queueDataChannelMessage: (data: unknown, attemptId: string) => void;
 		handleSignals: (messages: unknown[]) => Promise<void>;
