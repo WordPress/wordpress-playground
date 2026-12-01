@@ -88,7 +88,7 @@ const blueprintJson = `{
 		"wp": "6.5"
 	}
 }`;
-const minifiedBlueprintJson = JSON.stringify(JSON.parse(blueprintJson)); // {"preferredVersions":{"php":"8.3","wp":"6.5"}}
+const minifiedBlueprintJson = JSON.stringify(JSON.parse(blueprintJson)); // {"$schema":"https://playground.wordpress.net/blueprint-schema.json","preferredVersions":{"php":"8.3","wp":"6.5"}}
 const encodedBlueprint = encodeURIComponent(minifiedBlueprintJson);
 const playgroundUrl = `https://playground.wordpress.net/#${encodedBlueprint}`;
 ```
@@ -162,9 +162,9 @@ const playgroundUrl = `https://playground.wordpress.net/#${encodeURIComponent(JS
 
 <div class="callout callout-tip">
 
-<!-- In JavaScript, You can get any blueprint JSON in [Base64 format](https://developer.mozilla.org/en-US/docs/Glossary/Base64#javascript_support) with global function `btoa()`. -->
+<!-- In JavaScript, you can get any blueprint JSON in [Base64 format](https://developer.mozilla.org/en-US/docs/Glossary/Base64#javascript_support) with the global function `btoa()`. Encode the JSON as UTF-8 bytes first, because `btoa()` throws an error on characters outside Latin-1, such as Hindi text. -->
 
-JavaScript में आप ग्लोबल फ़ंक्शन `btoa()` से किसी भी ब्लूप्रिंट JSON को [Base64 फ़ॉर्मेट](https://developer.mozilla.org/en-US/docs/Glossary/Base64#javascript_support) में बदल सकते हैं।
+JavaScript में आप ग्लोबल फ़ंक्शन `btoa()` से किसी भी ब्लूप्रिंट JSON को [Base64 फ़ॉर्मेट](https://developer.mozilla.org/en-US/docs/Glossary/Base64#javascript_support) में बदल सकते हैं। पहले JSON को UTF-8 बाइट में एन्कोड करें, क्योंकि Latin-1 से बाहर के कैरेक्टर (जैसे हिंदी टेक्स्ट) पर `btoa()` एरर देता है।
 
 <!-- Example: -->
 
@@ -178,7 +178,8 @@ const blueprintJson = `{
 		"wp": "6.5"
 	}
 }`;
-const minifiedBlueprintJson = btoa(blueprintJson); // ewoJIiRzY2hlbWEiOiAiaHR0cHM6Ly9wbGF5Z3JvdW5kLndvcmRwcmVzcy5uZXQvYmx1ZXByaW50LXNjaGVtYS5qc29uIiwKCSJwcmVmZXJyZWRWZXJzaW9ucyI6IHsKCQkicGhwIjogIjguMyIsCgkJIndwIjogIjYuNSIKCX0KfQ==
+const utf8Bytes = new TextEncoder().encode(blueprintJson);
+const minifiedBlueprintJson = btoa(String.fromCharCode(...utf8Bytes)); // ewoJIiRzY2hlbWEiOiAiaHR0cHM6Ly9wbGF5Z3JvdW5kLndvcmRwcmVzcy5uZXQvYmx1ZXByaW50LXNjaGVtYS5qc29uIiwKCSJwcmVmZXJyZWRWZXJzaW9ucyI6IHsKCQkicGhwIjogIjguMyIsCgkJIndwIjogIjYuNSIKCX0KfQ==
 ```
 
 </div>
