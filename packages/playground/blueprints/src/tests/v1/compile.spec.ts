@@ -73,6 +73,30 @@ describe('Blueprints', () => {
 		expect(php.fileExists('/after-skipped-plugin.txt')).toBe(true);
 	});
 
+	it('continues after an unresolvable theme when onError is skip-theme', async () => {
+		await runBlueprintV1Steps(
+			await compileBlueprintV1({
+				steps: [
+					{
+						step: 'installTheme',
+						themeData: {
+							resource: 'vfs',
+							path: '/missing-theme.zip',
+						},
+						options: { onError: 'skip-theme' },
+					},
+					{
+						step: 'writeFile',
+						path: '/after-skipped-theme.txt',
+						data: 'reached',
+					},
+				],
+			}),
+			php
+		);
+		expect(php.fileExists('/after-skipped-theme.txt')).toBe(true);
+	});
+
 	it('aborts on a plugin that needs repository sign-in even when onError is skip-plugin', async () => {
 		const resolve = vi
 			.spyOn(VFSResource.prototype, 'resolve')

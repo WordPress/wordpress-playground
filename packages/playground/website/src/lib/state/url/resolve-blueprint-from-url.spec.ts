@@ -114,4 +114,14 @@ describe('Query API Blueprint', () => {
 			]);
 		}
 	);
+
+	it('ignores empty ?plugin= values', async () => {
+		const { blueprint } = await resolveBlueprintFromURL(
+			new URL('https://playground.test/?plugin=&plugin=hello-dolly')
+		);
+		const installs = (blueprint as BlueprintV1Declaration).steps!.filter(
+			(step: any) => step?.step === 'installPlugin'
+		);
+		expect(installs).toHaveLength(1);
+	});
 });
