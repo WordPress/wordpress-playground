@@ -596,6 +596,64 @@ describe('remote access direct tunnel', () => {
 				},
 			]);
 		});
+
+		it('does not answer late messages from the replaced channel on the new channel', async () => {
+			const replacement = createOpenChannel();
+			const { host, approved } = createApprovedHost(
+				{},
+				replacement.channel
+			);
+			await retryFromUnapprovedGuest(host);
+
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request',
+					requestId: 'late-request',
+					attemptId: 'attempt-1',
+					method: 'GET',
+					path: '/wp-admin/',
+					headers: {},
+				}),
+				'attempt-1'
+			);
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'backup-request',
+					requestId: 'late-backup',
+					attemptId: 'attempt-1',
+				}),
+				'attempt-1'
+			);
+
+			expect(replacement.sent).toEqual([]);
+			expect(approved.sent).toEqual([]);
+		});
+
+		it('rejects a request that names another attempt than its channel', async () => {
+			const replacement = createOpenChannel();
+			const { host } = createApprovedHost({}, replacement.channel);
+			const newAttemptId = await retryFromUnapprovedGuest(host);
+
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request',
+					requestId: 'request-1',
+					attemptId: 'attempt-1',
+					method: 'GET',
+					path: '/wp-admin/',
+					headers: {},
+				}),
+				newAttemptId
+			);
+
+			expect(replacement.sent).toEqual([
+				expect.objectContaining({
+					type: 'response',
+					requestId: 'request-1',
+					status: 409,
+				}),
+			]);
+		});
 	});
 
 	type HostInternals = {

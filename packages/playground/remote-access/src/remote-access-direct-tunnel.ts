@@ -826,10 +826,19 @@ export class DirectTunnelHost {
 			this.handleDataChannelControlMessage(request, attemptId);
 			return;
 		}
-		if (
-			request.attemptId !== attemptId ||
-			!isAttemptCurrent(this.currentAttemptId, attemptId)
-		) {
+		/*
+		 * createOffer() and stopSharing() close the channel of the attempt they
+		 * replace, so there is no open channel to reply on. The current channel
+		 * belongs to another attempt and must not receive the reply.
+		 */
+		const isFromReplacedChannel = !isAttemptCurrent(
+			this.currentAttemptId,
+			attemptId
+		);
+		if (isFromReplacedChannel) {
+			return;
+		}
+		if (request.attemptId !== attemptId) {
 			this.rejectStaleRequest(request);
 			return;
 		}
