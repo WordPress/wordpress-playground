@@ -1005,15 +1005,16 @@ export class DirectTunnelHost {
 				requestId: request.requestId,
 			});
 		} catch (error) {
-			if (!this.isApprovedDataChannelCurrent(target)) {
+			try {
+				this.sendApprovedMessage(target, {
+					type: 'backup-error',
+					requestId: request.requestId,
+					error: (error as Error).message,
+				});
+			} catch {
+				// The viewer was replaced, disconnected, or cannot take the message.
 				logger.warn('[DirectTunnelHost] Backup discarded:', error);
-				return;
 			}
-			this.sendDataChannelBackupError(
-				target.channel,
-				request.requestId,
-				(error as Error).message
-			);
 		}
 	}
 
@@ -1164,15 +1165,23 @@ export class DirectTunnelHost {
 				lastStatus: 500,
 				lastError: (error as Error).message,
 			});
-			await this.sendDataChannelResponse(target, {
-				type: 'response',
-				requestId: request.requestId,
-				status: 500,
-				headers: { 'Content-Type': 'text/plain' },
-				body: uint8ArrayToBase64(
-					new TextEncoder().encode((error as Error).message)
-				),
-			});
+			try {
+				await this.sendDataChannelResponse(target, {
+					type: 'response',
+					requestId: request.requestId,
+					status: 500,
+					headers: { 'Content-Type': 'text/plain' },
+					body: uint8ArrayToBase64(
+						new TextEncoder().encode((error as Error).message)
+					),
+				});
+			} catch (replyError) {
+				// The failure is already counted. The viewer cannot receive it.
+				logger.warn(
+					'[DirectTunnelHost] Error reply failed:',
+					replyError
+				);
+			}
 		}
 	}
 

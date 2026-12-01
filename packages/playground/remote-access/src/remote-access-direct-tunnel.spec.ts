@@ -688,17 +688,130 @@ describe('remote access direct tunnel', () => {
 		});
 	});
 
+	/*
+	 * The viewer can disconnect while the host still works on its request.
+	 * The attempt stays current, but its channel can no longer carry a reply.
+	 */
+	describe('when the approved channel closes', () => {
+		it('counts an undeliverable HTTP response as one failed request', async () => {
+			const phpResponse = createDeferred<unknown>();
+			const { host, approved } = createApprovedHost({
+				request: vi.fn(() => phpResponse.promise),
+			});
+
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request',
+					requestId: 'request-1',
+					attemptId: 'attempt-1',
+					method: 'GET',
+					path: '/wp-admin/',
+					headers: {},
+				}),
+				'attempt-1'
+			);
+			approved.channel.readyState = 'closed';
+			phpResponse.resolve({
+				httpStatusCode: 200,
+				headers: {},
+				bytes: new TextEncoder().encode('response'),
+			});
+			await waitForIdleRequestQueue(host);
+
+			expect(approved.sent).toEqual([]);
+			expect(host.getMetrics().failed).toBe(1);
+		});
+
+		it('discards an undeliverable backup without an unhandled rejection', async () => {
+			const exported = createDeferred<Uint8Array>();
+			vi.mocked(zipWpContent).mockReturnValue(
+				exported.promise as ReturnType<typeof zipWpContent>
+			);
+			const { host, approved } = createApprovedHost({
+				run: vi.fn(async () => ({ text: 'Site' })),
+			});
+
+			const backup = host.handleBackupRequest({
+				type: 'backup-request',
+				requestId: 'backup-1',
+				attemptId: 'attempt-1',
+			});
+			await vi.waitFor(() => expect(zipWpContent).toHaveBeenCalled());
+			approved.channel.readyState = 'closed';
+			exported.resolve(new Uint8Array(1));
+
+			await expect(backup).resolves.toBeUndefined();
+			expect(approved.sent).toEqual([]);
+		});
+	});
+
+	/*
+	 * An open channel throws from send() when its send buffer is full. The
+	 * host has no other way to report an error, so it must not fail again.
+	 */
+	describe('when the approved channel rejects an error reply', () => {
+		it('discards a backup error without an unhandled rejection', async () => {
+			vi.mocked(zipWpContent).mockRejectedValue(
+				new Error('Export failed')
+			);
+			const { host, approved } = createApprovedHost({
+				run: vi.fn(async () => ({ text: 'Site' })),
+			});
+			approved.channel.send.mockImplementation(() => {
+				throw new Error('Send buffer is full');
+			});
+
+			await expect(
+				host.handleBackupRequest({
+					type: 'backup-request',
+					requestId: 'backup-1',
+					attemptId: 'attempt-1',
+				})
+			).resolves.toBeUndefined();
+		});
+
+		it('counts the failed HTTP request once and keeps its error', async () => {
+			const { host, approved } = createApprovedHost({
+				request: vi.fn(async () => {
+					throw new Error('PHP failed');
+				}),
+			});
+			approved.channel.send.mockImplementation(() => {
+				throw new Error('Send buffer is full');
+			});
+
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request',
+					requestId: 'request-1',
+					attemptId: 'attempt-1',
+					method: 'GET',
+					path: '/wp-admin/',
+					headers: {},
+				}),
+				'attempt-1'
+			);
+			await waitForIdleRequestQueue(host);
+
+			expect(host.getMetrics()).toMatchObject({
+				failed: 1,
+				lastError: 'PHP failed',
+			});
+		});
+	});
+
 	type HostInternals = {
 		currentAttemptId: string | null;
 		isProcessingRequest: boolean;
 		getMetrics: DirectTunnelHost['getMetrics'];
 		queueDataChannelMessage: (data: unknown, attemptId: string) => void;
 		handleSignals: (messages: unknown[]) => Promise<void>;
+		handleBackupRequest: (request: unknown) => Promise<void>;
 	};
 
 	function createApprovedHost(
 		client: Record<string, unknown>,
-		replacementChannel: ReturnType<typeof createOpenChannel>['channel']
+		replacementChannel = createOpenChannel().channel
 	) {
 		vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'));
 		vi.stubGlobal(
