@@ -177,6 +177,7 @@ describe('remote access direct tunnel', () => {
 	afterEach(() => {
 		vi.useRealTimers();
 		vi.restoreAllMocks();
+		vi.unstubAllGlobals();
 	});
 
 	it('requires phone approval before marking an attempt approved', () => {
@@ -497,91 +498,6 @@ describe('remote access direct tunnel', () => {
 	 * began for the approved viewer must not complete on that new channel.
 	 */
 	describe('when an unapproved attempt replaces the approved channel', () => {
-		function createDeferred<T>() {
-			let resolve!: (value: T) => void;
-			const promise = new Promise<T>((res) => {
-				resolve = res;
-			});
-			return { promise, resolve };
-		}
-
-		function createOpenChannel() {
-			const sent: Array<Record<string, unknown>> = [];
-			const channel = {
-				readyState: 'open',
-				bufferedAmount: 0,
-				send: vi.fn((message: string) => {
-					sent.push(JSON.parse(message));
-				}),
-				close: vi.fn(() => {
-					channel.readyState = 'closed';
-				}),
-			};
-			return { channel, sent };
-		}
-
-		type HostInternals = {
-			currentAttemptId: string | null;
-			queueDataChannelMessage: (data: unknown, attemptId: string) => void;
-			handleSignals: (messages: unknown[]) => Promise<void>;
-		};
-
-		function createApprovedHost(
-			client: Record<string, unknown>,
-			replacementChannel: ReturnType<typeof createOpenChannel>['channel']
-		) {
-			vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'));
-			vi.stubGlobal(
-				'RTCPeerConnection',
-				class {
-					localDescription = { type: 'offer', sdp: 'v=0' };
-					createDataChannel() {
-						return replacementChannel;
-					}
-					async createOffer() {
-						return this.localDescription;
-					}
-					async setLocalDescription() {}
-					close() {}
-				}
-			);
-			const approved = createOpenChannel();
-			const host = new DirectTunnelHost(
-				client as ConstructorParameters<typeof DirectTunnelHost>[0],
-				'https://example.test'
-			);
-			Object.assign(host as unknown as Record<string, unknown>, {
-				isActive: true,
-				sessionId: 'session-1',
-				hostToken: 'host-token-1',
-				currentAttemptId: 'attempt-1',
-				approvedAttemptId: 'attempt-1',
-				dataChannel: approved.channel,
-			});
-			return {
-				host: host as unknown as HostInternals,
-				approved,
-			};
-		}
-
-		async function retryFromUnapprovedGuest(host: HostInternals) {
-			await host.handleSignals([
-				{
-					seq: 1,
-					from: 'guest',
-					to: 'host',
-					type: 'retry-request',
-					data: { guestId: 'guest-2' },
-				},
-			]);
-			expect(host.currentAttemptId).not.toBe('attempt-1');
-			return host.currentAttemptId!;
-		}
-
-		afterEach(() => {
-			vi.unstubAllGlobals();
-		});
-
 		it('does not deliver a pending HTTP response to the new channel', async () => {
 			const phpResponse = createDeferred<unknown>();
 			const replacement = createOpenChannel();
@@ -681,4 +597,85 @@ describe('remote access direct tunnel', () => {
 			]);
 		});
 	});
+
+	type HostInternals = {
+		currentAttemptId: string | null;
+		queueDataChannelMessage: (data: unknown, attemptId: string) => void;
+		handleSignals: (messages: unknown[]) => Promise<void>;
+	};
+
+	function createApprovedHost(
+		client: Record<string, unknown>,
+		replacementChannel: ReturnType<typeof createOpenChannel>['channel']
+	) {
+		vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'));
+		vi.stubGlobal(
+			'RTCPeerConnection',
+			class {
+				localDescription = { type: 'offer', sdp: 'v=0' };
+				createDataChannel() {
+					return replacementChannel;
+				}
+				async createOffer() {
+					return this.localDescription;
+				}
+				async setLocalDescription() {}
+				close() {}
+			}
+		);
+		const approved = createOpenChannel();
+		const host = new DirectTunnelHost(
+			client as ConstructorParameters<typeof DirectTunnelHost>[0],
+			'https://example.test'
+		);
+		Object.assign(host as unknown as Record<string, unknown>, {
+			isActive: true,
+			sessionId: 'session-1',
+			hostToken: 'host-token-1',
+			currentAttemptId: 'attempt-1',
+			approvedAttemptId: 'attempt-1',
+			dataChannel: approved.channel,
+		});
+		return {
+			host: host as unknown as HostInternals,
+			approved,
+		};
+	}
+
+	async function retryFromUnapprovedGuest(host: HostInternals) {
+		await host.handleSignals([
+			{
+				seq: 1,
+				from: 'guest',
+				to: 'host',
+				type: 'retry-request',
+				data: { guestId: 'guest-2' },
+			},
+		]);
+		expect(host.currentAttemptId).not.toBe('attempt-1');
+		return host.currentAttemptId!;
+	}
+
+	function createOpenChannel() {
+		const sent: Array<Record<string, unknown>> = [];
+		const channel = {
+			readyState: 'open',
+			bufferedAmount: 0,
+			send: vi.fn((message: string) => {
+				sent.push(JSON.parse(message));
+			}),
+			close: vi.fn(() => {
+				channel.readyState = 'closed';
+			}),
+		};
+		return { channel, sent };
+	}
+
+	function createDeferred<T>() {
+		let resolve!: (value: T) => void;
+		const promise = new Promise<T>((res) => {
+			resolve = res;
+		});
+		return { promise, resolve };
+	}
 });
