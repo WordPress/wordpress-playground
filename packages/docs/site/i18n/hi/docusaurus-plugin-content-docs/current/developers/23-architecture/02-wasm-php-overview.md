@@ -26,9 +26,9 @@ PHP को WebAssembly में बिल्ड करना काफ़ी �
 
 लेकिन सामान्य PHP बिल्ड ब्राउज़र में ज़्यादा काम के नहीं हैं। सर्वर सॉफ़्टवेयर होने की वजह से PHP में रिक्वेस्ट बॉडी भेजने, फ़ाइलें अपलोड करने या `php://stdin` स्ट्रीम भरने के लिए कोई JavaScript API नहीं है। WordPress Playground को यह API शुरू से बनाना पड़ा। WebAssembly बाइनरी के साथ C में लिखा एक [खास PHP API मॉड्यूल](https://github.com/WordPress/wordpress-playground/blob/0d451c33936a8db5b7a158fa8aad288c19370a7d/packages/php-wasm/compile/build-assets/php_wasm.c) और एक [JavaScript PHP क्लास](https://github.com/WordPress/wordpress-playground/blob/da38192af57a95699d8731c855b82ac0222df61b/packages/php-wasm/common/src/lib/php.ts) आती है, जो writeFile() या run() जैसे मेथड उपलब्ध कराती है।
 
-<!-- Because every PHP version is just a static .wasm file, the PHP version switcher is actually pretty boring. It simply tells the browser to download, for example, `php_7_3.wasm` instead of, say, `php_8_2.wasm`. -->
+<!-- Because every PHP version is just a static .wasm file, the PHP version switcher is actually pretty boring. It simply tells the browser to download, for example, `php_7_4.wasm` instead of, say, `php_8_2.wasm`. -->
 
-हर PHP वर्ज़न बस एक स्टैटिक .wasm फ़ाइल है, इसलिए PHP वर्ज़न स्विचर असल में काफ़ी सीधा-सादा है। यह ब्राउज़र को बस इतना बताता है कि, उदाहरण के लिए, `php_8_2.wasm` की जगह `php_7_3.wasm` डाउनलोड करे।
+हर PHP वर्ज़न बस एक स्टैटिक .wasm फ़ाइल है, इसलिए PHP वर्ज़न स्विचर असल में काफ़ी सीधा-सादा है। यह ब्राउज़र को बस इतना बताता है कि, उदाहरण के लिए, `php_8_2.wasm` की जगह `php_7_4.wasm` डाउनलोड करे।
 
 <!-- ![Building different versions of PHP to WebAssembly](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/c-programs-php-versions.webp) -->
 
@@ -52,8 +52,8 @@ Node.js में इसका जवाब है एक WebSocket से TCP �
 
 <!--
 - A fast transport that translates `wp_safe_remote_get` calls into `fetch()` calls.
-- A slower transport for all other network calls that [parses the TLS transmission](https://github.com/WordPress/wordpress-playground/pull/1926) initiated by PHP and translates it to a `fetch()` call.
+- A slower transport for other HTTP and HTTPS calls. It translates plain HTTP requests into `fetch()` calls directly, [parses the TLS transmission](https://github.com/WordPress/wordpress-playground/pull/1926) initiated by PHP for HTTPS requests and translates it to a `fetch()` call, and rejects other protocols.
 -->
 
 - एक तेज़ ट्रांसपोर्ट, जो `wp_safe_remote_get` कॉल को `fetch()` कॉल में बदलता है।
-- बाकी सभी नेटवर्क कॉल के लिए एक धीमा ट्रांसपोर्ट, जो PHP के शुरू किए गए [TLS ट्रांसमिशन को पार्स करता है](https://github.com/WordPress/wordpress-playground/pull/1926) और उसे `fetch()` कॉल में बदलता है।
+- बाकी HTTP और HTTPS कॉल के लिए एक धीमा ट्रांसपोर्ट। यह सामान्य HTTP रिक्वेस्ट को सीधे `fetch()` कॉल में बदलता है, HTTPS रिक्वेस्ट के लिए PHP के शुरू किए गए [TLS ट्रांसमिशन को पार्स करता है](https://github.com/WordPress/wordpress-playground/pull/1926) और उसे `fetch()` कॉल में बदलता है, और बाकी प्रोटोकॉल को अस्वीकार कर देता है।
