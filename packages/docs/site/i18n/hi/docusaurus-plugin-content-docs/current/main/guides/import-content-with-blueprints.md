@@ -40,7 +40,7 @@ demo-building strategies. For more options, see
 
 | तरीका | किसके लिए सबसे अच्छा | क्या ले जाता है |
 | --- | --- | --- |
-| [`importWxr`](#import-a-wordpress-xml-export-with-importwxr) | ऐसी सामग्री जो WordPress साइटों के बीच कहीं भी ले जाई जा सके और मौजूदा सामग्री को ओवरराइट न करे | पोस्ट, पेज, कस्टम पोस्ट टाइप, टर्म, लेखक, टिप्पणियाँ और अटैचमेंट के रेफ़रेंस |
+| [`importWxr`](#import-a-wordpress-xml-export-with-importwxr) | ऐसी सामग्री जो WordPress साइटों के बीच कहीं भी ले जाई जा सके और मौजूदा सामग्री को ओवरराइट न करे | पोस्ट, पेज, कस्टम पोस्ट टाइप, टर्म, पाठक, टिप्पणियाँ और अटैचमेंट के रेफ़रेंस |
 | [`runPHP`](#generate-content-with-runphp) | छोटे, हर बार एक जैसे नतीजे देने वाले फ़िक्स्चर, और ऐसी सामग्री जिसके लिए कस्टम लॉजिक चाहिए | PHP कोड WordPress API के ज़रिए जो कुछ भी बनाए |
 | [`importWordPressFiles`](#restore-a-playground-zip-with-importwordpressfiles) | पूरा Playground डेमो वापस लाना | डेटाबेस और ZIP में मौजूद WordPress की कोई भी फ़ाइलें, जैसे प्लगइन, थीम और अपलोड |
 
