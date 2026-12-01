@@ -10,14 +10,6 @@
 	initial-value: 0deg;
 }
 
-@property --progress-dash-animation {
-	syntax: '*';
-	inherits: false;
-	initial-value:
-		,
-		app-update-progress-dash 3s ease-in-out infinite;
-}
-
 .notice-region {
 	position: fixed;
 	inset: auto 0 0 auto;
@@ -204,8 +196,9 @@ progress.loading-mark:indeterminate {
 			transparent 0
 		)
 		var(--track-color);
-	animation: app-update-progress-spin var(--_used-spinner-duration) linear
-		infinite var(--progress-dash-animation,);
+	animation:
+		app-update-progress-spin var(--_used-spinner-duration) linear infinite,
+		app-update-progress-dash 3s ease-in-out infinite;
 
 	@supports (background-clip: border-area) {
 		background-clip: border-area;
@@ -251,6 +244,18 @@ progress.loading-mark:indeterminate {
 	}
 }
 
+@media (prefers-color-scheme: light) {
+	.loading-screen {
+		color: #1d2327;
+		background: #fff;
+	}
+
+	progress.loading-mark:indeterminate {
+		--spinner-color: #1d2327;
+		--track-color: rgb(29 35 39 / 18%);
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.notice {
 		transition: none;
@@ -258,8 +263,9 @@ progress.loading-mark:indeterminate {
 
 	progress.loading-mark:indeterminate {
 		--_used-spinner-duration: 6s;
-		--progress-dash-animation: ;
 		--arc-end: 158deg;
+		animation: app-update-progress-spin var(--_used-spinner-duration) linear
+			infinite;
 	}
 }
 

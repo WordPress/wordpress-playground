@@ -6,6 +6,7 @@ import type { SiteInfo } from '../../lib/state/redux/slice-sites';
 import type { BlueprintStepError, PresentationHelpers } from './types';
 import { BlueprintStepErrorDetails } from './blueprint-step-error-details';
 import { getHealthCheckRecoveryUrl } from '../../lib/health-check-recovery';
+import { isBrowserRuntimeStartupFailure } from '../../lib/state/redux/error-utils';
 // @ts-ignore
 import { corsProxyUrl } from 'virtual:cors-proxy-url';
 
@@ -546,39 +547,6 @@ function resourceDownloadFailedView({
 			</Button>,
 		],
 	};
-}
-
-function isBrowserRuntimeStartupFailure(errorDetails: unknown): boolean {
-	const seen = new WeakSet<object>();
-	let current: unknown = errorDetails;
-	while (current) {
-		const message = getErrorDetailsMessage(current).toLowerCase();
-		if (
-			message.includes('webworker failed to load') ||
-			message.includes('service worker context closed')
-		) {
-			return true;
-		}
-		if (typeof current !== 'object' || seen.has(current)) {
-			break;
-		}
-		seen.add(current);
-		current = (current as { cause?: unknown }).cause;
-	}
-	return false;
-}
-
-function getErrorDetailsMessage(errorDetails: unknown): string {
-	if (typeof errorDetails === 'string') {
-		return errorDetails;
-	}
-	if (!errorDetails || typeof errorDetails !== 'object') {
-		return '';
-	}
-
-	const details = errorDetails as Record<string, unknown>;
-	const message = details.rawMessage || details.message;
-	return typeof message === 'string' ? message : '';
 }
 
 function genericSiteBootFailedView({

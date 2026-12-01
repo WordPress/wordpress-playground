@@ -130,6 +130,7 @@ export function AppUpdateNotice({
 							type="button"
 							onClick={appUpdate.applyUpdate}
 							disabled={appUpdate.isApplying}
+							isBusy={appUpdate.isApplying}
 						>
 							{appUpdate.isApplying
 								? 'Updating...'

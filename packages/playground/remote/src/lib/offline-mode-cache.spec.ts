@@ -51,6 +51,34 @@ describe('cacheOfflineModeAssetsForCurrentRelease', () => {
 			'no-store',
 		]);
 	});
+
+	it('excludes specified assets from CacheStorage', async () => {
+		const addAll = vi.fn<Cache['addAll']>();
+		const fetch = vi.fn(async () => ({
+			json: async () => ['/sw.js', '/personal-wp-version.json', '/'],
+		}));
+
+		vi.stubGlobal('caches', {
+			open: vi.fn(async () => ({
+				addAll,
+			})),
+		});
+		vi.stubGlobal('fetch', fetch);
+		vi.stubGlobal('Request', FakeRequest);
+
+		const { cacheOfflineModeAssetsForCurrentRelease } =
+			await import('./offline-mode-cache');
+
+		await cacheOfflineModeAssetsForCurrentRelease([
+			'/personal-wp-version.json',
+		]);
+
+		const requests = addAll.mock.calls[0][0] as unknown as FakeRequest[];
+		expect(requests.map((request) => request.url)).toEqual([
+			'https://my.wordpress.net/',
+			'https://my.wordpress.net/sw.js',
+		]);
+	});
 });
 
 describe('offline asset scope', () => {

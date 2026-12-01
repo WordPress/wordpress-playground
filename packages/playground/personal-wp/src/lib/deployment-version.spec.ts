@@ -23,6 +23,16 @@ describe('deployment version on document startup', () => {
 		);
 	});
 
+	it('reuses a seeded startup version without fetching again', async () => {
+		const fetch = vi.fn();
+		vi.stubGlobal('fetch', fetch);
+		const { getDeploymentVersion, setInitialDeploymentVersion } =
+			await import('./deployment-version');
+		setInitialDeploymentVersion('seeded-build');
+		expect(await getDeploymentVersion()).toBe('seeded-build');
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
 	it('permits offline startup when the deployment check fails', async () => {
 		vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
 		const { getDeploymentVersion } = await import('./deployment-version');

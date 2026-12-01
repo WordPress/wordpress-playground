@@ -12,6 +12,7 @@ import { applyAppUpdate } from './apply-update';
 import { checkAppVersion } from './app-version';
 import { broadcastAppUpdate, openAppUpdateChannel } from './update-channel';
 import { buildVersion } from '../config';
+import { setInitialDeploymentVersion } from '../deployment-version';
 
 const CHECK_INTERVAL_MS = 10 * 60 * 1000;
 
@@ -46,6 +47,7 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 	const channelRef = useRef<BroadcastChannel | null>(null);
 	const senderIdRef = useRef(createSenderId());
 	const inFlightCheckRef = useRef<Promise<void> | null>(null);
+	const isApplyingRef = useRef(false);
 
 	useEffect(() => {
 		stateRef.current = state;
@@ -81,7 +83,7 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 
 	const runUpdateCheck = useCallback(
 		async (isInitialCheck = false) => {
-			if (!isInitialCheck && stateRef.current.isApplying) {
+			if (!isInitialCheck && isApplyingRef.current) {
 				return;
 			}
 			if (inFlightCheckRef.current) {
@@ -93,6 +95,9 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 							: {
 									...current,
 									initialCheckCompleted: true,
+									updateRequired:
+										current.updateRequired ||
+										current.updateAvailable,
 								}
 					);
 				}
@@ -103,6 +108,13 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 				const result = await checkAppVersion({
 					priority: isInitialCheck ? undefined : 'low',
 				});
+				if (isInitialCheck) {
+					setInitialDeploymentVersion(
+						result.status === 'unknown'
+							? result.currentVersion
+							: result.deployedVersion
+					);
+				}
 				if (result.status === 'update-available') {
 					markUpdateAvailable(
 						result.deployedVersion,
@@ -137,15 +149,24 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
 	);
 
 	const applyUpdate = useCallback(async () => {
-		if (stateRef.current.isApplying) {
+		if (isApplyingRef.current) {
 			return;
 		}
+		isApplyingRef.current = true;
 		setState((current) => ({
 			...current,
 			isApplying: true,
 			dismissedVersion: undefined,
 		}));
-		await applyAppUpdate();
+		try {
+			await applyAppUpdate();
+		} finally {
+			// If the user cancels a beforeunload prompt, allow retrying or dismissing.
+			isApplyingRef.current = false;
+			setState((current) =>
+				current.isApplying ? { ...current, isApplying: false } : current
+			);
+		}
 	}, []);
 
 	const dismissUpdate = useCallback(() => {

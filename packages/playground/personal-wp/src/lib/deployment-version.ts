@@ -3,6 +3,11 @@ import { getAppBaseUrl } from './state/url/app-base-url';
 
 let deploymentVersion: Promise<string> | undefined;
 
+/** Reuse an already-completed startup version check so boot does not refetch. */
+export function setInitialDeploymentVersion(version: string): void {
+	deploymentVersion ??= Promise.resolve(version);
+}
+
 /** Check once per document; offline tabs keep using their cached build. */
 export function getDeploymentVersion(): Promise<string> {
 	deploymentVersion ??= fetch(

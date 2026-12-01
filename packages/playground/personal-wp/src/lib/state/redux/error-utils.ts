@@ -38,6 +38,13 @@ export function findFirewallErrorInCauseChain(
 	return undefined;
 }
 
+const BROWSER_RUNTIME_STARTUP_ERROR_PATTERNS = [
+	// Worker startup failure when the browser cannot load a module worker.
+	'WebWorker failed to load',
+	// Service worker failure while resolving a worker/module request.
+	'Service Worker context closed',
+];
+
 /**
  * Known error message patterns that indicate a network/download failure.
  * These cover fetch failures, dynamic import failures, and WebAssembly
@@ -55,11 +62,44 @@ const DOWNLOAD_ERROR_PATTERNS = [
 	'NetworkError when attempting to fetch',
 	// Safari fetch failure
 	'Load failed',
-	// Worker startup failure when Safari cannot load a module worker.
-	'WebWorker failed to load',
-	// Safari service worker failure while resolving a worker/module request.
-	'Service Worker context closed',
+	...BROWSER_RUNTIME_STARTUP_ERROR_PATTERNS,
 ];
+
+export function isBrowserRuntimeStartupFailure(errorDetails: unknown): boolean {
+	const seen = new WeakSet<object>();
+	let current: unknown = errorDetails;
+	let depth = 0;
+	while (current && depth < MAX_CAUSE_CHAIN_DEPTH) {
+		const message = getErrorDetailsMessage(current).toLowerCase();
+		if (
+			BROWSER_RUNTIME_STARTUP_ERROR_PATTERNS.some((pattern) =>
+				message.includes(pattern.toLowerCase())
+			)
+		) {
+			return true;
+		}
+		if (typeof current !== 'object' || seen.has(current)) {
+			break;
+		}
+		seen.add(current);
+		current = (current as { cause?: unknown }).cause;
+		depth++;
+	}
+	return false;
+}
+
+function getErrorDetailsMessage(errorDetails: unknown): string {
+	if (typeof errorDetails === 'string') {
+		return errorDetails;
+	}
+	if (!errorDetails || typeof errorDetails !== 'object') {
+		return '';
+	}
+
+	const details = errorDetails as Record<string, unknown>;
+	const message = details.rawMessage || details.message;
+	return typeof message === 'string' ? message : '';
+}
 
 /**
  * Error class names that indicate a download/network problem.
