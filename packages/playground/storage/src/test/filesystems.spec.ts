@@ -524,6 +524,27 @@ describe('NodeJsFilesystem', () => {
 			expect(await streamToString(file.stream())).toBe('inside');
 		});
 
+		// This fixture needs a filesystem that accepts 0xFF in a filename.
+		it.runIf(process.platform === 'linux')(
+			'should read a symlink target whose name is not valid UTF-8',
+			async () => {
+				// Decoding the 0xFF byte as UTF-8 yields U+FFFD, the name of the other file.
+				const target = Buffer.concat([
+					Buffer.from(path.join(root, 'target-')),
+					Buffer.from([0xff]),
+				]);
+				fs.writeFileSync(target, 'target');
+				fs.writeFileSync(
+					path.join(root, 'target-\uFFFD'),
+					'other file'
+				);
+				fs.symlinkSync(target, path.join(root, 'link.txt'));
+
+				const file = await filesystem.read('link.txt');
+				expect(await streamToString(file.stream())).toBe('target');
+			}
+		);
+
 		it('should follow a root symlink that is switched between reads', async () => {
 			const nextRoot = path.join(tmp, 'next-root');
 			fs.mkdirSync(path.join(nextRoot, 'sub'), { recursive: true });

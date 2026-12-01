@@ -458,19 +458,17 @@ export class NodeJsFilesystem implements ReadableFilesystemBackend {
 		// require the resolved target to stay under the resolved root.
 		// Resolve the root on every read: it may be a symlink that is
 		// switched to another directory between reads.
-		let realRoot: string;
-		let fullPath: string;
+		let realRoot: Buffer;
+		let fullPath: Buffer;
 		try {
-			realRoot = this.withTrailingSeparator(
-				await this.fs.promises.realpath(this.root)
-			);
-			fullPath = await this.fs.promises.realpath(filePath);
+			realRoot = await this.realpath(this.root);
+			fullPath = await this.realpath(filePath);
 		} catch (err: any) {
 			throw new Error(
 				`Failed to read file at ${filePath}: ${err.message}`
 			);
 		}
-		if (!fullPath.startsWith(realRoot)) {
+		if (!this.isBelowDirectory(fullPath, realRoot)) {
 			throw new Error(
 				`Refused to read a file outside of the root directory: ${filePath}`
 			);
@@ -507,6 +505,23 @@ export class NodeJsFilesystem implements ReadableFilesystemBackend {
 				}
 			});
 		});
+	}
+
+	/** Keep filename bytes intact when a symlink target is not valid UTF-8. */
+	private realpath(path: string): Promise<Buffer> {
+		return this.fs.promises.realpath(path, { encoding: 'buffer' });
+	}
+
+	private isBelowDirectory(path: Buffer, directory: Buffer): boolean {
+		const separator = Buffer.from(this.path.sep);
+		// A filesystem root such as `/` or `D:\` already ends with a separator.
+		const endsWithSeparator = directory
+			.subarray(-separator.length)
+			.equals(separator);
+		const prefix = endsWithSeparator
+			? directory
+			: Buffer.concat([directory, separator]);
+		return path.subarray(0, prefix.length).equals(prefix);
 	}
 
 	private withTrailingSeparator(directory: string): string {
