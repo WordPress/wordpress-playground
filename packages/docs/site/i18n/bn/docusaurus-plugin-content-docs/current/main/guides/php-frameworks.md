@@ -37,13 +37,27 @@ a server, database, Node.js, Sass, or a local Composer install.
 ## WordPress বাদ দিলে কী পরিবর্তন হয় {#what-changes-when-you-skip-wordpress}
 
 <!--
-Set `preferredVersions.wp` to `false` in a Blueprint, or `wp="none"` on a
-`<php-snippet>`. Playground still downloads PHP, mounts a writable filesystem,
-runs Blueprint steps, and supports networking when `features.networking` is
-`true`. It just does not download or boot WordPress.
+Set `preferredVersions.wp` to `false` in a standalone JSON Blueprint, or
+`wp="none"` on a `<php-snippet>`. Playground still downloads PHP, mounts a
+writable filesystem, runs Blueprint steps, and supports networking when
+`features.networking` is `true`. In `<php-snippet>` embeds and standalone JSON
+browser sessions, it skips downloading and booting WordPress.
 -->
 
-একটি ব্লুপ্রিন্টে `preferredVersions.wp`-এর মান `false` সেট করুন, অথবা `<php-snippet>`-এ `wp="none"` দিন। Playground তখনও PHP ডাউনলোড করে, রাইটেবল ফাইল সিস্টেম মাউন্ট করে, ব্লুপ্রিন্টের স্টেপগুলো চালায় এবং `features.networking`-এর মান `true` হলে নেটওয়ার্কিং সমর্থন করে। এটি কেবল WordPress ডাউনলোড বা বুট করে না।
+একটি স্বতন্ত্র (standalone) JSON ব্লুপ্রিন্টে `preferredVersions.wp`-এর মান `false` সেট করুন, অথবা `<php-snippet>`-এ `wp="none"` দিন। Playground তখনও PHP ডাউনলোড করে, রাইটেবল ফাইল সিস্টেম মাউন্ট করে, ব্লুপ্রিন্টের স্টেপগুলো চালায় এবং `features.networking`-এর মান `true` হলে নেটওয়ার্কিং সমর্থন করে। `<php-snippet>` এমবেড এবং স্বতন্ত্র JSON ব্রাউজার সেশনে এটি WordPress ডাউনলোড ও বুট করা বাদ দেয়।
+
+<!--
+In Playground CLI, plain `run-blueprint` still installs WordPress even when the
+Blueprint sets `preferredVersions.wp` to `false`. Pass
+`--wordpress-install-mode=do-not-attempt-installing` to skip WordPress there as
+well:
+-->
+
+Playground CLI-তে ব্লুপ্রিন্টে `preferredVersions.wp`-এর মান `false` সেট করা থাকলেও সাধারণ `run-blueprint` কমান্ডটি তখনও WordPress ইনস্টল করে। সেখানেও WordPress বাদ দিতে `--wordpress-install-mode=do-not-attempt-installing` ফ্ল্যাগটি পাস করুন:
+
+```bash
+npx @wp-playground/cli run-blueprint --blueprint=blueprint.json --wordpress-install-mode=do-not-attempt-installing
+```
 
 <!--
 That makes Playground useful for generic PHP examples:
@@ -164,14 +178,16 @@ WordPress installed: no
 <!-- prettier-ignore-end -->
 
 <!--
-The same app is also available as a full Playground page:
+The same Symfony app is also available in the Blueprints gallery as a full-page
+Playground demo. Unlike the verified PHP-only `<php-snippet>` embed above,
+that gallery bundle still includes a WordPress installation in the session:
 
-[Open the Symfony Package Radar demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fwordpress.github.io%2Fblueprints%2Fblueprints%2Fsymfony-package-radar%2Fblueprint.json)
+[Open the Symfony Package Radar gallery demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fwordpress.github.io%2Fblueprints%2Fblueprints%2Fsymfony-package-radar%2Fblueprint.json)
 -->
 
-একই অ্যাপটি একটি সম্পূর্ণ Playground পেজ হিসেবেও পাওয়া যায়:
+একই Symfony অ্যাপটি ব্লুপ্রিন্টস গ্যালারিতে একটি পূর্ণ-পেজের Playground ডেমো হিসেবেও পাওয়া যায়। ওপরের যাচাইকৃত শুধু-PHP `<php-snippet>` এমবেডের বিপরীতে, ওই গ্যালারি বান্ডেলটির সেশনে তখনও একটি WordPress ইনস্টলেশন অন্তর্ভুক্ত থাকে:
 
-[Symfony Package Radar ডেমোটি খুলুন](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fwordpress.github.io%2Fblueprints%2Fblueprints%2Fsymfony-package-radar%2Fblueprint.json)
+[Symfony Package Radar গ্যালারি ডেমোটি খুলুন](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fwordpress.github.io%2Fblueprints%2Fblueprints%2Fsymfony-package-radar%2Fblueprint.json)
 
 <!--
 ## Package the app as a ZIP
@@ -234,6 +250,16 @@ directory can respond to browser requests.
 -->
 
 পূর্ণ-পেজের Playground ওয়েবসাইটের জন্য গ্যালারি ডেমোর মতো একটি ব্লুপ্রিন্ট ব্যবহার করুন। এটি Playground ডকুমেন্ট রুটে একটি ছোট রাউটার যোগ করে, যাতে Symfony-এর `public/` ডিরেক্টরি ব্রাউজারের রিকোয়েস্টগুলোতে সাড়া দিতে পারে।
+
+<!--
+Because that gallery demo uses a Blueprint bundle rather than a standalone JSON
+declaration, the browser runtime still installs WordPress alongside the
+Symfony app even though `preferredVersions.wp` is `false`. For CLI runs with
+`run-blueprint`, pass `--wordpress-install-mode=do-not-attempt-installing` to
+keep the session PHP-only.
+-->
+
+যেহেতু ওই গ্যালারি ডেমোটি স্বতন্ত্র JSON ডিক্লারেশনের পরিবর্তে একটি ব্লুপ্রিন্ট বান্ডেল ব্যবহার করে, তাই `preferredVersions.wp`-এর মান `false` হওয়া সত্ত্বেও ব্রাউজার রানটাইম Symfony অ্যাপের পাশাপাশি WordPress ইনস্টল করে। `run-blueprint` দিয়ে CLI-তে চালানোর সময় সেশনটি শুধু-PHP হিসেবে রাখতে `--wordpress-install-mode=do-not-attempt-installing` পাস করুন।
 
 <!--
 ## Keep the demo browser-friendly
