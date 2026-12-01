@@ -38,6 +38,7 @@ import {
 	selectSiteBySlug,
 	updateSite,
 	updateSiteMetadata,
+	type SiteInfo,
 } from './slice-sites';
 import { extractGitDirectorySource } from './git-directory-sources';
 // @ts-ignore
@@ -251,7 +252,9 @@ export function bootSiteClient(
 		const onBlueprintStepCompleted: OnStepCompleted = (result, step) => {
 			const skippedPlugin = getSkippedPluginName(step, result);
 			if (skippedPlugin) {
-				skippedPlugins.push(skippedPlugin);
+				if (!skippedPlugins.includes(skippedPlugin)) {
+					skippedPlugins.push(skippedPlugin);
+				}
 				return;
 			}
 			const extracted = extractGitDirectorySource(step, result);
@@ -399,20 +402,21 @@ export function bootSiteClient(
 		const connectedPlayground = playground as PlaygroundClient;
 
 		if (skippedPlugins.length > 0) {
-			// Temporary sites run their Blueprint again on reload. Saved sites boot
-			// from their stored files, so reloading them won't retry the install.
-			const reloadRetriesInstall = site.metadata.storage === 'none';
-			dispatch(
-				setDockOperationNotice({
-					status: 'error',
-					title:
-						skippedPlugins.length === 1
-							? 'Couldn’t install a plugin'
-							: 'Couldn’t install some plugins',
-					message: `Skipped: ${skippedPlugins.join(', ')}. Check the plugin name and your connection${
-						reloadRetriesInstall ? ', then reload to try again' : ''
-					}.`,
-				})
+			const notice = createSkippedPluginsNotice(
+				skippedPlugins,
+				site.metadata.storage
+			);
+			dispatch(setDockOperationNotice(notice));
+			// The notice describes this boot. Switching sites or rebooting aborts the
+			// boot, so dismiss the notice then unless another one has replaced it.
+			signal.addEventListener(
+				'abort',
+				() => {
+					if (getState().ui.dockOperationNotice === notice) {
+						dispatch(setDockOperationNotice(undefined));
+					}
+				},
+				{ once: true }
 			);
 		}
 
@@ -634,10 +638,35 @@ export function bootSiteClient(
 }
 
 /**
+ * Builds the Dock notice that names the plugins a boot skipped.
+ */
+export function createSkippedPluginsNotice(
+	skippedPlugins: string[],
+	storage: SiteInfo['metadata']['storage']
+) {
+	// Temporary sites run their Blueprint again on reload. Saved sites boot
+	// from their stored files, so reloading them won't retry the install.
+	const reloadRetriesInstall = storage === 'none';
+	return {
+		status: 'error' as const,
+		title:
+			skippedPlugins.length === 1
+				? 'Couldn’t install a plugin'
+				: 'Couldn’t install some plugins',
+		message: `Skipped: ${skippedPlugins.join(', ')}. Check the plugin name and your connection${
+			reloadRetriesInstall ? ', then reload to try again' : ''
+		}.`,
+	};
+}
+
+/**
  * Names the plugin of an installPlugin step that asked to be skipped on failure
  * and completed without installing anything.
+ *
+ * A plugin that downloads but fails to activate still returns a result, so it
+ * is not reported here: the files are installed and the failure is only logged.
  */
-function getSkippedPluginName(
+export function getSkippedPluginName(
 	step: StepDefinition,
 	result: unknown
 ): string | undefined {
@@ -648,16 +677,18 @@ function getSkippedPluginName(
 	) {
 		return undefined;
 	}
-	const reference = step.pluginData as {
-		slug?: string;
-		url?: string;
-		inner?: { url?: string };
-	};
+	const reference = step.pluginData as
+		| {
+				slug?: string;
+				url?: string;
+				inner?: { url?: string };
+		  }
+		| undefined;
 	return (
 		step.options.humanReadableName ??
-		reference.slug ??
-		reference.url ??
-		reference.inner?.url ??
+		reference?.slug ??
+		reference?.url ??
+		reference?.inner?.url ??
 		'unknown plugin'
 	);
 }

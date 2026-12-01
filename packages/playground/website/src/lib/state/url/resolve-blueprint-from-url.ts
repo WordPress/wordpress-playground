@@ -133,7 +133,10 @@ export async function resolveBlueprintFromURL(
 		return {
 			blueprint: {
 				steps: [
-					...query.getAll('plugin').map(createPluginQueryInstallStep),
+					...query
+						.getAll('plugin')
+						.filter(Boolean)
+						.map(createPluginQueryInstallStep),
 					importWxrQueryArg &&
 						/^(http(s?)):\/\//i.test(importWxrQueryArg) &&
 						({

@@ -7,13 +7,18 @@ import {
 	legacyOpfsPathSymbol,
 	opfsSiteStorage,
 } from '../opfs/opfs-site-storage';
-import { bootSiteClient } from './boot-site-client';
+import {
+	bootSiteClient,
+	createSkippedPluginsNotice,
+	getSkippedPluginName,
+} from './boot-site-client';
 import reducer, { sitesSlice, type SiteInfo } from './slice-sites';
 import type { PlaygroundReduxState } from './store';
 import { logBlueprintEvents } from '../../tracking';
 import { shouldShowGitHubAuthModal } from '../../../github/git-auth-helpers';
 import { registerSiteFirstBootInitializer } from './site-first-boot-initializer';
 import clientsReducer from './slice-clients';
+import uiReducer, { setDockOperationNotice } from './slice-ui';
 
 vi.mock('@wp-playground/client', () => ({
 	startPlaygroundWeb: vi.fn(),
@@ -1040,6 +1045,9 @@ function createDispatch(state: PlaygroundReduxState) {
 		if (reduxAction.type?.startsWith('clients/')) {
 			state.clients = clientsReducer(state.clients, action as any);
 		}
+		if (reduxAction.type?.startsWith('ui/')) {
+			state.ui = uiReducer(state.ui, action as any);
+		}
 		return action;
 	}) as any;
 	return dispatch;
@@ -1148,3 +1156,78 @@ function createRawEmail(subject: string) {
 		].join('\r\n')
 	);
 }
+
+describe('skipped plugin notice', () => {
+	it('names one skipped plugin and offers a reload on temporary sites', () => {
+		const notice = createSkippedPluginsNotice(['missing'], 'none');
+		expect(notice.title).toBe('Couldn’t install a plugin');
+		expect(notice.message).toContain('Skipped: missing.');
+		expect(notice.message).toContain('reload to try again');
+	});
+
+	it('lists several skipped plugins and omits the reload hint on saved sites', () => {
+		const notice = createSkippedPluginsNotice(['a', 'b'], 'opfs');
+		expect(notice.title).toBe('Couldn’t install some plugins');
+		expect(notice.message).toContain('Skipped: a, b');
+		expect(notice.message).not.toContain('reload');
+	});
+
+	it.each([
+		[{ resource: 'wordpress.org/plugins', slug: 'missing' }, 'missing'],
+		[
+			{ resource: 'url', url: 'https://example.com/p.zip' },
+			'https://example.com/p.zip',
+		],
+		[
+			{ resource: 'zip', inner: { url: 'https://github.com/a/b' } },
+			'https://github.com/a/b',
+		],
+	])('names the plugin from %j', (pluginData, expected) => {
+		const step: any = {
+			step: 'installPlugin',
+			pluginData,
+			options: { onError: 'skip-plugin' },
+		};
+		expect(getSkippedPluginName(step, undefined)).toBe(expected);
+		// A step that installed something is not reported.
+		expect(getSkippedPluginName(step, { assetPath: 'x' })).toBeUndefined();
+	});
+
+	it.each([
+		['dismisses it when the boot is aborted', false, undefined],
+		['keeps a newer notice when the boot is aborted', true, 'Newer'],
+	])('%s', async (_name, replaceNotice, expectedTitle) => {
+		const site = createSite('temporary', { metadata: { storage: 'none' } });
+		const state = createState(site);
+		const dispatch = createDispatch(state);
+		const abortController = new AbortController();
+		vi.mocked(startPlaygroundWeb).mockImplementation(
+			async (options: any) => {
+				options.onBlueprintStepCompleted(undefined, {
+					step: 'installPlugin',
+					pluginData: {
+						resource: 'wordpress.org/plugins',
+						slug: 'missing',
+					},
+					options: { onError: 'skip-plugin' },
+				});
+				const playground = createPlaygroundClient();
+				options.onClientConnected(playground);
+				return playground;
+			}
+		);
+
+		await bootSiteClient('temporary', document.createElement('iframe'), {
+			signal: abortController.signal,
+		})(dispatch, () => state);
+		expect(state.ui.dockOperationNotice?.title).toBe(
+			'Couldn’t install a plugin'
+		);
+
+		if (replaceNotice) {
+			dispatch(setDockOperationNotice({ title: 'Newer' }));
+		}
+		abortController.abort();
+		expect(state.ui.dockOperationNotice?.title).toBe(expectedTitle);
+	});
+});
