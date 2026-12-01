@@ -629,6 +629,75 @@ describe('remote access direct tunnel', () => {
 			]);
 		});
 
+		it('stops a response transfer when the channel is replaced between chunks', async () => {
+			const replacement = createOpenChannel();
+			const { host, approved } = createApprovedHost(
+				{
+					request: vi.fn(async () => ({
+						httpStatusCode: 200,
+						headers: {},
+						bytes: new Uint8Array(40 * 1024),
+					})),
+				},
+				replacement.channel
+			);
+			// A full send buffer makes the host wait after the first chunk.
+			approved.channel.bufferedAmount = 1024 * 1024;
+
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request',
+					requestId: 'request-1',
+					attemptId: 'attempt-1',
+					method: 'GET',
+					path: '/wp-admin/',
+					headers: {},
+				}),
+				'attempt-1'
+			);
+			await vi.waitFor(() => expect(approved.sent).toHaveLength(2));
+			// The wait ends now, but the transfer continues only after the retry.
+			approved.channel.dispatchEvent(new Event('bufferedamountlow'));
+			await retryFromUnapprovedGuest(host);
+			await waitForIdleRequestQueue(host);
+
+			expect(approved.sent.map((message) => message['type'])).toEqual([
+				'response-start',
+				'response-chunk',
+			]);
+			expect(replacement.sent).toEqual([]);
+		});
+
+		it('stops a backup transfer when the channel is replaced between chunks', async () => {
+			vi.mocked(zipWpContent).mockResolvedValue(
+				new Uint8Array(40 * 1024)
+			);
+			const replacement = createOpenChannel();
+			const { host, approved } = createApprovedHost(
+				{ run: vi.fn(async () => ({ text: 'Site' })) },
+				replacement.channel
+			);
+			// A full send buffer makes the host wait after the first chunk.
+			approved.channel.bufferedAmount = 1024 * 1024;
+
+			const backup = host.handleBackupRequest({
+				type: 'backup-request',
+				requestId: 'backup-1',
+				attemptId: 'attempt-1',
+			});
+			await vi.waitFor(() => expect(approved.sent).toHaveLength(2));
+			// The wait ends now, but the transfer continues only after the retry.
+			approved.channel.dispatchEvent(new Event('bufferedamountlow'));
+			await retryFromUnapprovedGuest(host);
+			await backup;
+
+			expect(approved.sent.map((message) => message['type'])).toEqual([
+				'backup-start',
+				'backup-chunk',
+			]);
+			expect(replacement.sent).toEqual([]);
+		});
+
 		it('does not export the site for a backup that was replaced first', async () => {
 			const siteName = createDeferred<{ text: string }>();
 			const replacement = createOpenChannel();
@@ -906,15 +975,20 @@ describe('remote access direct tunnel', () => {
 
 	function createOpenChannel() {
 		const sent: Array<Record<string, unknown>> = [];
+		const events = new EventTarget();
 		const channel = {
 			readyState: 'open',
 			bufferedAmount: 0,
+			bufferedAmountLowThreshold: 0,
 			send: vi.fn((message: string) => {
 				sent.push(JSON.parse(message));
 			}),
 			close: vi.fn(() => {
 				channel.readyState = 'closed';
 			}),
+			addEventListener: events.addEventListener.bind(events),
+			removeEventListener: events.removeEventListener.bind(events),
+			dispatchEvent: events.dispatchEvent.bind(events),
 		};
 		return { channel, sent };
 	}
