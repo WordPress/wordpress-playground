@@ -554,6 +554,78 @@ describe('remote access direct tunnel', () => {
 			]);
 		});
 
+		it('answers only the new request after the host approves the new channel', async () => {
+			const oldResponse = createDeferred<unknown>();
+			const replacement = createOpenChannel();
+			const { host, approved } = createApprovedHost(
+				{
+					request: vi
+						.fn()
+						.mockReturnValueOnce(oldResponse.promise)
+						.mockResolvedValueOnce({
+							httpStatusCode: 200,
+							headers: {},
+							bytes: new TextEncoder().encode('new viewer'),
+						}),
+				},
+				replacement.channel
+			);
+
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request',
+					requestId: 'request-1',
+					attemptId: 'attempt-1',
+					method: 'GET',
+					path: '/wp-admin/',
+					headers: {},
+				}),
+				'attempt-1'
+			);
+			const newAttemptId = await retryFromUnapprovedGuest(host);
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'verification-code',
+					code: '42',
+					attemptId: newAttemptId,
+				}),
+				newAttemptId
+			);
+			expect(host.approveRemoteAccess('42')).toBe(true);
+			// The new request waits in the queue behind the old one.
+			host.queueDataChannelMessage(
+				JSON.stringify({
+					type: 'request',
+					requestId: 'request-2',
+					attemptId: newAttemptId,
+					method: 'GET',
+					path: '/wp-admin/',
+					headers: {},
+				}),
+				newAttemptId
+			);
+			oldResponse.resolve({
+				httpStatusCode: 200,
+				headers: {},
+				bytes: new TextEncoder().encode('old viewer'),
+			});
+			await waitForIdleRequestQueue(host);
+
+			expect(approved.sent).toEqual([]);
+			expect(replacement.sent).toEqual([
+				{ type: 'approved', attemptId: newAttemptId },
+				expect.objectContaining({
+					type: 'response',
+					requestId: 'request-2',
+					body: btoa('new viewer'),
+				}),
+			]);
+			expect(host.getMetrics()).toMatchObject({
+				completed: 1,
+				failed: 0,
+			});
+		});
+
 		it('does not deliver a pending HTTP error to the new channel', async () => {
 			const phpResponse = createDeferred<unknown>();
 			const replacement = createOpenChannel();
@@ -1069,6 +1141,7 @@ describe('remote access direct tunnel', () => {
 		currentAttemptId: string | null;
 		isProcessingRequest: boolean;
 		getMetrics: DirectTunnelHost['getMetrics'];
+		approveRemoteAccess: DirectTunnelHost['approveRemoteAccess'];
 		queueDataChannelMessage: (data: unknown, attemptId: string) => void;
 		handleSignals: (messages: unknown[]) => Promise<void>;
 		handleBackupRequest: (request: unknown) => Promise<void>;
