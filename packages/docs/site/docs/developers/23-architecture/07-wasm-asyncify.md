@@ -31,7 +31,7 @@ If you are interested in more details, [see GitHub issue 251](https://github.com
 If you run into a crash like the one above, you can fix it by:
 
 1. Identifying a PHP code path that triggers the crash – the stack trace in the terminal should help with that.
-2. Adding a test case that triggers a crash to `packages/php-wasm/node/src/test/php-asyncify.spec.ts`
+2. Adding a test case that triggers the crash to one of the test files in `packages/php-wasm/node/src/test/` that the `test-php-asyncify-all` target runs. The target and its test files are listed in `packages/php-wasm/node/project.json`.
 3. Running: `npm run fix-asyncify`
 4. Committing the test case, the updated `Dockerfile`, and the rebuilt `PHP.wasm`
 
@@ -41,10 +41,9 @@ The [JavaScript Promise Integration (JSPI)](https://v8.dev/blog/jspi) API handle
 
 **Current status:**
 
-- The Playground CLI **auto-detects JSPI support** and enables it automatically — no manual flags needed
-- Node.js 23+ supports JSPI natively; Node.js 22 requires the `--experimental-wasm-jspi` flag (handled automatically by the CLI)
-- Node.js 24+ is expected to have JSPI unflagged
-- Browser support varies: JSPI is available in Chrome/Chromium-based browsers behind flags
+- Each version-specific package, such as `@php-wasm/web-8-4` or `@php-wasm/node-8-4`, checks for JSPI support when it loads. It uses the JSPI build when the runtime supports JSPI and falls back to the Asyncify build otherwise. This works the same way in browsers and in Node.js.
+- On Node.js 23 and later, if JSPI is not enabled by default, the Playground CLI restarts itself with the `--experimental-wasm-jspi` flag. No manual flags are needed.
+- Node.js 22 and earlier only expose an older JSPI API that Playground does not use, so the CLI runs the Asyncify build there.
 
 ## Binary Size Optimization with MAIN_MODULE=2
 
