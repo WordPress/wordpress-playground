@@ -78,8 +78,14 @@ Download `playground-website` from **Artifacts**. Unzip the download, then extra
 `dist/packages/playground/wasm-wordpress-net` as your site root.
 
 The standalone build uses root-relative asset paths and serves the Playground app
-and WordPress from the same origin. If the artifact has expired or you need custom
-build settings, [build locally](#build-locally).
+and WordPress from the same origin (except when served from
+`playground.localhost`, where WordPress is served from `wp.playground.localhost`,
+so your server must serve that hostname too). For a public instance that runs
+untrusted plugins or Blueprints, WordPress scripts can read saved files on the app
+origin—use a separate WordPress origin to reduce exposure, as described in the
+[split-origin deployment guide](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website-deployment/wordpress-frame/README.md).
+If the artifact has expired or you need custom build settings,
+[build locally](#build-locally).
 
 The workflow builds the artifact only on `trunk` and requires the deployment
 secrets. Manual runs require an authorized maintainer or the GitHub Actions bot.

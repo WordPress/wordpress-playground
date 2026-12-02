@@ -132,10 +132,16 @@ Download `playground-website` from **Artifacts**. Unzip the download, then extra
 Inicia sesión en GitHub. En el [flujo de trabajo Deploy Playground website](https://github.com/WordPress/wordpress-playground/actions/workflows/deploy-website.yml), abre una ejecución reciente que haya finalizado correctamente. Descarga `playground-website` en la sección **Artifacts**. Descomprime el archivo ZIP y luego extrae `wasm-wordpress-net.tar.gz`. Sirve el contenido de `dist/packages/playground/wasm-wordpress-net` como raíz de tu sitio.
 
 <!-- The standalone build uses root-relative asset paths and serves the Playground app
-and WordPress from the same origin. If the artifact has expired or you need custom
-build settings, [build locally](#build-locally). -->
+and WordPress from the same origin (except when served from
+`playground.localhost`, where WordPress is served from `wp.playground.localhost`,
+so your server must serve that hostname too). For a public instance that runs
+untrusted plugins or Blueprints, WordPress scripts can read saved files on the app
+origin—use a separate WordPress origin to reduce exposure, as described in the
+[split-origin deployment guide](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website-deployment/wordpress-frame/README.md).
+If the artifact has expired or you need custom build settings,
+[build locally](#build-locally). -->
 
-La compilación independiente usa rutas de recursos relativas a la raíz y sirve la aplicación Playground y WordPress desde el mismo origen. Si el artefacto ha caducado o necesitas personalizar la configuración de compilación, [compila localmente](#build-locally).
+La compilación independiente usa rutas de recursos relativas a la raíz y sirve la aplicación Playground y WordPress desde el mismo origen (salvo cuando se sirve desde `playground.localhost`, en cuyo caso WordPress se sirve desde `wp.playground.localhost`, por lo que tu servidor también debe servir ese nombre de host). En una instancia pública que ejecute plugins o Blueprints que no sean de confianza, los scripts de WordPress pueden leer archivos guardados en el origen de la aplicación; usa un origen separado para WordPress para reducir la exposición, tal como se describe en la [guía de despliegue con orígenes separados](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website-deployment/wordpress-frame/README.md). Si el artefacto ha caducado o necesitas personalizar la configuración de compilación, [compila localmente](#build-locally).
 
 <!-- The workflow builds the artifact only on `trunk` and requires the deployment
 secrets. Manual runs require an authorized maintainer or the GitHub Actions bot. -->
