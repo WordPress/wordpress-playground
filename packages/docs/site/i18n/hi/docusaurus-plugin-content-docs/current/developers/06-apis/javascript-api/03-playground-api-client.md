@@ -98,9 +98,8 @@ Node.js में आप PHP को CLI मोड में चलाने क�
 
 ### `run()` मेथड {#the-run-method}
 
-<!-- The handbook imports static/handbook/playground-api-client.md, generated
-from this page and TypeDoc by bin/generate-handbook-api-client.js. Keep the
-TSDocstring components here so the generated API descriptions stay in sync. -->
+<!-- The handbook copy (static/handbook/playground-api-client.md) is generated
+from the English page, not this one, by bin/generate-handbook-api-client.js. -->
 
 import TSDocstring from '@site/src/components/TSDocstring';
 
@@ -217,7 +216,7 @@ Node.js में आपके पास `cli()` मेथड भी है, ज
 
 ```ts
 // Run PHP in a CLI mode
-const response = await client.cli(['-r', 'echo "Hello, world!";']);
+const response = await client.cli(['php', '-r', 'echo "Hello, world!";']);
 console.log(await response.stdoutText);
 // Outputs "Hello, world!"
 ```

@@ -159,7 +159,7 @@ In Node.js, you also have access to the `cli()` method that runs PHP in a CLI mo
 
 ```ts
 // Run PHP in a CLI mode
-const response = await client.cli(['-r', 'echo "Hello, world!";']);
+const response = await client.cli(['php', '-r', 'echo "Hello, world!";']);
 console.log(await response.stdoutText);
 // Outputs "Hello, world!"
 ```
