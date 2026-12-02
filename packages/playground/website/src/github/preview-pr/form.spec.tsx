@@ -164,6 +164,50 @@ describe('PreviewPRForm', () => {
 		expect(container.textContent).not.toContain('Couldn’t find PR');
 	});
 
+	it('preserves language and locale query parameters when opening a PR preview', async () => {
+		const originalLocation = window.location;
+		let redirectedHref =
+			'https://playground.wordpress.net/?language=es_ES&locale=pt_BR&blueprint-url=https%3A%2F%2Fexample.com%2Fb.json';
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: {
+				pathname: '/',
+				search: '?language=es_ES&locale=pt_BR&blueprint-url=https%3A%2F%2Fexample.com%2Fb.json',
+				get href() {
+					return redirectedHref;
+				},
+				set href(value: string) {
+					redirectedHref = value;
+				},
+			},
+		});
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(() =>
+				Promise.resolve(
+					verificationSuccess('Fix preview', '2026-06-12T09:30:00Z')
+				)
+			)
+		);
+
+		try {
+			await renderAndSubmit(
+				'https://github.com/WordPress/gutenberg/pull/79908'
+			);
+
+			const targetUrl = new URL(redirectedHref);
+			expect(targetUrl.searchParams.get('gutenberg-pr')).toBe('79908');
+			expect(targetUrl.searchParams.get('language')).toBe('es_ES');
+			expect(targetUrl.searchParams.get('locale')).toBe('pt_BR');
+			expect(targetUrl.searchParams.get('blueprint-url')).toBeNull();
+		} finally {
+			Object.defineProperty(window, 'location', {
+				configurable: true,
+				value: originalLocation,
+			});
+		}
+	});
+
 	async function renderAndSubmit(value: string) {
 		act(() => {
 			root.render(<PreviewPRForm inline onClose={() => {}} />);

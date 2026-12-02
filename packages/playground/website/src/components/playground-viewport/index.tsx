@@ -147,7 +147,11 @@ export const KeepAliveTemporaryAndSyncingSitesViewport = () => {
 
 	const sitesFinishedLoading = useAppSelector(selectSitesLoaded);
 	if (!sitesFinishedLoading) {
-		return <LoadingViewport caption="Loading Playgrounds" />;
+		return (
+			<LoadingViewport
+				caption={__('Loading Playgrounds', 'playground-website')}
+			/>
+		);
 	}
 
 	return (
@@ -180,7 +184,8 @@ export const KeepAliveTemporaryAndSyncingSitesViewport = () => {
 			{(!hasVisibleSite || siteImportProgress) && (
 				<LoadingViewport
 					caption={
-						siteImportProgress?.caption ?? 'Preparing WordPress'
+						siteImportProgress?.caption ??
+						__('Preparing WordPress', 'playground-website')
 					}
 					progress={siteImportProgress?.progress}
 				/>
@@ -228,8 +233,8 @@ function LoadingViewport({
 				className={css.progressWrapper}
 				aria-label={
 					progress === undefined
-						? 'WordPress loading progress'
-						: 'WordPress import progress'
+						? __('WordPress loading progress', 'playground-website')
+						: __('WordPress import progress', 'playground-website')
 				}
 				aria-valuemax={100}
 				aria-valuemin={0}

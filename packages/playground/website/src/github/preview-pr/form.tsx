@@ -490,6 +490,13 @@ export default function PreviewPRForm({
 			window.location.pathname,
 			window.location.href
 		);
+		const currentParams = new URLSearchParams(window.location.search);
+		for (const key of ['language', 'locale']) {
+			const value = currentParams.get(key);
+			if (value !== null) {
+				urlWithPreview.searchParams.set(key, value);
+			}
+		}
 
 		if (repo === 'wordpress') {
 			// [wordpress] Passthrough the mode query parameter if it exists

@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: WordPress Playground Website\n"
 "Report-Msgid-Bugs-To: "
 "https://github.com/WordPress/wordpress-playground/issues\n"
-"POT-Creation-Date: 2026-11-27 00:00+0000\n"
+"POT-Creation-Date: 2026-12-02 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -396,7 +396,7 @@ msgstr ""
 msgid "Blueprint is running in a new Playground"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:225
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:227
 msgid "Blueprint issue"
 msgstr ""
 
@@ -404,11 +404,11 @@ msgstr ""
 msgid "Blueprint must be an object"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:180
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:182
 msgid "Blueprint run did not finish"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:178
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:180
 msgid "Blueprint run failed"
 msgstr ""
 
@@ -416,7 +416,7 @@ msgstr ""
 msgid "Blueprint validation error"
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:670
+#: packages/playground/website/src/github/preview-pr/form.tsx:677
 msgid "Branch"
 msgstr ""
 
@@ -459,7 +459,7 @@ msgstr ""
 
 #: packages/playground/website/src/components/blueprint-editor/string-editor-modal.tsx:231
 #: packages/playground/website/src/components/modal/modal-buttons.tsx:39
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:361
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:363
 #: packages/playground/website/src/components/site-manager/site-terminal-panel/index.tsx:751
 msgid "Cancel"
 msgstr ""
@@ -586,7 +586,7 @@ msgstr ""
 msgid "Choose a directory..."
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:698
+#: packages/playground/website/src/github/preview-pr/form.tsx:705
 msgid "Choose the change you want to preview."
 msgstr ""
 
@@ -958,7 +958,7 @@ msgstr ""
 msgid "Deleting failed. Please try again."
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:273
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:275
 msgid "Describe what caused the error and how can we recreate it."
 msgstr ""
 
@@ -1070,7 +1070,7 @@ msgstr ""
 msgid "Early access"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:197
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:199
 msgid "Edit Blueprint"
 msgstr ""
 
@@ -1109,7 +1109,7 @@ msgid ""
 "file or a URL)."
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:804
+#: packages/playground/website/src/github/preview-pr/form.tsx:811
 msgid ""
 "Enter a WordPress Core or Gutenberg PR number or GitHub URL to open it in a "
 "fresh Playground."
@@ -1131,7 +1131,7 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:259
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:261
 msgid "Error details"
 msgstr ""
 
@@ -1219,7 +1219,7 @@ msgstr ""
 msgid "Finalizing save..."
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:818
+#: packages/playground/website/src/github/preview-pr/form.tsx:825
 msgid "Find pull request"
 msgstr ""
 
@@ -1350,7 +1350,7 @@ msgstr ""
 msgid "Homepage"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:269
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:271
 msgid "How can we recreate this error?"
 msgstr ""
 
@@ -1469,7 +1469,7 @@ msgstr ""
 msgid "Inspect and edit the SQLite database behind this Playground."
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:255
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:257
 msgid "Inspection details"
 msgstr ""
 
@@ -1604,6 +1604,10 @@ msgstr ""
 msgid "Live site URL"
 msgstr ""
 
+#: packages/playground/website/src/components/playground-viewport/index.tsx:152
+msgid "Loading Playgrounds"
+msgstr ""
+
 #: packages/playground/website/src/components/site-manager/site-info-panel/site-tool-renderers.tsx:206
 msgid "Loading Terminal…"
 msgstr ""
@@ -1666,7 +1670,7 @@ msgstr ""
 msgid "Logs"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:292
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:294
 msgid "Making WordPress #playground-logs Slack channel"
 msgstr ""
 
@@ -1782,7 +1786,7 @@ msgstr ""
 msgid "No logs match “%s”."
 msgstr ""
 
-#: packages/playground/website/src/components/playground-viewport/index.tsx:165
+#: packages/playground/website/src/components/playground-viewport/index.tsx:169
 msgid "No site is selected"
 msgstr ""
 
@@ -1920,8 +1924,8 @@ msgid ""
 "written to the debug log."
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:663
-#: packages/playground/website/src/github/preview-pr/form.tsx:731
+#: packages/playground/website/src/github/preview-pr/form.tsx:670
+#: packages/playground/website/src/github/preview-pr/form.tsx:738
 #. %s: Pull request number.
 msgid "PR #%s"
 msgstr ""
@@ -1945,16 +1949,16 @@ msgstr ""
 msgid "PR %s wasn’t found"
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:632
-#: packages/playground/website/src/github/preview-pr/form.tsx:640
+#: packages/playground/website/src/github/preview-pr/form.tsx:639
+#: packages/playground/website/src/github/preview-pr/form.tsx:647
 msgid "PR number or GitHub URL"
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:614
+#: packages/playground/website/src/github/preview-pr/form.tsx:621
 msgid "PR number or URL"
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:615
+#: packages/playground/website/src/github/preview-pr/form.tsx:622
 msgid "PR number, URL, or a branch name"
 msgstr ""
 
@@ -2038,7 +2042,7 @@ msgid "Playground couldn’t check GitHub right now."
 msgstr ""
 
 #: packages/playground/website/src/components/site-error-modal/get-site-error-view.tsx:838
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:229
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:231
 msgid "Playground crashed"
 msgstr ""
 
@@ -2137,16 +2141,20 @@ msgstr ""
 msgid "Preparing .zip…"
 msgstr ""
 
+#: packages/playground/website/src/components/playground-viewport/index.tsx:188
+msgid "Preparing WordPress"
+msgstr ""
+
 #: packages/playground/website/src/components/save-site-modal/index.tsx:383
 msgid "Preparing to save..."
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:819
-#: packages/playground/website/src/github/preview-pr/form.tsx:827
+#: packages/playground/website/src/github/preview-pr/form.tsx:826
+#: packages/playground/website/src/github/preview-pr/form.tsx:834
 msgid "Preview"
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:867
+#: packages/playground/website/src/github/preview-pr/form.tsx:874
 #. 1: PR or branch title, 2: Repository name.
 msgid "Preview %1$s from %2$s"
 msgstr ""
@@ -2163,7 +2171,7 @@ msgstr ""
 msgid "Preview a WordPress PR"
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:623
+#: packages/playground/website/src/github/preview-pr/form.tsx:630
 msgid "Preview a pull request"
 msgstr ""
 
@@ -2204,7 +2212,7 @@ msgstr ""
 msgid "Pull Request updated!"
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:712
+#: packages/playground/website/src/github/preview-pr/form.tsx:719
 #. %s: Pull request number.
 msgid "Pull request %s"
 msgstr ""
@@ -2315,7 +2323,7 @@ msgstr ""
 msgid "Renaming failed. Please try again."
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:352
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:354
 msgid "Report this crash"
 msgstr ""
 
@@ -2360,7 +2368,7 @@ msgstr ""
 msgid "Retry local setup"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:151
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:153
 msgid "Return to your last Playground"
 msgstr ""
 
@@ -2422,7 +2430,7 @@ msgstr ""
 msgid "Runs a Blueprint hosted at a public URL as a fresh Playground."
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:226
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:228
 msgid "Runtime error"
 msgstr ""
 
@@ -2562,7 +2570,7 @@ msgstr ""
 msgid "Select a file to view or edit its contents."
 msgstr ""
 
-#: packages/playground/website/src/components/playground-viewport/index.tsx:171
+#: packages/playground/website/src/components/playground-viewport/index.tsx:175
 msgid "Select a site from the site manager to explore Playground."
 msgstr ""
 
@@ -2716,7 +2724,7 @@ msgid "Start a clean site. Your current Playground stays in Saved Playgrounds."
 msgstr ""
 
 #: packages/playground/website/src/components/site-error-modal/get-site-error-view.tsx:172
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:162
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:164
 msgid "Start a new Playground"
 msgstr ""
 
@@ -2797,7 +2805,7 @@ msgstr ""
 msgid "Submit"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:369
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:371
 msgid "Submit report"
 msgstr ""
 
@@ -2855,7 +2863,7 @@ msgstr ""
 msgid "The Blueprint gallery couldn’t load"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:136
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:138
 msgid "The Blueprint run did not finish."
 msgstr ""
 
@@ -3050,7 +3058,7 @@ msgstr ""
 msgid "This Blueprint references bundled files via"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:126
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:128
 msgid "This Blueprint run stopped before its WordPress files finished saving."
 msgstr ""
 
@@ -3214,7 +3222,7 @@ msgstr ""
 msgid "Troubleshoot Blueprint loading issues"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:338
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:340
 msgid "Troubleshoot with AI"
 msgstr ""
 
@@ -3244,7 +3252,7 @@ msgid ""
 "or continue in the full Blueprint editor for a file tree and more room."
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:692
+#: packages/playground/website/src/github/preview-pr/form.tsx:699
 msgid "Two pull requests found"
 msgstr ""
 
@@ -3420,7 +3428,7 @@ msgstr ""
 msgid "We couldn’t copy automatically. Select and copy the key below."
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:308
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:310
 msgid ""
 "We were unable to submit the error report. Please try again or open an "
 "<githubIssueLink>issue on GitHub</githubIssueLink>."
@@ -3457,7 +3465,7 @@ msgstr ""
 msgid "WordPress PR #%s"
 msgstr ""
 
-#: packages/playground/website/src/components/playground-viewport/index.tsx:336
+#: packages/playground/website/src/components/playground-viewport/index.tsx:341
 msgid ""
 "WordPress Playground wrapper (the actual WordPress site is in another, "
 "nested iframe)"
@@ -3479,12 +3487,20 @@ msgstr ""
 msgid "WordPress encountered a critical error."
 msgstr ""
 
+#: packages/playground/website/src/components/playground-viewport/index.tsx:237
+msgid "WordPress import progress"
+msgstr ""
+
 #: packages/playground/website/src/components/site-manager/site-terminal-panel/index.tsx:600
 msgid "WordPress is still loading. The PHP runner will be ready in a moment."
 msgstr ""
 
 #: packages/playground/website/src/components/site-manager/site-terminal-panel/index.tsx:604
 msgid "WordPress is still loading. The WP-CLI runner will be ready in a moment."
+msgstr ""
+
+#: packages/playground/website/src/components/playground-viewport/index.tsx:236
+msgid "WordPress loading progress"
 msgstr ""
 
 #: packages/playground/website/src/components/site-manager/site-settings-form/site-settings-actions.ts:15
@@ -3563,7 +3579,7 @@ msgid ""
 "personal Wi-Fi), use a VPN, or contact your IT administrator."
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:285
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:287
 msgid ""
 "Your report has been submitted to the <slackLink>Making WordPress "
 "#playground-logs Slack channel</slackLink> and will be reviewed by the team."
@@ -3601,11 +3617,41 @@ msgstr ""
 msgid "emulates MySQL with SQLite"
 msgstr ""
 
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:540
+msgid "import WordPress XML content"
+msgstr ""
+
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:542
+msgid "import a WordPress site archive"
+msgstr ""
+
 #: packages/playground/website/src/components/saved-playgrounds-panel/index.tsx:855
 msgid "inline Blueprint"
 msgstr ""
 
-#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:315
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:544
+msgid "install an MU plugin"
+msgstr ""
+
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:523
+msgid "install plugin"
+msgstr ""
+
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:520
+#. %s: Plugin slug.
+msgid "install plugin \"%s\""
+msgstr ""
+
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:533
+msgid "install theme"
+msgstr ""
+
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:530
+#. %s: Theme slug.
+msgid "install theme \"%s\""
+msgstr ""
+
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:317
 msgid "issue on GitHub"
 msgstr ""
 
@@ -3625,7 +3671,7 @@ msgstr ""
 msgid "open an issue on GitHub"
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:748
+#: packages/playground/website/src/github/preview-pr/form.tsx:755
 #. %s: Date or relative time when the pull request was opened.
 msgid "opened <time>%s</time>"
 msgstr ""
@@ -3654,6 +3700,18 @@ msgstr ""
 msgid "right now"
 msgstr ""
 
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:538
+msgid "run SQL statements"
+msgstr ""
+
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:536
+msgid "run custom PHP code"
+msgstr ""
+
+#: packages/playground/website/src/components/site-error-modal/site-error-modal.tsx:546
+msgid "run this step"
+msgstr ""
+
 #: packages/playground/website/src/components/saved-playgrounds-panel/index.tsx:858
 msgid "saved Playground files"
 msgstr ""
@@ -3663,7 +3721,7 @@ msgstr ""
 msgid "the CORS proxy domain"
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:942
+#: packages/playground/website/src/github/preview-pr/form.tsx:949
 #. %s: Formatted local time, e.g. 2:30pm.
 msgid "today %s"
 msgstr ""
@@ -3677,7 +3735,7 @@ msgstr ""
 msgid "wp-content directory"
 msgstr ""
 
-#: packages/playground/website/src/github/preview-pr/form.tsx:949
+#: packages/playground/website/src/github/preview-pr/form.tsx:956
 #. %s: Formatted local time, e.g. 2:30pm.
 msgid "yesterday at %s"
 msgstr ""

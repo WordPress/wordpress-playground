@@ -659,6 +659,7 @@
 			"List posts.": ["Listar entradas."],
 			"List users.": ["Listar usuarios."],
 			"Live site URL": ["URL del sitio en producción"],
+			"Loading Playgrounds": ["Cargando Playgrounds"],
 			"Loading Terminal…": ["Cargando terminal…"],
 			"Loading modal...": ["Cargando ventana modal..."],
 			"Loading site transfer…": ["Cargando transferencia de sitio…"],
@@ -877,6 +878,7 @@
 			"Plugin": ["Plugin"],
 			"Plugins": ["Plugins"],
 			"Preparing .zip…": ["Preparando .zip…"],
+			"Preparing WordPress": ["Preparando WordPress"],
 			"Preparing to save...": ["Preparando para guardar..."],
 			"Preview": ["Vista previa"],
 			"Preview %1$s from %2$s": ["Previsualizar %1$s de %2$s"],
@@ -1464,12 +1466,16 @@
 			"WordPress encountered a critical error.": [
 				"WordPress ha encontrado un error crítico."
 			],
+			"WordPress import progress": [
+				"Progreso de importación de WordPress"
+			],
 			"WordPress is still loading. The PHP runner will be ready in a moment.": [
 				"WordPress todavía se está cargando. El ejecutor de PHP estará listo en un momento."
 			],
 			"WordPress is still loading. The WP-CLI runner will be ready in a moment.": [
 				"WordPress todavía se está cargando. El ejecutor de WP-CLI estará listo en un momento."
 			],
+			"WordPress loading progress": ["Progreso de carga de WordPress"],
 			"WordPress version": ["Versión de WordPress"],
 			"Wordfence blocked the connection": [
 				"Wordfence ha bloqueado la conexión"
@@ -1526,7 +1532,18 @@
 			"default WordPress": ["WordPress por defecto"],
 			"e.g. Testing Gutenberg 24.17": ["ej. Probando Gutenberg 24.17"],
 			"emulates MySQL with SQLite": ["emula MySQL con SQLite"],
+			"import WordPress XML content": [
+				"importar contenido XML de WordPress"
+			],
+			"import a WordPress site archive": [
+				"importar un archivo de sitio de WordPress"
+			],
 			"inline Blueprint": ["Blueprint en línea"],
+			"install an MU plugin": ["instalar un plugin MU"],
+			"install plugin": ["instalar el plugin"],
+			"install plugin \"%s\"": ["instalar el plugin «%s»"],
+			"install theme": ["instalar el tema"],
+			"install theme \"%s\"": ["instalar el tema «%s»"],
 			"issue on GitHub": ["incidencia en GitHub"],
 			"language": ["idioma"],
 			"multisite": ["multisite"],
@@ -1541,6 +1558,9 @@
 			"remote Blueprint": ["Blueprint remoto"],
 			"report issues": ["informar de incidencias"],
 			"right now": ["ahora mismo"],
+			"run SQL statements": ["ejecutar sentencias SQL"],
+			"run custom PHP code": ["ejecutar código PHP personalizado"],
+			"run this step": ["ejecutar este paso"],
 			"saved Playground files": ["archivos guardados de Playground"],
 			"the CORS proxy domain": ["el dominio del proxy CORS"],
 			"today %s": ["hoy a las %s"],

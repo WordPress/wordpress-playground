@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, TextareaControl } from '@wordpress/components';
 import { createInterpolateElement } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { logger } from '@php-wasm/logger';
 
 import { Modal } from '../modal';
@@ -95,6 +95,8 @@ export function SiteErrorModal({
 				'mcp',
 				'mcp-port',
 				'can-save',
+				'language',
+				'locale',
 			];
 			for (const param of paramsToKeep) {
 				const value = currentUrl.searchParams.get(param);
@@ -133,7 +135,10 @@ export function SiteErrorModal({
 				<p className={css.errorLead}>{errorMessage}</p>
 			) : (
 				<p className={css.errorLead}>
-					{__('The Blueprint run did not finish.', 'playground-website')}
+					{__(
+						'The Blueprint run did not finish.',
+						'playground-website'
+					)}
 				</p>
 			)
 		) : (
@@ -512,24 +517,36 @@ function describeBlueprintStepAction(step: Record<string, unknown>): string {
 				stepAny?.pluginData?.slug ||
 				stepAny?.pluginData?.pluginZipFile?.slug ||
 				stepAny?.pluginZipFile?.slug;
-			return slug ? `install plugin "${slug}"` : 'install plugin';
+			return slug
+				? sprintf(
+						/* translators: %s: Plugin slug. */
+						__('install plugin "%s"', 'playground-website'),
+						slug
+					)
+				: __('install plugin', 'playground-website');
 		}
 		case 'installTheme': {
 			const slug = stepAny?.themeData?.slug || stepAny?.theme?.slug;
-			return slug ? `install theme "${slug}"` : 'install theme';
+			return slug
+				? sprintf(
+						/* translators: %s: Theme slug. */
+						__('install theme "%s"', 'playground-website'),
+						slug
+					)
+				: __('install theme', 'playground-website');
 		}
 		case 'runPHP':
-			return 'run custom PHP code';
+			return __('run custom PHP code', 'playground-website');
 		case 'runSQL':
-			return 'run SQL statements';
+			return __('run SQL statements', 'playground-website');
 		case 'importWxr':
-			return 'import WordPress XML content';
+			return __('import WordPress XML content', 'playground-website');
 		case 'importWordPressFiles':
-			return 'import a WordPress site archive';
+			return __('import a WordPress site archive', 'playground-website');
 		case 'installMuPlugin':
-			return 'install an MU plugin';
+			return __('install an MU plugin', 'playground-website');
 		default:
-			return readableName || 'run this step';
+			return readableName || __('run this step', 'playground-website');
 	}
 }
 
