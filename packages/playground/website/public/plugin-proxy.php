@@ -569,11 +569,11 @@ try {
 		$downloader->streamFromDirectory($_GET['plugin'], PluginDownloader::PLUGINS);
 	} else if (isset($_GET['theme'])) {
 		$downloader->streamFromDirectory($_GET['theme'], PluginDownloader::THEMES);
-	} else if (isset($_GET['artifact_id'])) {
+	} else if (isset($_GET['artifact-id'])) {
 		$downloader->streamFromGithubArtifact(
 			$_GET['org'] ?? null,
 			$_GET['repo'] ?? null,
-			$_GET['artifact_id']
+			$_GET['artifact-id']
 		);
 	} else if (isset($_GET['org']) && isset($_GET['repo']) && isset($_GET['workflow']) && isset($_GET['pr']) && isset($_GET['artifact'])) {
 		// Don't reveal the allowed orgs to the client, just give an error.

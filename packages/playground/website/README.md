@@ -123,7 +123,7 @@ We also track custom events whenever a user loads Playground and what blueprint 
 When a workflow already knows its artifact ID, use:
 
 ```text
-https://playground.wordpress.net/plugin-proxy.php?org=Automattic&repo=woocommerce-payments&artifact_id=123456789
+https://playground.wordpress.net/plugin-proxy.php?org=Automattic&repo=woocommerce-payments&artifact-id=123456789
 ```
 
 Use the `artifact-id` output of `actions/upload-artifact` for each uploaded package.

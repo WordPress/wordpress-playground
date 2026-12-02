@@ -32,7 +32,7 @@ if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/__test-github-artifac
 			$downloader->streamFromGithubArtifact(
 				$_GET['org'] ?? null,
 				$_GET['repo'] ?? null,
-				$_GET['artifact_id'] ?? null
+				$_GET['artifact-id'] ?? null
 			);
 		} catch (ApiException $error) {
 			http_response_code(400);

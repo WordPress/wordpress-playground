@@ -293,14 +293,14 @@ test('rejects invalid exact-artifact query parameters before making API requests
 	for (const [key, value] of [
 		['org', 'unlisted'],
 		['repo', '../other'],
-		['artifact_id', '0'],
-		['artifact_id', '101/zip'],
-		['artifact_id[]', '101'],
+		['artifact-id', '0'],
+		['artifact-id', '101/zip'],
+		['artifact-id[]', '101'],
 	]) {
 		// Use the actual endpoint dispatcher for input validation.
 		const url = new URL(pluginProxyUrl);
 		url.search = new URL(urlForArtifact('101')).search;
-		if (key === 'artifact_id[]') url.searchParams.delete('artifact_id');
+		if (key === 'artifact-id[]') url.searchParams.delete('artifact-id');
 		url.searchParams.set(key, value);
 		const response = await request.get(url.href);
 		expect(response.status()).toBe(400);
@@ -313,7 +313,7 @@ function urlForArtifact(id: string) {
 	url.search = new URLSearchParams({
 		org: 'Automattic',
 		repo: 'woocommerce-payments',
-		artifact_id: id,
+		'artifact-id': id,
 	}).toString();
 	return url.href;
 }
