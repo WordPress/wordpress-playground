@@ -1,5 +1,51 @@
 <?php
 
+// Exercise the real downloader with only the GitHub transport replaced. The
+// in-process upstream server records every API request and supplies its response.
+if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/__test-github-artifact') {
+	$query = $_GET;
+	ob_start();
+	register_shutdown_function(function () use ($query) {
+		$_GET = $query;
+		ob_clean();
+		header_remove();
+		http_response_code(200);
+		header('Access-Control-Allow-Origin: *');
+		$downloader = new class('unused-test-token') extends PluginDownloader {
+			public function gitHubRequest($url, $decode = true, $follow_location = true)
+			{
+				$response = file_get_contents(
+					getenv('http_proxy') . '/__github?url=' . rawurlencode($url)
+					. '&follow_location=' . ($follow_location ? '1' : '0')
+				);
+				$result = json_decode($response, true);
+				if (isset($result['error'])) {
+					throw new ApiException($result['error']);
+				}
+				return [
+					'body' => $decode ? json_decode($result['body']) : $result['body'],
+					'headers' => $result['headers'],
+				];
+			}
+		};
+		try {
+			$downloader->streamFromGithubArtifact(
+				$_GET['org'] ?? null,
+				$_GET['repo'] ?? null,
+				$_GET['artifact-id'] ?? null
+			);
+		} catch (ApiException $error) {
+			http_response_code(400);
+			header('Content-Type: application/json');
+			echo json_encode(['error' => $error->getMessage()]);
+		}
+	});
+	// Let the import's ordinary dispatcher fail without making a network request.
+	$_GET = [];
+	require __DIR__ . '/../../public/plugin-proxy.php';
+	return;
+}
+
 // This test needs a PHP request router because it verifies the HTTP headers
 // emitted by PHP's header() function, not just the helper's array bookkeeping.
 // The test-only route invokes sendBufferedResponseHeaders() with controlled
