@@ -109,3 +109,87 @@ to choose the matching package suffix.
   helpers, and the simplest version-selection API.
 - Load `@php-wasm/node-X-Y` or `@php-wasm/web-X-Y` directly when installation
   size matters more than the platform adapter's conveniences.
+
+## Migrating from Playground's `cli` SAPI override
+
+:::warning Potentially breaking change
+
+Playground no longer overrides PHP's SAPI name to `cli` for web requests and
+`php.run()` calls. This affects both browser and Node.js integrations. PHP code
+that checks `PHP_SAPI` or `php_sapi_name()` may behave differently, even when
+the JavaScript API calls remain unchanged.
+
+:::
+
+The SAPI identifies the interface through which PHP executes code:
+
+| Execution method                                 | Reported SAPI |
+| ------------------------------------------------ | ------------- |
+| `php.run()`, including Playground's web requests | `wasm`        |
+| `php.cli()`                                      | `cli`         |
+
+The built-in name remains `wasm`. Direct users of `@php-wasm/node` or
+`@php-wasm/web` who did not override the name already saw `wasm` and keep that
+value. Running inside Node.js does not automatically select the CLI SAPI.
+Also, a standalone `php.run()` call does not necessarily represent an HTTP
+request.
+
+### Running command-line programs
+
+Use `php.cli()` for command-line programs such as WP-CLI. A program that
+requires the `cli` SAPI may refuse to start when loaded through `php.run()`.
+For WordPress Blueprints, use the `wp-cli` step, which handles CLI execution.
+
+A CLI session shuts PHP down when it finishes. If you create a `PHP` instance
+directly and want to reuse it after a CLI session, enable runtime rotation.
+Rotation replaces the underlying WebAssembly runtime while preserving its
+filesystem. In this Node.js example, the factory also gives each new runtime
+a process ID for file locking:
+
+```js
+import { PHP, ProcessIdAllocator } from '@php-wasm/universal';
+import { loadNodeRuntime } from '@php-wasm/node';
+
+const processIds = new ProcessIdAllocator();
+const createRuntime = () =>
+	loadNodeRuntime('8.4', {
+		emscriptenOptions: { processId: processIds.claim() },
+	});
+const php = new PHP(await createRuntime());
+php.enableRuntimeRotation({ recreateRuntime: createRuntime });
+
+php.writeFile('/task.php', '<?php echo PHP_SAPI;');
+const cliResponse = await php.cli(['php', '/task.php']);
+console.log(await cliResponse.stdoutText); // cli
+
+const response = await php.run({ code: '<?php echo PHP_SAPI;' });
+console.log(response.text); // wasm
+```
+
+For browsers, use `loadWebRuntime()` from `@php-wasm/web` in the runtime
+factory instead. Playground's standard WordPress boot configures rotation
+when supplied with a runtime factory.
+
+Runtime replacement adds execution cost. Only the PHP instance used for the
+CLI session needs replacement; other instances in a pool are not restarted.
+The next execution assigned to that instance pays the replacement cost.
+
+### Existing overrides and hosted clients
+
+The `sapiName` option and `setSapiName()` still work but are deprecated.
+Applications explicitly selecting `cli` retain their current behavior while
+they migrate command-line programs to `php.cli()`. `setSapiName()` must be
+called before the runtime first executes PHP code.
+
+Applications using the hosted Playground remote can receive this behavior
+change when the remote is deployed, independently of their installed npm
+client version. The remote temporarily supports older clients that execute
+WP-CLI through the generated `run-cli.php` script. This fallback does not
+cover arbitrary custom wrappers. Update the client package before the
+fallback is removed; it is scheduled for removal together with
+`setSapiName()`.
+
+Playground still defines `QM_TESTS` for compatibility with applications that
+explicitly select `cli`, allowing Query Monitor to load. The default `wasm`
+SAPI no longer needs that workaround. Playground's automatic definition will
+be removed together with the SAPI override.
