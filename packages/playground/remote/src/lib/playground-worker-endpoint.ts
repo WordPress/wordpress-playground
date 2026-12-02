@@ -84,6 +84,10 @@ export type WorkerBootOptions = {
 	wordPressZip?: File;
 	sqliteDriverVersion?: string;
 	phpVersion?: AllPHPVersion;
+	/**
+	 * @deprecated PHP reports `wasm` for requests and `cli` for
+	 * `php.cli()`.
+	 */
 	sapiName?: string;
 	scope: string;
 	extensions?: PHPWebExtension[];
@@ -199,7 +203,7 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 		onProgress,
 	}: {
 		siteUrl: string;
-		sapiName: string;
+		sapiName?: string;
 		corsProxyUrl?: string;
 		knownRemoteAssetPaths: Set<string>;
 		extensions?: PHPWebExtension[];
