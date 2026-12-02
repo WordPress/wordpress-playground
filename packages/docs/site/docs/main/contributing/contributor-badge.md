@@ -34,7 +34,7 @@ If you are currently a contributor and have been actively involved in the Playgr
 
 ## Requesting a Profile Badge
 
-If you meet the criteria, you can request a badge. Please include links to resources (such as GitHub pull requests, issues, or translated strings) that show you have met the criteria. Send a request at the links bellow:
+If you meet the criteria, you can request a badge. Please include links to resources (such as GitHub pull requests, issues, or translated strings) that show you have met the criteria. Send a request at the links below:
 
 - [Contributor Badge](https://profiles.wordpress.org/associations/playground-contributor/)
 - [Team Badge](https://profiles.wordpress.org/associations/playground-team/)
