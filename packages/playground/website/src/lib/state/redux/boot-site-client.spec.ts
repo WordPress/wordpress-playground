@@ -470,12 +470,13 @@ describe('bootSiteClient', () => {
 		);
 	});
 
-	it('replays live auto-login constants after a saved site finishes its initial OPFS copy', async () => {
+	it('replays the auto-login constant but not the network transport flag on a saved site', async () => {
 		const firstPlayground = createPlaygroundClient({
 			fileExists: vi.fn(async () => true),
 			readFileAsText: vi.fn(async () =>
 				JSON.stringify({
 					PLAYGROUND_AUTO_LOGIN_AS_USER: 'admin',
+					USE_FETCH_FOR_REQUESTS: true,
 				})
 			),
 		});
@@ -500,6 +501,7 @@ describe('bootSiteClient', () => {
 					.playgroundDefinedConstants
 			).toEqual({
 				PLAYGROUND_AUTO_LOGIN_AS_USER: 'admin',
+				USE_FETCH_FOR_REQUESTS: true,
 			})
 		);
 		expect(opfsSiteStorage!.update).toHaveBeenCalledWith('auto-login', {
@@ -507,6 +509,7 @@ describe('bootSiteClient', () => {
 				initialOpfsSyncPending: false,
 				playgroundDefinedConstants: {
 					PLAYGROUND_AUTO_LOGIN_AS_USER: 'admin',
+					USE_FETCH_FOR_REQUESTS: true,
 				},
 			}),
 		});
@@ -523,9 +526,9 @@ describe('bootSiteClient', () => {
 		expect(startPlaygroundWeb).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				blueprint: expect.objectContaining({
-					constants: expect.objectContaining({
+					constants: {
 						PLAYGROUND_AUTO_LOGIN_AS_USER: 'admin',
-					}),
+					},
 				}),
 			})
 		);

@@ -1267,14 +1267,12 @@ var onDOMReady = (callback) => {
     document.addEventListener("DOMContentLoaded", callback);
   }
 };
-var watch = (callback) => E2(() => {
-  setScope();
-  try {
-    return callback();
-  } finally {
-    resetScope();
-  }
-});
+var watch = (callback) => E2(
+  () => runWithoutScope(() => {
+    const cleanup = callback();
+    return typeof cleanup === "function" ? () => runWithoutScope(cleanup) : cleanup;
+  })
+);
 function createFlusher(compute, notify) {
   let flush = () => void 0;
   const dispose = E2(function() {
@@ -1480,6 +1478,14 @@ var setScope = (scope) => {
 };
 var resetScope = () => {
   scopeStack.pop();
+};
+var runWithoutScope = (fn) => {
+  setScope();
+  try {
+    return fn();
+  } finally {
+    resetScope();
+  }
 };
 var throwNotInScope = (method) => {
   throw Error(
@@ -2024,6 +2030,60 @@ var populateServerData = (data) => {
 
 // packages/interactivity/build-module/vdom.mjs
 init_preact_module();
+
+// packages/interactivity/build-module/html.mjs
+var emptyHTML = globalThis.trustedTypes?.emptyHTML ?? "";
+var unsupportedHtmlElements = /* @__PURE__ */ new Set([
+  "area",
+  "base",
+  "basefont",
+  "bgsound",
+  "br",
+  "col",
+  "embed",
+  "frame",
+  "hr",
+  "img",
+  "input",
+  "keygen",
+  "link",
+  "meta",
+  "param",
+  "source",
+  "track",
+  "wbr",
+  "textarea",
+  "title",
+  "script",
+  "style",
+  "iframe",
+  "xmp",
+  "noembed",
+  "noframes"
+]);
+var trustedHtmlByToken = /* @__PURE__ */ new WeakMap();
+function asDangerousHTML(html) {
+  const { trustedTypes } = globalThis;
+  if (typeof html !== "string" && !trustedTypes?.isHTML(html)) {
+    throw new TypeError(
+      "asDangerousHTML() expects a string or a native TrustedHTML value."
+    );
+  }
+  const token = Object.freeze(/* @__PURE__ */ Object.create(null));
+  trustedHtmlByToken.set(token, html);
+  return token;
+}
+function isDangerousHTML(value) {
+  return typeof value === "object" && value !== null && trustedHtmlByToken.has(value);
+}
+function getDangerousHTML(token) {
+  return trustedHtmlByToken.get(token);
+}
+
+// packages/interactivity/build-module/vdom.mjs
+var htmlFallbacks = /* @__PURE__ */ new WeakMap();
+var htmlServerContents = /* @__PURE__ */ new WeakSet();
+var templateContentDepth = 0;
 var directivePrefix = `data-wp-`;
 var namespaces = [];
 var currentNamespace = () => namespaces[namespaces.length - 1] ?? null;
@@ -2068,6 +2128,34 @@ function splitDirectiveName(directiveName) {
   return { prefix, suffix: suffix || null, uniqueId: null };
 }
 var nsPathRegExp = /^([\w_\/-]+)::(.+)$/;
+function copyFallbackChildren(source, target) {
+  for (const child of Array.from(source.childNodes)) {
+    if (child.nodeType === 1 && child.localName === "script") {
+      continue;
+    }
+    const clone = target.ownerDocument.importNode(child, false);
+    target.appendChild(clone);
+    if (child.nodeType === 1 && child.namespaceURI === "http://www.w3.org/1999/xhtml" && child.localName === "template") {
+      copyFallbackChildren(
+        child.content,
+        clone.content
+      );
+    } else {
+      copyFallbackChildren(child, clone);
+    }
+  }
+}
+function getTemplateContentsOwnerDocument() {
+  return document.createElement("template").content.ownerDocument;
+}
+function getHtmlFallback(element) {
+  const htmlProps = element.props.dangerouslySetInnerHTML;
+  return htmlProps && htmlFallbacks.get(htmlProps);
+}
+function getHtmlServerContent(element) {
+  const htmlProps = element.props.dangerouslySetInnerHTML;
+  return htmlProps && htmlServerContents.has(htmlProps) ? htmlFallbacks.get(htmlProps) : void 0;
+}
 function parseDirectiveValue(rawValue) {
   const regexResult = nsPathRegExp.exec(rawValue);
   const namespace = regexResult?.[1] ?? null;
@@ -2089,7 +2177,25 @@ function parseDirectiveValue(rawValue) {
 }
 var directiveMaps = /* @__PURE__ */ new WeakSet();
 var isDirectiveMap = (value) => typeof value === "object" && value !== null && directiveMaps.has(value);
-function toVdom(root) {
+var getInteractiveNamespace = (value) => {
+  const namespace = (
+    // eslint-disable-next-line no-nested-ternary
+    typeof value === "string" ? value : typeof value?.namespace === "string" ? value.namespace : null
+  );
+  return isReservedKey(namespace) ? null : namespace;
+};
+function toVdom(root, namespace) {
+  if (namespace === void 0) {
+    return convertToVdom(root);
+  }
+  namespaces.push(namespace);
+  try {
+    return convertToVdom(root);
+  } finally {
+    namespaces.pop();
+  }
+}
+function convertToVdom(root) {
   const nodesToRemove = /* @__PURE__ */ new Set();
   const nodesToReplace = /* @__PURE__ */ new Set();
   const treeWalker = document.createTreeWalker(
@@ -2131,13 +2237,7 @@ function toVdom(root) {
         const { namespace, value } = parseDirectiveValue(attributeValue);
         if (attributeName === "data-wp-interactive") {
           island = true;
-          const islandNamespace = (
-            // eslint-disable-next-line no-nested-ternary
-            typeof value === "string" ? value : typeof value?.namespace === "string" ? value.namespace : null
-          );
-          namespaces.push(
-            isReservedKey(islandNamespace) ? null : islandNamespace
-          );
+          namespaces.push(getInteractiveNamespace(value));
         } else if (isReservedKey(namespace)) {
           if (true) {
             warn(
@@ -2206,17 +2306,31 @@ function toVdom(root) {
         delete props.__directives.html;
       }
     }
-    const hasDefaultHtmlDirective = props.__directives?.html?.some(
-      ({ suffix }) => suffix === null
+    const hasSupportedHtmlDirective = !unsupportedHtmlElements.has(localName) && props.__directives?.html?.some(
+      ({ suffix, uniqueId }) => suffix === null && uniqueId === null
     );
-    if (props.__directives?.["each-child"] || hasDefaultHtmlDirective) {
-      props.dangerouslySetInnerHTML = {
+    if (props.__directives?.["each-child"] || hasSupportedHtmlDirective) {
+      const htmlProps = {
         __html: elementNode.innerHTML
       };
+      props.dangerouslySetInnerHTML = htmlProps;
+      if (hasSupportedHtmlDirective) {
+        const snapshot = getTemplateContentsOwnerDocument().createDocumentFragment();
+        copyFallbackChildren(elementNode, snapshot);
+        htmlFallbacks.set(htmlProps, snapshot);
+        if (!templateContentDepth) {
+          htmlServerContents.add(htmlProps);
+        }
+      }
     } else if (localName === "template") {
-      props.content = [
-        ...elementNode.content.childNodes
-      ].map((childNode) => toVdom(childNode));
+      templateContentDepth++;
+      try {
+        props.content = [
+          ...elementNode.content.childNodes
+        ].map((childNode) => toVdom(childNode));
+      } finally {
+        templateContentDepth--;
+      }
     } else {
       let child = treeWalker.firstChild();
       if (child) {
@@ -2413,13 +2527,16 @@ var Directives = ({
     evaluate: scope.evaluate
   };
   setScope(scope);
-  for (const directiveName of currentPriorityLevel) {
-    const wrapper = directiveCallbacks[directiveName]?.(directiveArgs);
-    if (wrapper !== void 0) {
-      props.children = wrapper;
+  try {
+    for (const directiveName of currentPriorityLevel) {
+      const wrapper = directiveCallbacks[directiveName]?.(directiveArgs);
+      if (wrapper !== void 0) {
+        props.children = wrapper;
+      }
     }
+  } finally {
+    resetScope();
   }
-  resetScope();
   return props.children;
 };
 var old = l.vnode;
@@ -2877,34 +2994,39 @@ directive(
   { priority: 1 }
 );
 
-// packages/interactivity/build-module/html.mjs
-var emptyHTML = globalThis.trustedTypes?.emptyHTML ?? "";
-var trustedHtmlByToken = /* @__PURE__ */ new WeakMap();
-function asDangerousHTML(html) {
-  const { trustedTypes } = globalThis;
-  if (typeof html !== "string" && !trustedTypes?.isHTML(html)) {
-    throw new TypeError(
-      "asDangerousHTML() expects a string or a native TrustedHTML value."
-    );
-  }
-  const token = Object.freeze(/* @__PURE__ */ Object.create(null));
-  trustedHtmlByToken.set(token, html);
-  return token;
-}
-function isDangerousHTML(value) {
-  return typeof value === "object" && value !== null && trustedHtmlByToken.has(value);
-}
-function getDangerousHTML(token) {
-  return trustedHtmlByToken.get(token);
-}
-
 // packages/interactivity/build-module/directives/html.mjs
 var isServerHTMLRepresentation = (value) => isPlainObject(value) && value.wpServerHtml === true;
+var getTemplates = (content) => Array.from(content.querySelectorAll("template")).filter(
+  (template) => template.namespaceURI === "http://www.w3.org/1999/xhtml"
+);
+var isSameServerContent = (content, other) => {
+  if (!content.isEqualNode(other)) {
+    return false;
+  }
+  const otherTemplates = getTemplates(other);
+  return getTemplates(content).every(
+    (template, index) => isSameServerContent(template.content, otherTemplates[index].content)
+  );
+};
 directive(
   "html",
   ({ directives: { html: htmlEntries }, element, evaluate }) => {
     const entry = htmlEntries.find(isDefaultDirectiveSuffix);
-    const lastAppliedKey = A2(void 0);
+    const supportedElement = !unsupportedHtmlElements.has(
+      element.type
+    );
+    const writeRecord = A2(void 0);
+    const previousHost = A2(null);
+    const previousInputs = A2(null);
+    const previousServerContent = A2(
+      void 0
+    );
+    const owedServerContent = A2(
+      void 0
+    );
+    const shownServerContent = A2(
+      void 0
+    );
     const preactHtml = A2();
     let result;
     if (!entry) {
@@ -2917,6 +3039,12 @@ directive(
       if (true) {
         warnUniqueIdNotSupported("html", entry.uniqueId);
       }
+    } else if (!supportedElement) {
+      if (true) {
+        warn(
+          `The data-wp-html directive is not supported on <${element.type}> elements. Use an element that supports HTML content instead.`
+        );
+      }
     } else {
       try {
         result = evaluate(entry);
@@ -2927,37 +3055,93 @@ directive(
         result = void 0;
       }
     }
-    const active = !!entry && !entry.uniqueId;
+    const active = !!entry && !entry.uniqueId && supportedElement;
     const serverHTMLRepresentation = isServerHTMLRepresentation(result);
     const preserveContent = result === PENDING_GETTER || serverHTMLRepresentation;
     const trusted = isDangerousHTML(result);
     const resolvedValue = trusted ? getDangerousHTML(result) : emptyHTML;
+    const fallback = getHtmlFallback(element);
+    const serverContent = getHtmlServerContent(element);
     useLayoutEffect(() => {
+      const node = element.ref.current;
+      const hostChanged = previousHost.current !== node;
+      const inputs = [
+        result,
+        active,
+        preserveContent,
+        serverHTMLRepresentation,
+        trusted,
+        resolvedValue,
+        element.ref
+      ];
+      const inputsChanged = previousInputs.current === null || inputs.some(
+        (input, index) => input !== previousInputs.current[index]
+      );
+      previousInputs.current = inputs;
+      if (hostChanged) {
+        previousHost.current = node;
+        writeRecord.current = void 0;
+        owedServerContent.current = void 0;
+        shownServerContent.current = preserveContent ? serverContent : void 0;
+        if (active && preserveContent && !node.hasChildNodes() && fallback?.hasChildNodes()) {
+          node.append(
+            node.ownerDocument.importNode(fallback, true)
+          );
+        }
+      } else if (serverContent !== previousServerContent.current) {
+        owedServerContent.current = serverContent;
+        queueMicrotask(() => {
+          afterNextFrame(() => {
+            if (owedServerContent.current === serverContent) {
+              owedServerContent.current = void 0;
+            }
+          });
+        });
+      }
+      previousServerContent.current = serverContent;
       if (!active) {
+        return;
+      }
+      const owed = owedServerContent.current;
+      if (preserveContent && owed) {
+        owedServerContent.current = void 0;
+        if (!shownServerContent.current || !isSameServerContent(shownServerContent.current, owed)) {
+          node.replaceChildren(
+            node.ownerDocument.importNode(owed, true)
+          );
+        }
+        shownServerContent.current = owed;
+        writeRecord.current = void 0;
+        return;
+      }
+      if (!hostChanged && !inputsChanged) {
         return;
       }
       if (preserveContent) {
         if (serverHTMLRepresentation) {
-          lastAppliedKey.current = void 0;
+          writeRecord.current = void 0;
         }
         return;
       }
+      shownServerContent.current = void 0;
       if (!trusted && result !== null && result !== void 0) {
         warn(
           "data-wp-html: the value is not trusted HTML. Use asDangerousHTML() to explicitly trust the markup."
         );
       }
       const key = String(resolvedValue);
-      if (lastAppliedKey.current === key) {
+      const plainString = typeof resolvedValue === "string";
+      const record = writeRecord.current;
+      if (record && ("rejected" in record ? record.rejected === key && record.plainString === plainString : record.applied === key)) {
         return;
       }
-      const node = element.ref.current;
-      if (lastAppliedKey.current === void 0 && node.innerHTML === key) {
-        lastAppliedKey.current = key;
+      if (!record && node.innerHTML === key) {
+        writeRecord.current = { applied: key };
         return;
       }
       try {
         node.innerHTML = resolvedValue;
+        writeRecord.current = { applied: key };
       } catch (error) {
         node.innerHTML = emptyHTML;
         if (true) {
@@ -2965,8 +3149,8 @@ directive(
             `data-wp-html: the browser rejected this HTML value, so the element was emptied. ${error}`
           );
         }
+        writeRecord.current = { rejected: key, plainString };
       }
-      lastAppliedKey.current = key;
     }, [
       result,
       active,
@@ -2974,10 +3158,15 @@ directive(
       serverHTMLRepresentation,
       trusted,
       resolvedValue,
-      element.ref
+      fallback,
+      serverContent,
+      element.ref,
+      element
     ]);
     if (active) {
-      preactHtml.current ??= preserveContent && element.props.dangerouslySetInnerHTML?.__html ? element.props.dangerouslySetInnerHTML : { __html: emptyHTML };
+      preactHtml.current ??= {
+        __html: emptyHTML
+      };
       element.props.dangerouslySetInnerHTML = preactHtml.current;
       element.props.children = void 0;
     }
@@ -3467,6 +3656,9 @@ var privateApis = (lock) => {
       parseDirectiveName,
       // Shares the directive-value interpretation with internal consumers.
       parseDirectiveValue,
+      // Shares the rules that turn a `data-wp-interactive` value into a
+      // namespace with internal consumers.
+      getInteractiveNamespace,
       directive,
       getNamespace,
       h: k,
@@ -3482,7 +3674,9 @@ var privateApis = (lock) => {
       sessionId,
       warn,
       afterNextFrame,
-      getScope
+      getScope,
+      /** Runs a callback without a directive scope and restores the caller's stack. */
+      runWithoutScope
     };
   }
   throw new Error("Forbidden access.");

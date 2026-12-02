@@ -1,7 +1,22 @@
 import path from 'node:path';
-import { describe, expect, test } from 'vitest';
-import { expandAutoMounts } from '../src/mounts';
+import { tmpdir } from 'node:os';
+import {
+	mkdirSync,
+	mkdtempSync,
+	realpathSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from 'node:fs';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { loadNodeRuntime } from '@php-wasm/node';
+import { PHP } from '@php-wasm/universal';
+import { RecommendedPHPVersion } from '@wp-playground/common';
+import { expandAutoMounts, mountResources } from '../src/mounts';
 import type { RunCLIArgs } from '../src';
+
+// Use a junction on Windows to avoid elevated permissions requirement.
+const symlinkType = process.platform === 'win32' ? 'junction' : null;
 
 describe('expandAutoMounts', () => {
 	const createBasicArgs = (autoMountPath: string): RunCLIArgs => ({
@@ -21,12 +36,30 @@ describe('expandAutoMounts', () => {
 					hostPath: pluginPath,
 					vfsPath: '/wordpress/wp-content/plugins/plugin',
 					autoMounted: true,
+					followSymlinks: false,
 				},
 			]);
 			expect(result['additional-blueprint-steps']).toEqual([
 				{
 					step: 'activatePlugin',
 					pluginPath: '/wordpress/wp-content/plugins/plugin',
+				},
+			]);
+		});
+
+		test('should mount plugin directory with followSymlinks', () => {
+			const pluginPath = path.join(__dirname, 'mount-examples/plugin');
+			const result = expandAutoMounts({
+				...createBasicArgs(pluginPath),
+				followSymlinks: true,
+			});
+
+			expect(result.mount).toEqual([
+				{
+					hostPath: pluginPath,
+					vfsPath: '/wordpress/wp-content/plugins/plugin',
+					autoMounted: true,
+					followSymlinks: true,
 				},
 			]);
 		});
@@ -55,6 +88,7 @@ describe('expandAutoMounts', () => {
 					hostPath: themePath,
 					vfsPath: '/wordpress/wp-content/themes/theme',
 					autoMounted: true,
+					followSymlinks: false,
 				},
 			]);
 			expect(result['additional-blueprint-steps']).toEqual([
@@ -95,6 +129,7 @@ describe('expandAutoMounts', () => {
 					),
 					vfsPath: '/wordpress/wp-content/plugins',
 					autoMounted: true,
+					followSymlinks: false,
 				},
 				{
 					hostPath: path.join(
@@ -103,6 +138,7 @@ describe('expandAutoMounts', () => {
 					),
 					vfsPath: '/wordpress/wp-content/themes',
 					autoMounted: true,
+					followSymlinks: false,
 				},
 			]);
 			const steps = result['additional-blueprint-steps'];
@@ -132,6 +168,7 @@ describe('expandAutoMounts', () => {
 					),
 					vfsPath: '/wordpress/wp-content/themes',
 					autoMounted: true,
+					followSymlinks: false,
 				},
 			]);
 		});
@@ -152,8 +189,54 @@ describe('expandAutoMounts', () => {
 					),
 					vfsPath: '/wordpress/wp-content/mu-plugins',
 					autoMounted: true,
+					followSymlinks: false,
 				},
 			]);
+		});
+
+		describe('with a symlinked child', () => {
+			let hostTmpDir: string;
+			let wpContentPath: string;
+			let symlinkPath: string;
+
+			beforeEach(() => {
+				hostTmpDir = realpathSync(
+					mkdtempSync(path.join(tmpdir(), 'playground-test-mount-'))
+				);
+				wpContentPath = path.join(hostTmpDir, 'foo');
+				symlinkPath = path.join(wpContentPath, 'plugins');
+				mkdirSync(wpContentPath);
+				mkdirSync(path.join(hostTmpDir, 'bar'));
+				symlinkSync(
+					path.join(hostTmpDir, 'bar'),
+					symlinkPath,
+					symlinkType
+				);
+			});
+
+			afterEach(() => {
+				rmSync(hostTmpDir, { recursive: true, force: true });
+			});
+
+			test('should reject the symlink without followSymlinks', () => {
+				expect(() =>
+					expandAutoMounts(createBasicArgs(wpContentPath))
+				).toThrow(symlinkPath);
+			});
+
+			test('should mount the symlink with followSymlinks', () => {
+				const result = expandAutoMounts({
+					...createBasicArgs(wpContentPath),
+					followSymlinks: true,
+				});
+
+				expect(result.mount).toContainEqual({
+					hostPath: symlinkPath,
+					vfsPath: '/wordpress/wp-content/plugins',
+					autoMounted: true,
+					followSymlinks: true,
+				});
+			});
 		});
 	});
 
@@ -169,6 +252,7 @@ describe('expandAutoMounts', () => {
 						hostPath: wpPath,
 						vfsPath: '/wordpress',
 						autoMounted: true,
+						followSymlinks: false,
 					},
 				])
 			);
@@ -253,6 +337,7 @@ describe('expandAutoMounts', () => {
 					hostPath: pluginPath,
 					vfsPath: '/wordpress/wp-content/plugins/plugin',
 					autoMounted: true,
+					followSymlinks: false,
 				},
 			]);
 		});
@@ -324,6 +409,7 @@ describe('expandAutoMounts', () => {
 					hostPath: pluginPath,
 					vfsPath: '/wordpress/wp-content/plugins/plugin',
 					autoMounted: true,
+					followSymlinks: false,
 				},
 			]);
 			expect(result['mount-before-install']).toEqual([]);
@@ -379,4 +465,68 @@ describe('expandAutoMounts', () => {
 			expect(result.outfile).toBe('custom.zip');
 		});
 	});
+});
+
+describe('mountResources', () => {
+	let hostTmpDir: string;
+	let symlinkPath: string;
+	let directoryPath: string;
+	let php: PHP;
+
+	beforeEach(async () => {
+		hostTmpDir = realpathSync(
+			mkdtempSync(path.join(tmpdir(), 'playground-test-mount-'))
+		);
+		symlinkPath = path.join(hostTmpDir, 'foo');
+		directoryPath = path.join(hostTmpDir, 'bar');
+		mkdirSync(directoryPath);
+		writeFileSync(path.join(directoryPath, 'baz.txt'), 'baz');
+		symlinkSync(directoryPath, symlinkPath, symlinkType);
+		php = new PHP(await loadNodeRuntime(RecommendedPHPVersion));
+	});
+
+	afterEach(() => {
+		php.exit();
+		rmSync(hostTmpDir, { recursive: true, force: true });
+	});
+
+	test('should reject an auto-mounted symlink without followSymlinks', async () => {
+		await expect(
+			mountResources(php, [
+				{ hostPath: symlinkPath, vfsPath: '/qux', autoMounted: true },
+			])
+		).rejects.toThrow(symlinkPath);
+		expect(php.fileExists('/qux')).toBe(false);
+	});
+
+	test('should mount an auto-mounted directory without followSymlinks', async () => {
+		await mountResources(php, [
+			{ hostPath: directoryPath, vfsPath: '/qux', autoMounted: true },
+		]);
+
+		expect(php.readFileAsText('/qux/baz.txt')).toBe('baz');
+	});
+
+	test('should reject a symlink with followSymlinks set to false', async () => {
+		await expect(
+			mountResources(php, [
+				{
+					hostPath: symlinkPath,
+					vfsPath: '/qux',
+					followSymlinks: false,
+				},
+			])
+		).rejects.toThrow(symlinkPath);
+	});
+
+	test.each([{ autoMounted: true, followSymlinks: true }, {}])(
+		'should mount a symlink with %o',
+		async (options) => {
+			await mountResources(php, [
+				{ hostPath: symlinkPath, vfsPath: '/qux', ...options },
+			]);
+
+			expect(php.readFileAsText('/qux/baz.txt')).toBe('baz');
+		}
+	);
 });
