@@ -1,4 +1,6 @@
 ---
+title: Using Blueprint step functions with the API client
+description: Call Blueprint step functions in JavaScript to log in to WordPress Playground and install a plugin from its ZIP archive.
 slug: /developers/apis/javascript-api/blueprint-functions-in-api-client
 ---
 

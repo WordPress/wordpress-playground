@@ -1,3 +1,8 @@
+---
+title: Cross-process communication with Comlink
+description: See how WordPress Playground uses Comlink and postMessage to call PHP worker methods and await results using JavaScript.
+---
+
 # Cross-process communication
 
 `@php-wasm/web` uses the [Comlink](https://github.com/GoogleChromeLabs/comlink) library to turns the one-way `postMessage` available in JavaScript into a two-way communication channel.

@@ -1,5 +1,6 @@
 ---
 title: APIs overview
+description: Use the Query, Blueprints, Sites, and JavaScript APIs to configure WordPress Playground, manage sites, and build embeds.
 slug: /developers/apis/
 ---
 
