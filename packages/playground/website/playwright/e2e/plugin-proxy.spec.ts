@@ -228,6 +228,96 @@ test('bounds redirect loops', async ({ request }) => {
 	expect(requestDestinations).toHaveLength(31);
 });
 
+/**
+ * Contract: an artifact ID selects only that repository-scoped upload.
+ * Regression: discovery or fallback selects another run's same-named package.
+ * Independent path: the HTTP fixture replaces only GitHub transport, records API
+ * requests, and streams the selected archive through the production downloader.
+ */
+test('downloads the exact artifact without looking up branches or names', async ({
+	request,
+}) => {
+	const response = await request.get(urlForArtifact('101'));
+	expect(response.status()).toBe(200);
+	expect(response.headers()['content-type']).toBe('application/zip');
+	expect(await response.text()).toBe('exact artifact archive');
+	expect(requestDestinations).toEqual([
+		'api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/101',
+		'api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/101/zip',
+		'wordpress.org /artifact-101.zip',
+	]);
+});
+
+test('verifies an exact artifact without downloading it', async ({
+	request,
+}) => {
+	const response = await request.get(urlForArtifact('101') + '&verify_only');
+	expect(response.status()).toBe(200);
+	expect(requestDestinations).toEqual([
+		'api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/101',
+	]);
+});
+
+[
+	['102', 'artifact_expired'],
+	['103', 'artifact_invalid'],
+	['104', 'Request failed'],
+].forEach(([id, error]) => {
+	test(`rejects unavailable artifact ${id} without falling back`, async ({
+		request,
+	}) => {
+		const response = await request.get(urlForArtifact(id));
+		expect(response.status()).toBe(400);
+		expect(await response.json()).toEqual({ error });
+		expect(requestDestinations).toEqual([
+			`api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/${id}`,
+		]);
+	});
+});
+
+test('does not resolve an artifact ID in a different repository', async ({
+	request,
+}) => {
+	const url = new URL(urlForArtifact('101'));
+	url.searchParams.set('repo', 'other-repository');
+	const response = await request.get(url.href);
+	expect(response.status()).toBe(400);
+	expect(requestDestinations).toEqual([
+		'api.github.com /repos/Automattic/other-repository/actions/artifacts/101',
+	]);
+});
+
+test('rejects invalid exact-artifact query parameters before making API requests', async ({
+	request,
+}) => {
+	for (const [key, value] of [
+		['org', 'unlisted'],
+		['repo', '../other'],
+		['artifact_id', '0'],
+		['artifact_id', '101/zip'],
+		['artifact_id[]', '101'],
+	]) {
+		// Use the actual endpoint dispatcher for input validation.
+		const url = new URL(pluginProxyUrl);
+		url.search = new URL(urlForArtifact('101')).search;
+		if (key === 'artifact_id[]') url.searchParams.delete('artifact_id');
+		url.searchParams.set(key, value);
+		const response = await request.get(url.href);
+		expect(response.status()).toBe(400);
+	}
+	expect(requestDestinations).toEqual([]);
+});
+
+function urlForArtifact(id: string) {
+	const url = new URL('/__test-github-artifact', pluginProxyUrl);
+	url.search = new URLSearchParams({
+		org: 'Automattic',
+		repo: 'woocommerce-payments',
+		artifact_id: id,
+	}).toString();
+	return url.href;
+}
+
 function urlForTarget(targetUrl: string) {
 	const url = new URL(pluginProxyUrl);
 	url.searchParams.set('url', targetUrl);
@@ -273,6 +363,48 @@ async function handleUpstreamRequest(
 		request.url || '/',
 		`http://${request.headers.host || '127.0.0.1'}`
 	);
+	if (requestUrl.pathname === '/__github') {
+		const apiUrl = new URL(requestUrl.searchParams.get('url')!);
+		requestDestinations.push(`${apiUrl.hostname} ${apiUrl.pathname}`);
+		const artifactPath =
+			'/repos/Automattic/woocommerce-payments/actions/artifacts/';
+		const id = apiUrl.pathname.slice(artifactPath.length);
+		response.setHeader('Content-Type', 'application/json');
+		if (
+			!apiUrl.pathname.startsWith(artifactPath) ||
+			!['101', '102', '103', '101/zip'].includes(id)
+		) {
+			response.end(JSON.stringify({ error: 'Request failed' }));
+		} else if (id === '101/zip') {
+			expect(requestUrl.searchParams.get('follow_location')).toBe('0');
+			response.end(
+				JSON.stringify({
+					body: '',
+					headers: [
+						'Location: http://wordpress.org/artifact-101.zip',
+					],
+				})
+			);
+		} else {
+			response.end(
+				JSON.stringify({
+					body: JSON.stringify({
+						id: Number(id),
+						name: 'same-name',
+						size_in_bytes: id === '103' ? 100 : 4000,
+						expired: id === '102',
+					}),
+					headers: [],
+				})
+			);
+		}
+		return;
+	}
+	if (requestUrl.pathname === '/artifact-101.zip') {
+		requestDestinations.push('wordpress.org /artifact-101.zip');
+		response.end('exact artifact archive');
+		return;
+	}
 	const host = requestUrl.hostname;
 	const path = requestUrl.pathname;
 	const body = await readRequestBody(request);

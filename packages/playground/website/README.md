@@ -117,3 +117,21 @@ Analytics is only enabled when the `VITE_GOOGLE_ANALYTICS_ID` environment variab
 ### Custom tracking events
 
 We also track custom events whenever a user loads Playground and what blueprint steps are they using. We only record names of steps.
+
+### Downloading an exact GitHub Actions artifact
+
+When a workflow already knows its artifact ID, use:
+
+```text
+https://playground.wordpress.net/plugin-proxy.php?org=Automattic&repo=woocommerce-payments&artifact_id=123456789
+```
+
+Use the `artifact-id` output of `actions/upload-artifact` for each uploaded package.
+The proxy fetches that ID through the specified repository's GitHub API endpoint;
+it does not search pull requests, branches, workflows, or artifact names. A missing,
+deleted, or expired artifact fails without falling back to another upload.
+The existing organization allowlist and artifact size checks still apply.
+Add `&verify_only` to check availability without downloading the archive.
+
+This selects an upload, not a trusted revision: callers are responsible for choosing
+the correct ID. Existing PR and branch preview URLs continue to work as before.
