@@ -510,6 +510,39 @@ describe.each([true, false])(
 			expect(result.text).toBe('0');
 		}, 30_000);
 
+		it('Should not overwrite a php.ini mounted from a native file after runtime recreation', async () => {
+			const php = new PHP(await recreateRuntime());
+			php.enableRuntimeRotation({
+				recreateRuntime,
+				maxRequests: 1,
+			});
+			const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'temp-'));
+			const tempFile = path.join(tempDir, 'php.ini');
+			fs.writeFileSync(tempFile, '');
+
+			try {
+				await php.mount(
+					'/internal/shared/php.ini',
+					createNodeFsMountHandler(tempFile)
+				);
+				php.writeFile(
+					'/internal/shared/php.ini',
+					'max_execution_time=12\n'
+				);
+				fs.writeFileSync(tempFile, 'max_execution_time=34\n');
+
+				await php.run({ code: `` });
+				await php.run({ code: `` });
+
+				expect(fs.readFileSync(tempFile, 'utf8')).toBe(
+					'max_execution_time=34\n'
+				);
+			} finally {
+				fs.rmSync(tempDir, { recursive: true, force: true });
+				php.exit();
+			}
+		}, 30_000);
+
 		it('Should restore the extension files after runtime recreation', async () => {
 			const recreateRuntimeWithIntl = () =>
 				loadNodeRuntime(LatestSupportedPHPVersion, {

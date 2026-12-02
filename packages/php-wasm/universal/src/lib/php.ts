@@ -1652,7 +1652,10 @@ export class PHP implements Disposable {
 		 * secondary instance cannot overwrite the primary instance's files.
 		 */
 		for (const [path, bytes] of this.#hostConfigFiles) {
-			if (getNodeType(newFs, dirname(path)) !== 'memfs') {
+			const isLocalFile =
+				getNodeType(newFs, dirname(path)) === 'memfs' &&
+				getNodeType(newFs, path) !== 'not-memfs';
+			if (!isLocalFile) {
 				continue;
 			}
 			newFs.writeFile(path, bytes);
