@@ -6612,7 +6612,6 @@ export function init(RuntimeName, PHPLoader) {
 					 * and some consumers pass `child_process.spawn` directly to php.setSpawnHandler()
 					 */ {
 						...options,
-						shell: true,
 						stdio: ['pipe', 'pipe', 'pipe'],
 					}
 				);
@@ -9172,7 +9171,8 @@ export function init(RuntimeName, PHPLoader) {
 		return Asyncify.handleAsync(async () => {
 			let cp;
 			try {
-				const options = {};
+				const isShellCommand = argsPtr === 0;
+				const options = { shell: isShellCommand };
 				if (cwdstr !== null) {
 					options.cwd = cwdstr;
 				}
@@ -9186,6 +9186,9 @@ export function init(RuntimeName, PHPLoader) {
 			} catch (e) {
 				if (e.code === 'SPAWN_UNSUPPORTED') {
 					return -ERRNO_CODES.ENOSYS;
+				}
+				if (e.syscall === 'spawn') {
+					return -(ERRNO_CODES[e.code] ?? ERRNO_CODES.ECHILD);
 				}
 				if (typeof FS == 'undefined' || !(e.name === 'ErrnoError'))
 					throw e;
@@ -10102,7 +10105,7 @@ export function init(RuntimeName, PHPLoader) {
 		return returnCallback(async (wakeUp) => {
 			let cp;
 			try {
-				cp = PHPWASM.spawnProcess(cmdstr, []);
+				cp = PHPWASM.spawnProcess(cmdstr, [], { shell: true });
 				if (cp instanceof Promise) {
 					cp = await cp;
 				}

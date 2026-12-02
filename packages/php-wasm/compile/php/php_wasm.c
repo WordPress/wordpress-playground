@@ -96,7 +96,7 @@ EM_JS(char*, js_popen_to_file, (const char *command, const char *mode, uint8_t *
 	return returnCallback(async (wakeUp) => {
 		let cp;
 		try {
-			cp = PHPWASM.spawnProcess(cmdstr, []);
+			cp = PHPWASM.spawnProcess(cmdstr, [], { shell: true });
 			if (cp instanceof Promise) {
 				cp = await cp;
 			}

@@ -536,7 +536,6 @@ const LibraryExample = {
 					 */
 					{
 						...options,
-						shell: true,
 						stdio: ['pipe', 'pipe', 'pipe'],
 					}
 				);
@@ -609,7 +608,7 @@ const LibraryExample = {
 	 * purposes of PHP's proc_open() function.
 	 *
 	 * @param {int} command Command to execute (string pointer).
-	 * @param {int} argsPtr Arguments linked with command (string array pointer).
+	 * @param {int} argsPtr Null for a shell command, non-null for argv even at length zero.
 	 * @param {int} argsLength Number of arguments.
 	 * @param {int} descriptorsPtr Descriptor specs (int array pointer, [ number, child, parent ] ).
 	 * @param {int} descriptorsLength Number of descriptors.
@@ -682,7 +681,8 @@ const LibraryExample = {
 		return Asyncify.handleAsync(async () => {
 			let cp;
 			try {
-				const options = {};
+				const isShellCommand = argsPtr === 0;
+				const options = { shell: isShellCommand };
 				if (cwdstr !== null) {
 					options.cwd = cwdstr;
 				}
@@ -696,6 +696,9 @@ const LibraryExample = {
 			} catch (e) {
 				if (e.code === 'SPAWN_UNSUPPORTED') {
 					return -ERRNO_CODES.ENOSYS;
+				}
+				if (e.syscall === 'spawn') {
+					return -(ERRNO_CODES[e.code] ?? ERRNO_CODES.ECHILD);
 				}
 				if (typeof FS == 'undefined' || !(e.name === 'ErrnoError')) throw e;
 				return -e.errno;

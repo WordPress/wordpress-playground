@@ -602,6 +602,7 @@ PHP_FUNCTION(proc_open)
 	} ZEND_HASH_FOREACH_END();
 
 	// the wasm way {{{
+	ZEND_ASSERT((argv != NULL) == (Z_TYPE_P(command_zv) == IS_ARRAY));
 	child = js_open_process(
 		command,
 		argv,

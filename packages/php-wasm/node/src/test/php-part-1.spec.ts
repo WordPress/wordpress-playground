@@ -5,6 +5,7 @@ import {
 	sandboxedSpawnHandlerFactory,
 	setPhpIniEntries,
 	type SpawnedPHP,
+	type SpawnHandler,
 	SupportedPHPVersions,
 } from '@php-wasm/universal';
 import { createSpawnHandler, phpVar } from '@php-wasm/util';
@@ -730,6 +731,68 @@ phpLoaderOptions.forEach((options) => {
 		});
 
 		describe('proc_open()', () => {
+			it('passes array arguments literally to the Node spawn handler', async () => {
+				const result = await php.run({
+					code: `<?php
+						$proc = proc_open(['printf', '<%s>', 'two words', ''], [1 => ['pipe', 'w']], $pipes);
+						echo stream_get_contents($pipes[1]);
+						fclose($pipes[1]);
+						echo proc_close($proc);
+					`,
+				});
+				expect(result.text).toBe('<two words><>0');
+			});
+
+			it('preserves shell quoting when routing to a command-specific handler', async () => {
+				const command = 'printf "<%s>" "$LABEL" "two words" ""';
+				const handler = vi.fn<SpawnHandler>(spawn as any);
+				php.setCommandSpawnHandler('printf', handler);
+				const result = await php.run({
+					code: `<?php
+						$proc = proc_open(${phpVar(command)},
+							[1 => ['pipe', 'w']], $pipes, null, ['LABEL' => 'sample']);
+						echo stream_get_contents($pipes[1]);
+						fclose($pipes[1]);
+						proc_close($proc);
+					`,
+				});
+				expect(result.text).toBe('<sample><two words><>');
+				expect(handler).toHaveBeenCalledWith(
+					command,
+					[],
+					expect.objectContaining({ shell: true })
+				);
+			});
+
+			it('tells the generic handler which PHP calls require a shell', async () => {
+				const handler = createSpawnHandler(async (_, processApi) => {
+					await Promise.resolve();
+					processApi.exit(0);
+				});
+				const recordSpawn = vi.fn<SpawnHandler>(handler);
+				await php.setSpawnHandler(recordSpawn);
+				await php.run({
+					code: `<?php
+						proc_close(proc_open(['my tool'], [], $pipes));
+						proc_close(proc_open('my tool', [], $pipes));
+						pclose(popen('my tool', 'r'));
+						exec('my tool');
+					`,
+				});
+				expect(
+					recordSpawn.mock.calls.map(([command, args, options]) => [
+						command,
+						args,
+						options?.shell,
+					])
+				).toEqual([
+					['my tool', [], false],
+					['my tool', [], true],
+					['my tool', [], true],
+					['my tool', [], true],
+				]);
+			});
+
 			it('closes child stdin when descriptor 0 is omitted', async () => {
 				let stdinFinished = false;
 				const handler = createSpawnHandler(
@@ -1651,6 +1714,25 @@ phpLoaderOptions.forEach((options) => {
 
 				expect(result.text).toEqual('""');
 			}, 10000);
+
+			it('reports a synchronous host spawn error to PHP', async () => {
+				await php.setSpawnHandler(() => {
+					throw Object.assign(new Error('spawn EINVAL'), {
+						syscall: 'spawn',
+						code: 'EINVAL',
+					});
+				});
+				const result = await php.run({
+					code: `<?php
+						$proc = @proc_open(['my tool'], [], $pipes);
+						echo json_encode([$proc, error_get_last()['message']]);
+					`,
+				});
+				expect(result.json).toEqual([
+					false,
+					'proc_open(): proc_open() failed - Invalid argument',
+				]);
+			});
 
 			it('reports the spawn error when the process never starts', async () => {
 				php.setSpawnHandler(spawn as any);
