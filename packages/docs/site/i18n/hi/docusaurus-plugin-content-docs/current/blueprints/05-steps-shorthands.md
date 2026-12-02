@@ -1,4 +1,5 @@
 ---
+title: शॉर्टहैंड
 slug: /blueprints/steps/shorthands
 description: login, plugins और siteOptions जैसे आम ब्लूप्रिंट स्टेप के शॉर्टहैंड सिंटैक्स की गाइड, जिससे कोड छोटा और साफ़ रहता है।
 ---
