@@ -1,4 +1,5 @@
 ---
+title: स्टेप
 sidebar_position: 3
 slug: /blueprints/steps
 description: steps प्रॉपर्टी का मुख्य API रेफ़रेंस। ब्लूप्रिंट में इस्तेमाल किए जा सकने वाले सभी तरह के स्टेप के बारे में जानें।
