@@ -51,6 +51,7 @@ import {
 } from './error-utils';
 import { PHPMYADMIN_PATH_ALIAS } from '@wp-playground/tools';
 import { phpExtensionQueryArgsToExtensionsArray } from '../url/php-extension-query';
+import { approvePHPExtensions } from '../../php-extension-approval';
 import type { PHPSendmailSpawnedEvent } from '@php-wasm/util';
 import PostalMime from 'postal-mime';
 import { runSiteFirstBootInitializer } from './site-first-boot-initializer';
@@ -251,10 +252,16 @@ export function bootSiteClient(
 			gitDirectorySources[extracted.assetPath] = extracted.source;
 		};
 		try {
-			const phpExtensions = phpExtensionQueryArgsToExtensionsArray(
-				site.originalUrlParams?.searchParams?.['php-extension'],
-				document.location.href
+			const phpExtensions = await approvePHPExtensions(
+				phpExtensionQueryArgsToExtensionsArray(
+					site.originalUrlParams?.searchParams?.['php-extension'],
+					document.location.href
+				),
+				{ siteName: site.metadata.name, signal }
 			);
+			if (signal.aborted) {
+				return;
+			}
 
 			await startPlaygroundWeb({
 				iframe: iframe!,
