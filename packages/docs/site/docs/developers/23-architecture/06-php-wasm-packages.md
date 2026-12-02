@@ -110,23 +110,26 @@ to choose the matching package suffix.
 - Load `@php-wasm/node-X-Y` or `@php-wasm/web-X-Y` directly when installation
   size matters more than the platform adapter's conveniences.
 
-## Migrating from Playground's `cli` SAPI override
+## Migrating from Playground 3.x to 4.x
 
-:::warning Potentially breaking change
+:::warning Potentially breaking change in Playground 4.x
 
-Playground no longer overrides PHP's SAPI name to `cli` for web requests and
-`php.run()` calls. This affects both browser and Node.js integrations. PHP code
-that checks `PHP_SAPI` or `php_sapi_name()` may behave differently, even when
-the JavaScript API calls remain unchanged.
+Playground 3.x overrides PHP's SAPI name to `cli` for web requests and
+`php.run()` calls. Playground 4.x removes that override and reports `wasm`.
+This affects both browser and Node.js integrations. PHP code that checks
+`PHP_SAPI` or `php_sapi_name()` may behave differently after upgrading from
+3.x to 4.x, even when the JavaScript API calls remain unchanged.
 
 :::
 
-The SAPI identifies the interface through which PHP executes code:
+The versions here refer to Playground's npm packages, not the PHP version.
+The SAPI identifies the interface through which PHP executes code. With
+Playground's default configuration:
 
-| Execution method                                 | Reported SAPI |
-| ------------------------------------------------ | ------------- |
-| `php.run()`, including Playground's web requests | `wasm`        |
-| `php.cli()`                                      | `cli`         |
+| Execution method                                 | Playground 3.x | Playground 4.x |
+| ------------------------------------------------ | -------------- | -------------- |
+| `php.run()`, including Playground's web requests | `cli`          | `wasm`         |
+| `php.cli()`                                      | `cli`          | `cli`          |
 
 The built-in name remains `wasm`. Direct users of `@php-wasm/node` or
 `@php-wasm/web` who did not override the name already saw `wasm` and keep that
@@ -176,14 +179,15 @@ The next execution assigned to that instance pays the replacement cost.
 
 ### Existing overrides and hosted clients
 
-The `sapiName` option and `setSapiName()` still work but are deprecated.
+In Playground 4.x, the `sapiName` option and `setSapiName()` still work but
+are deprecated.
 Applications explicitly selecting `cli` retain their current behavior while
 they migrate command-line programs to `php.cli()`. `setSapiName()` must be
 called before the runtime first executes PHP code.
 
-Applications using the hosted Playground remote can receive this behavior
-change when the remote is deployed, independently of their installed npm
-client version. The remote temporarily supports older clients that execute
+Applications using a 3.x npm client with the hosted Playground remote can
+receive the 4.x behavior when that remote is deployed, even without updating
+their client package. The remote temporarily supports older clients that execute
 WP-CLI through the generated `run-cli.php` script. This fallback does not
 cover arbitrary custom wrappers. Update the client package before the
 fallback is removed; it is scheduled for removal together with
