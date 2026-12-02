@@ -1,6 +1,6 @@
 {
 	"name": "@wp-playground/storage",
-	"version": "3.1.66",
+	"version": "3.1.67",
 	"description": "Bindings for storing WordPress Playground on different backends.",
 	"repository": {
 		"type": "git",
@@ -36,7 +36,7 @@
 	"type": "module",
 	"types": "index.d.ts",
 	"dependencies": {
-		"isomorphic-git": "1.37.6",
+		"isomorphic-git": "1.44.19",
 		"pako": "^1.0.10",
 		"sha.js": "2.4.12"
 	}
