@@ -17,10 +17,10 @@ WordPress Playground を使えば、モバイル端末からでも、電波の�
 WordPress Playground can help you to create and learn WordPress quickly, even on mobile with no signal. You can use Playground where you work best, whether that’s in the browser, Node.js, mobile apps, VS Code, or elsewhere.
 -->
 
-## ローカルの WordPress 環境を素早く設定する
+## ローカル WordPress 環境を素早く構築する
 
 <!--
-## Setting quickly a local WordPress environment
+## Setting up a local WordPress environment quickly
 -->
 
 Playground を開発ワークフローにシームレスに統合することで、ローカルの WordPress 環境を素早く起動し、コードをテストできます。[ターミナル](/developers/local-development/wp-playground-cli) または [お好みの IDE](/developers/local-development/vscode-extension) から直接実行できます。
@@ -29,24 +29,22 @@ Playground を開発ワークフローにシームレスに統合することで
 You can seamlessly integrate Playground into your development workflow to launch a local WordPress environment quickly for testing your code. You can do this directly [from the terminal](/developers/local-development/wp-playground-cli) or [your preferred IDE.](/developers/local-development/vscode-extension)
 -->
 
-<a id="ブロックテーマの変更を保存しgithub-プルリクエストを作成します"></a>
-
-## ブロックテーマの変更を保存し、GitHub プルリクエストを作成します {#save-changes-done-on-a-block-theme-and-create-github-pull-requests}
+## ブロックテーマの変更を保存し、GitHub プルリクエストを作成します
 
 <!--
 ## Save changes done on a Block Theme and create GitHub Pull Requests
 -->
 
-Playground インスタンスを GitHub リポジトリに接続し、[Create Block Theme](https://wordpress.org/plugins/create-block-theme/) プラグインを利用して、WordPress UI から行った変更を含むプル リクエストを作成できます。
+[Create Block Theme](https://ja.wordpress.org/plugins/create-block-theme/) プラグインを活用することで、Playground インスタンスを GitHub リポジトリに接続し、WordPress UI 上で行った変更を含めたプルリクエストを作成できます。
 
 <!--
-You can connect your Playground instance to a GitHub repository and create a Pull Request with the changes you’ve done through the WordPress UI, leveraging the [Create Block Theme](https://wordpress.org/plugins/create-block-theme/) plugin.
+You can connect your Playground instance to a GitHub repository and create a Pull Request with the changes you’ve made through the WordPress UI, leveraging the [Create Block Theme](https://wordpress.org/plugins/create-block-theme/) plugin.
 -->
 
-このワークフローを使用すると、ブラウザ内でブロック テーマを完全に構築し、変更を GitHub に保存したり、既存のテーマを改善/修正したりできます。
+このワークフローを利用すれば、ブラウザ上でブロックテーマを完全に構築して変更内容を GitHub に保存したり、既存のテーマを改善・修正したりすることが可能です。
 
 <!--
-With this workflow, you could build a block theme completely in your browser and save your change to GitHub, or you could improve/fix an existing one.
+With this workflow, you could build a block theme completely in your browser and save your changes to GitHub, or you could improve/fix an existing one.
 -->
 
 <iframe width="800" src="https://www.youtube.com/embed/94KnoFhQg1g" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
@@ -62,66 +60,48 @@ Some more examples of this workflow:
 - [Hallway Hangout のまとめ: Playground、Create-block-theme プラグイン、GitHub を使ったテーマ構築](https://make.wordpress.org/core/2024/06/25/recap-hallway-hangout-theme-building-with-playground-create-block-theme-plugin-and-github/)
 
 <!--
--   [Developer Hours: Creating WordPress Playground Blueprints for Testing and Demos](https://www.youtube.com/watch?v=gKrij8V3nK0&t=2488s)
--   [Recap Hallway Hangout: Theme Building with Playground, Create-block-theme plugin, and GitHub](https://make.wordpress.org/core/2024/06/25/recap-hallway-hangout-theme-building-with-playground-create-block-theme-plugin-and-github/)
+- [Developer Hours: Creating WordPress Playground Blueprints for Testing and Demos](https://www.youtube.com/watch?v=gKrij8V3nK0&t=2488s)
+- [Recap Hallway Hangout: Theme Building with Playground, Create-block-theme plugin, and GitHub](https://make.wordpress.org/core/2024/06/25/recap-hallway-hangout-theme-building-with-playground-create-block-theme-plugin-and-github/)
 -->
 
-<a id="プレイグラウンドインスタンスをローカルフォルダと同期しgithub-プルリクエストを作成する"></a>
-
-## プレイグラウンドインスタンスをローカルフォルダと同期し、GitHub プルリクエストを作成する {#synchronize-your-playground-with-a-local-folder-and-create-github-pull-requests}
+## Playground をローカルフォルダと同期し、GitHub プルリクエストを作成する
 
 <!--
-## Synchronize your playground instance with a local folder and create GitHub Pull Requests
+## Synchronize your Playground with a local folder and create GitHub Pull Requests
 -->
 
-![Storage Type Device Snapshot](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/about/storage-type-device.webp)
-
-Google Chrome を使用すると、Playground インスタンスを次のいずれかのローカル ディレクトリと同期できます。
+Dock で**自動保存済み（Autosaved）**または**未保存（Unsaved）**という保存状態の表示をクリックし、**ローカルディレクトリに保存（Save in a local directory）**」を選択します。続いて**選択...（Choose...）**をクリックし、この Playground 専用のディレクトリを指定してください。書き込み権限を許可した上で、**保存（Save）**をクリックします。Playground は現在のサイトを選択したディレクトリにコピーし、同名のファイルがある場合は上書きします。なお、そのディレクトリ内に既存のサイトがあっても、それをインポートすることはありません。
 
 <!--
-With Google Chrome you can synchronize your Playground instance with a local directory, that can be either:
+In the Dock, click the **Autosaved** or **Unsaved** save status, select **Save
+in a local directory**, click **Choose...**, and select a directory dedicated
+to this Playground. After granting write access, click **Save**. Playground
+copies the current site into the selected directory and overwrites files with
+matching names; it does not import an existing site from that directory.
 -->
 
-- 空のディレクトリ – このプレイグラウンドを保存して同期を開始します
-- 既存のディレクトリ – ここで読み込み、同期を開始します
+![The Store permanently pane with local-directory storage selected](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/store-permanently-local-directory.webp)
 
 <!--
--   And empty directory – to save this Playground and start syncing
--   An existing directory – to load it here and start syncing
+![The Store permanently pane with local-directory storage selected](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/store-permanently-local-directory.webp)
 -->
 
-<div class="callout callout-info">
-
-この機能は現在 Google Chrome でのみご利用いただけます。他のブラウザではご利用いただけません。
-
-</div>
+ローカルディレクトリへの保存には File System Access API が使用されます。そのため、ディレクトリの選択や書き込みが可能かどうかは、利用しているブラウザおよびプラットフォームの対応状況に依存します。Chromium ベースのデスクトップ向けブラウザであれば、通常は対応しています。この機能に対応していないブラウザであっても、ブラウザ内ストレージや ZIP 形式でのエクスポートといった手段を利用可能です。全体的な互換性については、「[ブラウザのサポート状況](/developers/limitations#browser-support)」を参照してください。
 
 <!--
-<div class="callout callout-info">
-
-This feature is only available for Google Chrome for now. It won't work with other browsers, yet.
-
-</div>
+Local-directory storage uses the File System Access API, so availability depends on browser and platform support for choosing and writing to directories. Chromium-based desktop browsers usually support it. Browsers without that capability can still use browser storage and ZIP export. See [Browser support](/developers/limitations#browser-support) for the broader compatibility model.
 -->
 
-接続の両側で行われた変更について:
+Playground で変更されたファイルは、選択したディレクトリに書き込まれます。ディスク上で変更されたファイルは、実行中の Playground に自動的には取り込まれません。ローカルディレクトリを使用する Playground の場合、Dock にある**Saved**ステータス・メニューを開き、**Reload files from disk（ディスクからファイルを再読み込み）**を選択すると、ディレクトリ内の現在のファイルが Playground に読み込まれます。
 
 <!--
-Regarding changes done on both sides of the connection:
+Files changed in Playground are written to the selected directory. Files changed on disk are not pulled into the running Playground automatically. For a local-directory Playground, open the **Saved** status menu in the Dock and choose **Reload files from disk** when you want Playground to read the current files from the directory.
 -->
 
-- Playground で変更されたファイルはコンピュータに同期されます。
-- コンピュータで変更されたファイルは Playground に同期されません。「ローカルファイルを同期」ボタンをクリックする必要があります。
+このワークフローを利用すれば、ローカルディレクトリで行った変更から、直接 GitHub のプルリクエストを作成できます。
 
 <!--
--   Files changed in Playground will be synchronized to your computer.
--   Files changed on your computer will not be synchronized to Playground. You'll need to click the "Sync local files" button.
--->
-
-このワークフローを使用すると、ローカル ディレクトリで行われた変更から直接 GitHub PR を作成できます。
-
-<!--
-With this workflow you can create directly GitHub PRs from your changes done on your local directory.
+With this workflow, you can create GitHub PRs directly from changes made in your local directory.
 -->
 
 このワークフローの実際のデモを次に示します。
@@ -164,10 +144,10 @@ Another interesting app built on top of Playground is **Translate Live** (see [e
 ## Work offline and as a native app
 -->
 
-[playground.wordpress.net](https://playground.wordpress.net/) に初めてアクセスすると、Playground の使用に必要なすべてのファイルがブラウザに自動的にキャッシュされます。それ以降は、インターネット接続がなくても [playground.wordpress.net](https://playground.wordpress.net/) にアクセスできるようになり、中断することなくプロジェクトの作業を継続できます。
+[playground.wordpress.net](https://playground.wordpress.net/) に初めてアクセスすると、Playground の利用に必要なすべてのファイルがブラウザに自動的にキャッシュされます。それ以降は、インターネットに接続していない状態でも [playground.wordpress.net](https://playground.wordpress.net/) にアクセスできるため、作業を中断することなくプロジェクトを継続できます。
 
 <!--
-When you first visit [playground.wordpress.net](https://playground.wordpress.net/), your browser automatically caches all the necessary files to use Playground. From that point on, you can access [playground.wordpress.net](https://playground.wordpress.net/), even without internet connection, ensuring you can continue working on your projects without interruptions.
+When you first visit [playground.wordpress.net](https://playground.wordpress.net/), your browser automatically caches all the necessary files to use Playground. From that point on, you can access [playground.wordpress.net](https://playground.wordpress.net/), even without an internet connection, ensuring you can continue working on your projects without interruptions.
 -->
 
 Playground をプログレッシブ ウェブ アプリ (PWA) としてデバイスにインストールし、ネイティブ アプリと同じようにホーム画面から直接 Playground を起動することもできます。
