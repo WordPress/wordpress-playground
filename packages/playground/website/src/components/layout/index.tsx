@@ -24,6 +24,7 @@ import { GitHubPrivateRepoAuthModal } from '../github-private-repo-auth-modal';
 import { BlueprintUrlModal } from '../blueprint-url-modal';
 import { ModalLoadingFallback } from '../modal-loading-fallback';
 import { Dock } from '../dock';
+import { PHPExtensionApprovalModal } from '../php-extension-approval-modal';
 import '../../lib/oai-annotations';
 import classNames from 'classnames';
 
@@ -97,6 +98,7 @@ export function Layout() {
 				})}
 			>
 				<Modals />
+				<PHPExtensionApprovalModal />
 				<div className={css.siteView}>
 					<div
 						ref={siteViewContentRef}
