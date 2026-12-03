@@ -4,12 +4,12 @@ slug: /developers/architecture/browser-php-worker-threads
 
 # PHP Worker Threads
 
-PHP is always ran in a [web worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) to ensure the PHP runtime doesn't slow down the user interface of the main website.
+PHP always runs in a [web worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) to ensure the PHP runtime doesn't slow down the user interface of the main website.
 
 Imagine the following code:
 
-```js
-<button onclick="for(let i=0;i<100000000;i++>) {}">Freeze the page</button>
+```html
+<button onclick="for(let i=0;i<100000000;i++) {}">Freeze the page</button>
 <input type="text" />
 ```
 
@@ -21,7 +21,7 @@ Web workers are separate programs that can process heavy tasks outside of the ma
 
 ```ts
 const phpClient = consumeAPI<PHPClient>(
-	spawnPHPWorkerThread(
+	await spawnPHPWorkerThread(
 		'/worker-thread.js' // Valid Worker script URL
 	)
 );
