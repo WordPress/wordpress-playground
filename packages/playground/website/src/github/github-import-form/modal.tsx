@@ -64,7 +64,7 @@ export function GithubImportModal({
 					// eslint-disable-next-line no-alert
 					alert(
 						__(
-							'Import finished! Your Playground site has been updated.',
+							'Import finished. Your Playground has been updated.',
 							'playground-website'
 						)
 					);

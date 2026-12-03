@@ -12,7 +12,7 @@ export function ModalLoadingFallback() {
 				<Spinner />
 			</div>
 			<p className={css.text}>
-				{__('Loading modal...', 'playground-website')}
+				{__('Loading modal…', 'playground-website')}
 			</p>
 		</div>
 	);

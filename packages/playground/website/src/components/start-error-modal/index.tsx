@@ -1,7 +1,7 @@
 import { Button } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { LogModal } from '../log-modal';
-import { useState } from '@wordpress/element';
+import { createInterpolateElement, useState } from '@wordpress/element';
 
 import css from './style.module.css';
 
@@ -24,17 +24,24 @@ export function StartErrorModal() {
 	const description = (
 		<>
 			<p>
-				{__(
-					'Oops! There was a problem starting Playground. To figure out what went wrong, please take a look at the error logs provided below. If you see an "Invalid blueprint error," the logs will point out the specific step causing the issue. You can then double-check your blueprint. For more help, you can also',
-					'playground-website'
-				)}{' '}
-				<a
-					href="https://wordpress.github.io/wordpress-playground/blueprints/troubleshoot-and-debug/"
-					target="_blank"
-					rel="noreferrer"
-				>
-					{__('visit our documentation.', 'playground-website')}
-				</a>{' '}
+				{createInterpolateElement(
+					/* translators: Preserve both <documentationLink> tags around the link text. */
+					__(
+						'Oops! There was a problem starting Playground. To figure out what went wrong, please take a look at the error logs provided below. If you see an "Invalid blueprint error," the logs will point out the specific step causing the issue. You can then double-check your blueprint. For more help, you can also <documentationLink>visit our documentation</documentationLink>.',
+						'playground-website'
+					),
+					{
+						documentationLink: (
+							// The translated sentence supplies the link text.
+							// eslint-disable-next-line jsx-a11y/anchor-has-content
+							<a
+								href="https://wordpress.github.io/wordpress-playground/blueprints/troubleshoot-and-debug/"
+								target="_blank"
+								rel="noreferrer"
+							/>
+						),
+					}
+				)}
 			</p>
 			<Button
 				className={css.startErrorModalDismiss}

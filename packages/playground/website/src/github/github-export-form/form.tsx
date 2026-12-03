@@ -529,8 +529,8 @@ export default function GitHubExportForm({
 			>
 				<h2>
 					{formValues.prAction === 'create'
-						? __('Pull Request created!', 'playground-website')
-						: __('Pull Request updated!', 'playground-website')}
+						? __('Pull request created.', 'playground-website')
+						: __('Pull request updated.', 'playground-website')}
 				</h2>
 				<p>
 					{__(
@@ -690,7 +690,7 @@ export default function GitHubExportForm({
 						>
 							<label>
 								{__(
-									'Paths to export - relative to the path root',
+									'Paths to export (relative to the path root)',
 									'playground-website'
 								)}
 								<MultiplePathsInput
@@ -775,7 +775,7 @@ export default function GitHubExportForm({
 				<div className={`${forms.formGroup} ${forms.formGroupLast}`}>
 					<label>
 						{__(
-							'I want my Pull Request to target this GitHub repo:',
+							'I want my pull request to target this GitHub repository:',
 							'playground-website'
 						)}
 						<input
@@ -935,7 +935,7 @@ export default function GitHubExportForm({
 												}
 											/>
 											{__(
-												'Also export the changes as a zip file, so they can be imported into another Playground instance.',
+												'Also export the changes as a .zip file, so they can be imported into another Playground instance.',
 												'playground-website'
 											)}
 										</label>
@@ -957,7 +957,7 @@ export default function GitHubExportForm({
 								<>
 									<Spinner size={20} />
 									{__(
-										'Updating the Pull Request',
+										'Updating the pull request…',
 										'playground-website'
 									)}
 								</>
@@ -965,7 +965,7 @@ export default function GitHubExportForm({
 								<>
 									<Spinner size={20} />
 									{__(
-										'Creating the Pull Request',
+										'Creating the pull request…',
 										'playground-website'
 									)}
 								</>
@@ -976,13 +976,13 @@ export default function GitHubExportForm({
 							sprintf(
 								/* translators: %s: GitHub Pull Request number. */
 								__(
-									'Update Pull Request #%s',
+									'Update pull request #%s',
 									'playground-website'
 								),
 								formValues.prNumber
 							)
 						) : (
-							__('Create Pull Request', 'playground-website')
+							__('Create pull request', 'playground-website')
 						)}
 					</Button>
 				</div>

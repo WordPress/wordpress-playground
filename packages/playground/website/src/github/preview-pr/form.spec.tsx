@@ -145,7 +145,7 @@ describe('PreviewPRForm', () => {
 		await renderAndSubmit('79908');
 
 		expect(container.textContent).toContain(
-			'Couldn’t find PR 79908 in WordPress Core or Gutenberg.'
+			"Couldn't find PR 79908 in WordPress Core or Gutenberg."
 		);
 	});
 
@@ -159,9 +159,9 @@ describe('PreviewPRForm', () => {
 		await renderAndSubmit('79908');
 
 		expect(container.textContent).toContain(
-			'Playground couldn’t check GitHub right now.'
+			"Playground couldn't check GitHub right now."
 		);
-		expect(container.textContent).not.toContain('Couldn’t find PR');
+		expect(container.textContent).not.toContain("Couldn't find PR");
 	});
 
 	it('preserves the WordPress language query parameter when opening a PR preview', async () => {

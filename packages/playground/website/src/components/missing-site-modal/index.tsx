@@ -33,7 +33,7 @@ export function MissingSiteModal() {
 		<Modal
 			title={__('Save to browser storage?', 'playground-website')}
 			contentLabel={__(
-				'This is a dialog window which overlays the main content of the page. It offers the user a choice between using an Unsaved Playground and a persistent Playground that is saved to browser storage.',
+				'This is a dialog window which overlays the main content of the page. It offers the user a choice between using an unsaved Playground and a persistent Playground that is saved to browser storage.',
 				'playground-website'
 			)}
 			isDismissible={false}
@@ -44,7 +44,7 @@ export function MissingSiteModal() {
 				{sprintf(
 					/* translators: %s: Name of the requested Playground that could not be found. */
 					__(
-						'The %s Playground does not exist, so we loaded an Unsaved Playground instead.',
+						'The %s Playground does not exist, so we loaded an unsaved Playground instead.',
 						'playground-website'
 					),
 					activeSite.metadata.name
@@ -97,7 +97,7 @@ export function MissingSiteModal() {
 						}}
 					>
 						{__(
-							'Keep using an Unsaved Playground',
+							'Keep using an unsaved Playground',
 							'playground-website'
 						)}
 					</Button>

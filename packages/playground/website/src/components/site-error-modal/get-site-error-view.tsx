@@ -143,7 +143,7 @@ function initialOpfsSyncInterruptedView({
 			<>
 				<p className={css.errorLead}>
 					{__(
-						'This saved Playground is incomplete and can’t be reopened. Start a new Playground to keep working.',
+						"This saved Playground is incomplete and can't be reopened. Start a new Playground to keep working.",
 						'playground-website'
 					)}
 				</p>
@@ -342,14 +342,13 @@ function blueprintFilesystemRequiredView({
 		body: (
 			<>
 				<p className={css.errorLead}>
-					{__(
-						'This Blueprint references bundled files via',
-						'playground-website'
-					)}{' '}
-					<code>"resource": "bundled"</code>,{' '}
-					{__(
-						'but it was loaded as a standalone JSON file.',
-						'playground-website'
+					{createInterpolateElement(
+						/* translators: Keep the JSON property and value inside <code> unchanged. */
+						__(
+							'This Blueprint references bundled files via <code>"resource": "bundled"</code>, but it was loaded as a standalone JSON file.',
+							'playground-website'
+						),
+						{ code: <code /> }
 					)}
 				</p>
 				<ul className={css.errorList}>
@@ -373,7 +372,7 @@ function blueprintFilesystemRequiredView({
 						href="https://wordpress.github.io/wordpress-playground/blueprints/bundles"
 					>
 						{__(
-							'Learn how Blueprint Bundles work',
+							'Learn how Blueprint bundles work',
 							'playground-website'
 						)}
 					</a>
@@ -852,7 +851,7 @@ function genericSiteBootFailedView({
 				key="reload-tab"
 				onClick={helpers.reloadWithoutBlueprint}
 			>
-				{__('Reload Fresh Playground', 'playground-website')}
+				{__('Reload fresh Playground', 'playground-website')}
 			</Button>,
 		],
 	};

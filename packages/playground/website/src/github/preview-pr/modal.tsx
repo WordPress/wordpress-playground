@@ -17,7 +17,7 @@ export function PreviewPRModal({ target }: PreviewPRModalProps) {
 	const title =
 		target === 'wordpress'
 			? __('Preview a WordPress PR', 'playground-website')
-			: __('Preview a Gutenberg PR or Branch', 'playground-website');
+			: __('Preview a Gutenberg PR or branch', 'playground-website');
 	return (
 		<Modal small title={title} onRequestClose={closeModal}>
 			<PreviewPRForm onClose={closeModal} target={target} />

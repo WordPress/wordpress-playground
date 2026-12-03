@@ -387,7 +387,7 @@ export function SavedPlaygroundsPanel({
 								message:
 									storage === 'temporary'
 										? __(
-												'Your Playground is ready. It’s available until you close this page.',
+												"Your Playground is ready. It's available until you close this page.",
 												'playground-website'
 											)
 										: __(
@@ -405,7 +405,7 @@ export function SavedPlaygroundsPanel({
 						setDockOperationNotice({
 							status: 'error',
 							title: __(
-								'Couldn’t autosave imported Playground',
+								"Couldn't autosave imported Playground",
 								'playground-website'
 							),
 							message: __(
@@ -568,7 +568,7 @@ export function SavedPlaygroundsPanel({
 					status: 'error',
 					title: sprintf(
 						/* translators: %s: Playground name. */
-						__('Couldn’t open “%s”', 'playground-website'),
+						__("Couldn't open “%s”", 'playground-website'),
 						site?.metadata.name ?? slug
 					),
 					message: __(
@@ -691,7 +691,7 @@ export function SavedPlaygroundsPanel({
 					title: sprintf(
 						/* translators: %s: Playground name. */
 						__(
-							'Couldn’t store “%s” in browser storage',
+							"Couldn't store “%s” in browser storage",
 							'playground-website'
 						),
 						site.metadata.name
@@ -741,7 +741,7 @@ export function SavedPlaygroundsPanel({
 					status: 'error',
 					title: sprintf(
 						/* translators: %s: Playground name. */
-						__('Couldn’t save %s locally', 'playground-website'),
+						__("Couldn't save %s locally", 'playground-website'),
 						site.metadata.name
 					),
 					message: __(
@@ -1075,7 +1075,7 @@ export function SavedPlaygroundsPanel({
 		},
 		{
 			id: 'zip',
-			label: __('Import zip', 'playground-website'),
+			label: __('Import .zip', 'playground-website'),
 			panelTitle: __('Import a .zip export', 'playground-website'),
 			icon: <Icon icon={upload} size={20} />,
 			disabled: false,
@@ -1238,7 +1238,7 @@ export function SavedPlaygroundsPanel({
 										info={
 											site.metadata.storage !== 'opfs'
 												? __(
-														'Storage can’t be changed',
+														"Storage can't be changed",
 														'playground-website'
 													)
 												: undefined
@@ -1264,7 +1264,7 @@ export function SavedPlaygroundsPanel({
 										info={
 											site.metadata.storage !== 'local-fs'
 												? __(
-														'Storage can’t be changed',
+														"Storage can't be changed",
 														'playground-website'
 													)
 												: undefined
@@ -1759,7 +1759,7 @@ export function SavedPlaygroundsPanel({
 						<div>
 							<p className={css.blueprintsErrorTitle}>
 								{__(
-									'The Blueprint gallery couldn’t load',
+									"The Blueprint gallery couldn't load",
 									'playground-website'
 								)}
 							</p>
@@ -1890,7 +1890,7 @@ export function SavedPlaygroundsPanel({
 								// eslint-disable-next-line no-alert
 								alert(
 									__(
-										'Import finished! Your Playground has been updated.',
+										'Import finished. Your Playground has been updated.',
 										'playground-website'
 									)
 								);
@@ -1953,7 +1953,7 @@ export function SavedPlaygroundsPanel({
 									</span>
 									<span className={css.zipDropOverlayTitle}>
 										{__(
-											'Drop a Playground ZIP here',
+											'Drop a Playground .zip here',
 											'playground-website'
 										)}
 									</span>
@@ -1984,7 +1984,7 @@ export function SavedPlaygroundsPanel({
 								</span>
 								<span className={css.zipDropzoneTitle}>
 									{__(
-										'Drop a Playground ZIP here',
+										'Drop a Playground .zip here',
 										'playground-website'
 									)}
 								</span>
@@ -2060,7 +2060,7 @@ export function SavedPlaygroundsPanel({
 				aria-label={
 					blueprint.isVanilla
 						? __(
-								'Vanilla WordPress - New Playground',
+								'Vanilla WordPress — New Playground',
 								'playground-website'
 							)
 						: undefined

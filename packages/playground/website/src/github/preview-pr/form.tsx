@@ -197,7 +197,7 @@ export default function PreviewPRForm({
 			logger.error(error);
 			setFeedback({
 				title: __(
-					'Playground couldn’t check GitHub right now.',
+					"Playground couldn't check GitHub right now.",
 					'playground-website'
 				),
 				message: __(
@@ -215,7 +215,7 @@ export default function PreviewPRForm({
 				title: sprintf(
 					/* translators: %s: Pull request number. */
 					__(
-						'Couldn’t find PR %s in WordPress Core or Gutenberg.',
+						"Couldn't find PR %s in WordPress Core or Gutenberg.",
 						'playground-website'
 					),
 					ref
@@ -328,7 +328,7 @@ export default function PreviewPRForm({
 				logger.error(error);
 				setFeedback({
 					title: __(
-						'Playground couldn’t check GitHub right now.',
+						"Playground couldn't check GitHub right now.",
 						'playground-website'
 					),
 					message: __(
@@ -347,7 +347,7 @@ export default function PreviewPRForm({
 					setFeedback({
 						title: sprintf(
 							/* translators: %s: Pull request number. */
-							__('PR %s wasn’t found', 'playground-website'),
+							__("PR %s wasn't found", 'playground-website'),
 							ref
 						),
 						message: isBareWordPressPr
@@ -370,7 +370,7 @@ export default function PreviewPRForm({
 						message: sprintf(
 							/* translators: %s: Pull request number. */
 							__(
-								'GitHub hasn’t started a preview build for PR %s. Check that its preview workflow is enabled, then try again.',
+								"GitHub hasn't started a preview build for PR %s. Check that its preview workflow is enabled, then try again.",
 								'playground-website'
 							),
 							ref
@@ -387,7 +387,7 @@ export default function PreviewPRForm({
 							message: sprintf(
 								/* translators: %s: Pull request number. */
 								__(
-									'PR %s predates the Pull Request previewer. Rebase it to create a preview build.',
+									'PR %s predates the pull request previewer. Rebase it to create a preview build.',
 									'playground-website'
 								),
 								ref
@@ -450,7 +450,7 @@ export default function PreviewPRForm({
 							? sprintf(
 									/* translators: %s: Pull request number. */
 									__(
-										'Playground treated %s as a WordPress Core PR but couldn’t verify it. If this is a Gutenberg PR, paste its full GitHub URL instead.',
+										"Playground treated %s as a WordPress Core PR but couldn't verify it. If this is a Gutenberg PR, paste its full GitHub URL instead.",
 										'playground-website'
 									),
 									ref
@@ -458,7 +458,7 @@ export default function PreviewPRForm({
 							: sprintf(
 									/* translators: %s: Pull request number. */
 									__(
-										'PR %s couldn’t be previewed. Try again later or file an issue in the WordPress Playground repository.',
+										"PR %s couldn't be previewed. Try again later or file an issue in the WordPress Playground repository.",
 										'playground-website'
 									),
 									ref

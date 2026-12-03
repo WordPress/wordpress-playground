@@ -189,7 +189,7 @@ export function SaveSiteModal(props: SaveSiteModalProps = {}) {
 
 	const localUnavailableMessage = !targetIsActive
 		? __(
-				'Open this Playground to save it to a local directory',
+				'Open this Playground to save it to a local directory.',
 				'playground-website'
 			)
 		: localFsAvailability === 'not-available'
@@ -372,15 +372,15 @@ export function SaveSiteModal(props: SaveSiteModalProps = {}) {
 		savingProgress &&
 		savingProgress.total > 0 &&
 		savingProgress.files >= savingProgress.total
-			? __('Finalizing save...', 'playground-website')
+			? __('Finalizing save…', 'playground-website')
 			: savingProgress
 				? sprintf(
 						/* translators: 1: Number of files saved so far, 2: Total number of files to save. */
-						__('Saving %1$d / %2$d files...', 'playground-website'),
+						__('Saving %1$d / %2$d files…', 'playground-website'),
 						savingProgress.files,
 						savingProgress.total
 					)
-				: __('Preparing to save...', 'playground-website');
+				: __('Preparing to save…', 'playground-website');
 
 	const handleRequestClose = () => {
 		const closeIsBlocked = asPane ? isSubmitting : isSaving;
@@ -389,12 +389,14 @@ export function SaveSiteModal(props: SaveSiteModalProps = {}) {
 		}
 	};
 
-	const browserStorageLabel = asPane
-		? __('Save in browser storage', 'playground-website')
-		: __('Save in this browser', 'playground-website');
-	const localStorageLabel = asPane
-		? __('Save in a local directory', 'playground-website')
-		: __('Save to a local directory', 'playground-website');
+	const browserStorageLabel = __(
+		'Save in browser storage',
+		'playground-website'
+	);
+	const localStorageLabel = __(
+		'Save in a local directory',
+		'playground-website'
+	);
 
 	return (
 		<SaveSurface
@@ -511,7 +513,7 @@ export function SaveSiteModal(props: SaveSiteModalProps = {}) {
 								value={directoryHandle?.name ?? ''}
 								readOnly
 								placeholder={__(
-									'Choose a directory...',
+									'Choose a directory…',
 									'playground-website'
 								)}
 								style={{ flexGrow: 1 }}
@@ -522,7 +524,7 @@ export function SaveSiteModal(props: SaveSiteModalProps = {}) {
 								onClick={handlePickDirectory}
 								disabled={isSaving}
 							>
-								{__('Choose...', 'playground-website')}
+								{__('Choose…', 'playground-website')}
 							</Button>
 						</div>
 						{directoryError ? (

@@ -1,4 +1,4 @@
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import type { SiteFormData } from './unconnected-site-settings-form';
 
 type SiteSettingAction =
@@ -16,19 +16,19 @@ const siteSettingActions: Record<keyof SiteFormData, SiteSettingAction> = {
 	},
 	language: {
 		action: 'fresh',
-		getLabel: () => __('language', 'playground-website'),
+		getLabel: () => __('Language', 'playground-website'),
 	},
 	multisite: {
 		action: 'fresh',
-		getLabel: () => __('multisite', 'playground-website'),
+		getLabel: () => __('Multisite', 'playground-website'),
 	},
 };
 
-export function getFreshPlaygroundReason(
+export function getSettingsRequiringFreshPlayground(
 	values: SiteFormData,
 	defaultValues: SiteFormData
-): string | undefined {
-	const changedFields = Object.keys(siteSettingActions)
+): string[] {
+	return Object.keys(siteSettingActions)
 		.map((field) => field as keyof SiteFormData)
 		.filter((field) => {
 			return (
@@ -40,34 +40,4 @@ export function getFreshPlaygroundReason(
 			const setting = siteSettingActions[field];
 			return setting.action === 'fresh' ? setting.getLabel() : '';
 		});
-
-	if (changedFields.length === 0) {
-		return undefined;
-	}
-
-	return sprintf(
-		/* translators: %s: List of changed Playground settings (e.g. "WordPress version and language"). */
-		__('Changing %s requires a fresh Playground.', 'playground-website'),
-		formatList(changedFields)
-	);
-}
-
-function formatList(items: string[]): string {
-	if (items.length === 1) {
-		return items[0];
-	}
-	if (items.length === 2) {
-		return sprintf(
-			/* translators: 1: First setting name, 2: Second setting name. */
-			__('%1$s and %2$s', 'playground-website'),
-			items[0],
-			items[1]
-		);
-	}
-	return sprintf(
-		/* translators: 1: Comma-separated setting names, 2: Final setting name. */
-		__('%1$s, and %2$s', 'playground-website'),
-		items.slice(0, -1).join(', '),
-		items.at(-1)
-	);
 }

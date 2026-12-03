@@ -209,7 +209,7 @@ export function StringEditorModal({
 
 	return (
 		<Modal
-			title={__('Edit String', 'playground-website')}
+			title={__('Edit string', 'playground-website')}
 			onRequestClose={onClose}
 			className={css.stringEditorModal}
 		>

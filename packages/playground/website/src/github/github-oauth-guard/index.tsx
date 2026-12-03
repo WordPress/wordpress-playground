@@ -112,7 +112,7 @@ function Authenticate({
 							onChange={() => setExported(!exported)}
 						/>
 						{__(
-							'I understand, and I have exported my Playground as a zip if needed.',
+							'I understand, and I have exported my Playground as a .zip file if needed.',
 							'playground-website'
 						)}
 					</label>

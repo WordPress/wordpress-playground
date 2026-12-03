@@ -140,7 +140,7 @@ export default function GitHubImportForm({
 						case 404:
 							setErrors({
 								url: __(
-									"This repo (or the resource in it) doesn't exist",
+									"This repository (or the resource in it) doesn't exist.",
 									'playground-website'
 								),
 							});
@@ -297,7 +297,7 @@ export default function GitHubImportForm({
 					<Notice isDismissible={false} className={css.notice}>
 						<p style={{ marginTop: 0 }}>
 							{__(
-								"Here's a few examples of URLs you can use:",
+								'Here are a few examples of URLs you can use:',
 								'playground-website'
 							)}
 						</p>
@@ -316,7 +316,7 @@ export default function GitHubImportForm({
 							</dd>
 
 							<dt>
-								{__('A Pull Request:', 'playground-website')}
+								{__('A pull request:', 'playground-website')}
 							</dt>
 							<dd>https://github.com/org/repo-name/pull/733</dd>
 						</dl>
@@ -334,7 +334,7 @@ export default function GitHubImportForm({
 											{sprintf(
 												/* translators: 1: Pull Request number, 2: Repository owner, 3: Repository name. */
 												__(
-													'Importing from Pull Request #%1$s at %2$s/%3$s',
+													'Importing from pull request #%1$s at %2$s/%3$s',
 													'playground-website'
 												),
 												urlInformation.pr,
@@ -438,7 +438,7 @@ export default function GitHubImportForm({
 								>
 									<label>
 										{__(
-											'From the following path in the repo:',
+											'From the following path in the repository:',
 											'playground-website'
 										)}
 										<input
@@ -479,7 +479,7 @@ export default function GitHubImportForm({
 							<>
 								<Spinner size={20} />
 								{__(
-									'Analyzing the repository...',
+									'Analyzing the repository…',
 									'playground-website'
 								)}
 							</>
@@ -489,7 +489,7 @@ export default function GitHubImportForm({
 								{sprintf(
 									/* translators: 1: Number of downloaded files, 2: Total number of files found. */
 									__(
-										'Importing... %1$d/%2$d files downloaded',
+										'Importing… %1$d/%2$d files downloaded',
 										'playground-website'
 									),
 									importProgress.downloadedFiles,
