@@ -917,7 +917,13 @@ function setupBrowserRefreshShortcut(reload: () => Promise<void>) {
 }
 
 async function reloadWordPressFrame(playground: PHPRemoteApi) {
-	await playground.goTo(await playground.getCurrentURL());
+	const url = new URL(
+		await playground.getCurrentURL(),
+		'https://example.com'
+	);
+	// A fragment-only change does not reload the document, so drop it.
+	url.hash = '';
+	await playground.goTo(url.pathname + url.search);
 }
 
 function isBrowserRefreshShortcut(

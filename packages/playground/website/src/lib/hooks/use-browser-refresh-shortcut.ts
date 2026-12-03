@@ -66,7 +66,10 @@ export function useBrowserRefreshShortcut({
 }
 
 async function reloadPlaygroundClient(client: PlaygroundClient) {
-	await client.goTo(await client.getCurrentURL());
+	const url = new URL(await client.getCurrentURL(), 'https://example.com');
+	// A fragment-only change does not reload the document, so drop it.
+	url.hash = '';
+	await client.goTo(url.pathname + url.search);
 }
 
 export function isBrowserRefreshShortcut(
