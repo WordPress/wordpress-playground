@@ -1,3 +1,4 @@
+import type { WordPressPreInstallStep } from '@wp-playground/wordpress';
 import { ProgressTracker } from '@php-wasm/progress';
 import { Semaphore } from '@php-wasm/util';
 import type { AllPHPVersion, UniversalPHP } from '@php-wasm/universal';
@@ -84,6 +85,8 @@ export class BlueprintStepExecutionError extends Error {
 export type CompiledV1Step = (php: UniversalPHP) => Promise<void> | void;
 
 export interface CompiledBlueprintV1 {
+	/** Steps that also need preparation before WordPress installation. */
+	preInstallSteps?: WordPressPreInstallStep[];
 	/** The requested versions of PHP and WordPress for the blueprint */
 	versions: {
 		php: AllPHPVersion;
@@ -201,6 +204,12 @@ function compileBlueprintJson(
 	};
 
 	blueprint.steps = [...(blueprint.steps || []), ...(additionalSteps || [])];
+
+	// Only the first executable step may influence installation. Later language
+	// changes must retain their position relative to imports and other steps.
+	const firstStep = blueprint.steps.find(isStepDefinition);
+	const preInstallSteps =
+		firstStep?.step === 'setSiteLanguage' ? [firstStep] : [];
 
 	if (blueprint.preferredVersions?.wp === false) {
 		assertNoWordPressFeatures(blueprint);
@@ -391,6 +400,7 @@ function compileBlueprintJson(
 	);
 
 	return {
+		preInstallSteps,
 		versions: {
 			php: compileVersion(
 				blueprint.preferredVersions?.php ?? RecommendedPHPVersion,

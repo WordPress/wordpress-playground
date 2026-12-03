@@ -28,6 +28,7 @@ import {
 import { basename, dirname, joinPaths } from '@php-wasm/util';
 import { logger } from '@php-wasm/logger';
 import { ensureWpConfig } from './wp-config';
+import { prepareLocalizedInstallation } from './installation-language';
 import { assertDatabasePrerequisites } from './database-prerequisites';
 import {
 	applyLegacyPhpIniOverrides,
@@ -153,7 +154,16 @@ export type WordPressInstallMode =
 	| 'install-from-existing-files-if-needed'
 	| 'do-not-attempt-installing';
 
+export type WordPressPreInstallStep = {
+	step: 'setSiteLanguage';
+	language: string;
+};
+
 export interface BootWordPressOptions {
+	/** Skip only the factory database in a known prebuilt WordPress bundle. */
+	skipWordPressBundleDatabase?: boolean;
+	/** Prepare inferred Blueprint steps before creating a fresh database. */
+	preInstallSteps?: WordPressPreInstallStep[];
 	/** PHP version string (e.g. '8.3', '5.2'). */
 	phpVersion?: string;
 	/**
@@ -253,6 +263,7 @@ export async function bootWordPress(
 		options.onProgress?.('Extracting WordPress files');
 		await unzipWordPress(php, await options.wordPressZip, {
 			expectedFileCount: options.wordPressBundleFileCount,
+			skipDatabase: options.skipWordPressBundleDatabase,
 		});
 	}
 
@@ -322,7 +333,7 @@ export async function bootWordPress(
 		// Install WordPress if it's not installed.
 		try {
 			options.onProgress?.('Running WordPress installer');
-			await installWordPress(php);
+			await installWordPress(php, options.preInstallSteps);
 		} catch (error) {
 			// If installation failed, check if it's a database issue
 			// to provide a more specific error message (but skip if user provided custom DB path)
@@ -349,7 +360,7 @@ export async function bootWordPress(
 			// Install WordPress if it's not installed.
 			try {
 				options.onProgress?.('Running WordPress installer');
-				await installWordPress(php);
+				await installWordPress(php, options.preInstallSteps);
 			} catch (error) {
 				// If installation failed, check if it's a database issue
 				// to provide a more specific error message (but skip if user provided custom DB path)
@@ -613,7 +624,21 @@ export async function isWordPressInstalled(php: PHP) {
  * Without them, the installer may take 60 seconds,
  * 300 seconds, or even more to complete.
  */
-async function installWordPress(php: PHP) {
+async function installWordPress(
+	php: PHP,
+	preInstallSteps: WordPressPreInstallStep[] = []
+) {
+	let localized: { language: string; title?: string } | undefined;
+	if (preInstallSteps.length && !(await isWordPressInstalled(php))) {
+		for (const step of preInstallSteps) {
+			if (step.step === 'setSiteLanguage') {
+				localized = await prepareLocalizedInstallation(
+					php,
+					step.language
+				);
+			}
+		}
+	}
 	const response = await withPHPIniValues(
 		php,
 		{
@@ -625,9 +650,9 @@ async function installWordPress(php: PHP) {
 				url: '/wp-admin/install.php?step=2',
 				method: 'POST',
 				body: {
-					language: 'en',
+					language: localized?.language ?? 'en',
 					prefix: 'wp_',
-					weblog_title: 'My WordPress Website',
+					weblog_title: localized?.title ?? 'My WordPress Website',
 					user_name: 'admin',
 					admin_password: 'password',
 					// The installation wizard demands typing the same password twice
