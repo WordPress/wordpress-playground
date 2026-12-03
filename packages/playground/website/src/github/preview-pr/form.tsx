@@ -937,7 +937,6 @@ function formatPullRequestOpenedAt(
 	const time = date
 		.toLocaleTimeString(getActiveLanguageTag(), {
 			hour: 'numeric',
-			hour12: true,
 			minute: '2-digit',
 		})
 		.toLowerCase()
