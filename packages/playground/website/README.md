@@ -135,3 +135,20 @@ Add `&verify_only` to check availability without downloading the archive.
 
 This selects an upload, not a trusted revision: callers are responsible for choosing
 the correct ID. Existing PR and branch preview URLs continue to work as before.
+
+To also verify that an upload matches a pull request's latest commit, add `pr`:
+
+```text
+https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=wordpress-develop&artifact-id=123456789&pr=16416
+```
+
+The proxy reads the artifact's workflow run and the PR directly from GitHub. It
+requires a `pull_request` run whose head repository ID, branch, and commit SHA
+match the PR's current head. This also works for fork runs with an empty
+`pull_requests` array. The same checks apply to `verify_only` requests.
+A mismatch or missing source metadata fails without falling back to another upload.
+
+A verified URL stops working as soon as the PR's head changes, even if the artifact
+has not expired. Workflows should replace the comment's URL after each successful
+build. Leave `pr` out when an exact upload should remain accessible independently
+of later PR updates. Matching a PR's head does not establish that its code is trusted.
