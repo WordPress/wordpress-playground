@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { __ } from '@wordpress/i18n';
 
 import css from './style.module.css';
 import BrowserChrome from '../browser-chrome';
@@ -146,7 +147,11 @@ export const KeepAliveTemporaryAndSyncingSitesViewport = () => {
 
 	const sitesFinishedLoading = useAppSelector(selectSitesLoaded);
 	if (!sitesFinishedLoading) {
-		return <LoadingViewport caption="Loading Playgrounds" />;
+		return (
+			<LoadingViewport
+				caption={__('Loading Playgrounds', 'playground-website')}
+			/>
+		);
 	}
 
 	return (
@@ -160,10 +165,17 @@ export const KeepAliveTemporaryAndSyncingSitesViewport = () => {
 							className={css.siteErrorContent}
 							style={{ textAlign: 'center' }}
 						>
-							<h2>No site is selected</h2>
+							<h2>
+								{__(
+									'No site is selected',
+									'playground-website'
+								)}
+							</h2>
 							<p>
-								Select a site from the site manager to explore
-								Playground.
+								{__(
+									'Select a site from the site manager to explore Playground.',
+									'playground-website'
+								)}
 							</p>
 						</div>
 					</div>
@@ -172,7 +184,8 @@ export const KeepAliveTemporaryAndSyncingSitesViewport = () => {
 			{(!hasVisibleSite || siteImportProgress) && (
 				<LoadingViewport
 					caption={
-						siteImportProgress?.caption ?? 'Preparing WordPress'
+						siteImportProgress?.caption ??
+						__('Preparing WordPress', 'playground-website')
 					}
 					progress={siteImportProgress?.progress}
 				/>
@@ -220,8 +233,8 @@ function LoadingViewport({
 				className={css.progressWrapper}
 				aria-label={
 					progress === undefined
-						? 'WordPress loading progress'
-						: 'WordPress import progress'
+						? __('WordPress loading progress', 'playground-website')
+						: __('WordPress import progress', 'playground-website')
 				}
 				aria-valuemax={100}
 				aria-valuemin={0}
@@ -325,7 +338,10 @@ export const JustViewport = function JustViewport({
 		<>
 			<iframe
 				key={siteSlug}
-				title="WordPress Playground wrapper (the actual WordPress site is in another, nested iframe)"
+				title={__(
+					'WordPress Playground wrapper (the actual WordPress site is in another, nested iframe)',
+					'playground-website'
+				)}
 				className={classNames('playground-viewport', css.fullSize)}
 				ref={iframeRef}
 			/>
