@@ -2102,7 +2102,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		});
 		await expect(applyMenuItem).toHaveAttribute('aria-disabled', 'true');
 		await expect(applyMenuItem).toContainText(
-			'Changing these settings requires a fresh Playground:'
+			'Changing this setting requires a fresh Playground:'
 		);
 		await expect(
 			applyMenuItem.getByText('WordPress version', { exact: true })

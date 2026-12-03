@@ -25,6 +25,7 @@ export function StartErrorModal() {
 		<>
 			<p>
 				{createInterpolateElement(
+					/* translators: Preserve both <documentationLink> tags around the link text. */
 					__(
 						'Oops! There was a problem starting Playground. To figure out what went wrong, please take a look at the error logs provided below. If you see an "Invalid blueprint error," the logs will point out the specific step causing the issue. You can then double-check your blueprint. For more help, you can also <documentationLink>visit our documentation</documentationLink>.',
 						'playground-website'

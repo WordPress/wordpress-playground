@@ -3,7 +3,7 @@ import {
 	Dropdown,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useEffect, useRef, useState } from 'react';
 import {
 	MAX_AUTOSAVED_SITES,
@@ -38,8 +38,10 @@ export function SiteSettingsActionFooter({
 	);
 	const applyUnavailableReason = freshPlaygroundSettings.length ? (
 		<>
-			{__(
+			{_n(
+				'Changing this setting requires a fresh Playground:',
 				'Changing these settings requires a fresh Playground:',
+				freshPlaygroundSettings.length,
 				'playground-website'
 			)}
 			{freshPlaygroundSettings.map((setting) => (
