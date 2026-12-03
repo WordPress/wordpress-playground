@@ -192,6 +192,11 @@ convenience, but those slugs are not necessarily valid WordPress language values
 The UI falls back to English when its catalog is unavailable; the Blueprint still
 uses the requested WordPress locale. There is no separate `locale` parameter.
 
+Use `?language=browser` to select the UI language from `navigator.languages`, in
+preference order. Matching prefers exact locales, then regional language fallbacks
+among the downloaded catalogs, and defaults to English if none match. WordPress
+receives `browser` unchanged and resolves its own available translation independently.
+
 #### Testing with an AI-generated catalog
 
 You can create or edit a local Jed JSON catalog without uploading it to

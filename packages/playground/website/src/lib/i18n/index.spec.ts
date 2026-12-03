@@ -68,6 +68,35 @@ describe('website i18n', () => {
 		expect(getLocaleFromSearch('?language=fr_FR')).toBeNull();
 	});
 
+	it.each([
+		[['fr-FR', 'pt-BR', 'es-ES'], 'pt_BR'],
+		[['es-MX', 'pt-BR'], 'es_ES'],
+		[['pt', 'es-ES'], 'pt_BR'],
+		[['en-GB', 'es-ES'], 'en_US'],
+		[['fr-FR', 'ja-JP'], 'en_US'],
+	])(
+		'matches browser preferences %j to an available catalog',
+		async (languages, expected) => {
+			vi.stubGlobal('navigator', { languages });
+			vi.stubGlobal('window', {
+				location: { search: '?language=browser' },
+			});
+			await expect(initializeI18n()).resolves.toBe(expected);
+			expect(window.location.search).toBe('?language=browser');
+		}
+	);
+
+	it('uses navigator.language when the preference list is empty', async () => {
+		vi.stubGlobal('window', {});
+		vi.stubGlobal('navigator', { languages: [], language: 'pt-BR' });
+		await expect(initializeI18n('browser')).resolves.toBe('pt_BR');
+	});
+
+	it('falls back to English without browser preferences', async () => {
+		vi.stubGlobal('navigator', undefined);
+		await expect(initializeI18n('browser')).resolves.toBe('en_US');
+	});
+
 	it('replaces translations cleanly when switching locales without leaking stale strings', async () => {
 		await expect(initializeI18n('es_ES')).resolves.toBe('es_ES');
 		expect(getActiveLocale()).toBe('es_ES');

@@ -77,7 +77,36 @@ export function normalizeLocale(locale: string | null | undefined) {
 	if (!normalized) {
 		return null;
 	}
+	if (normalized === 'browser') {
+		return getBrowserLocale();
+	}
 	return availableLocales[normalized] || null;
+}
+
+function getBrowserLocale() {
+	// Node.js also exposes navigator; only use preferences in a browser.
+	if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+		return DEFAULT_LOCALE;
+	}
+	const preferences = navigator.languages?.length
+		? navigator.languages
+		: [navigator.language];
+	for (const preference of preferences) {
+		let tag = preference.toLowerCase().replaceAll('_', '-');
+		while (tag) {
+			const match =
+				availableLocales[tag] ||
+				Object.entries(availableLocales).find(([available]) =>
+					available.startsWith(tag + '-')
+				)?.[1];
+			if (match) {
+				return match;
+			}
+			const separator = tag.lastIndexOf('-');
+			tag = separator === -1 ? '' : tag.slice(0, separator);
+		}
+	}
+	return DEFAULT_LOCALE;
 }
 
 export function getActiveLocale() {
