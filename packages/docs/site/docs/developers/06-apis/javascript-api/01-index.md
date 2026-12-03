@@ -89,5 +89,4 @@ For quick testing and debugging, the JavaScript API client is exposed as `window
 (6) ['tmp', 'home', 'dev', 'proc', 'internal', 'wordpress']
 ```
 
-Note that in `index.html`, `playground` is a Proxy object and you won't get any autocompletion from the browser. In `remote.html`,
-however, `playground` is a class instance and you will benefit from browser's autocompletion.
+Note that `playground` is a Proxy object in both `index.html` and `remote.html`, so the browser may not autocomplete its methods.
