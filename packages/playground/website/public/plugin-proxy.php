@@ -100,18 +100,7 @@ class PluginDownloader
 	{
 		$branchName = urlencode($branchName);
 
-		$workflows = $this->gitHubRequest("https://api.github.com/repos/$organization/$repo/actions/workflows")['body'];
-		if (!$workflows || !$workflows->workflows) {
-			throw new ApiException('no_workflows_found');
-		}
-
-		$workflow_id = null;
-		foreach ($workflows->workflows as $workflow) {
-			if ($workflow->name === $workflow_name) {
-				$workflow_id = $workflow->id;
-				break;
-			}
-		}
+		$workflow_id = $this->findWorkflowId($organization, $repo, $workflow_name);
 		if (!$workflow_id) {
 			throw new ApiException('workflow_not_found');
 		}
@@ -213,6 +202,47 @@ class PluginDownloader
 		}
 		$this->verifyArtifactPullRequest($organization, $repo, $artifact, $pr);
 		$this->streamGithubArtifact($artifact_url . '/zip');
+	}
+
+	/**
+	 * Finds a workflow's ID by its name.
+	 *
+	 * The workflows endpoint is paginated and returns 30 workflows per page by
+	 * default. Repositories such as WordPress/wordpress-develop have more than
+	 * that, so read every page until the workflow is found.
+	 *
+	 * @param string $organization  GitHub organization.
+	 * @param string $repo          Repository name.
+	 * @param string $workflow_name Workflow name, as set by `name:` in the workflow file.
+	 * @return int|null Workflow ID, or null if no workflow has that name.
+	 * @throws ApiException If the repository has no workflows.
+	 */
+	private function findWorkflowId($organization, $repo, $workflow_name)
+	{
+		$per_page = 100;
+		// Ten pages of 100 is far more than any allow-listed repository needs.
+		for ($page = 1; $page <= 10; $page++) {
+			$workflows = $this->gitHubRequest(
+				"https://api.github.com/repos/$organization/$repo/actions/workflows?per_page=$per_page&page=$page"
+			)['body'];
+			if (!$workflows || empty($workflows->workflows)) {
+				if (1 === $page) {
+					throw new ApiException('no_workflows_found');
+				}
+				return null;
+			}
+
+			foreach ($workflows->workflows as $workflow) {
+				if ($workflow->name === $workflow_name) {
+					return $workflow->id;
+				}
+			}
+
+			if (count($workflows->workflows) < $per_page) {
+				return null;
+			}
+		}
+		return null;
 	}
 
 	public function streamFromGithubBranch($organization, $repo, $branch, $workflow_name, $artifact_name)
