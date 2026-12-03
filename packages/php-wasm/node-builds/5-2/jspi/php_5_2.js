@@ -15,7 +15,7 @@ const currentDirPath =
 		: path.dirname(fileURLToPath(import.meta.url));
 const dependencyFilename = path.join(currentDirPath, '5_2_17', 'php_5_2.wasm');
 export { dependencyFilename };
-export const dependenciesTotalSize = 9917342;
+export const dependenciesTotalSize = 9917475;
 const phpVersionString = '5.2.17';
 export function init(RuntimeName, PHPLoader) {
 	// The rest of the code comes from the built php.js file and esm-suffix.js
@@ -8925,7 +8925,9 @@ export function init(RuntimeName, PHPLoader) {
 			let cp;
 			try {
 				const isShellCommand = argsPtr === 0;
-				const options = { shell: isShellCommand };
+				const options = {
+					shell: isShellCommand,
+				};
 				if (cwdstr !== null) {
 					options.cwd = cwdstr;
 				}
@@ -8951,7 +8953,9 @@ export function init(RuntimeName, PHPLoader) {
 				pid: cp.pid,
 				exited: false,
 			};
-			PHPWASM.processTable[ProcInfo.pid] = ProcInfo;
+			if (ProcInfo.pid) {
+				PHPWASM.processTable[ProcInfo.pid] = ProcInfo;
+			}
 			const stdinParentFd = std[0]?.parent,
 				stdinChildFd = std[0]?.child,
 				stdoutChildFd = std[1]?.child,
@@ -8975,6 +8979,10 @@ export function init(RuntimeName, PHPLoader) {
 				childPipesClosed = true;
 				for (const detach of detachPipeDataListeners) {
 					detach();
+				}
+				// Without a child, the C caller still owns both ends of each pipe.
+				if (!ProcInfo.pid) {
+					return;
 				}
 				for (const fd of [stdoutChildFd, stderrChildFd, stdinChildFd]) {
 					if (FS.streams[fd] && !FS.isClosed(FS.streams[fd])) {
@@ -9096,6 +9104,10 @@ export function init(RuntimeName, PHPLoader) {
 					return -(ERRNO_CODES[e.code] ?? ERRNO_CODES.ECHILD);
 				}
 				return ProcInfo.pid;
+			}
+			if (!ProcInfo.pid) {
+				closeChildPipes();
+				return -ERRNO_CODES.ECHILD;
 			}
 			// Now we want to pass data from the STDIN source supplied by PHP
 			// to the child process.
@@ -9840,7 +9852,9 @@ export function init(RuntimeName, PHPLoader) {
 			return returnCallback(async (wakeUp) => {
 				let cp;
 				try {
-					cp = PHPWASM.spawnProcess(cmdstr, [], { shell: true });
+					cp = PHPWASM.spawnProcess(cmdstr, [], {
+						shell: true,
+					});
 					if (cp instanceof Promise) {
 						cp = await cp;
 					}
@@ -10353,29 +10367,29 @@ export function init(RuntimeName, PHPLoader) {
 		___c_longjmp = Module['___c_longjmp'] = wasmExports['__c_longjmp'];
 	}
 
-	var _file_globals = (Module['_file_globals'] = 4026688);
+	var _file_globals = (Module['_file_globals'] = 4026736);
 
-	var _sapi_module = (Module['_sapi_module'] = 4031884);
+	var _sapi_module = (Module['_sapi_module'] = 4031932);
 
-	var _sapi_globals = (Module['_sapi_globals'] = 4032024);
+	var _sapi_globals = (Module['_sapi_globals'] = 4032072);
 
-	var _compiler_globals = (Module['_compiler_globals'] = 4025568);
+	var _compiler_globals = (Module['_compiler_globals'] = 4025616);
 
-	var _executor_globals = (Module['_executor_globals'] = 4025912);
+	var _executor_globals = (Module['_executor_globals'] = 4025960);
 
-	var _zend_ce_traversable = (Module['_zend_ce_traversable'] = 4020008);
+	var _zend_ce_traversable = (Module['_zend_ce_traversable'] = 4020056);
 
-	var _zend_ce_aggregate = (Module['_zend_ce_aggregate'] = 4020012);
+	var _zend_ce_aggregate = (Module['_zend_ce_aggregate'] = 4020060);
 
-	var _zend_ce_iterator = (Module['_zend_ce_iterator'] = 4020016);
+	var _zend_ce_iterator = (Module['_zend_ce_iterator'] = 4020064);
 
-	var _zend_ce_arrayaccess = (Module['_zend_ce_arrayaccess'] = 4020020);
+	var _zend_ce_arrayaccess = (Module['_zend_ce_arrayaccess'] = 4020068);
 
-	var _zend_ce_serializable = (Module['_zend_ce_serializable'] = 4020024);
+	var _zend_ce_serializable = (Module['_zend_ce_serializable'] = 4020072);
 
-	var _std_object_handlers = (Module['_std_object_handlers'] = 3648060);
+	var _std_object_handlers = (Module['_std_object_handlers'] = 3648092);
 
-	var ___heap_base = 5123760;
+	var ___heap_base = 5123808;
 
 	var wasmImports = {
 		/** @export */ __assert_fail: ___assert_fail,

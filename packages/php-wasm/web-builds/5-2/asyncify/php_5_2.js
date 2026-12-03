@@ -1,7 +1,7 @@
 const dependencyFilename = new URL('./5_2_17/php_5_2.wasm', import.meta.url)
 	.href;
 export { dependencyFilename };
-export const dependenciesTotalSize = 9783633;
+export const dependenciesTotalSize = 9783958;
 const phpVersionString = '5.2.17';
 export function init(RuntimeName, PHPLoader) {
 	// The rest of the code comes from the built php.js file and esm-suffix.js
@@ -7219,7 +7219,9 @@ export function init(RuntimeName, PHPLoader) {
 				return -e.errno;
 			}
 			const ProcInfo = { pid: cp.pid, exited: false };
-			PHPWASM.processTable[ProcInfo.pid] = ProcInfo;
+			if (ProcInfo.pid) {
+				PHPWASM.processTable[ProcInfo.pid] = ProcInfo;
+			}
 			const stdinParentFd = std[0]?.parent,
 				stdinChildFd = std[0]?.child,
 				stdoutChildFd = std[1]?.child,
@@ -7235,6 +7237,9 @@ export function init(RuntimeName, PHPLoader) {
 				childPipesClosed = true;
 				for (const detach of detachPipeDataListeners) {
 					detach();
+				}
+				if (!ProcInfo.pid) {
+					return;
 				}
 				for (const fd of [stdoutChildFd, stderrChildFd, stdinChildFd]) {
 					if (FS.streams[fd] && !FS.isClosed(FS.streams[fd])) {
@@ -7328,6 +7333,10 @@ export function init(RuntimeName, PHPLoader) {
 					return -(ERRNO_CODES[e.code] ?? ERRNO_CODES.ECHILD);
 				}
 				return ProcInfo.pid;
+			}
+			if (!ProcInfo.pid) {
+				closeChildPipes();
+				return -ERRNO_CODES.ECHILD;
 			}
 			if (stdinChildFd) {
 				let stdinStream;
@@ -8485,7 +8494,7 @@ export function init(RuntimeName, PHPLoader) {
 		__indirect_function_table = wasmTable =
 			wasmExports['__indirect_function_table'];
 	}
-	var ___heap_base = 5121936;
+	var ___heap_base = 5121968;
 	var wasmImports = {
 		__assert_fail: ___assert_fail,
 		__asyncify_data: ___asyncify_data,

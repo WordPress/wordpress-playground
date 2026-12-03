@@ -548,13 +548,22 @@ EMSCRIPTEN_KEEPALIVE FILE *wasm_popen(const char *cmd, const char *mode)
 			0,
 			0
 		);
-		js_popen_set_pid_for_fd(fileno(fp), pid);
-
 		efree(stdin);
 		efree(stdout);
 		efree(stderr);
 
 		efree(descv);
+		if (pid <= 0) {
+			fclose(fp);
+			close(stdin_pipe[0]);
+			close(stdout_pipe[0]);
+			close(stdout_pipe[1]);
+			close(stderr_pipe[0]);
+			close(stderr_pipe[1]);
+			errno = -pid;
+			return NULL;
+		}
+		js_popen_set_pid_for_fd(fileno(fp), pid);
 	}
 	else
 	{

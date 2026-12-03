@@ -612,7 +612,8 @@ const LibraryExample = {
 	 * @param {int} argsLength Number of arguments.
 	 * @param {int} descriptorsPtr Descriptor specs (int array pointer, [ number, child, parent ] ).
 	 * @param {int} descriptorsLength Number of descriptors.
-	 * @returns {int} 0 on success, 1 on failure.
+	 * @returns {int} Child PID on success, or a negative errno on failure.
+	 * On failure the caller retains ownership of all descriptors.
 	 */
 	js_open_process: function (
 		command,
@@ -708,7 +709,9 @@ const LibraryExample = {
 				pid: cp.pid,
 				exited: false
 			};
-			PHPWASM.processTable[ProcInfo.pid] = ProcInfo;
+			if (ProcInfo.pid) {
+				PHPWASM.processTable[ProcInfo.pid] = ProcInfo;
+			}
 
 			const stdinParentFd = std[0]?.parent,
 				stdinChildFd = std[0]?.child,
@@ -735,6 +738,10 @@ const LibraryExample = {
 				childPipesClosed = true;
 				for (const detach of detachPipeDataListeners) {
 					detach();
+				}
+				// Without a child, the C caller still owns both ends of each pipe.
+				if (!ProcInfo.pid) {
+					return;
 				}
 				for (const fd of [
 					stdoutChildFd,
@@ -876,6 +883,10 @@ const LibraryExample = {
 					return -(ERRNO_CODES[e.code] ?? ERRNO_CODES.ECHILD);
 				}
 				return ProcInfo.pid;
+			}
+			if (!ProcInfo.pid) {
+				closeChildPipes();
+				return -ERRNO_CODES.ECHILD;
 			}
 
 			// Now we want to pass data from the STDIN source supplied by PHP

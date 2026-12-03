@@ -1,7 +1,7 @@
 const dependencyFilename = new URL('./5_2_17/php_5_2.wasm', import.meta.url)
 	.href;
 export { dependencyFilename };
-export const dependenciesTotalSize = 9429659;
+export const dependenciesTotalSize = 9429763;
 const phpVersionString = '5.2.17';
 export function init(RuntimeName, PHPLoader) {
 	// The rest of the code comes from the built php.js file and esm-suffix.js
@@ -7037,7 +7037,9 @@ export function init(RuntimeName, PHPLoader) {
 				return -e.errno;
 			}
 			const ProcInfo = { pid: cp.pid, exited: false };
-			PHPWASM.processTable[ProcInfo.pid] = ProcInfo;
+			if (ProcInfo.pid) {
+				PHPWASM.processTable[ProcInfo.pid] = ProcInfo;
+			}
 			const stdinParentFd = std[0]?.parent,
 				stdinChildFd = std[0]?.child,
 				stdoutChildFd = std[1]?.child,
@@ -7053,6 +7055,9 @@ export function init(RuntimeName, PHPLoader) {
 				childPipesClosed = true;
 				for (const detach of detachPipeDataListeners) {
 					detach();
+				}
+				if (!ProcInfo.pid) {
+					return;
 				}
 				for (const fd of [stdoutChildFd, stderrChildFd, stdinChildFd]) {
 					if (FS.streams[fd] && !FS.isClosed(FS.streams[fd])) {
@@ -7146,6 +7151,10 @@ export function init(RuntimeName, PHPLoader) {
 					return -(ERRNO_CODES[e.code] ?? ERRNO_CODES.ECHILD);
 				}
 				return ProcInfo.pid;
+			}
+			if (!ProcInfo.pid) {
+				closeChildPipes();
+				return -ERRNO_CODES.ECHILD;
 			}
 			if (stdinChildFd) {
 				let stdinStream;
@@ -8213,18 +8222,18 @@ export function init(RuntimeName, PHPLoader) {
 			wasmExports['__indirect_function_table'];
 		___c_longjmp = Module['___c_longjmp'] = wasmExports['__c_longjmp'];
 	}
-	var _file_globals = (Module['_file_globals'] = 4026688);
-	var _sapi_module = (Module['_sapi_module'] = 4031884);
-	var _sapi_globals = (Module['_sapi_globals'] = 4032024);
-	var _compiler_globals = (Module['_compiler_globals'] = 4025568);
-	var _executor_globals = (Module['_executor_globals'] = 4025912);
-	var _zend_ce_traversable = (Module['_zend_ce_traversable'] = 4020008);
-	var _zend_ce_aggregate = (Module['_zend_ce_aggregate'] = 4020012);
-	var _zend_ce_iterator = (Module['_zend_ce_iterator'] = 4020016);
-	var _zend_ce_arrayaccess = (Module['_zend_ce_arrayaccess'] = 4020020);
-	var _zend_ce_serializable = (Module['_zend_ce_serializable'] = 4020024);
-	var _std_object_handlers = (Module['_std_object_handlers'] = 3648060);
-	var ___heap_base = 5123760;
+	var _file_globals = (Module['_file_globals'] = 4026736);
+	var _sapi_module = (Module['_sapi_module'] = 4031932);
+	var _sapi_globals = (Module['_sapi_globals'] = 4032072);
+	var _compiler_globals = (Module['_compiler_globals'] = 4025616);
+	var _executor_globals = (Module['_executor_globals'] = 4025960);
+	var _zend_ce_traversable = (Module['_zend_ce_traversable'] = 4020056);
+	var _zend_ce_aggregate = (Module['_zend_ce_aggregate'] = 4020060);
+	var _zend_ce_iterator = (Module['_zend_ce_iterator'] = 4020064);
+	var _zend_ce_arrayaccess = (Module['_zend_ce_arrayaccess'] = 4020068);
+	var _zend_ce_serializable = (Module['_zend_ce_serializable'] = 4020072);
+	var _std_object_handlers = (Module['_std_object_handlers'] = 3648092);
+	var ___heap_base = 5123808;
 	var wasmImports = {
 		__assert_fail: ___assert_fail,
 		__asyncjs__js_module_onMessage,
