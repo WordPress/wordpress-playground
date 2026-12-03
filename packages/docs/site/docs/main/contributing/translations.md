@@ -1,12 +1,30 @@
 ---
 slug: /contributing/translations
 title: Contributions to translations
-description: Learn how to translate the Playground documentation, including file structure, local testing, and the review process.
+description: Learn how to translate the Playground website interface in GlotPress and contribute documentation translations on GitHub.
 ---
 
 # Contributions to translations
 
-Help make WordPress Playground accessible to a global audience by translating its documentation. This guide provides everything you need to know to get started. Contributing translations follows the same workflow as any other documentation change. You can either fork the [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) repository and create a pull request (PR) with your changes or edit pages directly using the GitHub UI.
+## Translate the Playground website UI
+
+Website builds extract interface strings into the [Playground website POT template](https://playground.wordpress.net/languages/playground-website.pot).
+Submit translations for your locale in the [Playground project on GlotPress](https://translate.wordpress.org/projects/meta/playground/).
+
+Once at least 90% of the strings in a locale's default translation set have approved translations, the next deployment that builds the website bundles that catalog.
+
+To download a catalog for local testing at any translation percentage, run this command from the repository root:
+
+```bash
+npm run i18n:website:download -- --locale=<code>
+```
+
+Replace `<code>` with a GlotPress slug such as `de` or a WordPress locale such as `de_DE`.
+Follow the preview steps in the [Playground website README](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website/README.md#website-translations).
+
+## Translate the documentation
+
+Documentation translations follow the same workflow as any other documentation change. You can either fork the [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) repository and create a pull request (PR) with your changes or edit pages directly using the GitHub UI.
 
 <div class="callout callout-info">
 
