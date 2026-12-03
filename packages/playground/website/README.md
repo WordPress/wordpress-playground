@@ -120,35 +120,28 @@ We also track custom events whenever a user loads Playground and what blueprint 
 
 ### Downloading an exact GitHub Actions artifact
 
-When a workflow already knows its artifact ID, use:
-
-```text
-https://playground.wordpress.net/plugin-proxy.php?org=Automattic&repo=woocommerce-payments&artifact-id=123456789
-```
-
-Use the `artifact-id` output of `actions/upload-artifact` for each uploaded package.
-The proxy fetches that ID through the specified repository's GitHub API endpoint;
-it does not search pull requests, branches, workflows, or artifact names. A missing,
-deleted, or expired artifact fails without falling back to another upload.
-The existing organization allowlist and artifact size checks still apply.
-Add `&verify_only` to check availability without downloading the archive.
-
-This selects an upload, not a trusted revision: callers are responsible for choosing
-the correct ID. Existing PR and branch preview URLs continue to work as before.
-
-To also verify that an upload matches a pull request's latest commit, add `pr`:
+When a workflow knows its artifact ID, supply it together with the PR number:
 
 ```text
 https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=wordpress-develop&artifact-id=123456789&pr=16416
 ```
 
-The proxy reads the artifact's workflow run and the PR directly from GitHub. It
-requires a `pull_request` run whose head repository ID, branch, and commit SHA
-match the PR's current head. This also works for fork runs with an empty
-`pull_requests` array. The same checks apply to `verify_only` requests.
-A mismatch or missing source metadata fails without falling back to another upload.
+Use the `artifact-id` output of `actions/upload-artifact` for each uploaded package.
+The proxy fetches that ID through the specified repository's GitHub API endpoint;
+it does not search branches, workflows, or artifact names. A missing, deleted,
+or expired artifact fails without falling back to another upload.
+The existing organization allowlist and artifact size checks still apply.
+Add `&verify_only` to check availability without downloading the archive.
+
+The `pr` parameter is required for exact-artifact downloads. The proxy reads the
+artifact's workflow run and the PR directly from GitHub, and requires a
+`pull_request` run whose head repository ID, branch, and commit SHA match the
+PR's current head. This also works for fork runs with an empty `pull_requests`
+array. The same checks apply to `verify_only` requests. A missing or malformed
+PR number, mismatched source, or missing metadata fails without falling back to
+another upload.
 
 A verified URL stops working as soon as the PR's head changes, even if the artifact
 has not expired. Workflows should replace the comment's URL after each successful
-build. Leave `pr` out when an exact upload should remain accessible independently
-of later PR updates. Matching a PR's head does not establish that its code is trusted.
+build. Matching a PR's head does not establish that its code is trusted.
+Existing PR and branch preview URLs continue to work as before.

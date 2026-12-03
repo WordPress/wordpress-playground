@@ -196,7 +196,7 @@ class PluginDownloader
 			throw new ApiException('invalid_artifact_id');
 		}
 
-		if ($pr !== null && (!is_string($pr) || !preg_match('/\A[1-9][0-9]*\z/', $pr))) {
+		if (!is_string($pr) || !preg_match('/\A[1-9][0-9]*\z/', $pr)) {
 			throw new ApiException('invalid_pr_number');
 		}
 
@@ -211,9 +211,7 @@ class PluginDownloader
 		if ($artifact->expired) {
 			throw new ApiException('artifact_expired');
 		}
-		if ($pr !== null) {
-			$this->verifyArtifactPullRequest($organization, $repo, $artifact, $pr);
-		}
+		$this->verifyArtifactPullRequest($organization, $repo, $artifact, $pr);
 		$this->streamGithubArtifact($artifact_url . '/zip');
 	}
 

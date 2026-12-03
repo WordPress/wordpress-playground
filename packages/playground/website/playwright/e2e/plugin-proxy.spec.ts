@@ -234,7 +234,7 @@ test('bounds redirect loops', async ({ request }) => {
  * Independent path: the HTTP fixture replaces only GitHub transport, records API
  * requests, and streams the selected archive through the production downloader.
  */
-test('downloads the exact artifact without looking up branches or names', async ({
+test('downloads the exact artifact for a matching fork without branch discovery', async ({
 	request,
 }) => {
 	const response = await request.get(urlForArtifact('101'));
@@ -243,18 +243,22 @@ test('downloads the exact artifact without looking up branches or names', async 
 	expect(await response.text()).toBe('exact artifact archive');
 	expect(requestDestinations).toEqual([
 		'api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/101',
+		'api.github.com /repos/Automattic/woocommerce-payments/actions/runs/201',
+		'api.github.com /repos/Automattic/woocommerce-payments/pulls/10',
 		'api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/101/zip',
 		'wordpress.org /artifact-101.zip',
 	]);
 });
 
-test('verifies an exact artifact without downloading it', async ({
+test('verifies the exact artifact and matching PR without downloading', async ({
 	request,
 }) => {
 	const response = await request.get(urlForArtifact('101') + '&verify_only');
 	expect(response.status()).toBe(200);
 	expect(requestDestinations).toEqual([
 		'api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/101',
+		'api.github.com /repos/Automattic/woocommerce-payments/actions/runs/201',
+		'api.github.com /repos/Automattic/woocommerce-payments/pulls/10',
 	]);
 });
 
@@ -314,35 +318,6 @@ test('rejects invalid exact-artifact query parameters before making API requests
  * Independent path: API fixtures supply conflicting repository, branch, SHA, and
  * event metadata; the real downloader must reject them before any archive request.
  */
-test('downloads a matching fork PR artifact even when the run lists no PRs', async ({
-	request,
-}) => {
-	const response = await request.get(urlForArtifact('101') + '&pr=10');
-	expect(response.status()).toBe(200);
-	expect(await response.text()).toBe('exact artifact archive');
-	expect(requestDestinations).toEqual([
-		'api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/101',
-		'api.github.com /repos/Automattic/woocommerce-payments/actions/runs/201',
-		'api.github.com /repos/Automattic/woocommerce-payments/pulls/10',
-		'api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/101/zip',
-		'wordpress.org /artifact-101.zip',
-	]);
-});
-
-test('verifies a matching PR without downloading its archive', async ({
-	request,
-}) => {
-	const response = await request.get(
-		urlForArtifact('101') + '&pr=10&verify_only'
-	);
-	expect(response.status()).toBe(200);
-	expect(requestDestinations).toEqual([
-		'api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/101',
-		'api.github.com /repos/Automattic/woocommerce-payments/actions/runs/201',
-		'api.github.com /repos/Automattic/woocommerce-payments/pulls/10',
-	]);
-});
-
 [
 	['another fork on the same branch and SHA', '101', '11'],
 	['another branch', '101', '12'],
@@ -357,7 +332,7 @@ test('verifies a matching PR without downloading its archive', async ({
 		// verify_only must enforce the same checks as a download.
 		for (const suffix of ['', '&verify_only']) {
 			const response = await request.get(
-				urlForArtifact(artifact) + `&pr=${pr}` + suffix
+				urlForArtifact(artifact, pr) + suffix
 			);
 			expect(response.status()).toBe(400);
 			expect(await response.json()).toEqual({
@@ -380,15 +355,26 @@ test('fails closed when the run or PR cannot be fetched', async ({
 		['109', '10'],
 		['101', '16'],
 	]) {
-		const response = await request.get(
-			urlForArtifact(artifact) + `&pr=${pr}`
-		);
+		const response = await request.get(urlForArtifact(artifact, pr));
 		expect(response.status()).toBe(400);
 		expect(await response.json()).toEqual({ error: 'Request failed' });
 	}
 	expect(requestDestinations.every((path) => !path.endsWith('/zip'))).toBe(
 		true
 	);
+});
+
+test('requires a PR number for downloads and verification before any API request', async ({
+	request,
+}) => {
+	const url = new URL(urlForArtifact('101'));
+	url.searchParams.delete('pr');
+	for (const suffix of ['', '&verify_only']) {
+		const response = await request.get(url.href + suffix);
+		expect(response.status()).toBe(400);
+		expect(await response.json()).toEqual({ error: 'invalid_pr_number' });
+	}
+	expect(requestDestinations).toEqual([]);
 });
 
 test('rejects malformed PR parameters before any API request', async ({
@@ -404,12 +390,13 @@ test('rejects malformed PR parameters before any API request', async ({
 	expect(requestDestinations).toEqual([]);
 });
 
-function urlForArtifact(id: string) {
+function urlForArtifact(id: string, pr = '10') {
 	const url = new URL('/__test-github-artifact', pluginProxyUrl);
 	url.search = new URLSearchParams({
 		org: 'Automattic',
 		repo: 'woocommerce-payments',
 		'artifact-id': id,
+		pr,
 	}).toString();
 	return url.href;
 }
