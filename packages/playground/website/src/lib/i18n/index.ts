@@ -94,10 +94,11 @@ function getBrowserLocale() {
 	for (const preference of preferences) {
 		let tag = preference.toLowerCase().replaceAll('_', '-');
 		while (tag) {
+			const regionalPrefix = tag + '-';
 			const match =
 				availableLocales[tag] ||
 				Object.entries(availableLocales).find(([available]) =>
-					available.startsWith(tag + '-')
+					available.startsWith(regionalPrefix)
 				)?.[1];
 			if (match) {
 				return match;
