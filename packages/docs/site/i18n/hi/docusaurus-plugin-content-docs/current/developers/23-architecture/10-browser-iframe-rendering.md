@@ -1,4 +1,5 @@
 ---
+title: iframe में रेंडरिंग
 slug: /developers/architecture/browser-iframe-rendering
 ---
 
