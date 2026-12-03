@@ -1355,7 +1355,7 @@ export function Dock({
 							).map(renderTool)}
 							<Tooltip
 								text={__(
-									'Developer tools',
+									'Developer Tools',
 									'playground-website'
 								)}
 							>
@@ -1372,7 +1372,7 @@ export function Dock({
 										}
 									)}
 									aria-label={__(
-										'Developer tools',
+										'Developer Tools',
 										'playground-website'
 									)}
 									aria-expanded={developerTools.isVisible}
@@ -1391,7 +1391,7 @@ export function Dock({
 									</span>
 									<span className={css.dockLabel}>
 										{__(
-											'Developer tools',
+											'Developer Tools',
 											'playground-website'
 										)}
 									</span>
@@ -1407,7 +1407,7 @@ export function Dock({
 								}}
 								role="group"
 								aria-label={__(
-									'Developer tools',
+									'Developer Tools',
 									'playground-website'
 								)}
 								hidden={!developerTools.isVisible}

@@ -353,7 +353,7 @@ test('should retain developer drafts and remember toolbar visibility', async ({
 		name: 'Playground tools',
 	});
 	const toggle = dock.getByRole('button', {
-		name: 'Developer tools',
+		name: 'Developer Tools',
 		exact: true,
 	});
 	await toggle.click();
@@ -456,19 +456,19 @@ test('should keep a settings draft across Dock destinations and close', async ({
 	website,
 }) => {
 	await website.goto('./?storage=temp');
-	await website.openDockPane('Site settings');
+	await website.openDockPane('Site Settings');
 	const networking = website.page.getByLabel('Network access');
 	await expect(networking).toBeChecked();
 	await networking.uncheck();
 
 	await website.openDockPane('Database');
 	await expect(networking).not.toBeVisible();
-	await website.openDockPane('Site settings');
+	await website.openDockPane('Site Settings');
 	await expect(networking).not.toBeChecked();
 
 	await website.page.keyboard.press('Escape');
 	await expect(networking).not.toBeVisible();
-	await website.openDockPane('Site settings');
+	await website.openDockPane('Site Settings');
 	await expect(networking).not.toBeChecked();
 });
 
@@ -476,9 +476,9 @@ test('should offer only the destructive fresh-site action for a temporary Playgr
 	website,
 }) => {
 	await website.goto('./?storage=temp');
-	await website.openDockPane('Site settings');
+	await website.openDockPane('Site Settings');
 	const pane = website.page.getByRole('dialog', {
-		name: 'Site settings pane',
+		name: 'Site Settings pane',
 	});
 	await expect(
 		pane.getByRole('button', {
@@ -1085,7 +1085,7 @@ test('should make every Dock tool reachable on mobile', async ({ website }) => {
 		['New Playground', 'New Playground pane'],
 		['Your Playgrounds', 'Your Playgrounds pane'],
 		['Current Blueprint', 'Blueprint pane'],
-		['Site settings', 'Site settings pane'],
+		['Site Settings', 'Site Settings pane'],
 		['Database', 'Database pane'],
 		['Files', 'Files pane'],
 		['Logs', 'PHP error log pane'],
@@ -1131,9 +1131,9 @@ test('should make every Dock tool reachable on mobile', async ({ website }) => {
 	).toBeVisible();
 
 	await website.page.setViewportSize({ width: 320, height: 700 });
-	await website.openDockPane('Site settings');
+	await website.openDockPane('Site Settings');
 	const siteDetailsPane = website.page.getByRole('dialog', {
-		name: 'Site settings pane',
+		name: 'Site Settings pane',
 	});
 	const closeBounds = await siteDetailsPane
 		.getByRole('button', { name: 'Close' })
@@ -1896,7 +1896,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			timeout: 120000,
 		});
 
-		await website.openDockPane('Site settings');
+		await website.openDockPane('Site Settings');
 
 		await expect(
 			website.page.getByText(
@@ -1998,7 +1998,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		).toBeVisible({ timeout: 120000 });
 		const originalSite = await getActivePlaygroundSite(website.page);
 
-		await website.openDockPane('Site settings');
+		await website.openDockPane('Site Settings');
 		const phpSelect = website.page.getByLabel('PHP version');
 		const currentPhpVersion = await phpSelect.inputValue();
 		const nextPhpVersion = currentPhpVersion === '8.4' ? '8.3' : '8.4';
@@ -2037,7 +2037,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			)
 			.toBe(1);
 
-		await website.openDockPane('Site settings');
+		await website.openDockPane('Site Settings');
 		await expect(website.page.getByLabel('PHP version')).toHaveValue(
 			nextPhpVersion
 		);
@@ -2074,7 +2074,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			() => (window as any).playgroundSites.list().length
 		);
 
-		await website.openDockPane('Site settings');
+		await website.openDockPane('Site Settings');
 		const wpSelect = website.page.getByLabel('WordPress version');
 		const currentWpVersion = await wpSelect.inputValue();
 		const nextWpVersion = Object.keys(MinifiedWordPressVersions).find(
@@ -2119,7 +2119,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			button.click();
 		});
 		await expect(
-			website.page.getByRole('dialog', { name: 'Site settings pane' })
+			website.page.getByRole('dialog', { name: 'Site Settings pane' })
 		).not.toBeVisible({ timeout: 120000 });
 
 		await expect
@@ -2167,7 +2167,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		).toBeVisible();
 		const storedSite = await getActivePlaygroundSite(website.page);
 
-		await website.openDockPane('Site settings');
+		await website.openDockPane('Site Settings');
 		await expect(
 			website.page.getByLabel('WordPress version')
 		).toBeEnabled();
@@ -2192,7 +2192,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			})
 			.click();
 		await expect(
-			website.page.getByRole('dialog', { name: 'Site settings pane' })
+			website.page.getByRole('dialog', { name: 'Site Settings pane' })
 		).not.toBeVisible({ timeout: 120000 });
 		await expect
 			.poll(() => getActivePlaygroundSite(website.page), {
@@ -2929,7 +2929,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		).toHaveCount(0);
 	});
 
-	test('should show autosaved status without an unsaved Site settings warning', async ({
+	test('should show autosaved status without an unsaved Site Settings warning', async ({
 		website,
 		browserName,
 	}) => {
@@ -3526,7 +3526,7 @@ echo get_option('blogname');
 		);
 	});
 
-	test('should not duplicate the unsaved warning in Site settings', async ({
+	test('should not duplicate the unsaved warning in Site Settings', async ({
 		website,
 	}) => {
 		await website.goto('./?storage=temp');

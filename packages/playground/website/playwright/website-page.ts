@@ -69,7 +69,7 @@ export class WebsitePage {
 			name: 'Playground tools',
 		});
 		if (await dock.isVisible()) {
-			await this.openDockPane('Site settings', 'Site settings pane');
+			await this.openDockPane('Site Settings', 'Site Settings pane');
 			return;
 		}
 
@@ -118,7 +118,7 @@ export class WebsitePage {
 			name: 'Playground tools',
 		});
 		const developerTools = dock.getByRole('group', {
-			name: 'Developer tools',
+			name: 'Developer Tools',
 			includeHidden: true,
 		});
 		if (
@@ -127,7 +127,7 @@ export class WebsitePage {
 				.count()
 		) {
 			const toggle = dock.getByRole('button', {
-				name: 'Developer tools',
+				name: 'Developer Tools',
 				exact: true,
 			});
 			if ((await toggle.getAttribute('aria-expanded')) !== 'true')

@@ -1094,7 +1094,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 
 		await website.ensureSiteManagerIsOpen();
 
-		// Rename from the Site settings header.
+		// Rename from the Site Settings header.
 		await website.page
 			.getByRole('button', { name: 'Rename Playground' })
 			.click();

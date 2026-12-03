@@ -88,15 +88,15 @@ const definitions = [
 	{
 		section: 'settings',
 		get label() {
-			return __('Site settings', 'playground-website');
+			return __('Site Settings', 'playground-website');
 		},
 		get ariaLabel() {
-			return __('Site settings', 'playground-website');
+			return __('Site Settings', 'playground-website');
 		},
 		icon: <Icon icon={wordpress} size={24} />,
 		group: 'main',
 		get title() {
-			return __('Site settings', 'playground-website');
+			return __('Site Settings', 'playground-website');
 		},
 		get description() {
 			return __(
