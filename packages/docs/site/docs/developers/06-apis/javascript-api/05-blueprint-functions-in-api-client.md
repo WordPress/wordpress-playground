@@ -19,14 +19,14 @@ await client.isReady();
 
 await login(client, {
 	username: 'admin',
-	password: 'password',
 });
 
+const response = await fetch(pluginUrl);
 await installPlugin(client, {
 	// Resources can only be used with JSON Blueprints.
 	// If you use functions, you must provide the resolved
 	// file.
-	pluginData: await fetch(pluginUrl),
+	pluginData: new File([await response.blob()], 'my-plugin.zip'),
 });
 ```
 
