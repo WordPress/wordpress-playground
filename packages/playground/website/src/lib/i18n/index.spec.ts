@@ -49,19 +49,22 @@ describe('website i18n', () => {
 	it('normalizes supported WordPress and browser locale formats', () => {
 		expect(normalizeLocale('en_US')).toBe('en_US');
 		expect(normalizeLocale('es_ES')).toBe('es_ES');
-		expect(normalizeLocale(' es-MX ')).toBe('es_ES');
+		expect(normalizeLocale(' es-ES ')).toBe('es_ES');
+		expect(normalizeLocale('es')).toBeNull();
+		expect(normalizeLocale('es-MX')).toBeNull();
 		expect(normalizeLocale('pt-BR')).toBe('pt_BR');
 		expect(normalizeLocale('de-DE')).toBe('de_DE');
 		expect(normalizeLocale('fr_FR')).toBeNull();
 		expect(normalizeLocale('   ')).toBeNull();
 	});
 
-	it('prefers the language query parameter over locale', () => {
+	it('uses the WordPress language parameter for the website UI', () => {
 		expect(getLocaleFromSearch('?locale=pt_BR&language=es_ES')).toBe(
 			'es_ES'
 		);
 		expect(getLocaleFromSearch('?language=pt_BR')).toBe('pt_BR');
-		expect(getLocaleFromSearch('?locale=pt_BR')).toBe('pt_BR');
+		expect(getLocaleFromSearch('?locale=pt_BR')).toBeNull();
+		expect(getLocaleFromSearch('?language=es')).toBeNull();
 		expect(getLocaleFromSearch('?language=fr_FR')).toBeNull();
 	});
 

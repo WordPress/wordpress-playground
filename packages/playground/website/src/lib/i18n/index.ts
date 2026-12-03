@@ -19,8 +19,7 @@ interface LocaleJson {
 	>;
 }
 
-let localeAliases: Record<string, string> = {
-	en: DEFAULT_LOCALE,
+let availableLocales: Record<string, string> = {
 	'en-us': DEFAULT_LOCALE,
 };
 let activeLocale = DEFAULT_LOCALE;
@@ -34,10 +33,9 @@ export async function initializeI18n(requestedLocale?: string) {
 		if (!response.ok)
 			throw new Error(`Locale discovery failed: HTTP ${response.status}`);
 		const locales: Record<string, string> = await response.json();
-		localeAliases = { en: DEFAULT_LOCALE, 'en-us': DEFAULT_LOCALE };
-		for (const [slug, wpLocale] of Object.entries(locales)) {
-			localeAliases[slug.toLowerCase()] = wpLocale;
-			localeAliases[wpLocale.toLowerCase().replaceAll('_', '-')] =
+		availableLocales = { 'en-us': DEFAULT_LOCALE };
+		for (const wpLocale of Object.values(locales)) {
+			availableLocales[wpLocale.toLowerCase().replaceAll('_', '-')] =
 				wpLocale;
 		}
 		locale = requestedLocale
@@ -68,10 +66,7 @@ export function getInitialLocale() {
 
 export function getLocaleFromSearch(search: string) {
 	const params = new URLSearchParams(search);
-	return (
-		normalizeLocale(params.get('language')) ||
-		normalizeLocale(params.get('locale'))
-	);
+	return normalizeLocale(params.get('language'));
 }
 
 export function normalizeLocale(locale: string | null | undefined) {
@@ -82,11 +77,7 @@ export function normalizeLocale(locale: string | null | undefined) {
 	if (!normalized) {
 		return null;
 	}
-	return (
-		localeAliases[normalized] ||
-		localeAliases[normalized.split('-')[0]] ||
-		null
-	);
+	return availableLocales[normalized] || null;
 }
 
 export function getActiveLocale() {

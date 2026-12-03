@@ -491,11 +491,9 @@ export default function PreviewPRForm({
 			window.location.href
 		);
 		const currentParams = new URLSearchParams(window.location.search);
-		for (const key of ['language', 'locale']) {
-			const value = currentParams.get(key);
-			if (value !== null) {
-				urlWithPreview.searchParams.set(key, value);
-			}
+		const language = currentParams.get('language');
+		if (language !== null) {
+			urlWithPreview.searchParams.set('language', language);
 		}
 
 		if (repo === 'wordpress') {

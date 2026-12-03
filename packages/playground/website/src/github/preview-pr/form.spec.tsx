@@ -164,7 +164,7 @@ describe('PreviewPRForm', () => {
 		expect(container.textContent).not.toContain('Couldn’t find PR');
 	});
 
-	it('preserves language and locale query parameters when opening a PR preview', async () => {
+	it('preserves the WordPress language query parameter when opening a PR preview', async () => {
 		const originalLocation = window.location;
 		let redirectedHref =
 			'https://playground.wordpress.net/?language=es_ES&locale=pt_BR&blueprint-url=https%3A%2F%2Fexample.com%2Fb.json';
@@ -198,7 +198,7 @@ describe('PreviewPRForm', () => {
 			const targetUrl = new URL(redirectedHref);
 			expect(targetUrl.searchParams.get('gutenberg-pr')).toBe('79908');
 			expect(targetUrl.searchParams.get('language')).toBe('es_ES');
-			expect(targetUrl.searchParams.get('locale')).toBe('pt_BR');
+			expect(targetUrl.searchParams.get('locale')).toBeNull();
 			expect(targetUrl.searchParams.get('blueprint-url')).toBeNull();
 		} finally {
 			Object.defineProperty(window, 'location', {

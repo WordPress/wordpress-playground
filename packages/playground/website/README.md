@@ -179,11 +179,18 @@ npm run i18n:website:download -- --locale=de
 npm run dev
 ```
 
-Open `http://127.0.0.1:5400/?language=de`. The locale argument accepts the
+Open `http://127.0.0.1:5400/website-server/?language=de_DE`. The locale argument accepts the
 GlotPress slug (`de`) or WordPress locale (`de_DE`). This downloads only the
 requested default translation set and updates the local manifest. Each download
 replaces the generated catalogs; omit `--locale` to restore the normal 90% set.
 Production deployment always downloads without an override.
+
+The `language` query parameter uses WordPress locale identifiers such as `de_DE`,
+`es_ES`, or `is_IS`. It controls both the Playground UI and the generated
+Blueprint's WordPress site language. The downloader accepts GlotPress slugs for
+convenience, but those slugs are not necessarily valid WordPress language values.
+The UI falls back to English when its catalog is unavailable; the Blueprint still
+uses the requested WordPress locale. There is no separate `locale` parameter.
 
 #### Testing with an AI-generated catalog
 
@@ -226,7 +233,7 @@ GlotPress. Local files are loaded regardless of translation percentage.
    file as `{ "de": "de_DE" }` if it does not exist; preserve other entries when
    editing an existing manifest.
 5. Run `npm run dev` from the repository root and open
-   `http://127.0.0.1:5400/?language=de`. Reload after editing the catalog.
+   `http://127.0.0.1:5400/website-server/?language=de_DE`. Reload after editing the catalog.
 
 Replace `de` and `de_DE` with your target language's slug and WordPress locale.
 Use its own plural rules; the metadata above is specific to German. Review the
