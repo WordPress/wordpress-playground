@@ -6,6 +6,7 @@ import type {
 } from '@wp-playground/client';
 import {
 	BlueprintReflection,
+	getPluginShorthandReference,
 	resolveRemoteBlueprint,
 } from '@wp-playground/client';
 import { parseBlueprint, isMcpServerEnabled } from './router';
@@ -131,8 +132,11 @@ export async function resolveBlueprintFromURL(
 		// via the hash fragment (#{...}) or via the `blueprint-url` query param.
 		return {
 			blueprint: {
-				plugins: query.getAll('plugin'),
 				steps: [
+					...query
+						.getAll('plugin')
+						.filter(Boolean)
+						.map(createPluginQueryInstallStep),
 					importWxrQueryArg &&
 						/^(http(s?)):\/\//i.test(importWxrQueryArg) &&
 						({
@@ -293,25 +297,6 @@ function applyQueryOverridesToDeclaration(
 		blueprint.landingPage = query.get('url')!;
 	}
 
-	/*
-	 * The 6.3 release includes a caching bug where
-	 * registered styles aren't enqueued when they
-	 * should be. This isn't present in all environments
-	 * but it does here in the Playground. For now,
-	 * the fix is to define `WP_DEVELOPMENT_MODE = all`
-	 * to bypass the style cache.
-	 *
-	 * @see https://core.trac.wordpress.org/ticket/59056
-	 */
-	if (blueprint.preferredVersions?.wp === '6.3') {
-		blueprint.steps?.unshift({
-			step: 'defineWpConfigConsts',
-			consts: {
-				WP_DEVELOPMENT_MODE: 'all',
-			},
-		});
-	}
-
 	// Handle WordPress core PR preview
 	const coreRef = query.get('core-pr');
 	if (coreRef) {
@@ -327,7 +312,17 @@ function applyQueryOverridesToDeclaration(
 		const refType = query.has('gutenberg-pr') ? 'pr' : 'branch';
 		const refLabel = query.has('gutenberg-pr') ? 'PR' : 'branch';
 		blueprint.steps = blueprint.steps || [];
-		blueprint.steps.unshift(
+		// `?plugin=` installs lead a Query API Blueprint. Install the requested build
+		// after them so a stable `?plugin=gutenberg` cannot overwrite it. Steps that
+		// must run first are prepended below, after this search.
+		const pluginQueryInstallCount = blueprint.steps.findIndex(
+			(step) => !isPluginQueryInstallStep(step)
+		);
+		blueprint.steps.splice(
+			pluginQueryInstallCount === -1
+				? blueprint.steps.length
+				: pluginQueryInstallCount,
+			0,
 			{
 				step: 'writeFile',
 				path: '/tmp/gutenberg.zip',
@@ -347,5 +342,51 @@ function applyQueryOverridesToDeclaration(
 		);
 	}
 
+	/*
+	 * The 6.3 release includes a caching bug where
+	 * registered styles aren't enqueued when they
+	 * should be. This isn't present in all environments
+	 * but it does here in the Playground. For now,
+	 * the fix is to define `WP_DEVELOPMENT_MODE = all`
+	 * to bypass the style cache.
+	 *
+	 * @see https://core.trac.wordpress.org/ticket/59056
+	 */
+	if (blueprint.preferredVersions?.wp === '6.3') {
+		blueprint.steps?.unshift({
+			step: 'defineWpConfigConsts',
+			consts: {
+				WP_DEVELOPMENT_MODE: 'all',
+			},
+		});
+	}
+
 	return blueprint;
+}
+
+/**
+ * Turns a `?plugin=` value into its install step.
+ *
+ * A plugin that cannot be installed, e.g. because of a mistyped slug, must not
+ * prevent the remaining plugins from installing.
+ */
+function createPluginQueryInstallStep(plugin: string): StepDefinition {
+	return {
+		step: 'installPlugin',
+		pluginData: getPluginShorthandReference(plugin),
+		options: { onError: 'skip-plugin' },
+	} as StepDefinition;
+}
+
+/**
+ * Recognizes the steps `createPluginQueryInstallStep()` creates.
+ */
+function isPluginQueryInstallStep(step: unknown): boolean {
+	return (
+		!!step &&
+		typeof step === 'object' &&
+		(step as StepDefinition).step === 'installPlugin' &&
+		(step as { options?: { onError?: string } }).options?.onError ===
+			'skip-plugin'
+	);
 }
