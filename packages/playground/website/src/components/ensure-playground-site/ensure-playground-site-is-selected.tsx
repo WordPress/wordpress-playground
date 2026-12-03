@@ -135,7 +135,7 @@ export function EnsurePlaygroundSiteIsSelected({
 					setDockOperationNotice({
 						status: 'error',
 						title: __(
-							'Couldn’t load Playgrounds',
+							"Couldn't load Playgrounds",
 							'playground-website'
 						),
 						message: __(
@@ -358,11 +358,11 @@ export function EnsurePlaygroundSiteIsSelected({
 				setDockOperationNotice({
 					status: 'error',
 					title: __(
-						'Couldn’t autosave this Playground',
+						"Couldn't autosave this Playground",
 						'playground-website'
 					),
 					message: __(
-						'It’s still open but will be lost on refresh. Your earlier autosave is unchanged.',
+						"It's still open but will be lost on refresh. Your earlier autosave is unchanged.",
 						'playground-website'
 					),
 				})
@@ -528,7 +528,7 @@ function YouHaveAutosaveNudge({
 				onClick={onDisableNotifications}
 				disabled={isBusy}
 			>
-				{__('Don’t notify me about autosaves', 'playground-website')}
+				{__("Don't notify me about autosaves", 'playground-website')}
 			</Button>
 		</aside>
 	);

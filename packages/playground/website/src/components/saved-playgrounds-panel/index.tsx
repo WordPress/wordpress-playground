@@ -387,7 +387,7 @@ export function SavedPlaygroundsPanel({
 								message:
 									storage === 'temporary'
 										? __(
-												'Your Playground is ready. It’s available until you close this page.',
+												"Your Playground is ready. It's available until you close this page.",
 												'playground-website'
 											)
 										: __(
@@ -405,7 +405,7 @@ export function SavedPlaygroundsPanel({
 						setDockOperationNotice({
 							status: 'error',
 							title: __(
-								'Couldn’t autosave imported Playground',
+								"Couldn't autosave imported Playground",
 								'playground-website'
 							),
 							message: __(
@@ -568,7 +568,7 @@ export function SavedPlaygroundsPanel({
 					status: 'error',
 					title: sprintf(
 						/* translators: %s: Playground name. */
-						__('Couldn’t open “%s”', 'playground-website'),
+						__("Couldn't open “%s”", 'playground-website'),
 						site?.metadata.name ?? slug
 					),
 					message: __(
@@ -691,7 +691,7 @@ export function SavedPlaygroundsPanel({
 					title: sprintf(
 						/* translators: %s: Playground name. */
 						__(
-							'Couldn’t store “%s” in browser storage',
+							"Couldn't store “%s” in browser storage",
 							'playground-website'
 						),
 						site.metadata.name
@@ -741,7 +741,7 @@ export function SavedPlaygroundsPanel({
 					status: 'error',
 					title: sprintf(
 						/* translators: %s: Playground name. */
-						__('Couldn’t save %s locally', 'playground-website'),
+						__("Couldn't save %s locally", 'playground-website'),
 						site.metadata.name
 					),
 					message: __(
@@ -1238,7 +1238,7 @@ export function SavedPlaygroundsPanel({
 										info={
 											site.metadata.storage !== 'opfs'
 												? __(
-														'Storage can’t be changed',
+														"Storage can't be changed",
 														'playground-website'
 													)
 												: undefined
@@ -1264,7 +1264,7 @@ export function SavedPlaygroundsPanel({
 										info={
 											site.metadata.storage !== 'local-fs'
 												? __(
-														'Storage can’t be changed',
+														"Storage can't be changed",
 														'playground-website'
 													)
 												: undefined
@@ -1759,7 +1759,7 @@ export function SavedPlaygroundsPanel({
 						<div>
 							<p className={css.blueprintsErrorTitle}>
 								{__(
-									'The Blueprint gallery couldn’t load',
+									"The Blueprint gallery couldn't load",
 									'playground-website'
 								)}
 							</p>

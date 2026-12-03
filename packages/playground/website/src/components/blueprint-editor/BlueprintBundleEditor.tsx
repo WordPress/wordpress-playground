@@ -1015,7 +1015,7 @@ export const BlueprintBundleEditor = forwardRef<
 						info={
 							!isBundleShareable
 								? __(
-										'Multi-file Blueprints can’t be shared as a URL — download a .zip file instead.',
+										"Multi-file Blueprints can't be shared as a URL — download a .zip file instead.",
 										'playground-website'
 									)
 								: undefined

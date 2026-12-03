@@ -100,7 +100,7 @@ const definitions = [
 		},
 		get description() {
 			return __(
-				'Change this Playground’s WordPress, PHP, language, and network settings.',
+				"Change this Playground's WordPress, PHP, language, and network settings.",
 				'playground-website'
 			);
 		},

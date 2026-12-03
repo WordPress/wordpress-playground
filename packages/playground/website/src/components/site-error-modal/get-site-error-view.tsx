@@ -143,7 +143,7 @@ function initialOpfsSyncInterruptedView({
 			<>
 				<p className={css.errorLead}>
 					{__(
-						'This saved Playground is incomplete and can’t be reopened. Start a new Playground to keep working.',
+						"This saved Playground is incomplete and can't be reopened. Start a new Playground to keep working.",
 						'playground-website'
 					)}
 				</p>

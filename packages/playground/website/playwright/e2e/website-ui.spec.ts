@@ -2262,7 +2262,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 				name: 'Operation failed',
 			})
 			.filter({
-				hasText: `Couldn’t save ${activeSite.name} locally`,
+				hasText: `Couldn't save ${activeSite.name} locally`,
 			});
 		await expect(notice).toBeVisible();
 		await expect(notice).toContainText(
@@ -2273,7 +2273,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		).toHaveCount(0);
 		await expect(
 			website.page.locator('[role="alert"]').filter({
-				hasText: `Couldn’t save ${activeSite.name} locally`,
+				hasText: `Couldn't save ${activeSite.name} locally`,
 			})
 		).toHaveCount(1);
 		await notice.evaluate(async (element) => {
@@ -3210,7 +3210,7 @@ echo get_option('blogname');
 		const nudge = website.page.getByLabel('Recent autosaved Playground');
 		await expect(nudge).toBeVisible();
 		await nudge
-			.getByRole('button', { name: 'Don’t notify me about autosaves' })
+			.getByRole('button', { name: "Don't notify me about autosaves" })
 			.click();
 		await expect(nudge).toHaveCount(0);
 		await expect(
