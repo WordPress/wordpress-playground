@@ -31,9 +31,11 @@ If you are interested in more details, [see GitHub issue 251](https://github.com
 If you run into a crash like the one above, you can fix it by:
 
 1. Identifying a PHP code path that triggers the crash – the stack trace in the terminal should help with that.
-2. Adding a test case that triggers the crash to one of the test files in `packages/php-wasm/node/src/test/` that the `test-php-asyncify-all` target runs. The target and its test files are listed in `packages/php-wasm/node/project.json`.
-3. Running: `npm run fix-asyncify`
-4. Committing the test case, the updated `Dockerfile`, and the rebuilt `PHP.wasm`
+2. Adding a test case that reproduces the crash with the `assertNoCrash()` helper. Only these test files in `packages/php-wasm/node/src/test/` can add missing functions to the `Dockerfile`: `php-file-get-contents.spec.ts`, `php-fopen.spec.ts`, `php-fsockopen.spec.ts`, `php-gethostbyname.spec.ts`, `php-mysqli.spec.ts`, and `php-sqlite3.spec.ts`.
+3. Making sure the tests will load the Asyncify build. The tests use the JSPI build whenever the Node.js runtime supports JSPI, and the repair only runs with the Asyncify build. Run `node -e "console.log('Suspending' in WebAssembly)"` with the Node.js version you will use. It must print `false`. If it prints `true`, switch to a Node.js version that does not enable JSPI by default.
+4. Running `npm run fix-asyncify`, or `PHP=8.4 npm run fix-asyncify` to repair a single PHP version.
+5. Checking that the missing functions were added before you commit: `git diff packages/php-wasm/compile/php/Dockerfile` should show them at the top of the `ASYNCIFY_ONLY_UNPREFIXED` list. When the `Dockerfile` changes, `fix-asyncify` rebuilds PHP and runs the tests again.
+6. Committing the test case, the updated `Dockerfile`, and the rebuilt `PHP.wasm`
 
 ## JSPI: The Modern Alternative to Asyncify
 
