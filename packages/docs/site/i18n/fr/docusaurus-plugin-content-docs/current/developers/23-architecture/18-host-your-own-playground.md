@@ -1,5 +1,6 @@
 ---
 slug: /developers/architecture/host-your-own-playground
+description: Hébergez WordPress Playground sur votre domaine. Déployez la version autonome, configurez NGINX et installez des thèmes.
 ---
 
 <!-- # Host your own Playground -->

@@ -1,6 +1,7 @@
 ---
 title: Playground CLI
 slug: /developers/local-development/wp-playground-cli
+description: Crie um site local com o Playground CLI. Defina as versões do WordPress e do PHP, carregue um plugin e use um Blueprint.
 ---
 
 <!--
