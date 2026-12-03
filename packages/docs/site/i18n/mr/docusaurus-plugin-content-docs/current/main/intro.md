@@ -55,7 +55,7 @@ Playground is an online tool to experiment and learn about WordPress. This site 
 - [**API Reference**](/api) – All the APIs exposed by WordPress Playground
 -->
 
-## ह्या दस्तऐवजीकरण विभागात कसे फिरावे
+## ह्या दस्तऐवजीकरण विभागात कसे फिरावे {#navigating-this-documentation-hub}
 
 <!--
 ## Navigating this documentation hub
@@ -95,7 +95,7 @@ This docs hub is focused on starting with WordPress Playground and is divided in
 - **[Links and resources](/links-and-resources)**: A nice compilation of useful links and resources related to WordPress Playground.
 -->
 
-## पहिली पावले
+## पहिली पावले {#first-steps}
 
 <!--
 ## First steps
@@ -133,7 +133,7 @@ Read [**Introduction to Playground: running WordPress in the browser**](https://
 </div>
 -->
 
-## सखोल माहिती
+## सखोल माहिती {#take-a-deep-dive}
 
 <!--
 ## Take a deep dive
@@ -161,7 +161,7 @@ If you're a developer or tech user, you may want to check directly the APIs avai
 - Dive into the [architecture](/developers/architecture) and learn how it all works
 -->
 
-## सहभागी व्हा
+## सहभागी व्हा {#get-involved}
 
 <!--
 ## Get Involved
@@ -183,7 +183,7 @@ WordPress Playground is an open-source project and welcomes all contributors fro
 As with all WordPress projects, we want to ensure a welcoming environment for everyone. With that in mind, all contributors are expected to follow our [Code of Conduct](https://make.wordpress.org/handbook/community-code-of-conduct/).
 -->
 
-## AI सहाय्यकांसोबत प्लेग्राउंड वापरणे
+## AI सहाय्यकांसोबत प्लेग्राउंड वापरणे {#using-playground-with-ai-assistants}
 
 <!--
 ## Using Playground with AI assistants
@@ -203,7 +203,7 @@ WordPress Playground is designed to work with AI coding agents and AI-powered to
 - **[AGENTS.md](https://github.com/WordPress/wordpress-playground/blob/trunk/AGENTS.md)** — Guidance for AI coding agents contributing to this codebase.
 -->
 
-## परवाना
+## परवाना {#license}
 
 <!--
 ## License
