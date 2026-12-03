@@ -38,18 +38,7 @@ const config = {
 	i18n: {
 		defaultLocale: 'en',
 		path: 'i18n',
-		locales: [
-			'en',
-			'bn',
-			'es',
-			'fr',
-			'ja',
-			'pt-br',
-			'tl',
-			'gu',
-			'hi',
-			'mr',
-		],
+		locales: ['en', 'bn', 'es', 'fr', 'ja', 'pt-br', 'tl', 'gu', 'hi', 'mr'],
 		localeConfigs: {
 			en: {
 				label: 'English',
