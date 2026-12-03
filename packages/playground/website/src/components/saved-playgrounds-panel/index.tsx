@@ -1798,11 +1798,11 @@ export function SavedPlaygroundsPanel({
 						<p className={css.inlineFormHint}>
 							{activeSite?.metadata.storage === 'none'
 								? __(
-										'Tweak this Playground’s Blueprint, then create a new Playground from it — or continue in the full Blueprint editor for a file tree and more room.',
+										"Tweak this Playground's Blueprint, then create a new Playground from it — or continue in the full Blueprint editor for a file tree and more room.",
 										'playground-website'
 									)
 								: __(
-										'Create a new Playground from this draft. The full Blueprint editor opens this Playground’s stored Blueprint instead.',
+										"Create a new Playground from this draft. The full Blueprint editor opens this Playground's stored Blueprint instead.",
 										'playground-website'
 									)}{' '}
 							<a

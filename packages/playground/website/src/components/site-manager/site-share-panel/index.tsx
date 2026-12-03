@@ -200,7 +200,7 @@ export function SiteSharePanel() {
 					</h3>
 					<p className={css.hint}>
 						{__(
-							'Copies a URL that rebuilds this Playground from its original Blueprint on any device. It restores the starting setup only — your edits to files and content aren’t included.',
+							"Copies a URL that rebuilds this Playground from its original Blueprint on any device. It restores the starting setup only — your edits to files and content aren't included.",
 							'playground-website'
 						)}
 					</p>

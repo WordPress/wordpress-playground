@@ -1081,7 +1081,7 @@ export async function pushToGithub(
 			if (!(await mayPush(octokit, pushToOwner, pushToRepo))) {
 				throw new Error(
 					__(
-						'Cannot update this pull request because you don’t have permission to push to its source branch. Create a new pull request instead.',
+						"Cannot update this pull request because you don't have permission to push to its source branch. Create a new pull request instead.",
 						'playground-website'
 					)
 				);

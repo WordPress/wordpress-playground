@@ -140,7 +140,7 @@ export default function GitHubImportForm({
 						case 404:
 							setErrors({
 								url: __(
-									'This repository (or the resource in it) doesn’t exist.',
+									"This repository (or the resource in it) doesn't exist.",
 									'playground-website'
 								),
 							});

@@ -143,7 +143,7 @@ function Authenticate({
 			) : null}
 			<p className={css.note}>
 				{__(
-					'Your access token is not stored anywhere, which means you’ll have to re-authenticate after every page refresh.',
+					"Your access token is not stored anywhere, which means you'll have to re-authenticate after every page refresh.",
 					'playground-website'
 				)}
 			</p>

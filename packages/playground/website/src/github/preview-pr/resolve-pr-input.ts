@@ -14,7 +14,7 @@ export type ResolvePrInputResult =
 // name (or branch URL) can't be previewed. Gutenberg branches still work.
 function getWpBranchError(): string {
 	return __(
-		'Branch names aren’t supported for WordPress Core — paste a pull request number or URL instead. (To preview a Gutenberg branch, paste its full GitHub branch URL.)',
+		"Branch names aren't supported for WordPress Core — paste a pull request number or URL instead. (To preview a Gutenberg branch, paste its full GitHub branch URL.)",
 		'playground-website'
 	);
 }

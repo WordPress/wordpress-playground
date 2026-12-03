@@ -44,7 +44,7 @@ export function StartErrorModal() {
 			</p>
 			<Button
 				className={css.startErrorModalDismiss}
-				text={__('Don’t show again', 'playground-website')}
+				text={__("Don't show again", 'playground-website')}
 				onClick={dismiss}
 				variant="secondary"
 				isSmall={true}

@@ -283,7 +283,7 @@ function blueprintFetchFailedView({
 			<>
 				<p className={css.errorLead}>
 					{__(
-						'Playground couldn’t download the Blueprint file. Make sure the file is reachable, responds with valid JSON or a blueprint.zip archive, and is still available at the link before trying again.',
+						"Playground couldn't download the Blueprint file. Make sure the file is reachable, responds with valid JSON or a blueprint.zip archive, and is still available at the link before trying again.",
 						'playground-website'
 					)}
 				</p>
@@ -545,7 +545,7 @@ function networkFirewallInterferenceView({
 									sprintf(
 										/* translators: %s: Hostname of the blocked file download server. */
 										__(
-											'Playground couldn’t download a file from <host>%s</host>.',
+											"Playground couldn't download a file from <host>%s</host>.",
 											'playground-website'
 										),
 										effectiveTargetHost
@@ -555,7 +555,7 @@ function networkFirewallInterferenceView({
 									}
 								)
 							: __(
-									'Playground couldn’t download a file.',
+									"Playground couldn't download a file.",
 									'playground-website'
 								)}
 					</strong>{' '}
