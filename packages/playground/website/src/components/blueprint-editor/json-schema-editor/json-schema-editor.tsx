@@ -100,7 +100,7 @@ function createStringEditorTooltip(openStringEditor: () => boolean) {
 
 					const button = document.createElement('button');
 					button.className = 'cm-string-editor-button';
-					button.textContent = `✎ ${__('Multiline Edit', 'playground-website')}`;
+					button.textContent = `✎ ${__('Multiline edit', 'playground-website')}`;
 					button.title = __(
 						'Edit string (Cmd/Ctrl+E)',
 						'playground-website'

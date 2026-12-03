@@ -203,7 +203,7 @@ export function TerminalTool({ playground }: SiteToolPanelProps): JSX.Element {
 		<Suspense
 			fallback={
 				<PaneLoading
-					message={__('Loading Terminal…', 'playground-website')}
+					message={__('Loading terminal…', 'playground-website')}
 				/>
 			}
 		>

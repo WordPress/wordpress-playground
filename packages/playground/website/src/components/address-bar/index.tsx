@@ -57,7 +57,7 @@ function getQuickNavItems(): QuickNavItem[] {
 			icon: <Icon icon={layout} size={20} />,
 		},
 		{
-			label: __('New Post', 'playground-website'),
+			label: __('New post', 'playground-website'),
 			path: '/wp-admin/post-new.php',
 			icon: <Icon icon={pin} size={20} />,
 		},

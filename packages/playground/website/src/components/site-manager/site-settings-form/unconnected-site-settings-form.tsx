@@ -184,7 +184,7 @@ export function UnconnectedSiteSettingsForm({
 					rules={{
 						required: {
 							message: __(
-								'WordPress Version is required',
+								'WordPress version is required.',
 								'playground-website'
 							),
 							value: true,
@@ -197,7 +197,7 @@ export function UnconnectedSiteSettingsForm({
 								size="compact"
 								__nextHasNoMarginBottom={true}
 								label={__(
-									'WordPress Version',
+									'WordPress version',
 									'playground-website'
 								)}
 								labelPosition="side"
@@ -241,7 +241,7 @@ export function UnconnectedSiteSettingsForm({
 					rules={{
 						required: {
 							message: __(
-								'PHP Version is required',
+								'PHP version is required.',
 								'playground-website'
 							),
 							value: true,
@@ -251,7 +251,7 @@ export function UnconnectedSiteSettingsForm({
 						<SelectControl
 							size="compact"
 							__nextHasNoMarginBottom={true}
-							label={__('PHP Version', 'playground-website')}
+							label={__('PHP version', 'playground-website')}
 							labelPosition="side"
 							disabled={!!forcedPhpVersion}
 							help={

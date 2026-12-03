@@ -69,7 +69,7 @@ export class WebsitePage {
 			name: 'Playground tools',
 		});
 		if (await dock.isVisible()) {
-			await this.openDockPane('Site Settings', 'Site Settings pane');
+			await this.openDockPane('Site settings', 'Site settings pane');
 			return;
 		}
 
@@ -127,7 +127,7 @@ export class WebsitePage {
 				.count()
 		) {
 			const toggle = dock.getByRole('button', {
-				name: 'Dev Tools',
+				name: 'Developer tools',
 				exact: true,
 			});
 			if ((await toggle.getAttribute('aria-expanded')) !== 'true')

@@ -100,7 +100,7 @@ describe('resolvePrInput', () => {
 			)
 		).toEqual({
 			ok: false,
-			error: expect.stringContaining("Branch names aren't supported"),
+			error: expect.stringContaining('Branch names aren’t supported'),
 		});
 	});
 

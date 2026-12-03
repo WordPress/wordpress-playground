@@ -11,7 +11,7 @@ import {
 } from '../../../lib/state/redux/site-lifecycle';
 import type { SiteFormData } from './unconnected-site-settings-form';
 import type { SiteSettingsFormFooterContext } from './unconnected-site-settings-form';
-import { getFreshPlaygroundReason } from './site-settings-actions';
+import { getSettingsRequiringFreshPlayground } from './site-settings-actions';
 import css from './style.module.css';
 
 type SettingsAction = 'apply' | 'fresh';
@@ -32,11 +32,24 @@ export function SiteSettingsActionFooter({
 	isPending: boolean;
 	error?: string;
 }) {
-	const freshPlaygroundReason = getFreshPlaygroundReason(
+	const freshPlaygroundSettings = getSettingsRequiringFreshPlayground(
 		values,
 		defaultValues
 	);
-	const applyUnavailableReason = freshPlaygroundReason;
+	const applyUnavailableReason = freshPlaygroundSettings.length ? (
+		<>
+			{__(
+				'Changing these settings requires a fresh Playground:',
+				'playground-website'
+			)}
+			{freshPlaygroundSettings.map((setting) => (
+				<span key={setting}>
+					<br />
+					{setting}
+				</span>
+			))}
+		</>
+	) : undefined;
 	const canApplyToCurrent = !applyUnavailableReason;
 	const [selectedAction, setSelectedAction] =
 		useState<SettingsAction>('apply');
@@ -150,7 +163,7 @@ function SettingsActionMenu({
 	onSelectCreateFresh,
 }: {
 	canApplyToCurrent: boolean;
-	applyUnavailableReason?: string;
+	applyUnavailableReason?: React.ReactNode;
 	selectedAction: SettingsAction;
 	sitePersistence: SitePersistence;
 	onSelectApply: () => void;

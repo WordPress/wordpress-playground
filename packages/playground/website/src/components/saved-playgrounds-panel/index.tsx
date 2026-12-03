@@ -1075,7 +1075,7 @@ export function SavedPlaygroundsPanel({
 		},
 		{
 			id: 'zip',
-			label: __('Import zip', 'playground-website'),
+			label: __('Import .zip', 'playground-website'),
 			panelTitle: __('Import a .zip export', 'playground-website'),
 			icon: <Icon icon={upload} size={20} />,
 			disabled: false,
@@ -1798,11 +1798,11 @@ export function SavedPlaygroundsPanel({
 						<p className={css.inlineFormHint}>
 							{activeSite?.metadata.storage === 'none'
 								? __(
-										"Tweak this Playground's Blueprint, then create a new Playground from it — or continue in the full Blueprint editor for a file tree and more room.",
+										'Tweak this Playground’s Blueprint, then create a new Playground from it — or continue in the full Blueprint editor for a file tree and more room.',
 										'playground-website'
 									)
 								: __(
-										"Create a new Playground from this draft. The full Blueprint editor opens this Playground's stored Blueprint instead.",
+										'Create a new Playground from this draft. The full Blueprint editor opens this Playground’s stored Blueprint instead.',
 										'playground-website'
 									)}{' '}
 							<a
@@ -1890,7 +1890,7 @@ export function SavedPlaygroundsPanel({
 								// eslint-disable-next-line no-alert
 								alert(
 									__(
-										'Import finished! Your Playground has been updated.',
+										'Import finished. Your Playground has been updated.',
 										'playground-website'
 									)
 								);
@@ -1953,7 +1953,7 @@ export function SavedPlaygroundsPanel({
 									</span>
 									<span className={css.zipDropOverlayTitle}>
 										{__(
-											'Drop a Playground ZIP here',
+											'Drop a Playground .zip here',
 											'playground-website'
 										)}
 									</span>
@@ -1984,7 +1984,7 @@ export function SavedPlaygroundsPanel({
 								</span>
 								<span className={css.zipDropzoneTitle}>
 									{__(
-										'Drop a Playground ZIP here',
+										'Drop a Playground .zip here',
 										'playground-website'
 									)}
 								</span>
@@ -2060,7 +2060,7 @@ export function SavedPlaygroundsPanel({
 				aria-label={
 					blueprint.isVanilla
 						? __(
-								'Vanilla WordPress - New Playground',
+								'Vanilla WordPress — New Playground',
 								'playground-website'
 							)
 						: undefined

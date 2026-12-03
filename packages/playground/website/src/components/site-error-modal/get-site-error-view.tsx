@@ -283,7 +283,7 @@ function blueprintFetchFailedView({
 			<>
 				<p className={css.errorLead}>
 					{__(
-						"Playground couldn't download the Blueprint file. Make sure the file is reachable, responds with valid JSON or a blueprint.zip archive, and is still available at the link before trying again.",
+						'Playground couldn’t download the Blueprint file. Make sure the file is reachable, responds with valid JSON or a blueprint.zip archive, and is still available at the link before trying again.',
 						'playground-website'
 					)}
 				</p>
@@ -342,14 +342,13 @@ function blueprintFilesystemRequiredView({
 		body: (
 			<>
 				<p className={css.errorLead}>
-					{__(
-						'This Blueprint references bundled files via',
-						'playground-website'
-					)}{' '}
-					<code>"resource": "bundled"</code>,{' '}
-					{__(
-						'but it was loaded as a standalone JSON file.',
-						'playground-website'
+					{createInterpolateElement(
+						/* translators: Keep the JSON property and value inside <code> unchanged. */
+						__(
+							'This Blueprint references bundled files via <code>"resource": "bundled"</code>, but it was loaded as a standalone JSON file.',
+							'playground-website'
+						),
+						{ code: <code /> }
 					)}
 				</p>
 				<ul className={css.errorList}>
@@ -373,7 +372,7 @@ function blueprintFilesystemRequiredView({
 						href="https://wordpress.github.io/wordpress-playground/blueprints/bundles"
 					>
 						{__(
-							'Learn how Blueprint Bundles work',
+							'Learn how Blueprint bundles work',
 							'playground-website'
 						)}
 					</a>
@@ -546,7 +545,7 @@ function networkFirewallInterferenceView({
 									sprintf(
 										/* translators: %s: Hostname of the blocked file download server. */
 										__(
-											"Playground couldn't download a file from <host>%s</host>.",
+											'Playground couldn’t download a file from <host>%s</host>.',
 											'playground-website'
 										),
 										effectiveTargetHost
@@ -556,7 +555,7 @@ function networkFirewallInterferenceView({
 									}
 								)
 							: __(
-									"Playground couldn't download a file.",
+									'Playground couldn’t download a file.',
 									'playground-website'
 								)}
 					</strong>{' '}
@@ -852,7 +851,7 @@ function genericSiteBootFailedView({
 				key="reload-tab"
 				onClick={helpers.reloadWithoutBlueprint}
 			>
-				{__('Reload Fresh Playground', 'playground-website')}
+				{__('Reload fresh Playground', 'playground-website')}
 			</Button>,
 		],
 	};

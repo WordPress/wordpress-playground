@@ -387,7 +387,7 @@ export default function PreviewPRForm({
 							message: sprintf(
 								/* translators: %s: Pull request number. */
 								__(
-									'PR %s predates the Pull Request previewer. Rebase it to create a preview build.',
+									'PR %s predates the pull request previewer. Rebase it to create a preview build.',
 									'playground-website'
 								),
 								ref

@@ -1372,7 +1372,7 @@ export function Dock({
 										}
 									)}
 									aria-label={__(
-										'Dev Tools',
+										'Developer tools',
 										'playground-website'
 									)}
 									aria-expanded={developerTools.isVisible}
@@ -1390,7 +1390,10 @@ export function Dock({
 										<Icon icon={code} />
 									</span>
 									<span className={css.dockLabel}>
-										{__('Dev Tools', 'playground-website')}
+										{__(
+											'Developer tools',
+											'playground-website'
+										)}
 									</span>
 								</button>
 							</Tooltip>

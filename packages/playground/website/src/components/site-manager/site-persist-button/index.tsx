@@ -48,6 +48,6 @@ export function SitePersistButton({
 	return React.cloneElement(children as React.ReactElement, {
 		className: css.inProgress,
 		disabled: true,
-		children: __('Saving...', 'playground-website'),
+		children: __('Saving…', 'playground-website'),
 	});
 }

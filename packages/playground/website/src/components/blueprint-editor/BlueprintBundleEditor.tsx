@@ -183,7 +183,7 @@ function createStringEditorTooltip(openStringEditor: () => boolean): Extension {
 
 					const button = document.createElement('button');
 					button.className = 'cm-string-editor-button';
-					button.textContent = `✎ ${__('Multiline Edit', 'playground-website')}`;
+					button.textContent = `✎ ${__('Multiline edit', 'playground-website')}`;
 					button.title = __(
 						'Edit string (Cmd/Ctrl+E)',
 						'playground-website'
@@ -1015,7 +1015,7 @@ export const BlueprintBundleEditor = forwardRef<
 						info={
 							!isBundleShareable
 								? __(
-										'Multi-file Blueprints can’t be shared as a URL — download a zip instead.',
+										'Multi-file Blueprints can’t be shared as a URL — download a .zip file instead.',
 										'playground-website'
 									)
 								: undefined
@@ -1042,7 +1042,7 @@ export const BlueprintBundleEditor = forwardRef<
 							onClose();
 						}}
 					>
-						{__('Download Zip', 'playground-website')}
+						{__('Download .zip', 'playground-website')}
 					</MenuItem>
 				</MenuGroup>
 			)}
@@ -1275,7 +1275,7 @@ export const BlueprintBundleEditor = forwardRef<
 							<div style={{ padding: '8px 16px' }}>
 								<Notice status="warning" isDismissible={false}>
 									{__(
-										'This Blueprint bundle contains multiple files and cannot be shared via URL. Use the download button to export the bundle as a zip file.',
+										'This Blueprint bundle contains multiple files and cannot be shared via URL. Use the download button to export the bundle as a .zip file.',
 										'playground-website'
 									)}
 								</Notice>
