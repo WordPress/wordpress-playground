@@ -28,6 +28,8 @@ await login(client, {
 	username: 'admin',
 });
 
+// The URL of your plugin's ZIP file.
+const pluginUrl = 'https://example.com/my-plugin.zip';
 const response = await fetch(pluginUrl);
 await installPlugin(client, {
 	// Resources can only be used with JSON Blueprints.
