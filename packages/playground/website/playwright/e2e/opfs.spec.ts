@@ -50,7 +50,7 @@ async function dropZipFile(
 		{ name, base64: zipBuffer.toString('base64') }
 	);
 	await expect(
-		page.getByRole('button', { name: /Drop a Playground ZIP here/ })
+		page.getByRole('button', { name: /Drop a Playground \.zip here/ })
 	).toBeVisible();
 	const pane = page.getByRole('dialog', { name: 'New Playground pane' });
 	const paneText = await pane.innerText();
@@ -963,7 +963,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 			.click();
@@ -1052,7 +1052,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 			.click();

@@ -2102,8 +2102,11 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		});
 		await expect(applyMenuItem).toHaveAttribute('aria-disabled', 'true');
 		await expect(applyMenuItem).toContainText(
-			'Changing WordPress version requires a fresh Playground.'
+			'Changing these settings requires a fresh Playground:'
 		);
+		await expect(
+			applyMenuItem.getByText('WordPress version', { exact: true })
+		).toBeVisible();
 		for (const menuItem of await website.page.getByRole('menuitem').all()) {
 			expect(
 				await menuItem.evaluate(
@@ -2396,7 +2399,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		});
 		await expect(
 			newPane.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 		).toBeVisible();
@@ -2825,7 +2828,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 			.click();
@@ -2846,7 +2849,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 			.click();
