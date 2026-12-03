@@ -104,7 +104,7 @@ export class BlueprintsV1Handler {
 			);
 			// A cached installed database already contains starter content in its original
 			// language. Localized installations must start from the release archive.
-			if (!runtimeConfiguration.installationLanguage) {
+			if (!runtimeConfiguration.preInstallSteps?.length) {
 				preinstalledWpContentPath = getCachePath(
 					`prebuilt-wp-content-for-wp-${wpDetails.version}.zip`
 				);
@@ -147,7 +147,7 @@ export class BlueprintsV1Handler {
 			{
 				phpVersion: runtimeConfiguration.phpVersion,
 				wpVersion: runtimeConfiguration.wpVersion,
-				installationLanguage: runtimeConfiguration.installationLanguage,
+				preInstallSteps: runtimeConfiguration.preInstallSteps,
 				siteUrl: this.siteUrl,
 				wordpressInstallMode:
 					this.args.wordpressInstallMode || 'download-and-install',

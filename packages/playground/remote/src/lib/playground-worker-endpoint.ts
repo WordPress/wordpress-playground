@@ -1,3 +1,4 @@
+import type { WordPressPreInstallStep } from '@wp-playground/wordpress';
 import type { FilesystemOperation } from '@php-wasm/fs-journal';
 import { journalFSEvents, replayFSJournal } from '@php-wasm/fs-journal';
 import type { EmscriptenDownloadMonitor } from '@php-wasm/progress';
@@ -79,8 +80,8 @@ export interface MountDescriptor {
 }
 
 export type WorkerBootOptions = {
-	/** Locale to use only if WordPress needs a new database. */
-	installationLanguage?: string;
+	/** Prepare these steps only if WordPress needs a new database. */
+	preInstallSteps?: WordPressPreInstallStep[];
 	wpVersion?: string;
 	/** A caller-provided WordPress archive used instead of downloading one. */
 	wordPressZip?: File;

@@ -38,7 +38,9 @@ describe('Blueprint v1 installation language', () => {
 		const declaration = { steps } as BlueprintV1Declaration;
 		const original = structuredClone(declaration);
 		const config = await resolveRuntimeConfiguration(declaration);
-		expect(config.installationLanguage).toBe(expected);
+		expect(config.preInstallSteps).toEqual(
+			expected ? [{ step: 'setSiteLanguage', language: expected }] : []
+		);
 		expect(declaration).toEqual(original);
 	});
 
@@ -49,7 +51,7 @@ describe('Blueprint v1 installation language', () => {
 			}),
 		});
 		expect(
-			(await resolveRuntimeConfiguration(bundle)).installationLanguage
-		).toBe('de_DE');
+			(await resolveRuntimeConfiguration(bundle)).preInstallSteps
+		).toEqual([{ step: 'setSiteLanguage', language: 'de_DE' }]);
 	});
 });

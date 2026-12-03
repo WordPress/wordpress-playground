@@ -31,7 +31,7 @@ export async function resolveRuntimeConfiguration(
 
 		return {
 			wpVersion: compiledBlueprint.versions.wp,
-			installationLanguage: compiledBlueprint.installationLanguage,
+			preInstallSteps: compiledBlueprint.preInstallSteps,
 			phpVersion: compiledBlueprint.versions.php,
 			intl: compiledBlueprint.features.intl,
 			networking: compiledBlueprint.features.networking,

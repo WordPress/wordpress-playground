@@ -263,7 +263,8 @@ function applyQueryOverridesToDeclaration(
 				(step) => step && (step as any).step === 'setSiteLanguage'
 			)
 		) {
-			blueprint.steps?.push({
+			// An initial language step also selects the language used during installation.
+			blueprint.steps?.unshift({
 				step: 'setSiteLanguage',
 				language: query.get('language')!,
 			});

@@ -18,7 +18,7 @@ describe('localized WordPress installation', () => {
 			siteUrl: 'http://playground-domain/',
 			wordPressZip: await getWordPressModule('6.8'),
 			sqliteIntegrationPluginZip: await getSqliteDriverModule(),
-			installationLanguage: 'de_DE',
+			preInstallSteps: [{ step: 'setSiteLanguage', language: 'de_DE' }],
 			skipWordPressBundleDatabase: true,
 		});
 		const php = await handler.getPrimaryPhp();
@@ -53,7 +53,7 @@ describe('localized WordPress installation', () => {
 			wordpressInstallMode: 'download-and-install',
 			wordPressZip: await getWordPressModule('6.8'),
 			skipWordPressBundleDatabase: true,
-			installationLanguage: 'fr_FR',
+			preInstallSteps: [{ step: 'setSiteLanguage', language: 'fr_FR' }],
 		});
 		const preserved = await php.run({
 			code: `<?php

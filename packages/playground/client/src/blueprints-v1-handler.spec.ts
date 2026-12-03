@@ -175,13 +175,13 @@ describe('BlueprintsV1Handler', () => {
 		expect(progressTracker.pipe).not.toHaveBeenCalled();
 	});
 
-	it('passes the preparsed language to WordPress boot before running steps', async () => {
+	it('passes inferred pre-install steps to WordPress boot before running normal steps', async () => {
 		mocks.resolveRuntimeConfiguration.mockResolvedValue({
 			phpVersion: '8.4',
 			wpVersion: 'latest',
 			intl: false,
 			networking: false,
-			installationLanguage: 'de_DE',
+			preInstallSteps: [{ step: 'setSiteLanguage', language: 'de_DE' }],
 		});
 		const iframe = createIframe();
 		const handler = new BlueprintsV1Handler({
@@ -193,7 +193,11 @@ describe('BlueprintsV1Handler', () => {
 		});
 		await handler.bootPlayground(iframe, createProgressTracker());
 		expect(mocks.playground.boot).toHaveBeenCalledWith(
-			expect.objectContaining({ installationLanguage: 'de_DE' })
+			expect.objectContaining({
+				preInstallSteps: [
+					{ step: 'setSiteLanguage', language: 'de_DE' },
+				],
+			})
 		);
 		expect(mocks.playground.boot.mock.invocationCallOrder[0]).toBeLessThan(
 			mocks.runBlueprintV1Steps.mock.invocationCallOrder[0]
