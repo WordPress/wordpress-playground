@@ -11,8 +11,39 @@ import {
 } from './index';
 
 describe('website i18n', () => {
+	beforeEach(async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(
+				async (url) =>
+					new Response(
+						JSON.stringify(
+							String(url).endsWith('/index.json')
+								? { es: 'es_ES', 'pt-br': 'pt_BR', de: 'de_DE' }
+								: {
+										locale_data: {
+											messages: {
+												'': {
+													domain: 'messages',
+													lang: 'es_ES',
+													'plural-forms':
+														'nplurals=2; plural=(n != 1);',
+												},
+												'Download as .zip': [
+													'Descargar como .zip',
+												],
+											},
+										},
+									}
+						)
+					)
+			)
+		);
+		await initializeI18n(DEFAULT_LOCALE);
+	});
 	afterEach(async () => {
 		await initializeI18n(DEFAULT_LOCALE);
+		vi.unstubAllGlobals();
 	});
 
 	it('normalizes supported WordPress and browser locale formats', () => {
@@ -20,6 +51,7 @@ describe('website i18n', () => {
 		expect(normalizeLocale('es_ES')).toBe('es_ES');
 		expect(normalizeLocale(' es-MX ')).toBe('es_ES');
 		expect(normalizeLocale('pt-BR')).toBe('pt_BR');
+		expect(normalizeLocale('de-DE')).toBe('de_DE');
 		expect(normalizeLocale('fr_FR')).toBeNull();
 		expect(normalizeLocale('   ')).toBeNull();
 	});
@@ -77,9 +109,13 @@ describe('website i18n', () => {
 			const spanishLabel = __('Download as .zip', TEXT_DOMAIN);
 			expect(spanishLabel).not.toBe('Download as .zip');
 
-			const locale = await initializeI18n(
-				'de_DE' as Parameters<typeof initializeI18n>[0]
+			vi.mocked(fetch).mockResolvedValueOnce(
+				new Response(JSON.stringify({ 'pt-br': 'pt_BR' }))
 			);
+			vi.mocked(fetch).mockResolvedValueOnce(
+				new Response('', { status: 503 })
+			);
+			const locale = await initializeI18n('pt_BR');
 			expect(locale).toBe(DEFAULT_LOCALE);
 			expect(getActiveLocale()).toBe(DEFAULT_LOCALE);
 			if (typeof document !== 'undefined') {

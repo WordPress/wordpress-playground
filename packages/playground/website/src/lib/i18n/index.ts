@@ -12,11 +12,6 @@ const DEFAULT_LOCALE_DATA = {
 	},
 };
 
-export const SUPPORTED_LOCALES = ['en_US', 'es_ES', 'pt_BR'] as const;
-export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
-
-type RuntimeLocale = Exclude<SupportedLocale, typeof DEFAULT_LOCALE>;
-
 interface LocaleJson {
 	locale_data: Record<
 		string,
@@ -24,24 +19,30 @@ interface LocaleJson {
 	>;
 }
 
-const runtimeLocaleLoaders: Record<
-	RuntimeLocale,
-	() => Promise<{ default: LocaleJson }>
-> = {
-	es_ES: () => import('./locales/es_ES.json'),
-	pt_BR: () => import('./locales/pt_BR.json'),
+let localeAliases: Record<string, string> = {
+	en: DEFAULT_LOCALE,
+	'en-us': DEFAULT_LOCALE,
 };
+let activeLocale = DEFAULT_LOCALE;
 
-const localeAliases: Record<string, SupportedLocale> = {
-	en: 'en_US',
-	es: 'es_ES',
-	pt: 'pt_BR',
-};
-
-let activeLocale: SupportedLocale = DEFAULT_LOCALE;
-
-export async function initializeI18n(locale = getInitialLocale()) {
+export async function initializeI18n(requestedLocale?: string) {
+	let locale = DEFAULT_LOCALE;
 	try {
+		const response = await fetch(
+			`${import.meta.env.BASE_URL}assets/translations/index.json`
+		);
+		if (!response.ok)
+			throw new Error(`Locale discovery failed: HTTP ${response.status}`);
+		const locales: Record<string, string> = await response.json();
+		localeAliases = { en: DEFAULT_LOCALE, 'en-us': DEFAULT_LOCALE };
+		for (const [slug, wpLocale] of Object.entries(locales)) {
+			localeAliases[slug.toLowerCase()] = wpLocale;
+			localeAliases[wpLocale.toLowerCase().replaceAll('_', '-')] =
+				wpLocale;
+		}
+		locale = requestedLocale
+			? normalizeLocale(requestedLocale) || DEFAULT_LOCALE
+			: getInitialLocale();
 		await loadLocale(locale);
 		activeLocale = locale;
 	} catch (error) {
@@ -96,12 +97,24 @@ export function getActiveLanguageTag() {
 	return activeLocale.replace('_', '-');
 }
 
-async function loadLocale(locale: SupportedLocale) {
+async function loadLocale(locale: string) {
 	if (locale === DEFAULT_LOCALE) {
 		resetLocaleData(DEFAULT_LOCALE_DATA, TEXT_DOMAIN);
 		return;
 	}
 
-	const localeData = await runtimeLocaleLoaders[locale]();
-	resetLocaleData(localeData.default.locale_data[TEXT_DOMAIN], TEXT_DOMAIN);
+	const response = await fetch(
+		`${import.meta.env.BASE_URL}assets/translations/${locale}.json`
+	);
+	if (!response.ok) {
+		throw new Error(`Locale download failed: HTTP ${response.status}`);
+	}
+	const translations: LocaleJson = await response.json();
+	const localeData =
+		translations.locale_data[TEXT_DOMAIN] ||
+		translations.locale_data.messages;
+	if (!localeData?.['']) {
+		throw new Error(`Invalid locale data: ${locale}`);
+	}
+	resetLocaleData(localeData, TEXT_DOMAIN);
 }

@@ -12,60 +12,21 @@ const WEBSITE_ROOT = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(WEBSITE_ROOT, '../../..');
 const SRC_ROOT = path.join(WEBSITE_ROOT, 'src');
 const LANGUAGES_DIR = path.join(WEBSITE_ROOT, 'languages');
-const LOCALES_DIR = path.join(SRC_ROOT, 'lib/i18n/locales');
 const POT_FILE = path.join(LANGUAGES_DIR, `${TEXT_DOMAIN}.pot`);
-
-const LOCALES = [
-	{
-		locale: 'es_ES',
-		englishName: 'Spanish (Spain)',
-		pluralForms: 'nplurals=2; plural=(n != 1);',
-	},
-	{
-		locale: 'pt_BR',
-		englishName: 'Portuguese (Brazil)',
-		pluralForms: 'nplurals=2; plural=(n > 1);',
-	},
-];
 
 main();
 
 function main() {
-	const command = process.argv[2];
-	if (command === 'extract') {
-		extract();
-	} else if (command === 'update') {
-		update();
-	} else if (command === 'compile') {
-		compile();
-	} else {
-		throw new Error('Usage: node i18n.cjs <extract|update|compile>');
+	if (process.argv[2] !== 'extract') {
+		throw new Error('Usage: node i18n.cjs extract');
 	}
+	extract();
 }
 
 function extract() {
 	const messages = extractMessages();
 	writePot(messages);
 	console.log(`Extracted ${messages.size} strings to ${relative(POT_FILE)}`);
-}
-
-function update() {
-	const pot = parsePo(POT_FILE);
-	const messages = readMessagesFromPo(pot);
-	const potCreationDate = getHeaderValue(pot.headers, 'POT-Creation-Date');
-	ensureDir(LANGUAGES_DIR);
-	for (const locale of LOCALES) {
-		writeLocalePo(locale, messages, potCreationDate);
-	}
-}
-
-function compile() {
-	ensureDir(LOCALES_DIR);
-	for (const locale of LOCALES) {
-		const poFile = getPoFile(locale.locale);
-		const po = parsePo(poFile);
-		writeLocaleJson(locale, po);
-	}
 }
 
 function extractMessages() {
@@ -146,87 +107,6 @@ function stripHeaderBlock(poContents) {
 	const normalized = poContents.replace(/\r\n/g, '\n');
 	const separatorIndex = normalized.indexOf('\n\n');
 	return separatorIndex === -1 ? '' : normalized.slice(separatorIndex + 2);
-}
-
-function readMessagesFromPo(po) {
-	const messages = new Map();
-	for (const [context, translations] of Object.entries(po.translations)) {
-		for (const translation of Object.values(translations)) {
-			if (!translation.msgid) {
-				continue;
-			}
-			addMessage(messages, {
-				msgid: translation.msgid,
-				msgidPlural: translation.msgid_plural,
-				msgctxt: context || undefined,
-				reference: translation.comments?.reference,
-				extracted: translation.comments?.extracted,
-			});
-		}
-	}
-	return messages;
-}
-
-function writeLocalePo(locale, messages, potCreationDate) {
-	const poFile = getPoFile(locale.locale);
-	const existingPo = fs.existsSync(poFile) ? parsePo(poFile) : null;
-	const po = createPoFile({
-		headers: getLocaleHeaders(locale, existingPo, potCreationDate),
-		messages,
-		getMsgstr(message) {
-			const existing = getExistingTranslation(existingPo, message);
-			if (hasTranslations(existing?.msgstr)) {
-				return existing.msgstr;
-			}
-			return getEmptyMsgstr(message, locale);
-		},
-		getEntryComments(message) {
-			const existing = getExistingTranslation(existingPo, message);
-			return getComments(message, existing?.comments);
-		},
-	});
-	writeIfChanged(poFile, compilePo(po));
-	console.log(`Updated ${relative(poFile)}`);
-}
-
-function writeLocaleJson(locale, po) {
-	const jsonFile = path.join(LOCALES_DIR, `${locale.locale}.json`);
-	const localeData = {
-		'': {
-			domain: TEXT_DOMAIN,
-			lang: locale.locale,
-			'plural-forms': locale.pluralForms,
-		},
-	};
-
-	for (const [context, translations] of Object.entries(po.translations)) {
-		for (const translation of Object.values(translations)) {
-			if (
-				!translation.msgid ||
-				isFuzzy(translation) ||
-				!hasTranslations(translation.msgstr)
-			) {
-				continue;
-			}
-			const key = context
-				? `${context}\u0004${translation.msgid}`
-				: translation.msgid;
-			localeData[key] = translation.msgstr;
-		}
-	}
-
-	const output = {
-		'translation-revision-date':
-			getHeaderValue(po.headers, 'PO-Revision-Date') ||
-			'YEAR-MO-DA HO:MI+ZONE',
-		generator: 'WordPress Playground i18n tooling',
-		domain: TEXT_DOMAIN,
-		locale_data: {
-			[TEXT_DOMAIN]: localeData,
-		},
-	};
-	writeIfChanged(jsonFile, `${JSON.stringify(output, null, '\t')}\n`);
-	console.log(`Generated ${relative(jsonFile)}`);
 }
 
 function createPoFile({
@@ -400,36 +280,6 @@ function getMessageKey(message) {
 	return `${message.msgctxt || ''}\u0004${message.msgid}`;
 }
 
-function getExistingTranslation(existingPo, message) {
-	if (!existingPo) {
-		return null;
-	}
-	const translations = existingPo.translations[message.msgctxt || ''];
-	return translations?.[message.msgid] || null;
-}
-
-function getEmptyMsgstr(message, locale) {
-	const count = message.msgidPlural ? getPluralCount(locale.pluralForms) : 1;
-	return Array.from({ length: count }, () => '');
-}
-
-function getPluralCount(pluralForms) {
-	const match = pluralForms.match(/nplurals\s*=\s*(\d+)/);
-	return match ? Number(match[1]) : 2;
-}
-
-function hasTranslations(msgstr) {
-	return Array.isArray(msgstr) && msgstr.some((value) => value);
-}
-
-function isFuzzy(translation) {
-	const flag = translation.comments?.flag;
-	if (!flag) {
-		return false;
-	}
-	return flag.split(/[,\n]/).some((entry) => entry.trim() === 'fuzzy');
-}
-
 function getComments(message, existingComments) {
 	const comments = {};
 	if (existingComments?.translator) {
@@ -483,27 +333,6 @@ function getHeaderValue(headers, name) {
 	return undefined;
 }
 
-function getLocaleHeaders(locale, existingPo, potCreationDate) {
-	const existingHeaders = existingPo?.headers;
-	return {
-		...getPotHeaders(
-			potCreationDate ||
-				getHeaderValue(existingHeaders, 'POT-Creation-Date') ||
-				getTodayHeaderDate()
-		),
-		'PO-Revision-Date':
-			getHeaderValue(existingHeaders, 'PO-Revision-Date') ||
-			'YEAR-MO-DA HO:MI+ZONE',
-		'Last-Translator':
-			getHeaderValue(existingHeaders, 'Last-Translator') ||
-			'FULL NAME <EMAIL@ADDRESS>',
-		Language: locale.locale,
-		'Language-Team': `${locale.englishName} <LL@li.org>`,
-		'Plural-Forms': locale.pluralForms,
-		'X-Domain': TEXT_DOMAIN,
-	};
-}
-
 function getTodayHeaderDate() {
 	return `${new Date().toISOString().slice(0, 10)} 00:00+0000`;
 }
@@ -518,14 +347,6 @@ function compareMessages(a, b) {
 		return 1;
 	}
 	return 0;
-}
-
-function parsePo(poFile) {
-	return gettextParser.po.parse(fs.readFileSync(poFile), 'utf-8');
-}
-
-function getPoFile(locale) {
-	return path.join(LANGUAGES_DIR, `${TEXT_DOMAIN}-${locale}.po`);
 }
 
 function ensureDir(dir) {

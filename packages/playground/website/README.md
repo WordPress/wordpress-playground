@@ -145,3 +145,81 @@ A verified URL stops working as soon as the PR's head changes, even if the artif
 has not expired. Workflows should replace the comment's URL after each successful
 build. Matching a PR's head does not establish that its code is trusted.
 Existing PR and branch preview URLs continue to work as before.
+
+### Website translations
+
+Only `languages/playground-website.pot` is committed. Run
+`npm run i18n:website:extract` after changing translatable strings and submit
+translations at https://translate.wordpress.org/projects/meta/playground/.
+
+`deploy-website.sh` discovers translation sets through
+https://translate.wordpress.org/api/projects/meta/playground/ and downloads
+Jed JSON catalogs for default sets at least 90% translated before building.
+A generated manifest tells the runtime which locales are available. Catalogs
+are included in the release and its offline asset inventory. Deployments using
+`PLAYGROUND_SKIP_BUILD=1` retain the catalogs from the existing build.
+Download or validation failures stop deployment. The runtime loads catalogs from
+its release URL and falls back to English if a catalog is unavailable.
+For local development or standalone builds, run `npm run i18n:website:download`
+to populate the ignored public assets directory.
+
+To preview a specific language locally regardless of translation percentage:
+
+```sh
+npm run i18n:website:download -- --locale=de
+npm run dev
+```
+
+Open `http://127.0.0.1:5400/?language=de`. The locale argument accepts the
+GlotPress slug (`de`) or WordPress locale (`de_DE`). This downloads only the
+requested default translation set and updates the local manifest. Each download
+replaces the generated catalogs; omit `--locale` to restore the normal 90% set.
+Production deployment always downloads without an override.
+
+#### Testing with an AI-generated catalog
+
+You can create or edit a local Jed JSON catalog without uploading it to
+GlotPress. Local files are loaded regardless of translation percentage.
+
+1. Download an existing catalog using the command above, or use
+   `languages/playground-website.pot` as the source for a new catalog.
+2. Ask your AI tool to translate the strings into the target language. For example:
+
+    > Generate a WordPress Jed 1.x JSON translation catalog for German (`de_DE`)
+    > from this POT file. Use `locale_data.messages`. Preserve every source message
+    > key exactly, including context prefixes separated by `\u0004`. Translate only
+    > the values. Preserve printf placeholders such as `%s`, `%d`, and `%1$s`,
+    > named markup tags, and escape sequences. Use translation arrays, with the
+    > target language's plural forms for plural entries. Include the empty-string
+    > metadata entry with `lang`, `domain`, and `plural-forms`. Omit untranslated
+    > entries so they fall back to English. Return valid JSON without Markdown.
+
+3. Save the result to `public/assets/translations/de_DE.json`, relative to this
+   website package. A minimal catalog looks like this:
+
+    ```json
+    {
+    	"locale_data": {
+    		"messages": {
+    			"": {
+    				"domain": "messages",
+    				"lang": "de_DE",
+    				"plural-forms": "nplurals=2; plural=(n != 1);"
+    			},
+    			"Download as .zip": ["Als .zip herunterladen"]
+    		}
+    	}
+    }
+    ```
+
+4. Add `"de": "de_DE"` to `public/assets/translations/index.json`. Create that
+   file as `{ "de": "de_DE" }` if it does not exist; preserve other entries when
+   editing an existing manifest.
+5. Run `npm run dev` from the repository root and open
+   `http://127.0.0.1:5400/?language=de`. Reload after editing the catalog.
+
+Replace `de` and `de_DE` with your target language's slug and WordPress locale.
+Use its own plural rules; the metadata above is specific to German. Review the
+rendered UI for placeholder errors, plural handling, and text that no longer fits.
+These generated files are gitignored. The downloader replaces the entire local
+catalog directory, so copy any edits elsewhere before running it again.

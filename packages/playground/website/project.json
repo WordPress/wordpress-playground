@@ -139,22 +139,6 @@
 				"command": "node packages/playground/website/bin/i18n.cjs extract"
 			}
 		},
-		"i18n-update": {
-			"executor": "nx:run-commands",
-			"dependsOn": ["i18n-extract"],
-			"outputs": ["{projectRoot}/languages/playground-website-*.po"],
-			"options": {
-				"command": "node packages/playground/website/bin/i18n.cjs update"
-			}
-		},
-		"i18n-compile": {
-			"executor": "nx:run-commands",
-			"dependsOn": ["i18n-update"],
-			"outputs": ["{projectRoot}/src/lib/i18n/locales"],
-			"options": {
-				"command": "node packages/playground/website/bin/i18n.cjs compile"
-			}
-		},
 		"e2e": {
 			"executor": "nx:run-commands",
 			"options": {
@@ -275,6 +259,13 @@
 			"executor": "nx:run-commands",
 			"options": {
 				"command": "npx playwright test --config=packages/playground/website/playwright/playwright.wordpress-frame.config.ts"
+			}
+		},
+		"i18n-download": {
+			"cache": false,
+			"executor": "nx:run-commands",
+			"options": {
+				"command": "node packages/playground/website/bin/download-translations.mjs packages/playground/website/public/assets/translations"
 			}
 		}
 	}
