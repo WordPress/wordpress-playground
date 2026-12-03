@@ -13,6 +13,7 @@ import {
 import {
 	removeClientInfo,
 	selectAllClientInfo,
+	selectClientInfoBySiteSlug,
 } from '../../lib/state/redux/slice-clients';
 import { bootSiteClient } from '../../lib/state/redux/boot-site-client';
 import {
@@ -25,6 +26,7 @@ import classNames from 'classnames';
 import { SiteErrorModal } from '../site-error-modal';
 import { getRuntimeBootFingerprint } from '../../lib/state/playground-identity';
 import { isMessageFromIframeTree } from '@wp-playground/components';
+import { useBrowserRefreshShortcut } from '../../lib/hooks/use-browser-refresh-shortcut';
 
 export const supportedDisplayModes = [
 	'browser-full-screen',
@@ -264,6 +266,9 @@ export const JustViewport = function JustViewport({
 }) {
 	const iframeRef = useRef<HTMLIFrameElement>(null);
 	const site = useAppSelector((state) => selectSiteBySlug(state, siteSlug))!;
+	const clientInfo = useAppSelector((state) =>
+		selectClientInfoBySiteSlug(state, siteSlug)
+	);
 
 	const dispatch = useAppDispatch();
 	const runtimeBootFingerprint = getRuntimeBootFingerprint(
@@ -333,6 +338,11 @@ export const JustViewport = function JustViewport({
 	const errorDetails = useAppSelector(selectActiveSiteErrorDetails);
 	const activeSiteSlug = useAppSelector((state) => state.ui.activeSite?.slug);
 	const showOverlay = error && activeSiteSlug === siteSlug;
+	useBrowserRefreshShortcut({
+		client: clientInfo?.client,
+		enabled: activeSiteSlug === siteSlug,
+		iframeRef,
+	});
 
 	return (
 		<>
