@@ -11,7 +11,7 @@ const TEXT_DOMAIN = 'playground-website';
 const WEBSITE_ROOT = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(WEBSITE_ROOT, '../../..');
 const SRC_ROOT = path.join(WEBSITE_ROOT, 'src');
-const LANGUAGES_DIR = path.join(WEBSITE_ROOT, 'languages');
+const LANGUAGES_DIR = path.join(WEBSITE_ROOT, 'public/languages');
 const POT_FILE = path.join(LANGUAGES_DIR, `${TEXT_DOMAIN}.pot`);
 
 main();

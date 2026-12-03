@@ -148,9 +148,18 @@ Existing PR and branch preview URLs continue to work as before.
 
 ### Website translations
 
-Only `languages/playground-website.pot` is committed. Run
-`npm run i18n:website:extract` after changing translatable strings and submit
-translations at https://translate.wordpress.org/projects/meta/playground/.
+The POT template and translation catalogs are generated artifacts and are not
+committed. Website builds generate `public/languages/playground-website.pot`.
+Run `npm run i18n:website:extract` to generate it separately for local use.
+Deployment publishes the current release's template at the stable URL
+https://playground.wordpress.net/languages/playground-website.pot and restores
+it on rollback. The WordPress.org Meta importer must be configured separately
+to fetch that URL. Submit translations at
+https://translate.wordpress.org/projects/meta/playground/.
+
+New strings become available to the importer after deployment. Their translations
+will be downloaded on a later deployment after they are approved and the language
+meets the completion threshold.
 
 `deploy-website.sh` discovers translation sets through
 https://translate.wordpress.org/api/projects/meta/playground/ and downloads
@@ -182,7 +191,8 @@ You can create or edit a local Jed JSON catalog without uploading it to
 GlotPress. Local files are loaded regardless of translation percentage.
 
 1. Download an existing catalog using the command above, or use
-   `languages/playground-website.pot` as the source for a new catalog.
+   `public/languages/playground-website.pot` as the source for a new catalog
+   (generate it with `npm run i18n:website:extract`).
 2. Ask your AI tool to translate the strings into the target language. For example:
 
     > Generate a WordPress Jed 1.x JSON translation catalog for German (`de_DE`)
