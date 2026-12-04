@@ -1278,4 +1278,43 @@ describe('sandboxedSpawnHandlerFactory', () => {
 		});
 		expect(response.text).toEqual('1,2,3');
 	}, 60000);
+
+	it('drains large stdout and stderr tails and preserves exit code from php subprocess', async () => {
+		const response = await php.run({
+			code: `<?php
+				$descriptorspec = [
+					1 => ['pipe', 'w'],
+					2 => ['pipe', 'w'],
+				];
+				$childCode = 'echo str_repeat("A", 1024 * 1024) . "::STDOUT_TAIL::"; fwrite(STDERR, str_repeat("E", 64 * 1024) . "::STDERR_TAIL::"); exit(7);';
+				$proc = proc_open(
+					'php -r ' . escapeshellarg($childCode),
+					$descriptorspec,
+					$pipes
+				);
+				$stdout = stream_get_contents($pipes[1]);
+				$stderr = stream_get_contents($pipes[2]);
+				fclose($pipes[1]);
+				fclose($pipes[2]);
+				$exitCode = proc_close($proc);
+
+				echo json_encode([
+					'stdoutLen' => strlen($stdout),
+					'stdoutTail' => substr($stdout, -15),
+					'stderrLen' => strlen($stderr),
+					'stderrTail' => substr($stderr, -15),
+					'exitCode' => $exitCode,
+				]);
+			`,
+		});
+
+		expect(response.errors).toBe('');
+		expect(JSON.parse(response.text)).toEqual({
+			stdoutLen: 1024 * 1024 + 15,
+			stdoutTail: '::STDOUT_TAIL::',
+			stderrLen: 64 * 1024 + 15,
+			stderrTail: '::STDERR_TAIL::',
+			exitCode: 7,
+		});
+	}, 60000);
 });
