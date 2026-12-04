@@ -322,6 +322,9 @@ Version-specific builds: `@php-wasm/web-7-4` through `@php-wasm/web-8-5` (and co
 
 ### Testing
 
+The CLI CI matrix also runs `playground-storage:test` on Linux, Windows, and macOS
+to cover native filesystem behavior, including Windows directory junctions.
+
 CI removes the slow Azure Ubuntu mirror from the runner's apt mirror list before
 installing browser dependencies. The public Ubuntu archive and security mirrors
 remain available.

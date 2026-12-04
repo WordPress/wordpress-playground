@@ -17,6 +17,7 @@ packages/playground/remote/src/wordpress linguist-generated=true -diff
 packages/playground/wordpress-builds/src/wordpress linguist-generated=true -diff
 packages/playground/wordpress-builds/src/public linguist-generated=true -diff
 packages/playground/blueprints/public/ linguist-generated=true
+packages/playground/storage/src/test/fixtures/pygmalion.txt text eol=lf
 
 # Avoid large non-essential files in release archives
 packages/playground/wordpress-builds/public/**/* export-ignore
