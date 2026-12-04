@@ -9,7 +9,7 @@ The `PlaygroundClient` object implements the `UniversalPHP` interface. All the m
 Broadly speaking, you can use the client to perform three types of operations:
 
 - Running PHP code
-- Customizing `PHP.ini`
+- Customizing `php.ini`
 - Managing files and directories
 
 ## SharedWorker runtime
@@ -76,7 +76,7 @@ import TSDocstring from '@site/src/components/TSDocstring';
 
 <TSDocstring path={[ "@wp-playground/client", "PlaygroundClient", "request" ]} />
 
-## Customizing `PHP.ini`
+## Customizing `php.ini`
 
 The API client also allows you to change the `php.ini` file:
 
@@ -159,8 +159,9 @@ In Node.js, you also have access to the `cli()` method that runs PHP in a CLI mo
 
 ```ts
 // Run PHP in a CLI mode
-client.cli(['-r', 'echo "Hello, world!";']);
+const response = await client.cli(['php', '-r', 'echo "Hello, world!";']);
+console.log(await response.stdoutText);
 // Outputs "Hello, world!"
 ```
 
-Once `cli()` method finishes running, the PHP instance is no longer usable and should be discarded. This is because PHP internally cleans up all the resources and calls `exit()`.
+Once the `cli()` method finishes running, the PHP instance is no longer usable and should be discarded. This is because PHP internally cleans up all the resources and calls `exit()`.
