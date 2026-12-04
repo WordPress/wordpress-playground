@@ -687,4 +687,64 @@ describe('Mounting', () => {
 			fs.rmSync(tempBase, { recursive: true, force: true });
 		}
 	});
+
+	it('Should keep file names with a backslash inside the mounted directory', async () => {
+		const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'temp-'));
+		const mountDir = path.join(tempDir, 'mount');
+		const outsideDir = path.join(tempDir, 'outside');
+		fs.mkdirSync(mountDir);
+		fs.mkdirSync(outsideDir);
+		fs.writeFileSync(path.join(mountDir, 'foo.txt'), 'foo');
+		fs.writeFileSync(path.join(mountDir, 'bar.txt'), 'bar');
+		fs.writeFileSync(path.join(outsideDir, 'baz.txt'), 'baz');
+
+		try {
+			await php.mount('/mnt', createNodeFsMountHandler(mountDir));
+			const result = await php.run({
+				code: String.raw`<?php echo json_encode([
+					'outside' => @file_get_contents('/mnt/..\outside\baz.txt'),
+					'write' => @file_put_contents('/mnt/..\outside\qux.txt', 'qux'),
+					'read' => @file_get_contents('/mnt/..\outside\qux.txt'),
+					'rename' => @rename('/mnt/bar.txt', '/mnt/..\outside\quux.txt'),
+					'delete' => @unlink('/mnt/..\outside\quux.txt'),
+					'mkdir' => @mkdir('/mnt/..\outside\corge'),
+					'rmdir' => @rmdir('/mnt/..\outside\corge'),
+					'symlink' => @symlink('/mnt/foo.txt', '/mnt/..\outside\grault.txt'),
+					'inside' => file_get_contents('/mnt/foo.txt'),
+				]);`,
+			});
+
+			if (process.platform === 'win32') {
+				expect(result.json).toEqual({
+					outside: false,
+					write: false,
+					read: false,
+					rename: false,
+					delete: false,
+					mkdir: false,
+					rmdir: false,
+					symlink: false,
+					inside: 'foo',
+				});
+			} else {
+				expect(result.json).toEqual({
+					outside: false,
+					write: 3,
+					read: 'qux',
+					rename: true,
+					delete: true,
+					mkdir: true,
+					rmdir: true,
+					symlink: true,
+					inside: 'foo',
+				});
+			}
+			expect(fs.readdirSync(outsideDir)).toEqual(['baz.txt']);
+			expect(
+				fs.readFileSync(path.join(outsideDir, 'baz.txt'), 'utf8')
+			).toBe('baz');
+		} finally {
+			fs.rmSync(tempDir, { recursive: true, force: true });
+		}
+	});
 });
