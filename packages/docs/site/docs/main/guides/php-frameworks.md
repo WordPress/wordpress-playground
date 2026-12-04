@@ -20,10 +20,22 @@ a server, database, Node.js, Sass, or a local Composer install.
 
 ## What changes when you skip WordPress
 
-Set `preferredVersions.wp` to `false` in a Blueprint, or `wp="none"` on a
+Set `preferredVersions.wp` to `false` in an inline JSON Blueprint (such as a
+URL `#` hash fragment or a `startPlaygroundWeb()` call), or `wp="none"` on a
 `<php-snippet>`. Playground still downloads PHP, mounts a writable filesystem,
 runs Blueprint steps, and supports networking when `features.networking` is
-`true`. It just does not download or boot WordPress.
+`true`. In `<php-snippet>` embeds and inline JSON browser sessions (excluding
+JSON loaded via `blueprint-url`, which is wrapped as a bundle and still
+installs WordPress), it skips downloading and booting WordPress.
+
+In Playground CLI, plain `run-blueprint` still installs WordPress even when the
+Blueprint sets `preferredVersions.wp` to `false`. Pass
+`--wordpress-install-mode=do-not-attempt-installing` to skip WordPress there as
+well:
+
+```bash
+npx @wp-playground/cli run-blueprint --blueprint=blueprint.json --wordpress-install-mode=do-not-attempt-installing
+```
 
 That makes Playground useful for generic PHP examples:
 
@@ -122,9 +134,11 @@ WordPress installed: no
 
 <!-- prettier-ignore-end -->
 
-The same app is also available as a full Playground page:
+The same Symfony app is also available in the Blueprints gallery as a full-page
+Playground demo. Unlike the verified PHP-only `<php-snippet>` embed above,
+that gallery bundle still includes a WordPress installation in the session:
 
-[Open the Symfony Package Radar demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fwordpress.github.io%2Fblueprints%2Fblueprints%2Fsymfony-package-radar%2Fblueprint.json)
+[Open the Symfony Package Radar gallery demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fwordpress.github.io%2Fblueprints%2Fblueprints%2Fsymfony-package-radar%2Fblueprint.json)
 
 ## Package the app as a ZIP
 
@@ -167,6 +181,13 @@ use a `bundled` resource with the relative `path` to the ZIP.
 For a full-page Playground website, use a Blueprint like the gallery demo. It
 adds a tiny router at the Playground document root so the Symfony `public/`
 directory can respond to browser requests.
+
+Because Blueprints loaded via `blueprint-url` (including that gallery demo) are
+resolved as Blueprint bundles rather than inline JSON declarations, the browser
+runtime still installs WordPress alongside the Symfony app even though
+`preferredVersions.wp` is `false`. For CLI runs with `run-blueprint`, pass
+`--wordpress-install-mode=do-not-attempt-installing` to keep the session
+PHP-only.
 
 ## Keep the demo browser-friendly
 
