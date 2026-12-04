@@ -15,8 +15,11 @@ description: GlotPress-এ প্লেগ্রাউন্ড ওয়েব�
 
 Website builds extract interface strings into the [Playground website POT template](https://playground.wordpress.net/languages/playground-website.pot).
 Submit translations for your locale in the [Playground project on GlotPress](https://translate.wordpress.org/projects/meta/playground/).
+For help submitting translations and requesting a review, see [How to Translate in the Polyglots handbook](https://make.wordpress.org/polyglots/handbook/translating/how-to-translate/).
 
 Once at least 90% of the strings in a locale's default translation set have approved translations, the next deployment that builds the website bundles that catalog.
+
+Copy any locally edited catalogs out of `packages/playground/website/public/assets/translations/` before running the command. The download replaces the entire directory, including catalogs for other locales.
 
 To download a catalog for local testing at any translation percentage, run this command from the repository root:
 
@@ -32,8 +35,11 @@ Follow the preview steps in the [Playground website README](https://github.com/W
 
 ওয়েবসাইট বিল্ড করার সময় ইন্টারফেসের অনুবাদযোগ্য লেখাগুলো [প্লেগ্রাউন্ড ওয়েবসাইটের POT টেমপ্লেটে](https://playground.wordpress.net/languages/playground-website.pot) সংগ্রহ করা হয়।
 [GlotPress-এর প্লেগ্রাউন্ড প্রকল্পে](https://translate.wordpress.org/projects/meta/playground/) আপনার ভাষার অনুবাদ জমা দিন।
+অনুবাদ জমা দেওয়া ও পর্যালোচনার অনুরোধ করার ধাপগুলো জানতে [Polyglots হ্যান্ডবুকের অনুবাদ নির্দেশিকা](https://make.wordpress.org/polyglots/handbook/translating/how-to-translate/) দেখুন।
 
 কোনো ভাষার ডিফল্ট অনুবাদ সেটের অন্তত ৯০% লেখার অনুবাদ অনুমোদিত হলে, পরের যে ডিপ্লয়মেন্টে ওয়েবসাইট বিল্ড করা হবে, তাতে সেই ক্যাটালগ যুক্ত হবে।
+
+কমান্ড চালানোর আগে নিজের কম্পিউটারে সম্পাদনা করা ক্যাটালগগুলো `packages/playground/website/public/assets/translations/` ডিরেক্টরির বাইরে কপি করে রাখুন। ডাউনলোডের সময় অন্য ভাষার ক্যাটালগসহ ডিরেক্টরির পুরো বিষয়বস্তু প্রতিস্থাপিত হয়।
 
 অনুবাদের হার যাই হোক, নিজের কম্পিউটারে পরীক্ষা করার জন্য ক্যাটালগ ডাউনলোড করতে রিপোজিটরির মূল ডিরেক্টরি থেকে এই কমান্ডটি চালান।
 

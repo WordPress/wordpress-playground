@@ -157,14 +157,16 @@ https://playground.wordpress.net/?filebrowser=wp-content/plugins/my-plugin/index
 The `language` parameter sets the locale for both the Playground website interface and the WordPress instance.
 The website uses translation catalogs bundled at build time, even with `networking=no`.
 If the requested catalog is unavailable, the interface falls back to US English (`en_US`).
-WordPress needs `networking=yes` to download its translations.
+
+When `language` sets the locale for a fresh WordPress site, Playground downloads the WordPress core translations in the browser before installation, even with `networking=no`.
+Translation downloads that WordPress makes through PHP after installation need `networking=yes`. For example, WordPress uses PHP to install a language from **Settings → General → Site Language**.
 
 With `language=browser`, the Playground website checks `navigator.languages` in preference order against its bundled catalogs.
 For each preference, it tries an exact locale match before looking for a catalog for the same language.
 WordPress resolves the browser's preferences independently against its own available translations.
 Both use US English if no translation matches.
 
-[Open Playground in your browser's language](https://playground.wordpress.net/?language=browser&networking=yes).
+[Open Playground in your browser's language](https://playground.wordpress.net/?language=browser).
 -->
 
 ## ভাষা {#language}
@@ -172,14 +174,16 @@ Both use US English if no translation matches.
 `language` প্যারামিটারটি প্লেগ্রাউন্ড ওয়েবসাইটের ইন্টারফেস ও ওয়ার্ডপ্রেস ইনস্ট্যান্সের ভাষা নির্ধারণ করে।
 ওয়েবসাইট বিল্ড করার সময় অনুবাদের ক্যাটালগগুলো যুক্ত করা হয়, তাই `networking=no` থাকলেও সেগুলো ব্যবহার করা যায়।
 নির্বাচিত ভাষার ক্যাটালগ না থাকলে ইন্টারফেসটি মার্কিন ইংরেজিতে (`en_US`) দেখানো হয়।
-নিজস্ব অনুবাদ ডাউনলোড করতে ওয়ার্ডপ্রেসের জন্য `networking=yes` প্রয়োজন।
+
+`language` দিয়ে নতুন ওয়ার্ডপ্রেস সাইটের ভাষা নির্ধারণ করলে, প্লেগ্রাউন্ড ইনস্টলেশনের আগেই ব্রাউজারের মাধ্যমে ওয়ার্ডপ্রেস কোরের অনুবাদ ডাউনলোড করে। `networking=no` থাকলেও এই ডাউনলোড কাজ করে।
+ইনস্টলেশনের পর ওয়ার্ডপ্রেস PHP-এর মাধ্যমে অনুবাদ ডাউনলোড করলে `networking=yes` প্রয়োজন হয়। যেমন, **সেটিংস → সাধারণ → সাইটের ভাষা** থেকে নতুন ভাষা ইনস্টল করতে ওয়ার্ডপ্রেস PHP ব্যবহার করে।
 
 `language=browser` দিলে প্লেগ্রাউন্ড ওয়েবসাইট `navigator.languages`-এ থাকা ভাষাগুলো পছন্দের ক্রমে তার অন্তর্ভুক্ত ক্যাটালগের সঙ্গে মেলায়।
 প্রতিটি পছন্দের জন্য প্রথমে ভাষা কোডের সঙ্গে হুবহু মেলে এমন ক্যাটালগ খোঁজে। সেটি না পেলে একই ভাষার অন্য কোনো ক্যাটালগ খোঁজে।
 ওয়ার্ডপ্রেস আলাদাভাবে ব্রাউজারের পছন্দের সঙ্গে তার নিজের উপলভ্য অনুবাদগুলো মেলায়।
 কোনো অনুবাদ না মিললে উভয়ই মার্কিন ইংরেজি ব্যবহার করে।
 
-[আপনার ব্রাউজারের ভাষায় প্লেগ্রাউন্ড খুলুন](https://playground.wordpress.net/?language=browser&networking=yes)।
+[আপনার ব্রাউজারের ভাষায় প্লেগ্রাউন্ড খুলুন](https://playground.wordpress.net/?language=browser)।
 
 <!--
 ## Loading PHP.wasm extensions

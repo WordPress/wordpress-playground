@@ -15,8 +15,11 @@ description: Aprenda a traduzir a interface do site do Playground no GlotPress e
 
 Website builds extract interface strings into the [Playground website POT template](https://playground.wordpress.net/languages/playground-website.pot).
 Submit translations for your locale in the [Playground project on GlotPress](https://translate.wordpress.org/projects/meta/playground/).
+For help submitting translations and requesting a review, see [How to Translate in the Polyglots handbook](https://make.wordpress.org/polyglots/handbook/translating/how-to-translate/).
 
 Once at least 90% of the strings in a locale's default translation set have approved translations, the next deployment that builds the website bundles that catalog.
+
+Copy any locally edited catalogs out of `packages/playground/website/public/assets/translations/` before running the command. The download replaces the entire directory, including catalogs for other locales.
 
 To download a catalog for local testing at any translation percentage, run this command from the repository root:
 
@@ -32,8 +35,11 @@ Follow the preview steps in the [Playground website README](https://github.com/W
 
 Durante a compilação do site, os textos da interface são extraídos para o [modelo POT do site do Playground](https://playground.wordpress.net/languages/playground-website.pot).
 Envie traduções para o seu idioma no [projeto Playground no GlotPress](https://translate.wordpress.org/projects/meta/playground/).
+Para saber como enviar traduções e solicitar uma revisão, consulte o [guia de tradução do manual da equipe Polyglots](https://make.wordpress.org/polyglots/handbook/translating/how-to-translate/).
 
 Quando pelo menos 90% dos textos do conjunto padrão de um idioma tiverem traduções aprovadas, a próxima publicação que gerar uma nova versão do site incluirá esse catálogo.
+
+Antes de executar o comando, copie os catálogos que você editou localmente para fora de `packages/playground/website/public/assets/translations/`. O download substitui todo o conteúdo do diretório, incluindo os catálogos de outros idiomas.
 
 Para baixar um catálogo e testá-lo localmente, independentemente do percentual traduzido, execute este comando na raiz do repositório.
 

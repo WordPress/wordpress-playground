@@ -130,14 +130,16 @@ https://playground.wordpress.net/?filebrowser=wp-content/plugins/my-plugin/index
 The `language` parameter sets the locale for both the Playground website interface and the WordPress instance.
 The website uses translation catalogs bundled at build time, even with `networking=no`.
 If the requested catalog is unavailable, the interface falls back to US English (`en_US`).
-WordPress needs `networking=yes` to download its translations.
+
+When `language` sets the locale for a fresh WordPress site, Playground downloads the WordPress core translations in the browser before installation, even with `networking=no`.
+Translation downloads that WordPress makes through PHP after installation need `networking=yes`. For example, WordPress uses PHP to install a language from **Settings → General → Site Language**.
 
 With `language=browser`, the Playground website checks `navigator.languages` in preference order against its bundled catalogs.
 For each preference, it tries an exact locale match before looking for a catalog for the same language.
 WordPress resolves the browser's preferences independently against its own available translations.
 Both use US English if no translation matches.
 
-[Open Playground in your browser's language](https://playground.wordpress.net/?language=browser&networking=yes).
+[Open Playground in your browser's language](https://playground.wordpress.net/?language=browser).
 -->
 
 ## Idioma {#language}
@@ -145,14 +147,16 @@ Both use US English if no translation matches.
 O parâmetro `language` define o idioma da interface do site do Playground e da instância do WordPress.
 O site usa catálogos de tradução incluídos durante a compilação, mesmo com `networking=no`.
 Se o catálogo solicitado estiver indisponível, a interface usa o inglês dos Estados Unidos (`en_US`).
-O WordPress precisa de `networking=yes` para baixar suas traduções.
+
+Quando `language` define o idioma de um novo site WordPress, o Playground baixa as traduções do núcleo do WordPress pelo navegador antes da instalação, mesmo com `networking=no`.
+O WordPress precisa de `networking=yes` para baixar traduções via PHP após a instalação. Por exemplo, o WordPress usa PHP para instalar um idioma em **Configurações → Geral → Idioma do site**.
 
 Com `language=browser`, o site do Playground consulta `navigator.languages` na ordem de preferência e compara cada opção com os catálogos incluídos no site.
 Para cada opção, ele procura primeiro a variante exata e depois um catálogo para o mesmo idioma.
 O WordPress verifica as preferências do navegador separadamente, usando suas próprias traduções disponíveis.
 Se nenhuma tradução corresponder, ambos usam o inglês dos Estados Unidos.
 
-[Abra o Playground no idioma do seu navegador](https://playground.wordpress.net/?language=browser&networking=yes).
+[Abra o Playground no idioma do seu navegador](https://playground.wordpress.net/?language=browser).
 
 <!--
 ## Loading PHP.wasm extensions

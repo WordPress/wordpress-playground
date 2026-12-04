@@ -83,14 +83,16 @@ https://playground.wordpress.net/?filebrowser=wp-content/plugins/my-plugin/index
 The `language` parameter sets the locale for both the Playground website interface and the WordPress instance.
 The website uses translation catalogs bundled at build time, even with `networking=no`.
 If the requested catalog is unavailable, the interface falls back to US English (`en_US`).
-WordPress needs `networking=yes` to download its translations.
+
+When `language` sets the locale for a fresh WordPress site, Playground downloads the WordPress core translations in the browser before installation, even with `networking=no`.
+Translation downloads that WordPress makes through PHP after installation need `networking=yes`. For example, WordPress uses PHP to install a language from **Settings → General → Site Language**.
 
 With `language=browser`, the Playground website checks `navigator.languages` in preference order against its bundled catalogs.
 For each preference, it tries an exact locale match before looking for a catalog for the same language.
 WordPress resolves the browser's preferences independently against its own available translations.
 Both use US English if no translation matches.
 
-[Open Playground in your browser's language](https://playground.wordpress.net/?language=browser&networking=yes).
+[Open Playground in your browser's language](https://playground.wordpress.net/?language=browser).
 
 ## Loading PHP.wasm extensions
 

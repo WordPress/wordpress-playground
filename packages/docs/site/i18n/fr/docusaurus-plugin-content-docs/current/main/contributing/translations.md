@@ -15,8 +15,11 @@ description: Apprenez à traduire l’interface du site Playground dans GlotPres
 
 Website builds extract interface strings into the [Playground website POT template](https://playground.wordpress.net/languages/playground-website.pot).
 Submit translations for your locale in the [Playground project on GlotPress](https://translate.wordpress.org/projects/meta/playground/).
+For help submitting translations and requesting a review, see [How to Translate in the Polyglots handbook](https://make.wordpress.org/polyglots/handbook/translating/how-to-translate/).
 
 Once at least 90% of the strings in a locale's default translation set have approved translations, the next deployment that builds the website bundles that catalog.
+
+Copy any locally edited catalogs out of `packages/playground/website/public/assets/translations/` before running the command. The download replaces the entire directory, including catalogs for other locales.
 
 To download a catalog for local testing at any translation percentage, run this command from the repository root:
 
@@ -32,8 +35,11 @@ Follow the preview steps in the [Playground website README](https://github.com/W
 
 Lors de la génération du site, les textes de l’interface sont extraits dans le [modèle POT du site Playground](https://playground.wordpress.net/languages/playground-website.pot).
 Proposez des traductions pour votre langue dans le [projet Playground sur GlotPress](https://translate.wordpress.org/projects/meta/playground/).
+Pour savoir comment proposer des traductions et demander leur révision, consultez le [guide de traduction du manuel Polyglots](https://make.wordpress.org/polyglots/handbook/translating/how-to-translate/).
 
 Lorsqu’au moins 90 % des textes du jeu de traductions par défaut d’une langue ont une traduction approuvée, le prochain déploiement qui reconstruit le site y intègre ce catalogue.
+
+Avant de lancer la commande, copiez les catalogues que vous avez modifiés en local hors du répertoire `packages/playground/website/public/assets/translations/`. Le téléchargement remplace tout le contenu du répertoire, y compris les catalogues des autres langues.
 
 Pour télécharger un catalogue et le tester en local quel que soit son taux de traduction, exécutez cette commande à la racine du dépôt.
 
