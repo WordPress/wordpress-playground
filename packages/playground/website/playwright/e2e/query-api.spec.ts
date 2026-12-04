@@ -81,6 +81,7 @@ test.describe('option `php-extension`', () => {
 		await gotoPHPOnlyPlayground(website.page, {
 			'php-extension': intlManifestUrl,
 		});
+		await allowPHPExtensions(website.page);
 		await waitForPlaygroundClient(website.page);
 
 		const probe = await website.page.evaluate(async () => {
@@ -106,6 +107,33 @@ test.describe('option `php-extension`', () => {
 		expect(probe.formatted).toContain('1970');
 	});
 
+	test('should not download an extension the user declines', async ({
+		website,
+	}) => {
+		await routeIntlExtension(website.page.context());
+		const manifestRequests: string[] = [];
+		website.page.on('request', (request) => {
+			if (request.url() === intlManifestUrl) {
+				manifestRequests.push(request.url());
+			}
+		});
+
+		await gotoPHPOnlyPlayground(website.page, {
+			'php-extension': intlManifestUrl,
+		});
+		await website.page.getByRole('button', { name: 'Cancel' }).click();
+		await waitForPlaygroundClient(website.page);
+
+		const loaded = await website.page.evaluate(async () => {
+			const response = await (window as any).playground.run({
+				code: `<?php echo json_encode(extension_loaded('intl'));`,
+			});
+			return JSON.parse(response.text);
+		});
+		expect(loaded).toBe(false);
+		expect(manifestRequests).toEqual([]);
+	});
+
 	test('should reject unsupported manifest URL schemes', async ({
 		website,
 	}) => {
@@ -129,7 +157,7 @@ test.describe('option `php-extension`', () => {
 		await gotoPHPOnlyPlayground(website.page, {
 			'php-extension': invalidManifestUrl,
 		});
-
+		await allowPHPExtensions(website.page);
 		await expectSiteBootError(website.page);
 	});
 
@@ -156,8 +184,47 @@ test.describe('option `php-extension`', () => {
 		await gotoPHPOnlyPlayground(website.page, {
 			'php-extension': noArtifactManifestUrl,
 		});
-
+		await allowPHPExtensions(website.page);
 		await expectSiteBootError(website.page);
+	});
+});
+
+test.describe('dl()', () => {
+	test.skip(
+		({ browserName }) => browserName !== 'chromium',
+		'PHP extensions require JSPI support.'
+	);
+
+	test('should refuse to load an extension at runtime', async ({
+		website,
+	}) => {
+		await routeIntlExtension(website.page.context());
+		await gotoPHPOnlyPlayground(website.page, {});
+		await waitForPlaygroundClient(website.page);
+
+		const probe = await website.page.evaluate(async () => {
+			const playground = (window as any).playground;
+			const response = await fetch(
+				'https://extensions.test/intl/intl.so'
+			);
+			await playground.writeFile(
+				'/tmp/intl.so',
+				new Uint8Array(await response.arrayBuffer())
+			);
+			const result = await playground.run({
+				code: `<?php
+				$dir = ini_get('extension_dir');
+				@mkdir($dir, 0777, true);
+				copy('/tmp/intl.so', $dir . '/intl.so');
+				echo json_encode([
+					'loaded' => @dl('intl.so'),
+					'intl' => extension_loaded('intl'),
+				]);`,
+			});
+			return JSON.parse(result.text);
+		});
+
+		expect(probe).toEqual({ loaded: false, intl: false });
 	});
 });
 
@@ -704,6 +771,10 @@ async function gotoPHPOnlyPlayground(
 	await page.goto(
 		`./?${query}#${encodeStringAsBase64(JSON.stringify(blueprint))}`
 	);
+}
+
+async function allowPHPExtensions(page: Page) {
+	await page.getByRole('button', { name: 'Load extensions' }).click();
 }
 
 async function waitForPlaygroundClient(page: Page) {

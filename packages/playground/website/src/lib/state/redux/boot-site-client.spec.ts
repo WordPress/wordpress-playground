@@ -14,6 +14,7 @@ import { logBlueprintEvents } from '../../tracking';
 import { shouldShowGitHubAuthModal } from '../../../github/git-auth-helpers';
 import { registerSiteFirstBootInitializer } from './site-first-boot-initializer';
 import clientsReducer from './slice-clients';
+import { getPendingPHPExtensionApproval } from '../../php-extension-approval';
 
 vi.mock('@wp-playground/client', () => ({
 	startPlaygroundWeb: vi.fn(),
@@ -127,6 +128,31 @@ describe('bootSiteClient', () => {
 		})(dispatch, () => state);
 
 		expect(dispatch).not.toHaveBeenCalled();
+	});
+
+	it('does not start a site whose boot ends while its PHP extensions await approval', async () => {
+		const site: SiteInfo = {
+			...createSite('foo', { loadedFromStorage: true }),
+			originalUrlParams: {
+				searchParams: {
+					'php-extension': ['https://foo.test/bar/manifest.json'],
+				},
+			},
+		};
+		const state = createState(site);
+		const dispatch = createDispatch(state);
+		const abortController = new AbortController();
+
+		const boot = bootSiteClient('foo', document.createElement('iframe'), {
+			signal: abortController.signal,
+		})(dispatch, () => state);
+		await vi.waitFor(() =>
+			expect(getPendingPHPExtensionApproval()).toBeDefined()
+		);
+		abortController.abort();
+		await boot;
+
+		expect(startPlaygroundWeb).not.toHaveBeenCalled();
 	});
 
 	it('finishes pending OPFS resets before booting the site', async () => {
