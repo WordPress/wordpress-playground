@@ -70,7 +70,7 @@ Você pode testar isso agora mesmo. O Playground instalará automaticamente o te
 | `import-wxr`       |                       | Importa conteúdo do site a partir de um arquivo WXR especificado por uma URL. Usa o plugin WordPress Importer, então o usuário admin padrão deve estar logado.                                                                                                                                                                                                                                                                                               |
 | `site-slug`        |                       | Seleciona qual site carregar do armazenamento do navegador. Se o site especificado não existir, o Playground cria um novo site salvo no navegador com o slug especificado, a menos que o armazenamento temporário seja solicitado.                                                                                                                                                                                                                           |
 | `storage`          |                       | Controla o ciclo de vida do armazenamento. Use `storage=temp` para criar um Playground realmente temporário, que será descartado quando a página for atualizada ou fechada. Sem esse parâmetro, o Playground poderá salvar automaticamente o novo Playground quando o armazenamento do navegador e o salvamento estiverem disponíveis.                                                                                                                       |
-| `language`         | `en_US`               | Define o idioma da instância do WordPress. Deve ser usado em conjunto com `networking=yes`; caso contrário o WordPress não conseguirá baixar traduções.                                                                                                                                                                                                                                                                                                      |
+| `language`         | `en_US`               | Define o idioma da instância do WordPress e da interface do site do Playground. Use um código de idioma do WordPress, como `de_DE`, ou escolha `browser`. Consulte [Idioma](#language).                                                                                                                                                                                                                                                                      |
 | `core-pr`          |                       | Instala um PR específico do core em https://github.com/WordPress/wordpress-develop. Aceita o número do PR. Por exemplo, `core-pr=6883`.                                                                                                                                                                                                                                                                                                                      |
 | `gutenberg-pr`     |                       | Instala um PR específico do Gutenberg em https://github.com/WordPress/gutenberg. Aceita o número do PR. Por exemplo, `gutenberg-pr=65337`.                                                                                                                                                                                                                                                                                                                   |
 | `gutenberg-branch` |                       | Instala um branch específico de https://github.com/WordPress/gutenberg. Aceita o nome do branch. Por exemplo, `gutenberg-branch=trunk`.                                                                                                                                                                                                                                                                                                                      |
@@ -80,19 +80,6 @@ Você pode testar isso agora mesmo. O Playground instalará automaticamente o te
 | `overlay`          |                       | Abre uma ferramenta do Playground ao carregar a página. Aceita `new` para o painel **New** do Dock. Por exemplo, `?overlay=new`. `blueprints` é mantido como um alias de compatibilidade que abre o mesmo painel **New**, portanto `?overlay=blueprints` continua funcionando. O parâmetro é removido da URL quando o painel é fechado.                                                                                                                      |
 | `filebrowser`      |                       | Abre o painel **Files** do Dock. Aceita um caminho de arquivo opcional relativo à raiz de documentos do WordPress e um sufixo opcional `:<line>` para posicionar o cursor do editor em uma linha (contagem iniciada em 1). Ignorado dentro de iframes incorporados e quando `mode=seamless`.                                                                                                                                                                 |
 | `dock`             |                       | Define o estado inicial do Dock. Aceita `minimized`, `collapsed`, `expanded`, `full-width` ou `full-width-collapsed`. Substitui a preferência de largura salva para esta visita. Ignorado no modo seamless. Os estados minimizado e recolhido são ignorados em telas pequenas. Abrir um painel restaura o Dock conforme necessário.                                                                                                                          |
-
-<!--
-Use `language=browser` to choose a WordPress translation from the browser's preferred languages
-(`navigator.languages`). Regional preferences fall back to an available translation of the same
-language. If no translation matches, WordPress uses US English (`en_US`). For example:
-[Open Playground in your browser's language](https://playground.wordpress.net/?language=browser&networking=yes).
--->
-
-Use `language=browser` para escolher uma tradução do WordPress a partir dos idiomas preferidos do
-navegador (`navigator.languages`). Preferências regionais recorrem a uma tradução disponível do
-mesmo idioma. Se nenhuma tradução corresponder, o WordPress usa inglês americano (`en_US`). Por
-exemplo:
-[Abrir o Playground no idioma do seu navegador](https://playground.wordpress.net/?language=browser&networking=yes).
 
 <!--
 For example, the following code embeds a Playground with a preinstalled Gutenberg plugin and opens the post editor:
@@ -136,6 +123,36 @@ Para posicionar o cursor em um número de linha específico (contagem iniciada e
 ```text
 https://playground.wordpress.net/?filebrowser=wp-content/plugins/my-plugin/index.php:20
 ```
+
+<!--
+## Language
+
+The `language` parameter sets the locale for both the Playground website interface and the WordPress instance.
+The website uses translation catalogs bundled at build time, even with `networking=no`.
+If the requested catalog is unavailable, the interface falls back to US English (`en_US`).
+WordPress needs `networking=yes` to download its translations.
+
+With `language=browser`, the Playground website checks `navigator.languages` in preference order against its bundled catalogs.
+For each preference, it tries an exact locale match before looking for a catalog for the same language.
+WordPress resolves the browser's preferences independently against its own available translations.
+Both use US English if no translation matches.
+
+[Open Playground in your browser's language](https://playground.wordpress.net/?language=browser&networking=yes).
+-->
+
+## Idioma {#language}
+
+O parâmetro `language` define o idioma da interface do site do Playground e da instância do WordPress.
+O site usa catálogos de tradução incluídos durante a compilação, mesmo com `networking=no`.
+Se o catálogo solicitado estiver indisponível, a interface usa o inglês dos Estados Unidos (`en_US`).
+O WordPress precisa de `networking=yes` para baixar suas traduções.
+
+Com `language=browser`, o site do Playground consulta `navigator.languages` na ordem de preferência e compara cada opção com os catálogos incluídos no site.
+Para cada opção, ele procura primeiro a variante exata e depois um catálogo para o mesmo idioma.
+O WordPress verifica as preferências do navegador separadamente, usando suas próprias traduções disponíveis.
+Se nenhuma tradução corresponder, ambos usam o inglês dos Estados Unidos.
+
+[Abra o Playground no idioma do seu navegador](https://playground.wordpress.net/?language=browser&networking=yes).
 
 <!--
 ## Loading PHP.wasm extensions
