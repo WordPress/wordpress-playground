@@ -171,6 +171,10 @@ autosaves. Use **Store permanently** to keep one as a saved Playground.
 
 PHP संस्करण और नेटवर्किंग किसी पहले से सहेजे गए Playground पर भी लागू किए जा सकते हैं। WordPress संस्करण, भाषा और मल्टीसाइट WordPress इंस्टॉलेशन को ही बदल देते हैं, इसलिए इनके लिए नया Playground चाहिए।
 
+<!-- The [`language` URL parameter](/developers/apis/query-api#language) also translates the Playground interface when the website has a catalog for that locale. -->
+
+[URL का `language` पैरामीटर](/developers/apis/query-api#language) Playground के इंटरफ़ेस की भाषा भी बदलता है, अगर चुनी हुई भाषा का अनुवाद कैटलॉग वेबसाइट पर उपलब्ध है।
+
 <!-- Running an edited Blueprint keeps stored and autosaved Playgrounds. It discards a temporary Playground because the new run starts from a fresh setup. -->
 
 संपादित ब्लूप्रिंट चलाने पर सहेजे गए और ऑटोसेव किए गए Playground बने रहते हैं। लेकिन अस्थायी Playground हट जाता है, क्योंकि नया रन एक नए सेटअप से शुरू होता है।

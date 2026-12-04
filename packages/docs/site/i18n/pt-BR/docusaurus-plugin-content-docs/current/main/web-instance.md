@@ -221,6 +221,12 @@ PHP version and networking can be applied to an existing stored Playground. Word
 A versão do PHP e a rede podem ser aplicadas a um Playground já armazenado. A versão do WordPress, o idioma e o multisite alteram a própria instalação do WordPress, por isso exigem um Playground novo.
 
 <!--
+The [`language` URL parameter](/developers/apis/query-api#language) also translates the Playground interface when the website has a catalog for that locale.
+-->
+
+O [parâmetro `language` da URL](/developers/apis/query-api#language) também traduz a interface do Playground quando o site tem um catálogo para o idioma escolhido.
+
+<!--
 Running an edited Blueprint keeps stored and autosaved Playgrounds. It discards a temporary Playground because the new run starts from a fresh setup.
 -->
 
