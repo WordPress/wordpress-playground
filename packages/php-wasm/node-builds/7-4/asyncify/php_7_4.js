@@ -15,7 +15,7 @@ const currentDirPath =
 		: path.dirname(fileURLToPath(import.meta.url));
 const dependencyFilename = path.join(currentDirPath, '7_4_33', 'php_7_4.wasm');
 export { dependencyFilename };
-export const dependenciesTotalSize = 18765542;
+export const dependenciesTotalSize = 18767832;
 const phpVersionString = '7.4.33';
 export function init(RuntimeName, PHPLoader) {
 	// The rest of the code comes from the built php.js file and esm-suffix.js
@@ -11941,7 +11941,7 @@ export function init(RuntimeName, PHPLoader) {
 			wasmExports['__indirect_function_table'];
 	}
 
-	var _core_globals = (Module['_core_globals'] = 11043296);
+	var _core_globals = (Module['_core_globals'] = 11043312);
 
 	var _php_ini_opened_path = (Module['_php_ini_opened_path'] = 10973280);
 
@@ -12003,20 +12003,20 @@ export function init(RuntimeName, PHPLoader) {
 
 	var _stderr = (Module['_stderr'] = 10954880);
 
-	var ___THREW__ = (Module['___THREW__'] = 11091988);
+	var ___THREW__ = (Module['___THREW__'] = 11092004);
 
-	var ___threwValue = (Module['___threwValue'] = 11091992);
+	var ___threwValue = (Module['___threwValue'] = 11092008);
 
 	var _stdout = (Module['_stdout'] = 10955184);
 
-	var _timezone = (Module['_timezone'] = 11078752);
+	var _timezone = (Module['_timezone'] = 11078768);
 
-	var _tzname = (Module['_tzname'] = 11078760);
+	var _tzname = (Module['_tzname'] = 11078776);
 
-	var ___heap_base = 12140672;
+	var ___heap_base = 12140688;
 
 	var __ZNSt3__25ctypeIcE2idE = (Module['__ZNSt3__25ctypeIcE2idE'] =
-		11092076);
+		11092092);
 
 	var __ZTVN10__cxxabiv120__si_class_type_infoE = (Module[
 		'__ZTVN10__cxxabiv120__si_class_type_infoE'
