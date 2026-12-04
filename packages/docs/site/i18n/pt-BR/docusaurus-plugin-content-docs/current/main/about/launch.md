@@ -1,6 +1,7 @@
 ---
 title: Lançamento
 slug: /about/launch
+description: Incorpore demonstrações interativas do WordPress Playground em posts e páginas e lance aplicativos nativos na App Store.
 ---
 
 <!--

@@ -1,4 +1,6 @@
 ---
+title: Playground API client
+description: Use the WordPress Playground API client to run PHP, send HTTP requests, manage files, and share one runtime across tabs.
 slug: /developers/apis/javascript-api/playground-api-client
 ---
 

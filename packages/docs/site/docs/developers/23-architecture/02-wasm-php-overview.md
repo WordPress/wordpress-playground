@@ -1,4 +1,6 @@
 ---
+title: How PHP runs on WebAssembly
+description: See how WordPress Playground compiles PHP to WebAssembly, exposes PHP to JavaScript, and handles networking in browsers.
 slug: /developers/architecture/wasm-php-overview
 ---
 
