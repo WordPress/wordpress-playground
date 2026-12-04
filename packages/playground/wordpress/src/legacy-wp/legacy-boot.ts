@@ -130,7 +130,11 @@ export async function bootLegacyWordPress(
 		await preloadSqliteIntegration(
 			php,
 			await options.sqliteIntegrationPluginZip,
-			{ phpVersion: options.phpVersion }
+			{
+				phpVersion: options.phpVersion,
+				sqliteIntegrationPluginPath:
+					options.sqliteIntegrationPluginPath,
+			}
 		);
 		await writeLegacyDbPhp(php, requestHandler.documentRoot);
 	}
