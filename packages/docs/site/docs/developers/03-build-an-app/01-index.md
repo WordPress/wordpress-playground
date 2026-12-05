@@ -36,8 +36,8 @@ If you need certain availability, you should [host your own WordPress Playground
 
 WordPress Playground provides three APIs you can use to control the iframed website. All the examples in this section are built using one of these:
 
-- [Query API](/developers/apis/query-api) enable basic operations using only query parameters
-- [Blueprints API](/blueprints) give you a great degree of control with a simple JSON file
+- [Query API](/developers/apis/query-api) enables basic operations using only query parameters
+- [Blueprints API](/blueprints) gives you a great degree of control with a simple JSON file
 - [JavaScript API](/developers/apis/javascript-api) gives you full control via a JavaScript client loaded from `playground.wordpress.net` or installed from npm
 
 Learn more about each of these APIs in the [APIs overview section](/developers/apis/).
@@ -48,7 +48,7 @@ You can install plugins and themes from the WordPress directory with only URL pa
 This is called [Query API](/developers/apis/query-api/) and you can learn more about it [here](/developers/apis/query-api/).
 
 ```html
-<iframe src="https://playground.wordpress.net/?plugin=coblocks"></iframe>
+<iframe src="https://playground.wordpress.net/?plugin=coblocks&plugin=friends&theme=pendant"></iframe>
 ```
 
 ## Showcase any plugin or theme
