@@ -32,7 +32,7 @@
 				frame.allow = `loopback-network ${window.location.origin}`;
 				frame.title = 'Remote WordPress site';
 				frame.sandbox =
-					'allow-same-origin allow-scripts allow-popups allow-forms allow-downloads allow-modals';
+					'allow-same-origin allow-scripts allow-popups allow-forms allow-downloads allow-modals allow-popups-to-escape-sandbox';
 				frame.addEventListener('load', () => {
 					let href = frame.src;
 					try {
