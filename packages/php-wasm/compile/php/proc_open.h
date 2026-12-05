@@ -48,6 +48,7 @@ struct php_process_handle {
 
 extern int js_waitpid(int pid, int *exitcode);
 extern int js_process_status(int pid, int *exitcode);
+/* args == NULL denotes a shell command. An argument vector must be non-NULL even at length zero. */
 extern int js_open_process(const char *command, char **args, int args_length, int **descv, int descv_length, char *cwd, int cwd_length, char **env, int env_length);
 extern char *js_create_input_device(int procopen_call_nb);
 
