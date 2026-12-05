@@ -29,6 +29,10 @@ export type {
 } from './boot';
 export { defineWpConfigConstants, ensureWpConfig } from './wp-config';
 export { getLoadedWordPressVersion } from './version-detect';
+export {
+	getWordPressTranslationUrl,
+	installWordPressCoreTranslation,
+} from './installation-language';
 export { getWordPressStableVersions } from './wordpress-releases';
 export { isValidWordPressVersion } from './is-valid-wordpress-version';
 export { PLAYGROUND_MANAGED_DB_PHP_MARKER } from './legacy-wp/legacy-fixes';

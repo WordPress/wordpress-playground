@@ -13,6 +13,7 @@ import type { PHPRunOptions, UniversalPHP } from '@php-wasm/universal';
 import { phpVars } from '@php-wasm/util';
 
 export { createMemoizedFetch } from './create-memoized-fetch';
+export { findMatchingLocale, getBrowserLanguages } from './language';
 
 export const RecommendedPHPVersion = '8.3';
 

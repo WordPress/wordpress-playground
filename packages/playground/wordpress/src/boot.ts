@@ -726,6 +726,8 @@ async function isDatabaseConnectionValid(php: PHP) {
 				echo '-1';
 				exit;
 			}
+			// Load the database without redirecting an uninstalled site to the installer.
+			define('SHORTINIT', true);
 			require $wp_load;
 			ob_clean();
 			echo $wpdb->check_connection( false ) ? '1' : '0';

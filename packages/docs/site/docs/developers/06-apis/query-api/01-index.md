@@ -54,10 +54,7 @@ You can go ahead and try it out. The Playground will automatically install the t
 For example, the following code embeds a Playground with a preinstalled Gutenberg plugin and opens the post editor:
 
 ```html
-<iframe
-	src="https://playground.wordpress.net/?plugin=gutenberg&url=/wp-admin/post-new.php&mode=seamless"
->
-</iframe>
+<iframe src="https://playground.wordpress.net/?plugin=gutenberg&url=/wp-admin/post-new.php&mode=seamless"> </iframe>
 ```
 
 To open the Dock’s **Files** pane, use:
@@ -83,6 +80,9 @@ https://playground.wordpress.net/?filebrowser=wp-content/plugins/my-plugin/index
 The `language` parameter sets the locale for both the Playground website interface and the WordPress instance.
 The website uses translation catalogs bundled at build time, even with `networking=no`.
 If the requested catalog is unavailable, the interface falls back to US English (`en_US`).
+
+You can also use a language code such as `es`, `hi`, or `ru`. WordPress first looks for an exact match, then for a regional translation. Use a full locale such as `es_MX` to select a specific region.
+If the code is unknown or the core translation cannot be downloaded, a new site starts in US English and an existing site keeps its current language.
 
 When `language` sets the locale for a fresh WordPress site, Playground downloads the WordPress core translations in the browser before installation, even with `networking=no`.
 Translation downloads that WordPress makes through PHP after installation need `networking=yes`. For example, WordPress uses PHP to install a language from **Settings → General → Site Language**.
