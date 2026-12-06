@@ -16,8 +16,10 @@ archives to `@php-wasm/compile-extension`.
 
 ## Playground-built dependencies
 
-Some libraries already have recipes in `packages/php-wasm/compile`. Build the
-JSPI target and pass the mounted path inside the helper container:
+Some libraries already have recipes in `packages/php-wasm/compile`. Run these
+commands from a wordpress-playground checkout: the helper mounts that
+checkout's `packages/php-wasm/compile` directory at `/php-wasm-compile`. Build
+the JSPI target and pass the mounted path inside the helper container:
 
 ```bash
 make -C packages/php-wasm/compile libz_jspi
@@ -31,6 +33,9 @@ npx @php-wasm/compile-extension \
 ```
 
 Use the `jspi` archive for custom extension builds.
+
+When you run the helper from npm in another project, Playground-built libraries
+are not mounted. Vendor the dependency instead, as described below.
 
 ## Vendored dependencies
 
@@ -81,8 +86,11 @@ static archives through `--extra-ldflags` instead.
 
 ## CMake dependencies
 
-Build CMake dependencies as static archives with Emscripten and store the
-install tree under the extension source directory:
+Build CMake dependencies as position-independent static archives with
+Emscripten and store the install tree under the extension source directory. Run
+the dependency build in an Emscripten environment: inside the helper image,
+where Emscripten lives at `/root/emsdk`, or with a local Emscripten 4.0.19
+install and its own `emsdk_env.sh`:
 
 ```bash
 source /root/emsdk/emsdk_env.sh
@@ -92,10 +100,15 @@ emcmake cmake \
 	-B vendor/libfoo/build \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_INSTALL_PREFIX="$PWD/vendor/libfoo/install" \
+	-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
 	-DBUILD_SHARED_LIBS=OFF
 
 emmake cmake --build vendor/libfoo/build --target install
+```
 
+Then run the helper on the host, because it starts Docker itself:
+
+```bash
 npx @php-wasm/compile-extension \
 	--source . \
 	--name my_extension \
@@ -106,7 +119,9 @@ npx @php-wasm/compile-extension \
 
 ## Makefile dependencies
 
-Force Makefile dependencies to use Emscripten tools:
+Force Makefile dependencies to use Emscripten tools and compile with `-fPIC`,
+so the objects can be linked into a side module. As with CMake, run the
+dependency build in an Emscripten environment:
 
 ```bash
 source /root/emsdk/emsdk_env.sh
@@ -116,9 +131,15 @@ emmake make -C vendor/libfoo \
 	CXX=em++ \
 	AR=emar \
 	RANLIB=emranlib \
+	CFLAGS=-fPIC \
+	CXXFLAGS=-fPIC \
 	PREFIX="$PWD/vendor/libfoo/install" \
 	install
+```
 
+Then run the helper on the host:
+
+```bash
 npx @php-wasm/compile-extension \
 	--source . \
 	--name my_extension \
@@ -133,6 +154,9 @@ builds the PHP extension and treats the CMake or Make output as dependency
 code.
 
 ## Rust build systems
+
+The helper image does not include a Rust toolchain. Build Rust static libraries
+outside the helper container, then link them with `--extra-ldflags`.
 
 The helper image includes a host `php` CLI because `ext-php-rs` and similar
 build systems often shell out to `php` for version detection. The host CLI is
@@ -149,14 +173,14 @@ defines as PHP.wasm. The helper exports `BINDGEN_EXTRA_CLANG_ARGS` with:
 -D__x86_64__
 ```
 
-If you build the Rust archive outside the helper container, set the same value
-before running `cargo`.
+Set the same value before running `cargo`.
 
 Rust `cc-rs` build scripts also need position-independent objects for side
 module linking. The helper exports target-specific compiler variables including
 `CFLAGS_wasm32_unknown_emscripten=-fPIC` and
-`CXXFLAGS_wasm32_unknown_emscripten=-fPIC`. Without `-fPIC`, the final link can
-fail with an error like:
+`CXXFLAGS_wasm32_unknown_emscripten=-fPIC`. Set the same variables when you
+build the Rust archive. Without `-fPIC`, the final link can fail with an error
+like:
 
 ```text
 R_WASM_MEMORY_ADDR_SLEB cannot be used against symbol ...; recompile with -fPIC
