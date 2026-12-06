@@ -320,6 +320,7 @@ The `server` command supports these common optional arguments. Run `npx @wp-play
 - `--login`: Automatically log the user in as an administrator.
 - `--wordpress-install-mode=<mode>`: Control how Playground prepares WordPress before booting. Defaults to `download-and-install`. Other options: `install-from-existing-files` (install using files you've mounted), `install-from-existing-files-if-needed` (skip setup when an existing site is detected), and `do-not-attempt-installing` (never download or install WordPress).
 - `--skip-sqlite-setup`: Do not set up the SQLite database integration.
+- `--sqlite-integration-plugin-path=<path>`: Where to place the SQLite integration plugin. Defaults to `internal` (`/internal/shared/sqlite-database-integration`). Use `mu-plugins`, `plugins`, or a custom path to store the plugin on disk. When placed inside `wp-content` (such as `mu-plugins` or `plugins`), the generated `wp-content/db.php` drop-in is portable with `wp-content` exports; custom paths outside `wp-content` require copying the plugin directory separately.
 - `--verbosity=<level>`: Output logs and progress messages. Choices: `quiet`, `normal`, `debug`. Defaults to `normal`.
 - `--debug`: Deprecated. Use `--verbosity=debug` instead.
 - `--follow-symlinks`: Allow Playground to follow symlinks by automatically mounting symlinked directories and files encountered in mounted directories.

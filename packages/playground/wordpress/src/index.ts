@@ -1,6 +1,12 @@
 import type { PHP, UniversalPHP } from '@php-wasm/universal';
 import { isLegacyPHPVersion } from '@php-wasm/universal';
-import { joinPaths, phpVar } from '@php-wasm/util';
+import {
+	dirname,
+	isParentOf,
+	joinPaths,
+	normalizePath,
+	phpVar,
+} from '@php-wasm/util';
 import { unzipFile, createMemoizedFetch } from '@wp-playground/common';
 import { logger } from '@php-wasm/logger';
 import { writeCommonPlatformMuPlugins } from './platform-mu-plugins';
@@ -361,9 +367,31 @@ export async function preloadPhpInfoRoute(
 	);
 }
 
+export type SqliteIntegrationPluginPath =
+	| 'internal'
+	| 'mu-plugins'
+	| 'plugins'
+	| (string & {});
+
 export interface SqliteIntegrationOptions {
 	phpVersion?: string;
+	/**
+	 * Where to place the SQLite integration plugin.
+	 *
+	 * - `'internal'` (default): mounts in `/internal/shared/sqlite-database-integration`
+	 *   and preloads virtually without writing `wp-content/db.php`.
+	 * - `'mu-plugins'`: installs into `wp-content/mu-plugins/sqlite-database-integration`
+	 *   and writes a portable `wp-content/db.php` drop-in.
+	 * - `'plugins'`: installs into `wp-content/plugins/sqlite-database-integration`
+	 *   and writes a portable `wp-content/db.php` drop-in.
+	 * - Any custom path (relative to `documentRoot` or absolute): installs there
+	 *   and writes a portable `wp-content/db.php` drop-in.
+	 */
+	sqliteIntegrationPluginPath?: SqliteIntegrationPluginPath;
 }
+
+const DEFAULT_INTERNAL_SQLITE_PLUGIN_FOLDER =
+	'/internal/shared/sqlite-database-integration';
 
 export async function preloadSqliteIntegration(
 	php: UniversalPHP,
@@ -373,21 +401,62 @@ export async function preloadSqliteIntegration(
 	if (isLegacyPHPVersion(options.phpVersion)) {
 		return preloadLegacySqliteIntegration(php, sqliteZip, options);
 	}
-	if (await php.isDir('/tmp/sqlite-database-integration')) {
-		await php.rmdir('/tmp/sqlite-database-integration', {
-			recursive: true,
-		});
-	}
-	await php.mkdir('/tmp/sqlite-database-integration');
-	await unzipFile(php, sqliteZip, '/tmp/sqlite-database-integration');
-	const SQLITE_PLUGIN_FOLDER = '/internal/shared/sqlite-database-integration';
+	const documentRoot = normalizePath(await php.documentRoot);
+	const { isOnDisk, isMuPlugins, pluginFolder } =
+		resolveSqliteIntegrationPluginTarget(
+			documentRoot,
+			options.sqliteIntegrationPluginPath
+		);
 
-	// The SQLite integration plugin was extracted into the sole subdirectory
-	// of /tmp/sqlite-database-integration. Move it to SQLITE_PLUGIN_FOLDER.
-	const temporarySqlitePluginFolder = `/tmp/sqlite-database-integration/${
-		(await php.listFiles('/tmp/sqlite-database-integration'))[0]
-	}`;
-	await php.mv(temporarySqlitePluginFolder, SQLITE_PLUGIN_FOLDER);
+	if (await php.fileExists(pluginFolder)) {
+		if (!(await php.isDir(pluginFolder))) {
+			throw new Error(
+				`Refusing to overwrite existing file at sqliteIntegrationPluginPath: "${pluginFolder}".`
+			);
+		}
+		if (isOnDisk) {
+			const existingEntries = await php.listFiles(pluginFolder);
+			const isExistingSqlitePluginDir =
+				(await php.fileExists(joinPaths(pluginFolder, 'load.php'))) &&
+				(await php.fileExists(joinPaths(pluginFolder, 'db.copy')));
+			if (existingEntries.length > 0 && !isExistingSqlitePluginDir) {
+				throw new Error(
+					`Refusing to overwrite non-empty directory at sqliteIntegrationPluginPath: "${pluginFolder}".`
+				);
+			}
+		}
+	}
+
+	let stagingDir: string;
+	do {
+		stagingDir = `/tmp/sqlite-database-integration-${Math.random().toString(36).slice(2)}`;
+	} while (
+		(await php.fileExists(stagingDir)) ||
+		stagingDir === documentRoot ||
+		isParentOf(stagingDir, documentRoot) ||
+		isParentOf(documentRoot, stagingDir) ||
+		stagingDir === pluginFolder ||
+		isParentOf(stagingDir, pluginFolder) ||
+		isParentOf(pluginFolder, stagingDir)
+	);
+
+	await php.mkdir(stagingDir);
+	try {
+		await unzipFile(php, sqliteZip, stagingDir);
+		const temporarySqlitePluginFolder = joinPaths(
+			stagingDir,
+			(await php.listFiles(stagingDir))[0]
+		);
+		await php.mkdir(dirname(pluginFolder));
+		if (await php.isDir(pluginFolder)) {
+			await php.rmdir(pluginFolder, { recursive: true });
+		}
+		await php.mv(temporarySqlitePluginFolder, pluginFolder);
+	} finally {
+		if (await php.isDir(stagingDir)) {
+			await php.rmdir(stagingDir, { recursive: true });
+		}
+	}
 
 	// WP 5.0–6.1 compat: the SQLite plugin declares
 	// `private $allow_unsafe_unquoted_parameters` on WP_SQLite_DB and
@@ -401,7 +470,7 @@ export async function preloadSqliteIntegration(
 	// declaration to `protected` lets both class contexts reach it and
 	// leaves behaviour identical on every supported WordPress version.
 	const sqliteDbClassPath = joinPaths(
-		SQLITE_PLUGIN_FOLDER,
+		pluginFolder,
 		'wp-includes/sqlite/class-wp-sqlite-db.php'
 	);
 	if (await php.fileExists(sqliteDbClassPath)) {
@@ -417,19 +486,8 @@ export async function preloadSqliteIntegration(
 
 	// Prevents the SQLite integration from trying to call activate_plugin()
 	await php.defineConstant('SQLITE_MAIN_FILE', '1');
-	const dbCopy = await php.readFileAsText(
-		joinPaths(SQLITE_PLUGIN_FOLDER, 'db.copy')
-	);
-	const dbPhp = dbCopy
-		.replace(
-			"'{SQLITE_IMPLEMENTATION_FOLDER_PATH}'",
-			phpVar(SQLITE_PLUGIN_FOLDER)
-		)
-		.replace(
-			"'{SQLITE_PLUGIN}'",
-			phpVar(joinPaths(SQLITE_PLUGIN_FOLDER, 'load.php'))
-		);
-	const dbPhpPath = joinPaths(await php.documentRoot, 'wp-content/db.php');
+	const dbCopy = await php.readFileAsText(joinPaths(pluginFolder, 'db.copy'));
+	const dbPhpPath = joinPaths(documentRoot, 'wp-content/db.php');
 	const stopIfDbPhpExists = `
 		// Do not preload this if WordPress comes with a custom db.php file.
 		if(file_exists(${phpVar(dbPhpPath)})) {
@@ -438,14 +496,70 @@ export async function preloadSqliteIntegration(
 		`;
 	const SQLITE_MUPLUGIN_PATH =
 		'/internal/shared/mu-plugins/sqlite-database-integration.php';
-	await php.writeFile(
-		SQLITE_MUPLUGIN_PATH,
-		`<?php${stopIfDbPhpExists}?>` + dbPhp
-	);
-	await php.writeFile(
-		`/internal/shared/preload/0-sqlite.php`,
-		buildModernSqlitePreload(stopIfDbPhpExists, SQLITE_MUPLUGIN_PATH)
-	);
+
+	if (isOnDisk) {
+		const folderExpr = buildPortableSqliteFolderPhpExpr(
+			documentRoot,
+			pluginFolder
+		);
+		const dbPhp = dbCopy
+			.replace("'{SQLITE_IMPLEMENTATION_FOLDER_PATH}'", () => folderExpr)
+			.replaceAll("'{SQLITE_PLUGIN}'", () =>
+				phpStringLiteral('sqlite-database-integration/load.php')
+			);
+		// Preserve a custom non-SQLite user db.php, but create or refresh
+		// Playground's SQLite drop-in so plugin upgrades stay in sync.
+		const canWriteDbPhp =
+			!(await php.fileExists(dbPhpPath)) ||
+			(await php.readFileAsText(dbPhpPath)).includes(
+				'SQLITE_DB_DROPIN_VERSION'
+			);
+		if (canWriteDbPhp) {
+			await php.mkdir(dirname(dbPhpPath));
+			await php.writeFile(dbPhpPath, dbPhp);
+		}
+		if (isMuPlugins) {
+			await php.writeFile(
+				joinPaths(documentRoot, 'wp-content/mu-plugins/0-sqlite.php'),
+				`<?php
+				// Skip loading if WordPress uses a custom non-SQLite db.php drop-in.
+				if (
+					file_exists(__DIR__ . '/../db.php') &&
+					strpos((string) @file_get_contents(__DIR__ . '/../db.php'), 'SQLITE_DB_DROPIN_VERSION') === false
+				) {
+					return;
+				}
+				require_once __DIR__ . '/sqlite-database-integration/load.php';
+				`
+			);
+		}
+		// WordPress loads wp-content/db.php directly from disk, so the preload
+		// only needs the mysqli_connect() stub required by WP's DB check.
+		await php.writeFile(
+			`/internal/shared/preload/0-sqlite.php`,
+			`<?php
+			if(!function_exists('mysqli_connect')) {
+				function mysqli_connect() {}
+			}
+			`
+		);
+	} else {
+		const dbPhp = dbCopy
+			.replace("'{SQLITE_IMPLEMENTATION_FOLDER_PATH}'", () =>
+				phpVar(pluginFolder)
+			)
+			.replace("'{SQLITE_PLUGIN}'", () =>
+				phpVar(joinPaths(pluginFolder, 'load.php'))
+			);
+		await php.writeFile(
+			SQLITE_MUPLUGIN_PATH,
+			`<?php${stopIfDbPhpExists}?>` + dbPhp
+		);
+		await php.writeFile(
+			`/internal/shared/preload/0-sqlite.php`,
+			buildModernSqlitePreload(stopIfDbPhpExists, SQLITE_MUPLUGIN_PATH)
+		);
+	}
 	/**
 	 * Ensure the SQLite integration is loaded and clearly communicate
 	 * if it isn't. This is useful because WordPress database errors
@@ -461,6 +575,95 @@ export async function preloadSqliteIntegration(
 		}
 		`
 	);
+}
+
+/**
+ * Resolves the target directory and mode for the SQLite integration plugin.
+ */
+function resolveSqliteIntegrationPluginTarget(
+	documentRoot: string,
+	sqliteIntegrationPluginPath?: SqliteIntegrationPluginPath
+): { isOnDisk: boolean; isMuPlugins: boolean; pluginFolder: string } {
+	const trimmedPath = sqliteIntegrationPluginPath?.trim();
+	if (!trimmedPath || trimmedPath === 'internal') {
+		return {
+			isOnDisk: false,
+			isMuPlugins: false,
+			pluginFolder: DEFAULT_INTERNAL_SQLITE_PLUGIN_FOLDER,
+		};
+	}
+	if (trimmedPath === 'mu-plugins') {
+		return {
+			isOnDisk: true,
+			isMuPlugins: true,
+			pluginFolder: joinPaths(
+				documentRoot,
+				'wp-content/mu-plugins/sqlite-database-integration'
+			),
+		};
+	}
+	if (trimmedPath === 'plugins') {
+		return {
+			isOnDisk: true,
+			isMuPlugins: false,
+			pluginFolder: joinPaths(
+				documentRoot,
+				'wp-content/plugins/sqlite-database-integration'
+			),
+		};
+	}
+	const resolved = normalizePath(
+		trimmedPath.startsWith('/')
+			? trimmedPath
+			: joinPaths(documentRoot, trimmedPath)
+	);
+	const forbiddenTargets = new Set([
+		'/',
+		documentRoot,
+		joinPaths(documentRoot, 'wp-content'),
+		joinPaths(documentRoot, 'wp-content/mu-plugins'),
+		joinPaths(documentRoot, 'wp-content/plugins'),
+	]);
+	if (!resolved || forbiddenTargets.has(resolved)) {
+		throw new Error(
+			`Invalid sqliteIntegrationPluginPath: "${sqliteIntegrationPluginPath}".`
+		);
+	}
+	return {
+		isOnDisk: true,
+		isMuPlugins: false,
+		pluginFolder: resolved,
+	};
+}
+
+/**
+ * Builds a portable PHP expression for the SQLite plugin path inside
+ * `wp-content/db.php`, relative to `__DIR__` when inside the site directory.
+ */
+function buildPortableSqliteFolderPhpExpr(
+	documentRoot: string,
+	pluginFolder: string
+): string {
+	const wpContentDir = joinPaths(documentRoot, 'wp-content');
+	if (
+		isParentOf(wpContentDir, pluginFolder) &&
+		pluginFolder !== wpContentDir
+	) {
+		const relativeToWpContent = pluginFolder.slice(wpContentDir.length);
+		return `__DIR__ . ${phpStringLiteral(relativeToWpContent)}`;
+	}
+	if (
+		isParentOf(documentRoot, pluginFolder) &&
+		pluginFolder !== documentRoot
+	) {
+		const relativeToDocRoot = pluginFolder.slice(documentRoot.length);
+		return `dirname(__DIR__) . ${phpStringLiteral(relativeToDocRoot)}`;
+	}
+	return phpStringLiteral(pluginFolder);
+}
+
+function phpStringLiteral(value: string): string {
+	return `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
 }
 
 /**
