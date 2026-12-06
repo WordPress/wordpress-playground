@@ -349,7 +349,7 @@ The Dock can be shown as a floating panel or full-width bar. Use **Full width** 
 | ![The default floating Dock](/img/dock/dock-overview.webp) | ![The full-width Dock layout](/img/dock/dock-full-width.webp) |
 -->
 
-**ツールを隠す**を使用して Dock をアドレスフィールドのサイズまで折りたたみ、その状態を保存します。
+**ツールを非表示**を使用して Dock をアドレスフィールドのサイズまで折りたたみ、その状態を保存します。
 **ツールを表示**を使用して、ツール行を再び開きます。
 
 <!--
