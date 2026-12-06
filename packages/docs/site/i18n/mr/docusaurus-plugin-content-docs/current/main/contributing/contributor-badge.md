@@ -50,7 +50,7 @@ Any contribution to the WordPress Playground project is highly valued. The Playg
 
 प्लेग्राउंड योगदानकर्ता बॅज मिळवण्यासाठी आपण वरील यादीतील किमान एक पात्र योगदान दिलेले असणे आवश्यक आहे. टीम स्वतःच्या निर्णयानुसार इतर योगदानांसाठी किंवा वरीलपैकी काहींच्या एकत्रित योगदानासाठीही बॅज देऊ शकते.
 
-![Playground Contributor Badge](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/playground-contributor-badge.webp)
+![प्लेग्राउंड योगदानकर्ता बॅज](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/playground-contributor-badge.webp)
 
 <!--
 To get a Playground Contributor Badge, you must have made at least one eligible contribution from the list above. The team may choose to award the badge for other contributions or a combination of the above at the team’s discretion.
@@ -66,7 +66,7 @@ To get a Playground Contributor Badge, you must have made at least one eligible 
 
 आपण सध्या योगदानकर्ते असाल आणि मागील **बारा महिने** प्लेग्राउंड प्रकल्पात सक्रियपणे सहभागी असाल, तर आपण **प्लेग्राउंड टीम बॅजसाठी** पात्र आहात.
 
-![Playground Contributor Badge](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/playground-team-badge.webp)
+![प्लेग्राउंड टीम बॅज](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/playground-team-badge.webp)
 
 <!--
 If you are currently a contributor and have been actively involved in the Playground project for the past **twelve months**, you are eligible for a **Playground Team Badge**.
@@ -98,7 +98,7 @@ If you meet the criteria, you can request a badge. Please include links to resou
 ### Request form
 -->
 
-![Playground Contributor Badge](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/request-contributor-badge.webp)
+![वर्डप्रेस.org वरील सदस्यत्व विनंती फॉर्म](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/request-contributor-badge.webp)
 
 विनंती करण्यासाठी वापरकर्त्याने आपल्या WordPress.org खात्याने लॉग इन करून **Request Membership** टॅब उघडावा आणि आवश्यक माहिती सबमिट करावी. प्लेग्राउंड टीमचे प्रतिनिधी आपल्या योगदानाची खात्री करून बॅज देतील. टीम दर आठवड्याला योगदानांचा आढावा घेते आणि त्याच वेळी बॅज दिले जातात. नवीन दिलेल्या बॅजेसची माहिती प्लेग्राउंड टीमच्या मीटिंगमध्ये दिली जाते.
 
