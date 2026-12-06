@@ -21,29 +21,31 @@ The service worker is aware of this concept and will attach the `/scope:` found 
 A worker thread initiated with a scoped `absoluteUrl` is said to be **scoped**:
 
 ```js
+import { setURLScope } from '@php-wasm/scopes';
 import {
-	PHP,
-	setURLScope,
 	exposeAPI,
-	parseWorkerStartupOptions,
-} from '@php-wasm/web';
+	PHP,
+	PHPRequestHandler,
+	PHPWorker,
+} from '@php-wasm/universal';
+import { loadWebRuntime } from '@php-wasm/web';
 
-// Don't use the absoluteURL directly:
-const absoluteURL = 'http://127.0.0.1'
+self.postMessage('worker-script-started');
+
+// Don't use the absoluteUrl directly:
+const absoluteUrl = 'http://127.0.0.1';
 
 // Instead, set the scope first:
-const scope = Math.random().toFixed(16)
-const scopedURL = setURLScope(absoluteURL, scope).toString()
+const scope = Math.random().toFixed(16);
+const scopedUrl = setURLScope(absoluteUrl, scope).toString();
 
-const { phpVersion } = parseWorkerStartupOptions<{ phpVersion?: string }>();
-const php = await PHP.load('8.0', {
-	requestHandler: {
-		documentRoot: '/',
-		absoluteUrl: scopedSiteUrl
-	}
+const requestHandler = new PHPRequestHandler({
+	php: new PHP(await loadWebRuntime('8.4')),
+	documentRoot: '/',
+	absoluteUrl: scopedUrl,
 });
 
 // Expose the API to app.ts:
-const [setApiReady, ] = exposeAPI( php );
+const [setApiReady] = exposeAPI(new PHPWorker(requestHandler));
 setApiReady();
 ```

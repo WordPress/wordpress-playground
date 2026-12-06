@@ -48,40 +48,47 @@ slug: /developers/architecture/browser-service-workers
 
 Service Worker को रजिस्टर करने की ज़िम्मेदारी `/index.html` में चल रहे मुख्य ऐप्लिकेशन की है।
 
-<!-- Here's the minimal setup: -->
+<!-- Here's a simplified sketch of the setup: -->
 
-सबसे छोटा सेटअप ऐसा दिखता है:
+सेटअप का एक आसान-सा खाका ऐसा दिखता है:
 
 <!-- **/app.js:** -->
 
 **/app.js:**
 
 ```js
-import { registerServiceWorker } from '@php-wasm/web';
-
-function main() {
-	await registerServiceWorker(
-		phpClient,
-		"default", // PHP instance scope
-		"/sw.js",  // Must point to a valid Service Worker implementation.
-		"1"        // Service worker version, used for reloading the script.
-	);
-
+async function main() {
+	// Must point to a valid Service Worker implementation:
+	await navigator.serviceWorker.register('/service-worker.js', {
+		type: 'module',
+	});
+	// Wait until the Service Worker is active:
+	await navigator.serviceWorker.ready;
 }
+main();
 ```
 
-<!-- You will also need a separate `/service-worker.js` file that actually intercepts and routes the HTTP requests. Here's what a minimal implementation looks like: -->
+<!-- You will also need a separate `/service-worker.js` file that actually intercepts and routes the HTTP requests. Here's a simplified sketch of one: -->
 
-आपको एक अलग `/service-worker.js` फ़ाइल भी चाहिए, जो असल में HTTP रिक्वेस्ट को बीच में रोकती है और सही जगह भेजती है। सबसे छोटा इम्प्लीमेंटेशन ऐसा दिखता है:
+आपको एक अलग `/service-worker.js` फ़ाइल भी चाहिए, जो असल में HTTP रिक्वेस्ट को बीच में रोकती है और सही जगह भेजती है। उसका एक आसान-सा खाका ऐसा दिखता है:
 
 <!-- **/service-worker.js**: -->
 
 **/service-worker.js**:
 
 ```js
-import { initializeServiceWorker } from '@php-wasm/web';
+import { isURLScoped } from '@php-wasm/scopes';
+import { convertFetchEventToPHPRequest } from '@php-wasm/web-service-worker';
 
-// Intercepts all HTTP traffic on the current domain and
-// passes it to the Worker Thread.
-initializeServiceWorker();
+// Intercepts the HTTP requests to scoped URLs and passes them
+// to the browser tab, which forwards them to the Worker Thread.
+self.addEventListener('fetch', (event) => {
+	if (isURLScoped(new URL(event.request.url))) {
+		event.respondWith(convertFetchEventToPHPRequest(event));
+	}
+});
 ```
+
+<!-- Playground's own Service Worker, [`service-worker.ts`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/service-worker.ts), handles many more cases, such as caching, redirects and offline mode. -->
+
+Playground का अपना Service Worker, [`service-worker.ts`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/service-worker.ts), इससे कहीं ज़्यादा मामलों को संभालता है, जैसे कैशिंग, रीडायरेक्ट और ऑफ़लाइन मोड।
