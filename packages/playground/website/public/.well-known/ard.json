@@ -1,7 +1,7 @@
 {
 	"entries": [
 		{
-			"identifier": "urn:air:playground.wordpress.net:mcp:wordpress-playground",
+			"identifier": "urn:air:playground.wordpress.net:mcp/wordpress-playground",
 			"displayName": "WordPress Playground MCP",
 			"type": "application/json",
 			"url": "https://playground.wordpress.net/.well-known/mcp.json",
@@ -14,7 +14,7 @@
 			]
 		},
 		{
-			"identifier": "urn:air:playground.wordpress.net:skill:wp-playground",
+			"identifier": "urn:air:playground.wordpress.net:skill/wp-playground",
 			"displayName": "WordPress Playground Agent Skill",
 			"type": "application/agent-skills+md",
 			"url": "https://raw.githubusercontent.com/WordPress/agent-skills/trunk/skills/wp-playground/SKILL.md",
