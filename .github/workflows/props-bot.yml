@@ -81,7 +81,8 @@ jobs:
 
             - name: Remove the props-bot label
               uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
-              if: ${{ github.event.action == 'labeled' && 'props-bot' == github.event.label.name }}
+              # Also clears the label after a comment-triggered run, in case that run cancelled the label-triggered one.
+              if: ${{ ( github.event.action == 'labeled' && 'props-bot' == github.event.label.name ) || ( github.event_name == 'issue_comment' && contains( github.event.issue.labels.*.name, 'props-bot' ) ) }}
               with:
                   retries: 2
                   retry-exempt-status-codes: 418
@@ -89,6 +90,6 @@ jobs:
                       github.rest.issues.removeLabel({
                         owner: context.repo.owner,
                         repo: context.repo.repo,
-                        issue_number: '${{ github.event.number }}',
+                        issue_number: '${{ github.event.number || github.event.issue.number }}',
                         name: 'props-bot'
                       });
