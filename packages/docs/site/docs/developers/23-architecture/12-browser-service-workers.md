@@ -31,32 +31,37 @@ Enter [Service Workers](https://developer.mozilla.org/en-US/docs/Web/API/Service
 
 The main application living in `/index.html` is responsible for registering the service worker.
 
-Here's the minimal setup:
+Here's a simplified sketch of the setup:
 
 **/app.js:**
 
 ```js
-import { registerServiceWorker } from '@php-wasm/web';
-
-function main() {
-	await registerServiceWorker(
-		phpClient,
-		"default", // PHP instance scope
-		"/sw.js",  // Must point to a valid Service Worker implementation.
-		"1"        // Service worker version, used for reloading the script.
-	);
-
+async function main() {
+	// Must point to a valid Service Worker implementation:
+	await navigator.serviceWorker.register('/service-worker.js', {
+		type: 'module',
+	});
+	// Wait until the Service Worker is active:
+	await navigator.serviceWorker.ready;
 }
+main();
 ```
 
-You will also need a separate `/service-worker.js` file that actually intercepts and routes the HTTP requests. Here's what a minimal implementation looks like:
+You will also need a separate `/service-worker.js` file that actually intercepts and routes the HTTP requests. Here's a simplified sketch of one:
 
 **/service-worker.js**:
 
 ```js
-import { initializeServiceWorker } from '@php-wasm/web';
+import { isURLScoped } from '@php-wasm/scopes';
+import { convertFetchEventToPHPRequest } from '@php-wasm/web-service-worker';
 
-// Intercepts all HTTP traffic on the current domain and
-// passes it to the Worker Thread.
-initializeServiceWorker();
+// Intercepts the HTTP requests to scoped URLs and passes them
+// to the browser tab, which forwards them to the Worker Thread.
+self.addEventListener('fetch', (event) => {
+	if (isURLScoped(new URL(event.request.url))) {
+		event.respondWith(convertFetchEventToPHPRequest(event));
+	}
+});
 ```
+
+Playground's own Service Worker, [`service-worker.ts`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/service-worker.ts), handles many more cases, such as caching, redirects and offline mode.

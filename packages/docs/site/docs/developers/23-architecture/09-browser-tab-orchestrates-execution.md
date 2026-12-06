@@ -6,7 +6,7 @@ slug: /developers/architecture/browser-tab-orchestrates-execution
 
 The main `index.html` ties the entire application together. It starts all the concurrent processes and displays the PHP responses. The app only lives as long as the main `index.html`.
 
-Keep this point in mind as you read through the rest of the docs. At this point it may seem obvious, by the lines may get blurry later on. This package runs code outside of the browser tab using Web Workers, Service Workers, and, in the future, Shared Workers. Some of these workers may keep running even after the browser tab with `index.html` is closed.
+Keep this point in mind as you read through the rest of the docs. At this point it may seem obvious, but the lines may get blurry later on. This package runs code outside of the browser tab using Web Workers, Service Workers, and, in the future, Shared Workers. Some of these workers may keep running even after the browser tab with `index.html` is closed.
 
 ## Boot sequence
 
@@ -14,13 +14,13 @@ Here's what a boot sequence for a minimal app looks like:
 
 ![The boot sequence](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/boot-sequence.webp)
 
-The main app initiates the Iframe, the Service Worker, and the Worker Thread. Note how the main app doesn't use the PHP stack directly – it's all handled in the Worker Thread.
+The main app initiates the Iframe, the Service Worker, and the Worker Thread. Note how the main app doesn't use the PHP stack directly: it's all handled in the Worker Thread.
 
-Here's what that boot sequence looks like in code:
+Here's a simplified sketch of that boot sequence in code. It leaves out how the browser tab passes the Service Worker's requests to the Worker Thread. Playground's full version is in [`boot-playground-remote.ts`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/src/lib/boot-playground-remote.ts).
 
 **/index.html**:
 
-```js
+```html
 <script src="/app.ts"></script>
 <iframe id="my-app"></iframe>
 ```
@@ -28,38 +28,33 @@ Here's what that boot sequence looks like in code:
 **/app.ts**:
 
 ```ts
-import { consumeAPI, PHPClient, registerServiceWorker, spawnPHPWorkerThread } from '@php-wasm/web';
+import { consumeAPI, type PHPWorker } from '@php-wasm/universal';
+import { spawnPHPWorkerThread } from '@php-wasm/web';
 
 const workerUrl = '/worker-thread.js';
 
 export async function startApp() {
-	const phpClient = consumeAPI<PlaygroundWorkerEndpoint>(
+	// Must point to a valid Service Worker script:
+	await navigator.serviceWorker.register('/service-worker.js', {
+		type: 'module',
+	});
+	await navigator.serviceWorker.ready;
+
+	const phpClient = consumeAPI<PHPWorker>(
 		await spawnPHPWorkerThread(
-			workerUrl, // Valid Worker script URL
-			{
-				wpVersion: 'latest',
-				phpVersion: '8.3', // Startup options
-			}
+			workerUrl // Valid Worker script URL, see the Scopes page.
 		)
 	);
 
 	// Await the two-way communication channel
 	await phpClient.isReady();
 
-	// Must point to a valid Service Worker script:
-	await registerServiceWorker(
-		phpClient,
-		'default', // PHP instance scope, keep reading to learn more.
-		'/sw.js', // Valid Service Worker script URL.
-		'1' // Service worker version, used for reloading the script.
-	);
-
 	// Create a few PHP files to browse:
-	await workerThread.writeFile('/index.php', '<a href="page.php">Go to page.php</a>');
-	await workerThread.writeFile('/page.php', '<?php echo "Hello from PHP!"; ?>');
+	await phpClient.writeFile('/index.php', '<a href="page.php">Go to page.php</a>');
+	await phpClient.writeFile('/page.php', '<?php echo "Hello from PHP!"; ?>');
 
 	// Navigate to index.php:
-	document.getElementById('my-app').src = playground.pathToInternalUrl('/index.php');
+	document.getElementById('my-app').src = await phpClient.pathToInternalUrl('/index.php');
 }
 startApp();
 ```
