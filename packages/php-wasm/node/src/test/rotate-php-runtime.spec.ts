@@ -467,6 +467,112 @@ describe.each([true, false])(
 			expect(recreateRuntimeSpy).toHaveBeenCalledTimes(2);
 		}, 30_000);
 
+		it('Should restore the php.ini the host wrote last after runtime recreation', async () => {
+			const php = new PHP(await recreateRuntime());
+			php.enableRuntimeRotation({
+				recreateRuntime,
+				maxRequests: 1,
+			});
+			php.writeFile(
+				'/internal/shared/php.ini',
+				'memory_limit=256M\nmax_execution_time=12\n'
+			);
+
+			await php.run({
+				code: `<?php file_put_contents("/internal/shared/php.ini", "\\nmemory_limit=123M\\n", FILE_APPEND);`,
+			});
+			const result = await php.run({
+				code: `<?php echo ini_get("memory_limit") . " " . ini_get("max_execution_time");`,
+			});
+
+			expect(result.text).toBe(
+				withNativeInternalDir ? '123M 12' : '256M 12'
+			);
+		}, 30_000);
+
+		it('Should not restore a php.ini the host deleted after runtime recreation', async () => {
+			const php = new PHP(await recreateRuntime());
+			php.enableRuntimeRotation({
+				recreateRuntime,
+				maxRequests: 1,
+			});
+			php.writeFile(
+				'/internal/shared/php.ini',
+				'max_execution_time=12\n'
+			);
+			php.unlink('/internal/shared/php.ini');
+
+			await php.run({ code: `` });
+			const result = await php.run({
+				code: `<?php echo ini_get("max_execution_time");`,
+			});
+
+			expect(result.text).toBe('0');
+		}, 30_000);
+
+		it('Should not overwrite a php.ini mounted from a native file after runtime recreation', async () => {
+			const php = new PHP(await recreateRuntime());
+			php.enableRuntimeRotation({
+				recreateRuntime,
+				maxRequests: 1,
+			});
+			const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'temp-'));
+			const tempFile = path.join(tempDir, 'php.ini');
+			fs.writeFileSync(tempFile, '');
+
+			try {
+				await php.mount(
+					'/internal/shared/php.ini',
+					createNodeFsMountHandler(tempFile)
+				);
+				php.writeFile(
+					'/internal/shared/php.ini',
+					'max_execution_time=12\n'
+				);
+				fs.writeFileSync(tempFile, 'max_execution_time=34\n');
+
+				await php.run({ code: `` });
+				await php.run({ code: `` });
+
+				expect(fs.readFileSync(tempFile, 'utf8')).toBe(
+					'max_execution_time=34\n'
+				);
+			} finally {
+				fs.rmSync(tempDir, { recursive: true, force: true });
+				php.exit();
+			}
+		}, 30_000);
+
+		it('Should restore the extension files after runtime recreation', async () => {
+			const recreateRuntimeWithIntl = () =>
+				loadNodeRuntime(LatestSupportedPHPVersion, {
+					emscriptenOptions: {
+						nativeInternalDirPath: withNativeInternalDir
+							? nativeInternalDirPath
+							: undefined,
+					},
+					extensions: ['intl'],
+				});
+			const php = new PHP(await recreateRuntimeWithIntl());
+			php.enableRuntimeRotation({
+				recreateRuntime: recreateRuntimeWithIntl,
+				maxRequests: 1,
+			});
+
+			await php.run({
+				code: `<?php
+					file_put_contents("/internal/shared/extensions/intl.ini", "\\nmemory_limit=123M\\n", FILE_APPEND);
+					file_put_contents("/internal/shared/extensions/foo.ini", "max_execution_time=12\\n");`,
+			});
+			const result = await php.run({
+				code: `<?php echo ini_get("memory_limit") . " " . ini_get("max_execution_time") . " " . var_export(extension_loaded("intl"), true);`,
+			});
+
+			expect(result.text).toBe(
+				withNativeInternalDir ? '256M 12 true' : '256M 0 true'
+			);
+		}, 30_000);
+
 		it('Should recreate the PHP runtime after a PHP runtime crash', async () => {
 			const recreateRuntimeSpy = vitest.fn(recreateRuntime);
 			const php = new PHP(await recreateRuntimeSpy());

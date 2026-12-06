@@ -4,7 +4,9 @@ import {
 	basename,
 	createSpawnHandler,
 	dirname,
+	isParentOf,
 	joinPaths,
+	normalizePath,
 	phpEventStdinTransfer,
 	splitShellCommand,
 } from '@php-wasm/util';
@@ -12,6 +14,7 @@ import type { Emscripten } from './emscripten-types';
 import type { ListFilesOptions, RmDirOptions } from './fs-helpers';
 import { FSHelpers } from './fs-helpers';
 import { isExitCode } from './is-exit-code';
+import { PHP_EXTENSIONS_DIR } from './load-extension';
 import type { PHPRuntimeId } from './load-php-runtime';
 import { popLoadedRuntime } from './load-php-runtime';
 import type { PHPRequestHandler } from './php-request-handler';
@@ -135,6 +138,14 @@ export class PHP implements Disposable {
 	};
 
 	requestHandler?: PHPRequestHandler;
+
+	/**
+	 * The last bytes the host wrote to each PHP configuration file with
+	 * writeFile(). PHP code writes through the runtime's filesystem calls
+	 * and never updates this map, so a runtime rotation can restore the
+	 * host's configuration.
+	 */
+	#hostConfigFiles = new Map<string, Uint8Array>();
 
 	/**
 	 * An exclusive lock that prevent multiple requests from running at
@@ -1324,6 +1335,13 @@ export class PHP implements Disposable {
 			path,
 			data
 		);
+		const normalizedPath = normalizePath(path);
+		if (isPHPConfigPath(normalizedPath)) {
+			this.#hostConfigFiles.set(
+				normalizedPath,
+				this.readFileAsBuffer(normalizedPath)
+			);
+		}
 		this.dispatchEvent({ type: 'filesystem.write' });
 		return result;
 	}
@@ -1336,6 +1354,7 @@ export class PHP implements Disposable {
 	 */
 	unlink(path: string) {
 		const result = FSHelpers.unlink(this[__private__dont__use].FS, path);
+		this.#hostConfigFiles.delete(normalizePath(path));
 		this.dispatchEvent({ type: 'filesystem.write' });
 		return result;
 	}
@@ -1571,7 +1590,11 @@ export class PHP implements Disposable {
 
 		// Initialize the new runtime. The new runtime gets a fresh spawn
 		// dispatcher; the spawn handlers survive on this instance.
+		// initializeRuntime() writes a default php.ini to the new, empty
+		// filesystem. Keep the host's configuration files from before it.
+		const hostConfigFiles = new Map(this.#hostConfigFiles);
 		this.initializeRuntime(runtime);
+		this.#hostConfigFiles = hostConfigFiles;
 
 		if (this.#sapiName) {
 			this.setSapiName(this.#sapiName);
@@ -1620,6 +1643,22 @@ export class PHP implements Disposable {
 				this.mkdir(vfsPath);
 				await this.mount(vfsPath, mountHandler);
 			}
+		}
+
+		/**
+		 * PHP code may have changed php.ini or the extension files, and the
+		 * new runtime reads them at its first request. Restore the bytes the
+		 * host wrote last. Files on a shared filesystem are left alone, so a
+		 * secondary instance cannot overwrite the primary instance's files.
+		 */
+		for (const [path, bytes] of this.#hostConfigFiles) {
+			const isLocalFile =
+				getNodeType(newFs, dirname(path)) === 'memfs' &&
+				getNodeType(newFs, path) !== 'not-memfs';
+			if (!isLocalFile) {
+				continue;
+			}
+			newFs.writeFile(path, bytes);
 		}
 		try {
 			newFs.chdir(oldCWD);
@@ -1880,7 +1919,8 @@ export function normalizeHeaders(
 
 /**
  * Copies the MEMFS directory structure from one FS in another FS.
- * Non-MEMFS nodes are ignored.
+ * Non-MEMFS nodes are ignored. The extensions directory is skipped: the
+ * new runtime already installed its own extension files there.
  */
 function copyMEMFSNodes(
 	source: Emscripten.FileSystemInstance,
@@ -1888,6 +1928,7 @@ function copyMEMFSNodes(
 	path: string
 ) {
 	if (
+		path === PHP_EXTENSIONS_DIR ||
 		getNodeType(source, path) !== 'memfs' ||
 		!['memfs', 'missing'].includes(getNodeType(target, path))
 	) {
@@ -1912,6 +1953,17 @@ function copyMEMFSNodes(
 	for (const filename of filenames) {
 		copyMEMFSNodes(source, target, joinPaths(path, filename));
 	}
+}
+
+/**
+ * Indicates whether PHP reads the file as configuration when a runtime
+ * starts: php.ini, and the `.ini` and `.so` files of the extensions.
+ */
+function isPHPConfigPath(normalizedPath: string) {
+	return (
+		normalizedPath === PHP_INI_PATH ||
+		isParentOf(PHP_EXTENSIONS_DIR, normalizedPath)
+	);
 }
 
 /**
