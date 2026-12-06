@@ -1,6 +1,6 @@
 # Cross-process communication
 
-`@php-wasm/web` uses the [Comlink](https://github.com/GoogleChromeLabs/comlink) library to turns the one-way `postMessage` available in JavaScript into a two-way communication channel.
+`@php-wasm/web` uses the [Comlink](https://github.com/GoogleChromeLabs/comlink) library to turn the one-way `postMessage` available in JavaScript into a two-way communication channel.
 
 If `postMessage` sounds unfamiliar, it's what JavaScript threads use to communicate. Please review the [MDN Docs](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage) before continuing.
 
