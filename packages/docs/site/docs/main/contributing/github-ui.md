@@ -97,10 +97,10 @@ Look for:
 
 ## Propose the change
 
-1. Scroll to the **Commit changes** section.
-2. Add a short commit message, such as `Fix typo in documentation guide`.
+1. Select the **Commit changes...** button above the editor to open the commit dialog.
+2. In the dialog, enter a short commit message in the **Commit message** field, such as `Fix typo in documentation guide`.
 3. Add a short description if the change needs context.
-4. Select the option to create a new branch for the commit.
+4. If prompted, select the option to create a new branch for the commit.
 5. Select **Propose changes**.
 6. On the next page, select **Create pull request**.
 
