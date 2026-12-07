@@ -14,6 +14,7 @@ import { FSHelpers } from './fs-helpers';
 import { isExitCode } from './is-exit-code';
 import type { PHPRuntimeId } from './load-php-runtime';
 import { popLoadedRuntime } from './load-php-runtime';
+import { asHost, protectPHPConfiguration } from './php-configuration-guard';
 import type { PHPRequestHandler } from './php-request-handler';
 import { PHPResponse, StreamedPHPResponse } from './php-response';
 import type {
@@ -475,6 +476,13 @@ export class PHP implements Disposable {
 				`
 			);
 		}
+
+		protectPHPConfiguration(runtime.FS, [
+			PHP_INI_PATH,
+			...(runtime.ENV?.['PHP_INI_SCAN_DIR']?.split(':') ?? []).filter(
+				Boolean
+			),
+		]);
 
 		runtime['onMessage'] = async (
 			data: string
@@ -1277,7 +1285,9 @@ export class PHP implements Disposable {
 	 * @param  path - The directory path to create.
 	 */
 	mkdir(path: string) {
-		const result = FSHelpers.mkdir(this[__private__dont__use].FS, path);
+		const result = asHost(() =>
+			FSHelpers.mkdir(this[__private__dont__use].FS, path)
+		);
 		this.dispatchEvent({ type: 'filesystem.write' });
 		return result;
 	}
@@ -1286,7 +1296,9 @@ export class PHP implements Disposable {
 	 * @deprecated Use mkdir instead.
 	 */
 	mkdirTree(path: string) {
-		return FSHelpers.mkdir(this[__private__dont__use].FS, path);
+		return asHost(() =>
+			FSHelpers.mkdir(this[__private__dont__use].FS, path)
+		);
 	}
 
 	/**
@@ -1319,10 +1331,8 @@ export class PHP implements Disposable {
 	 * @param  data - The data to write to the file.
 	 */
 	writeFile(path: string, data: string | Uint8Array | Buffer) {
-		const result = FSHelpers.writeFile(
-			this[__private__dont__use].FS,
-			path,
-			data
+		const result = asHost(() =>
+			FSHelpers.writeFile(this[__private__dont__use].FS, path, data)
 		);
 		this.dispatchEvent({ type: 'filesystem.write' });
 		return result;
@@ -1335,7 +1345,9 @@ export class PHP implements Disposable {
 	 * @param  path - The file path to remove.
 	 */
 	unlink(path: string) {
-		const result = FSHelpers.unlink(this[__private__dont__use].FS, path);
+		const result = asHost(() =>
+			FSHelpers.unlink(this[__private__dont__use].FS, path)
+		);
 		this.dispatchEvent({ type: 'filesystem.write' });
 		return result;
 	}
@@ -1348,10 +1360,8 @@ export class PHP implements Disposable {
 	 * @param toPath The new path.
 	 */
 	mv(fromPath: string, toPath: string) {
-		const result = FSHelpers.mv(
-			this[__private__dont__use].FS,
-			fromPath,
-			toPath
+		const result = asHost(() =>
+			FSHelpers.mv(this[__private__dont__use].FS, fromPath, toPath)
 		);
 		this.dispatchEvent({ type: 'filesystem.write' });
 		return result;
@@ -1365,10 +1375,12 @@ export class PHP implements Disposable {
 	 * @param toPath The target path.
 	 */
 	cp(fromPath: string, toPath: string) {
-		const result = FSHelpers.copyRecursive(
-			this[__private__dont__use].FS,
-			fromPath,
-			toPath
+		const result = asHost(() =>
+			FSHelpers.copyRecursive(
+				this[__private__dont__use].FS,
+				fromPath,
+				toPath
+			)
 		);
 		this.dispatchEvent({ type: 'filesystem.write' });
 		return result;
@@ -1381,10 +1393,8 @@ export class PHP implements Disposable {
 	 * @param options Options for the removal.
 	 */
 	rmdir(path: string, options: RmDirOptions = { recursive: true }) {
-		const result = FSHelpers.rmdir(
-			this[__private__dont__use].FS,
-			path,
-			options
+		const result = asHost(() =>
+			FSHelpers.rmdir(this[__private__dont__use].FS, path, options)
 		);
 		this.dispatchEvent({ type: 'filesystem.write' });
 		return result;
@@ -1586,13 +1596,15 @@ export class PHP implements Disposable {
 		 * write data to shared paths that other, concurrent workers may be using.
 		 */
 		const newFs = this[__private__dont__use].FS;
-		for (const path of oldRootLevelPaths) {
-			// The /request directory holds per-request state that is isolated to a
-			// single PHP instance. Let's not copy it.
-			if (path && path !== '/request') {
-				copyMEMFSNodes(oldFS, newFs, path);
+		asHost(() => {
+			for (const path of oldRootLevelPaths) {
+				// The /request directory holds per-request state that is isolated to a
+				// single PHP instance. Let's not copy it.
+				if (path && path !== '/request') {
+					copyMEMFSNodes(oldFS, newFs, path);
+				}
 			}
-		}
+		});
 
 		// Re-mount all the mount handlers in order
 		for (const {
@@ -1606,10 +1618,12 @@ export class PHP implements Disposable {
 				if (isMissingMountSourceError(e)) {
 					// Initial mounts still reject missing sources. During rotation,
 					// keep the pre-rotation VFS shape and drop the stale mount.
-					restoreMountPointSnapshot(
-						newFs,
-						vfsPath,
-						mountPointSnapshot
+					asHost(() =>
+						restoreMountPointSnapshot(
+							newFs,
+							vfsPath,
+							mountPointSnapshot
+						)
 					);
 					continue;
 				}
@@ -1648,16 +1662,14 @@ export class PHP implements Disposable {
 		virtualFSPath: string,
 		mountHandler: MountHandler
 	): Promise<UnmountFunction> {
-		const unmountCallback = await mountHandler(
-			this,
-			this[__private__dont__use].FS,
-			virtualFSPath
+		const unmountCallback = await asHost(() =>
+			mountHandler(this, this[__private__dont__use].FS, virtualFSPath)
 		);
 		const mountObject = {
 			mountHandler,
 			unmount: async () => {
 				try {
-					await unmountCallback();
+					await asHost(unmountCallback);
 				} catch (error) {
 					if (error instanceof MountStillActiveError) {
 						throw error;
