@@ -170,23 +170,25 @@ npx @php-wasm/compile-extension \
 ```
 
 <!--
-Next, build the dependency in that image. Start it with a shell entrypoint and
-mount the extension directory read-write, so the install tree stays on the
-host:
+Next, build the dependency in that image. Start it with a shell entrypoint,
+pass your user and group IDs, and mount the extension directory read-write, so
+the install tree stays on the host:
 -->
 
-इसके बाद उसी इमेज में डिपेंडेंसी बिल्ड करें। इमेज को shell एंट्रीपॉइंट के साथ शुरू करें और एक्सटेंशन डायरेक्टरी को पढ़ने-लिखने (read-write) के लिए माउंट करें, ताकि इंस्टॉल ट्री होस्ट पर बना रहे:
+इसके बाद उसी इमेज में डिपेंडेंसी बिल्ड करें। इमेज को shell एंट्रीपॉइंट के साथ शुरू करें, अपने यूज़र और ग्रुप ID दें, और एक्सटेंशन डायरेक्टरी को पढ़ने-लिखने (read-write) के लिए माउंट करें, ताकि इंस्टॉल ट्री होस्ट पर बना रहे:
 
 ```bash
 docker run --rm \
 	--entrypoint bash \
+	-e HOST_UID="$(id -u)" \
+	-e HOST_GID="$(id -g)" \
 	-v "$PWD:/src" \
 	playground-php-wasm:compile-extension-php8-4-jspi \
 	-lc '
 		set -euo pipefail
 		source /root/emsdk/emsdk_env.sh
 		cd /src
-		trap "chmod -R a+rwX vendor/libfoo" EXIT
+		trap "chown -R ${HOST_UID}:${HOST_GID} vendor/libfoo" EXIT
 		emcmake cmake \
 			-S vendor/libfoo \
 			-B vendor/libfoo/build \
@@ -199,12 +201,13 @@ docker run --rm \
 ```
 
 <!--
-The container runs as root, so the `trap` makes the build output writable for
-your user when the shell exits, even if the build fails. Finally, run the same
-helper command again. It now finds the dependency and builds the extension.
+The container runs as root, so the `trap` returns ownership of the build output
+to your user when the shell exits, even if the build fails. Finally, run the
+same helper command again. It now finds the dependency and builds the
+extension.
 -->
 
-कंटेनर root यूज़र के रूप में चलता है, इसलिए shell बंद होते समय `trap` बिल्ड आउटपुट को आपके यूज़र के लिए लिखने योग्य बना देता है, भले ही बिल्ड विफल हो जाए। आख़िर में वही हेल्पर कमांड फिर से चलाएँ। अब उसे डिपेंडेंसी मिल जाती है और वह एक्सटेंशन बिल्ड करता है।
+कंटेनर root यूज़र के रूप में चलता है, इसलिए shell बंद होते समय `trap` बिल्ड आउटपुट का स्वामित्व वापस आपके यूज़र को दे देता है, भले ही बिल्ड विफल हो जाए। आख़िर में वही हेल्पर कमांड फिर से चलाएँ। अब उसे डिपेंडेंसी मिल जाती है और वह एक्सटेंशन बिल्ड करता है।
 
 <!--
 With a local Emscripten 4.0.19 install, you do not need to build the
@@ -244,13 +247,15 @@ npx @php-wasm/compile-extension \
 ```bash
 docker run --rm \
 	--entrypoint bash \
+	-e HOST_UID="$(id -u)" \
+	-e HOST_GID="$(id -g)" \
 	-v "$PWD:/src" \
 	playground-php-wasm:compile-extension-php8-4-jspi \
 	-lc '
 		set -euo pipefail
 		source /root/emsdk/emsdk_env.sh
 		cd /src
-		trap "chmod -R a+rwX vendor/libfoo" EXIT
+		trap "chown -R ${HOST_UID}:${HOST_GID} vendor/libfoo" EXIT
 		emmake make -C vendor/libfoo \
 			CC=emcc \
 			CXX=em++ \
