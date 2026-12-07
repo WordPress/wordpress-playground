@@ -30,18 +30,19 @@ archives to `@php-wasm/compile-extension`.
 
 <!--
 Some libraries already have recipes in `packages/php-wasm/compile`. Run these
-commands from a wordpress-playground checkout: the helper mounts that
-checkout's `packages/php-wasm/compile` directory at `/php-wasm-compile`. Build
-the JSPI target and pass the mounted path inside the helper container:
+commands from the root of a wordpress-playground checkout: the helper mounts
+that checkout's `packages/php-wasm/compile` directory at `/php-wasm-compile`.
+Build the JSPI target and pass the mounted path inside the helper container.
+The example builds the `zlib-probe` test extension from the same checkout:
 -->
 
-कुछ लाइब्रेरी की बिल्ड रेसिपी पहले से `packages/php-wasm/compile` में मौजूद हैं। ये कमांड wordpress-playground के चेकआउट से चलाएँ: हेल्पर उस चेकआउट की `packages/php-wasm/compile` डायरेक्टरी को `/php-wasm-compile` पर माउंट करता है। JSPI टारगेट बिल्ड करें और हेल्पर कंटेनर के अंदर का माउंट किया गया पाथ दें:
+कुछ लाइब्रेरी की बिल्ड रेसिपी पहले से `packages/php-wasm/compile` में मौजूद हैं। ये कमांड wordpress-playground के चेकआउट की रूट डायरेक्टरी से चलाएँ: हेल्पर उस चेकआउट की `packages/php-wasm/compile` डायरेक्टरी को `/php-wasm-compile` पर माउंट करता है। JSPI टारगेट बिल्ड करें और हेल्पर कंटेनर के अंदर का माउंट किया गया पाथ दें। यह उदाहरण उसी चेकआउट में मौजूद `zlib-probe` टेस्ट एक्सटेंशन बिल्ड करता है:
 
 ```bash
 make -C packages/php-wasm/compile libz_jspi
 
 npx @php-wasm/compile-extension \
-	--source ./zlib-probe \
+	--source packages/php-wasm/compile-extension/tests/fixtures/zlib-probe \
 	--name zlib_probe \
 	--php-versions 8.4 \
 	--extra-cflags "-I/php-wasm-compile/libz/jspi/dist/root/lib/include" \
@@ -140,31 +141,24 @@ static archives through `--extra-ldflags` instead.
 
 <!--
 Build CMake dependencies as position-independent static archives with
-Emscripten and store the install tree under the extension source directory. Run
-the dependency build in an Emscripten environment: inside the helper image,
-where Emscripten lives at `/root/emsdk`, or with a local Emscripten 4.0.19
-install and its own `emsdk_env.sh`:
+Emscripten and store the install tree under the extension source directory.
+Build the dependency before the helper links the extension: the helper mounts
+`--source` read-only and removes its container after each build, so anything
+built inside a helper run is lost.
 -->
 
-CMake डिपेंडेंसी को Emscripten से पोज़िशन-इंडिपेंडेंट स्टैटिक आर्काइव के रूप में बिल्ड करें और इंस्टॉल ट्री को एक्सटेंशन की सोर्स डायरेक्टरी में रखें। डिपेंडेंसी बिल्ड को Emscripten एनवायरनमेंट में चलाएँ: हेल्पर इमेज के अंदर, जहाँ Emscripten `/root/emsdk` में है, या किसी लोकल Emscripten 4.0.19 इंस्टॉल और उसकी अपनी `emsdk_env.sh` के साथ:
+CMake डिपेंडेंसी को Emscripten से पोज़िशन-इंडिपेंडेंट स्टैटिक आर्काइव के रूप में बिल्ड करें और इंस्टॉल ट्री को एक्सटेंशन की सोर्स डायरेक्टरी में रखें। हेल्पर के एक्सटेंशन लिंक करने से पहले डिपेंडेंसी बिल्ड करें: हेल्पर `--source` को केवल पढ़ने (read-only) के लिए माउंट करता है और हर बिल्ड के बाद अपना कंटेनर हटा देता है, इसलिए हेल्पर रन के अंदर बिल्ड की गई कोई भी चीज़ नहीं बचती।
 
-```bash
-source /root/emsdk/emsdk_env.sh
+<!--
+To build the dependency inside the helper image, run these steps from the
+extension directory. Only the helper creates that image, so on a clean Docker
+setup, first run the helper once. It builds the image before it compiles the
+extension, so this first run is expected to fail on the missing dependency, but
+the image remains. Skip this run if the image already exists. The image tag
+names the PHP version, here `8.4`:
+-->
 
-emcmake cmake \
-	-S vendor/libfoo \
-	-B vendor/libfoo/build \
-	-DCMAKE_BUILD_TYPE=Release \
-	-DCMAKE_INSTALL_PREFIX="$PWD/vendor/libfoo/install" \
-	-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-	-DBUILD_SHARED_LIBS=OFF
-
-emmake cmake --build vendor/libfoo/build --target install
-```
-
-<!-- Then run the helper on the host, because it starts Docker itself: -->
-
-इसके बाद हेल्पर को होस्ट पर चलाएँ, क्योंकि हेल्पर Docker खुद शुरू करता है:
+डिपेंडेंसी को हेल्पर इमेज के अंदर बिल्ड करने के लिए ये चरण एक्सटेंशन डायरेक्टरी से चलाएँ। वह इमेज केवल हेल्पर बनाता है, इसलिए नए Docker सेटअप पर पहले हेल्पर को एक बार चलाएँ। हेल्पर एक्सटेंशन कंपाइल करने से पहले इमेज बनाता है, इसलिए यह पहला रन डिपेंडेंसी न मिलने से विफल होगा, लेकिन इमेज बनी रहेगी। अगर इमेज पहले से मौजूद है, तो यह रन छोड़ दें। इमेज का टैग PHP वर्शन बताता है, यहाँ `8.4`:
 
 ```bash
 npx @php-wasm/compile-extension \
@@ -174,6 +168,51 @@ npx @php-wasm/compile-extension \
 	--extra-cflags "-I/build/vendor/libfoo/install/include" \
 	--extra-ldflags "/build/vendor/libfoo/install/lib/libfoo.a"
 ```
+
+<!--
+Next, build the dependency in that image. Start it with a shell entrypoint and
+mount the extension directory read-write, so the install tree stays on the
+host:
+-->
+
+इसके बाद उसी इमेज में डिपेंडेंसी बिल्ड करें। इमेज को shell एंट्रीपॉइंट के साथ शुरू करें और एक्सटेंशन डायरेक्टरी को पढ़ने-लिखने (read-write) के लिए माउंट करें, ताकि इंस्टॉल ट्री होस्ट पर बना रहे:
+
+```bash
+docker run --rm \
+	--entrypoint bash \
+	-v "$PWD:/src" \
+	playground-php-wasm:compile-extension-php8-4-jspi \
+	-lc '
+		set -euo pipefail
+		source /root/emsdk/emsdk_env.sh
+		cd /src
+		emcmake cmake \
+			-S vendor/libfoo \
+			-B vendor/libfoo/build \
+			-DCMAKE_BUILD_TYPE=Release \
+			-DCMAKE_INSTALL_PREFIX="$PWD/vendor/libfoo/install" \
+			-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+			-DBUILD_SHARED_LIBS=OFF
+		emmake cmake --build vendor/libfoo/build --target install
+		chmod -R a+rwX vendor/libfoo
+	'
+```
+
+<!--
+The container runs as root, so the last command makes the build output
+writable for your user. Finally, run the same helper command again. It now
+finds the dependency and builds the extension.
+-->
+
+कंटेनर root यूज़र के रूप में चलता है, इसलिए आख़िरी कमांड बिल्ड आउटपुट को आपके यूज़र के लिए लिखने योग्य बनाती है। आख़िर में वही हेल्पर कमांड फिर से चलाएँ। अब उसे डिपेंडेंसी मिल जाती है और वह एक्सटेंशन बिल्ड करता है।
+
+<!--
+With a local Emscripten 4.0.19 install, you do not need the image: source its
+`emsdk_env.sh`, run the commands inside the quotes from the extension
+directory, then run the helper command once.
+-->
+
+अगर आपके पास लोकल Emscripten 4.0.19 इंस्टॉल है, तो इमेज की ज़रूरत नहीं है: उसकी `emsdk_env.sh` को source करें, कोट्स के अंदर की कमांड एक्सटेंशन डायरेक्टरी से चलाएँ, फिर हेल्पर कमांड एक बार चलाएँ।
 
 <!-- ## Makefile dependencies -->
 
@@ -181,29 +220,12 @@ npx @php-wasm/compile-extension \
 
 <!--
 Force Makefile dependencies to use Emscripten tools and compile with `-fPIC`,
-so the objects can be linked into a side module. As with CMake, run the
-dependency build in an Emscripten environment:
+so the objects can be linked into a side module. Follow the same steps as for
+CMake. First, if the helper image does not exist yet, run the helper once to
+create it. This run is expected to fail on the missing dependency:
 -->
 
-Makefile डिपेंडेंसी को Emscripten टूल इस्तेमाल करने और `-fPIC` के साथ कंपाइल करने के लिए बाध्य करें, ताकि ऑब्जेक्ट साइड मॉड्यूल में लिंक हो सकें। CMake की तरह ही डिपेंडेंसी बिल्ड को Emscripten एनवायरनमेंट में चलाएँ:
-
-```bash
-source /root/emsdk/emsdk_env.sh
-
-emmake make -C vendor/libfoo \
-	CC=emcc \
-	CXX=em++ \
-	AR=emar \
-	RANLIB=emranlib \
-	CFLAGS=-fPIC \
-	CXXFLAGS=-fPIC \
-	PREFIX="$PWD/vendor/libfoo/install" \
-	install
-```
-
-<!-- Then run the helper on the host: -->
-
-इसके बाद हेल्पर को होस्ट पर चलाएँ:
+Makefile डिपेंडेंसी को Emscripten टूल इस्तेमाल करने और `-fPIC` के साथ कंपाइल करने के लिए बाध्य करें, ताकि ऑब्जेक्ट साइड मॉड्यूल में लिंक हो सकें। CMake वाले चरण ही अपनाएँ। पहले, अगर हेल्पर इमेज अभी मौजूद नहीं है, तो उसे बनाने के लिए हेल्पर को एक बार चलाएँ। यह रन डिपेंडेंसी न मिलने से विफल होगा:
 
 ```bash
 npx @php-wasm/compile-extension \
@@ -213,6 +235,48 @@ npx @php-wasm/compile-extension \
 	--extra-cflags "-I/build/vendor/libfoo/install/include" \
 	--extra-ldflags "/build/vendor/libfoo/install/lib/libfoo.a"
 ```
+
+<!-- Next, build the dependency in the image: -->
+
+इसके बाद इमेज में डिपेंडेंसी बिल्ड करें:
+
+```bash
+docker run --rm \
+	--entrypoint bash \
+	-v "$PWD:/src" \
+	playground-php-wasm:compile-extension-php8-4-jspi \
+	-lc '
+		set -euo pipefail
+		source /root/emsdk/emsdk_env.sh
+		cd /src
+		emmake make -C vendor/libfoo \
+			CC=emcc \
+			CXX=em++ \
+			AR=emar \
+			RANLIB=emranlib \
+			CFLAGS=-fPIC \
+			CXXFLAGS=-fPIC \
+			PREFIX="$PWD/vendor/libfoo/install" \
+			install
+		chmod -R a+rwX vendor/libfoo
+	'
+```
+
+<!--
+Values passed on the `make` command line replace the ones the Makefile sets.
+If the dependency's Makefile puts include paths or defines in `CFLAGS` or
+`CXXFLAGS`, add them to these values next to `-fPIC`.
+-->
+
+`make` कमांड लाइन पर दी गई वैल्यू Makefile में सेट की गई वैल्यू की जगह ले लेती हैं। अगर डिपेंडेंसी का Makefile `CFLAGS` या `CXXFLAGS` में include पाथ या defines रखता है, तो उन्हें भी `-fPIC` के साथ इन्हीं वैल्यू में जोड़ें।
+
+<!--
+Finally, run the same helper command again. With a local Emscripten install,
+run the commands inside the quotes directly instead, as for CMake, then run the
+helper command once.
+-->
+
+आख़िर में वही हेल्पर कमांड फिर से चलाएँ। लोकल Emscripten इंस्टॉल के साथ, CMake की तरह इसके बजाय कोट्स के अंदर की कमांड सीधे चलाएँ, फिर हेल्पर कमांड एक बार चलाएँ।
 
 <!--
 The final PHP extension still needs a `phpize` build recipe. If the extension
@@ -257,9 +321,18 @@ defines as PHP.wasm. The helper exports `BINDGEN_EXTRA_CLANG_ARGS` with:
 -D__x86_64__
 ```
 
-<!-- Set the same value before running `cargo`. -->
+<!--
+Set the same value before running `cargo`. `EMSDK_SYSROOT` is defined only
+inside the helper container. On the host, source your local Emscripten's
+`emsdk_env.sh` and derive it from that install:
+-->
 
-`cargo` चलाने से पहले यही वैल्यू सेट करें।
+`cargo` चलाने से पहले यही वैल्यू सेट करें। `EMSDK_SYSROOT` केवल हेल्पर कंटेनर के अंदर परिभाषित होता है। होस्ट पर अपने लोकल Emscripten की `emsdk_env.sh` को source करें और उसी इंस्टॉल से यह वैल्यू बनाएँ:
+
+```bash
+export EMSDK_SYSROOT="$EMSDK/upstream/emscripten/cache/sysroot"
+export BINDGEN_EXTRA_CLANG_ARGS="--target=wasm32-unknown-emscripten --sysroot=$EMSDK_SYSROOT -DZEND_ENABLE_ZVAL_LONG64 -D__x86_64__"
+```
 
 <!--
 Rust `cc-rs` build scripts also need position-independent objects for side
@@ -303,18 +376,32 @@ RUSTFLAGS="-C panic=abort" cargo +nightly build \
 <!--
 `ext-php-rs` `0.15` depends on PHP 8 Zend APIs and does not compile against
 PHP `7.4` headers. Rust extensions built on top of `ext-php-rs` `0.15` should
-restrict the PHP matrix to `8.0` through `8.5`:
+restrict the PHP matrix to `8.0` through `8.5`. The bindings are specific to
+one PHP version, so build a separate archive for each version, as described
+below, and run the helper once per version with that version's archive. Give
+each run its own `--out` directory, because each run writes its own
+`manifest.json`:
 -->
 
-`ext-php-rs` `0.15` PHP 8 के Zend API पर निर्भर है और PHP `7.4` के हेडर के साथ कंपाइल नहीं होता। `ext-php-rs` `0.15` पर बने Rust एक्सटेंशन को PHP वर्शन की सूची `8.0` से `8.5` तक सीमित रखनी चाहिए:
+`ext-php-rs` `0.15` PHP 8 के Zend API पर निर्भर है और PHP `7.4` के हेडर के साथ कंपाइल नहीं होता। `ext-php-rs` `0.15` पर बने Rust एक्सटेंशन को PHP वर्शन की सूची `8.0` से `8.5` तक सीमित रखनी चाहिए। बाइंडिंग एक ही PHP वर्शन के लिए होती हैं, इसलिए हर वर्शन के लिए अलग आर्काइव बिल्ड करें, जैसा नीचे बताया गया है, और हर वर्शन के लिए उसी वर्शन के आर्काइव के साथ हेल्पर अलग से चलाएँ। हर रन को अपनी अलग `--out` डायरेक्टरी दें, क्योंकि हर रन अपनी `manifest.json` लिखता है:
 
 ```bash
-npx @php-wasm/compile-extension \
-	--source ./my-rust-extension \
-	--name my_rust_extension \
-	--php-versions 8.0,8.1,8.2,8.3,8.4,8.5 \
-	--extra-ldflags "/build/target/wasm32-unknown-emscripten/release/libmy_rust_extension.a"
+for php in 8.0 8.1 8.2 8.3 8.4 8.5; do
+	npx @php-wasm/compile-extension \
+		--source ./my-rust-extension \
+		--name my_rust_extension \
+		--php-versions "$php" \
+		--out "./dist/php$php" \
+		--extra-ldflags "/build/target/php$php/wasm32-unknown-emscripten/release/libmy_rust_extension.a"
+done
 ```
+
+<!--
+This example assumes each archive was built with
+`CARGO_TARGET_DIR=target/php<version>`.
+-->
+
+यह उदाहरण मानता है कि हर आर्काइव `CARGO_TARGET_DIR=target/php<version>` के साथ बिल्ड किया गया था।
 
 <!--
 The helper itself still supports PHP `7.4`. The limitation is in the Rust
