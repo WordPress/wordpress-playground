@@ -16,7 +16,7 @@ Self-hosting Playground gives you full control, but requires understanding a few
 
 - **Initial setup complexity**: Building and deploying Playground involves multiple steps. Allow time for troubleshooting during your first deployment.
 - **Static file hosting**: Playground is primarily static files (HTML, JS, WASM) with minimal server-side requirements.
-- **Browser-based execution**: All WordPress processing happens in the user's browser via WebAssembly—your server only delivers files.
+- **Browser-based execution**: All WordPress processing happens in the user's browser via WebAssembly. Your server only delivers files.
 
 ### Performance considerations
 
@@ -85,7 +85,7 @@ and WordPress from the same origin (except when served from
 `playground.localhost`, where WordPress is served from `wp.playground.localhost`,
 so your server must serve that hostname too). For a public instance that runs
 untrusted plugins or Blueprints, WordPress scripts can read saved files on the app
-origin—use a separate WordPress origin to reduce exposure, as described in the
+origin. Use a separate WordPress origin to reduce exposure, as described in the
 [split-origin deployment guide](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website-deployment/wordpress-frame/README.md).
 If the artifact has expired or you need custom build settings,
 [build locally](#build-locally).
@@ -253,9 +253,9 @@ Before the section titled `Strip whitespaces from PHP files`.
 RUN cd wordpress/wp-content/mu-plugins && \
     # Install plugins
     for plugin_name in example-plugin-1 example-plugin-2; do \
-      curl -L https://downloads.wordpress.org/plugin/{$plugin_name}.latest-stable.zip -o {$plugin_name}.zip && \
-      unzip $plugin_file && \
-      rm $plugin_file && \
+      curl -L https://downloads.wordpress.org/plugin/$plugin_name.latest-stable.zip -o $plugin_name.zip && \
+      unzip $plugin_name.zip && \
+      rm $plugin_name.zip && \
       # Create entry file in mu-plugins root
       echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > $plugin_name.php; \
     done;
