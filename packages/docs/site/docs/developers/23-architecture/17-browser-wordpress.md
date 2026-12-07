@@ -15,7 +15,7 @@ nx bundle-wordpress playground-wordpress-builds --wp-version=6.1
 
 For a versioned build, the ZIP is an intermediate file that the build deletes after conversion. The bundler outputs:
 
-- `packages/playground/wordpress-builds/src/wordpress/wp-<version>.tar.zst` – minified `.tar.zst` WordPress archive
-- `packages/playground/wordpress-builds/public/wp-<version>/` – a directory with static assets for the specified WordPress version
+- `packages/playground/wordpress-builds/src/wordpress/wp-<version>.tar.zst`: minified `.tar.zst` WordPress archive
+- `packages/playground/wordpress-builds/public/wp-<version>/`: a directory with static assets for the specified WordPress version
 
 Consult [the web bundler Dockerfile](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/wordpress-builds/build/Dockerfile) to customize the default WordPress installation, and see [`wp-versions.json`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/wordpress-builds/src/wordpress/wp-versions.json) for the list of bundled WordPress versions.
