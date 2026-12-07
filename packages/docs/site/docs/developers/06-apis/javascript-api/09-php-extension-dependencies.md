@@ -109,22 +109,21 @@ npx @php-wasm/compile-extension \
 	--extra-ldflags "/build/vendor/libfoo/install/lib/libfoo.a"
 ```
 
-Next, build the dependency in that image. Start it with a shell entrypoint,
-pass your user and group IDs, and mount the extension directory read-write, so
-the install tree stays on the host:
+Next, build the dependency in that image. Start it with a shell entrypoint and
+mount the extension directory read-write, so the install tree stays on the
+host:
 
 ```bash
 docker run --rm \
 	--entrypoint bash \
-	-e HOST_UID="$(id -u)" \
-	-e HOST_GID="$(id -g)" \
 	-v "$PWD:/src" \
 	playground-php-wasm:compile-extension-php8-4-jspi \
 	-lc '
 		set -euo pipefail
 		source /root/emsdk/emsdk_env.sh
 		cd /src
-		trap "chown -R ${HOST_UID}:${HOST_GID} vendor/libfoo" EXIT
+		owner=$(stat -c %u:%g /src)
+		trap "chown -R -h $owner vendor/libfoo" EXIT
 		emcmake cmake \
 			-S vendor/libfoo \
 			-B vendor/libfoo/build \
@@ -136,10 +135,10 @@ docker run --rm \
 	'
 ```
 
-The container runs as root, so the `trap` returns ownership of the build output
-to your user when the shell exits, even if the build fails. Finally, run the
-same helper command again. It now finds the dependency and builds the
-extension.
+The container runs as root, so when the shell exits, even after a failed build,
+the `trap` gives the build output the same owner as the mounted extension
+directory. Finally, run the same helper command again. It now finds the
+dependency and builds the extension.
 
 With a local Emscripten 4.0.19 install, you do not need to build the
 dependency inside the helper image: source its `emsdk_env.sh`, run only the
@@ -167,15 +166,14 @@ Next, build the dependency in the image:
 ```bash
 docker run --rm \
 	--entrypoint bash \
-	-e HOST_UID="$(id -u)" \
-	-e HOST_GID="$(id -g)" \
 	-v "$PWD:/src" \
 	playground-php-wasm:compile-extension-php8-4-jspi \
 	-lc '
 		set -euo pipefail
 		source /root/emsdk/emsdk_env.sh
 		cd /src
-		trap "chown -R ${HOST_UID}:${HOST_GID} vendor/libfoo" EXIT
+		owner=$(stat -c %u:%g /src)
+		trap "chown -R -h $owner vendor/libfoo" EXIT
 		emmake make -C vendor/libfoo \
 			CC=emcc \
 			CXX=em++ \
@@ -278,10 +276,10 @@ done
 
 This example assumes each archive was built into `target/php<version>`, for
 example with `CARGO_TARGET_DIR`. The target directory only keeps the archives
-apart and does not choose the PHP version. On Unix, `ext-php-rs` reads the PHP
-API version from the `php` executable named by `PHP` and the header paths from
-the `php-config` named by `PHP_CONFIG`, so set both for the matching PHP
-version in each build.
+apart and does not choose the PHP version. On Unix, `ext-php-rs` `0.15` reads
+the PHP API version from the `php` executable named by `PHP` and the header
+paths from the `php-config` named by `PHP_CONFIG`, so set both for the matching
+PHP version in each build.
 
 The helper itself still supports PHP `7.4`. The limitation is in the Rust
 binding layer, not in the WebAssembly side-module ABI. Hand-written Rust

@@ -158,7 +158,7 @@ the image remains. Skip this run if the image already exists. The image tag
 names the PHP version, here `8.4`:
 -->
 
-डिपेंडेंसी को हेल्पर इमेज के अंदर बिल्ड करने के लिए ये चरण एक्सटेंशन डायरेक्टरी से चलाएँ। वह इमेज केवल हेल्पर बनाता है, इसलिए नए Docker सेटअप पर पहले हेल्पर को एक बार चलाएँ। हेल्पर एक्सटेंशन कंपाइल करने से पहले इमेज बनाता है, इसलिए यह पहला रन डिपेंडेंसी न मिलने से विफल होगा, लेकिन इमेज बनी रहेगी। अगर इमेज पहले से मौजूद है, तो यह रन छोड़ दें। इमेज का टैग PHP वर्शन बताता है, यहाँ `8.4`:
+डिपेंडेंसी को हेल्पर इमेज के अंदर बिल्ड करने के लिए ये चरण एक्सटेंशन डायरेक्टरी से चलाएँ। वह इमेज केवल हेल्पर बनाता है, इसलिए नए Docker सेटअप पर पहले हेल्पर को एक बार चलाएँ। हेल्पर एक्सटेंशन कंपाइल करने से पहले इमेज बनाता है, इसलिए यह पहला रन डिपेंडेंसी न मिलने से विफल होगा, लेकिन इमेज बनी रहेगी। अगर इमेज पहले से मौजूद है, तो यह रन छोड़ दें। इमेज का टैग PHP संस्करण बताता है, यहाँ `8.4`:
 
 ```bash
 npx @php-wasm/compile-extension \
@@ -170,25 +170,24 @@ npx @php-wasm/compile-extension \
 ```
 
 <!--
-Next, build the dependency in that image. Start it with a shell entrypoint,
-pass your user and group IDs, and mount the extension directory read-write, so
-the install tree stays on the host:
+Next, build the dependency in that image. Start it with a shell entrypoint and
+mount the extension directory read-write, so the install tree stays on the
+host:
 -->
 
-इसके बाद उसी इमेज में डिपेंडेंसी बिल्ड करें। इमेज को shell एंट्रीपॉइंट के साथ शुरू करें, अपने यूज़र और ग्रुप ID दें, और एक्सटेंशन डायरेक्टरी को पढ़ने-लिखने (read-write) के लिए माउंट करें, ताकि इंस्टॉल ट्री होस्ट पर बना रहे:
+इसके बाद उसी इमेज में डिपेंडेंसी बिल्ड करें। इमेज को shell एंट्रीपॉइंट के साथ शुरू करें और एक्सटेंशन डायरेक्टरी को पढ़ने-लिखने (read-write) के लिए माउंट करें, ताकि इंस्टॉल ट्री होस्ट पर बना रहे:
 
 ```bash
 docker run --rm \
 	--entrypoint bash \
-	-e HOST_UID="$(id -u)" \
-	-e HOST_GID="$(id -g)" \
 	-v "$PWD:/src" \
 	playground-php-wasm:compile-extension-php8-4-jspi \
 	-lc '
 		set -euo pipefail
 		source /root/emsdk/emsdk_env.sh
 		cd /src
-		trap "chown -R ${HOST_UID}:${HOST_GID} vendor/libfoo" EXIT
+		owner=$(stat -c %u:%g /src)
+		trap "chown -R -h $owner vendor/libfoo" EXIT
 		emcmake cmake \
 			-S vendor/libfoo \
 			-B vendor/libfoo/build \
@@ -201,13 +200,13 @@ docker run --rm \
 ```
 
 <!--
-The container runs as root, so the `trap` returns ownership of the build output
-to your user when the shell exits, even if the build fails. Finally, run the
-same helper command again. It now finds the dependency and builds the
-extension.
+The container runs as root, so when the shell exits, even after a failed build,
+the `trap` gives the build output the same owner as the mounted extension
+directory. Finally, run the same helper command again. It now finds the
+dependency and builds the extension.
 -->
 
-कंटेनर root यूज़र के रूप में चलता है, इसलिए shell बंद होते समय `trap` बिल्ड आउटपुट का स्वामित्व वापस आपके यूज़र को दे देता है, भले ही बिल्ड विफल हो जाए। आख़िर में वही हेल्पर कमांड फिर से चलाएँ। अब उसे डिपेंडेंसी मिल जाती है और वह एक्सटेंशन बिल्ड करता है।
+कंटेनर root यूज़र के रूप में चलता है, इसलिए shell बंद होते समय, बिल्ड विफल होने पर भी, `trap` बिल्ड आउटपुट का स्वामी वही बना देता है जो माउंट की गई एक्सटेंशन डायरेक्टरी का स्वामी है। आख़िर में वही हेल्पर कमांड फिर से चलाएँ। अब उसे डिपेंडेंसी मिल जाती है और वह एक्सटेंशन बिल्ड करता है।
 
 <!--
 With a local Emscripten 4.0.19 install, you do not need to build the
@@ -247,15 +246,14 @@ npx @php-wasm/compile-extension \
 ```bash
 docker run --rm \
 	--entrypoint bash \
-	-e HOST_UID="$(id -u)" \
-	-e HOST_GID="$(id -g)" \
 	-v "$PWD:/src" \
 	playground-php-wasm:compile-extension-php8-4-jspi \
 	-lc '
 		set -euo pipefail
 		source /root/emsdk/emsdk_env.sh
 		cd /src
-		trap "chown -R ${HOST_UID}:${HOST_GID} vendor/libfoo" EXIT
+		owner=$(stat -c %u:%g /src)
+		trap "chown -R -h $owner vendor/libfoo" EXIT
 		emmake make -C vendor/libfoo \
 			CC=emcc \
 			CXX=em++ \
@@ -311,7 +309,7 @@ only for build scripts. The compiled extension must still link against the
 PHP.wasm headers and side-module ABI.
 -->
 
-हेल्पर इमेज में होस्ट `php` CLI शामिल है, क्योंकि `ext-php-rs` और ऐसे ही बिल्ड सिस्टम वर्शन पहचानने के लिए अक्सर `php` चलाते हैं। होस्ट CLI केवल बिल्ड स्क्रिप्ट के लिए है। कंपाइल किया गया एक्सटेंशन फिर भी PHP.wasm हेडर और साइड-मॉड्यूल ABI से ही लिंक होना चाहिए।
+हेल्पर इमेज में होस्ट `php` CLI शामिल है, क्योंकि `ext-php-rs` और ऐसे ही बिल्ड सिस्टम संस्करण पहचानने के लिए अक्सर `php` चलाते हैं। होस्ट CLI केवल बिल्ड स्क्रिप्ट के लिए है। कंपाइल किया गया एक्सटेंशन फिर भी PHP.wasm हेडर और साइड-मॉड्यूल ABI से ही लिंक होना चाहिए।
 
 <!--
 Rust extensions that use `bindgen` need the same target, sysroot, and Zend
@@ -377,7 +375,7 @@ RUSTFLAGS="-C panic=abort" cargo +nightly build \
 
 <!-- ### PHP version support for `ext-php-rs` -->
 
-### `ext-php-rs` के लिए PHP वर्शन सपोर्ट {#php-version-support-for-ext-php-rs}
+### `ext-php-rs` के लिए PHP संस्करण सपोर्ट {#php-version-support-for-ext-php-rs}
 
 <!--
 `ext-php-rs` `0.15` depends on PHP 8 Zend APIs and does not compile against
@@ -389,7 +387,7 @@ each run its own `--out` directory, because each run writes its own
 `manifest.json`:
 -->
 
-`ext-php-rs` `0.15` PHP 8 के Zend API पर निर्भर है और PHP `7.4` के हेडर के साथ कंपाइल नहीं होता। `ext-php-rs` `0.15` पर बने Rust एक्सटेंशन को PHP वर्शन की सूची `8.0` से `8.5` तक सीमित रखनी चाहिए। बाइंडिंग एक ही PHP वर्शन के लिए होती हैं, इसलिए हर वर्शन के लिए अलग आर्काइव बिल्ड करें, जैसा नीचे बताया गया है, और हर वर्शन के लिए उसी वर्शन के आर्काइव के साथ हेल्पर अलग से चलाएँ। हर रन को अपनी अलग `--out` डायरेक्टरी दें, क्योंकि हर रन अपनी `manifest.json` लिखता है:
+`ext-php-rs` `0.15` PHP 8 के Zend API पर निर्भर है और PHP `7.4` के हेडर के साथ कंपाइल नहीं होता। `ext-php-rs` `0.15` पर बने Rust एक्सटेंशन को PHP संस्करण की सूची `8.0` से `8.5` तक सीमित रखनी चाहिए। बाइंडिंग एक ही PHP संस्करण के लिए होती हैं, इसलिए हर संस्करण के लिए अलग आर्काइव बिल्ड करें, जैसा नीचे बताया गया है, और हर संस्करण के लिए उसी संस्करण के आर्काइव के साथ हेल्पर अलग से चलाएँ। हर रन को अपनी अलग `--out` डायरेक्टरी दें, क्योंकि हर रन अपनी `manifest.json` लिखता है:
 
 ```bash
 for php in 8.0 8.1 8.2 8.3 8.4 8.5; do
@@ -405,13 +403,13 @@ done
 <!--
 This example assumes each archive was built into `target/php<version>`, for
 example with `CARGO_TARGET_DIR`. The target directory only keeps the archives
-apart and does not choose the PHP version. On Unix, `ext-php-rs` reads the PHP
-API version from the `php` executable named by `PHP` and the header paths from
-the `php-config` named by `PHP_CONFIG`, so set both for the matching PHP
-version in each build.
+apart and does not choose the PHP version. On Unix, `ext-php-rs` `0.15` reads
+the PHP API version from the `php` executable named by `PHP` and the header
+paths from the `php-config` named by `PHP_CONFIG`, so set both for the matching
+PHP version in each build.
 -->
 
-यह उदाहरण मानता है कि हर आर्काइव `target/php<version>` में बिल्ड किया गया था, उदाहरण के लिए `CARGO_TARGET_DIR` से। टारगेट डायरेक्टरी केवल आर्काइव को अलग रखती है और PHP वर्शन नहीं चुनती। Unix पर `ext-php-rs` PHP API वर्शन `PHP` में दिए गए `php` एक्ज़ीक्यूटेबल से और हेडर पाथ `PHP_CONFIG` में दिए गए `php-config` से पढ़ता है, इसलिए हर बिल्ड में दोनों को मेल खाते PHP वर्शन पर सेट करें।
+यह उदाहरण मानता है कि हर आर्काइव `target/php<version>` में बिल्ड किया गया था, उदाहरण के लिए `CARGO_TARGET_DIR` से। टारगेट डायरेक्टरी केवल आर्काइव को अलग रखती है और PHP संस्करण नहीं चुनती। Unix पर `ext-php-rs` `0.15` PHP API संस्करण `PHP` में दिए गए `php` एक्ज़ीक्यूटेबल से और हेडर पाथ `PHP_CONFIG` में दिए गए `php-config` से पढ़ता है, इसलिए हर बिल्ड में दोनों को मेल खाते PHP संस्करण पर सेट करें।
 
 <!--
 The helper itself still supports PHP `7.4`. The limitation is in the Rust
@@ -429,7 +427,7 @@ each PHP version with that version's Zend API number visible to the build
 script, and link the matching archive into each `--php-versions` lane.
 -->
 
-`ext-php-rs` एक समय में एक ही PHP वर्शन के लिए बाइंडिंग बनाता है। जब आप एक ही Rust crate को कई PHP वर्शन के लिए बिल्ड करें, तो हर PHP वर्शन के लिए staticlib दोबारा बिल्ड करें, जिसमें बिल्ड स्क्रिप्ट को उस वर्शन का Zend API नंबर दिखे, और हर `--php-versions` लेन में मेल खाता आर्काइव लिंक करें।
+`ext-php-rs` एक समय में एक ही PHP संस्करण के लिए बाइंडिंग बनाता है। जब आप एक ही Rust crate को कई PHP संस्करणों के लिए बिल्ड करें, तो हर PHP संस्करण के लिए staticlib दोबारा बिल्ड करें, जिसमें बिल्ड स्क्रिप्ट को उस संस्करण का Zend API नंबर दिखे, और हर `--php-versions` लेन में मेल खाता आर्काइव लिंक करें।
 
 <!-- ## Troubleshooting -->
 
@@ -519,7 +517,7 @@ or move the dependency into the main PHP.wasm build so the global is provided
 by the runtime.
 -->
 
-साइड मॉड्यूल ने ऐसा डिपेंडेंसी ऑब्जेक्ट शामिल कर लिया है, जिसे ऐसा बदला जा सकने वाला (mutable) C रनटाइम ग्लोबल चाहिए, जिसे मुख्य PHP.wasm मॉड्यूल एक्सपोर्ट नहीं करता। डिपेंडेंसी को उस अनुपयोगी फ़ीचर को बंद करके दोबारा बिल्ड करें, उस ऑब्जेक्ट के बिना वाला छोटा आर्काइव लिंक करें, या डिपेंडेंसी को मुख्य PHP.wasm बिल्ड में ले जाएँ, ताकि ग्लोबल रनटाइम से मिले।
+साइड मॉड्यूल ने ऐसा डिपेंडेंसी ऑब्जेक्ट शामिल कर लिया है, जिसे ऐसा बदला जा सकने वाला (mutable) C रनटाइम ग्लोबल चाहिए, जिसे मुख्य PHP.wasm मॉड्यूल एक्सपोर्ट नहीं करता। डिपेंडेंसी को उस इस्तेमाल न होने वाली सुविधा को बंद करके दोबारा बिल्ड करें, उस ऑब्जेक्ट के बिना वाला छोटा आर्काइव लिंक करें, या डिपेंडेंसी को मुख्य PHP.wasm बिल्ड में ले जाएँ, ताकि ग्लोबल रनटाइम से मिले।
 
 <!-- `phpize` cannot find headers -->
 
