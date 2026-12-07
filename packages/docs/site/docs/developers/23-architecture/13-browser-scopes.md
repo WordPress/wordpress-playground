@@ -30,22 +30,27 @@ import {
 } from '@php-wasm/universal';
 import { loadWebRuntime } from '@php-wasm/web';
 
-self.postMessage('worker-script-started');
-
 // Don't use the absoluteUrl directly:
-const absoluteUrl = 'http://127.0.0.1';
+const absoluteUrl = 'http://localhost:8778';
 
 // Instead, set the scope first:
 const scope = Math.random().toFixed(16);
 const scopedUrl = setURLScope(absoluteUrl, scope).toString();
 
 const requestHandler = new PHPRequestHandler({
-	php: new PHP(await loadWebRuntime('8.4')),
+	phpFactory: async () => new PHP(await loadWebRuntime('8.4')),
 	documentRoot: '/',
 	absoluteUrl: scopedUrl,
 });
+const endpoint = new PHPWorker(requestHandler);
 
-// Expose the API to app.ts:
-const [setApiReady] = exposeAPI(new PHPWorker(requestHandler));
-setApiReady();
+// Expose the API to app.ts before announcing the worker:
+const [setApiReady, setAPIError] = exposeAPI(endpoint);
+self.postMessage('worker-script-started');
+
+// Report the API as ready once PHP has loaded:
+requestHandler
+	.getPrimaryPhp()
+	.then((php) => endpoint.setPrimaryPHP(php))
+	.then(setApiReady, setAPIError);
 ```

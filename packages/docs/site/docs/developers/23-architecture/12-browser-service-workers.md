@@ -52,14 +52,28 @@ You will also need a separate `/service-worker.js` file that actually intercepts
 **/service-worker.js**:
 
 ```js
-import { isURLScoped } from '@php-wasm/scopes';
+import { getURLScope, isURLScoped, setURLScope } from '@php-wasm/scopes';
 import { convertFetchEventToPHPRequest } from '@php-wasm/web-service-worker';
 
-// Intercepts the HTTP requests to scoped URLs and passes them
-// to the browser tab, which forwards them to the Worker Thread.
 self.addEventListener('fetch', (event) => {
-	if (isURLScoped(new URL(event.request.url))) {
+	const url = new URL(event.request.url);
+
+	// Passes the HTTP requests to scoped URLs to the browser tab,
+	// which forwards them to the Worker Thread.
+	if (isURLScoped(url)) {
 		event.respondWith(convertFetchEventToPHPRequest(event));
+		return;
+	}
+
+	// A same-origin link on a scoped page, such as /blog, loses the
+	// scope. Redirect it to the scoped URL so the next click keeps it.
+	const referrer = event.request.referrer
+		? new URL(event.request.referrer)
+		: null;
+	if (referrer && referrer.origin === url.origin && isURLScoped(referrer)) {
+		event.respondWith(
+			Response.redirect(setURLScope(url, getURLScope(referrer)))
+		);
 	}
 });
 ```

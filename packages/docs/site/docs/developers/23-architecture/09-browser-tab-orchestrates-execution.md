@@ -6,7 +6,7 @@ slug: /developers/architecture/browser-tab-orchestrates-execution
 
 The main `index.html` ties the entire application together. It starts all the concurrent processes and displays the PHP responses. The app only lives as long as the main `index.html`.
 
-Keep this point in mind as you read through the rest of the docs. At this point it may seem obvious, but the lines may get blurry later on. This package runs code outside of the browser tab using Web Workers, Service Workers, and, in the future, Shared Workers. Some of these workers may keep running even after the browser tab with `index.html` is closed.
+Keep this point in mind as you read through the rest of the docs. At this point it may seem obvious, but the lines may get blurry later on. This package runs code outside of the browser tab using Web Workers, Service Workers, and Shared Workers (Personal WP already runs PHP in a Shared Worker). Some of these workers may keep running even after the browser tab with `index.html` is closed.
 
 ## Boot sequence
 
@@ -21,9 +21,11 @@ Here's a simplified sketch of that boot sequence in code. It leaves out how the 
 **/index.html**:
 
 ```html
-<script src="/app.ts"></script>
+<script type="module" src="/app.js"></script>
 <iframe id="my-app"></iframe>
 ```
+
+`app.ts` and both worker scripts import npm packages such as `@php-wasm/web`, which the browser cannot load by name. Build each of them as its own entry with a bundler such as Vite, then load the built `/app.js` and point the worker URLs at the built worker files.
 
 **/app.ts**:
 
@@ -54,7 +56,11 @@ export async function startApp() {
 	await phpClient.writeFile('/page.php', '<?php echo "Hello from PHP!"; ?>');
 
 	// Navigate to index.php:
-	document.getElementById('my-app').src = await phpClient.pathToInternalUrl('/index.php');
+	const frame = document.getElementById('my-app');
+	if (!(frame instanceof HTMLIFrameElement)) {
+		throw new Error('Expected an iframe with id="my-app".');
+	}
+	frame.src = await phpClient.pathToInternalUrl('/index.php');
 }
 startApp();
 ```
