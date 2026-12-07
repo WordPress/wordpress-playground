@@ -4,6 +4,11 @@ import { createServer as createHttpServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { randomUUID } from 'node:crypto';
+import { createWriteStream } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'os';
+import { pipeline } from 'stream/promises';
+import { joinPaths } from '@php-wasm/util';
 import { formatStorageLabel } from './tools/tool-definitions';
 
 export interface SiteRegistration {
@@ -64,8 +69,13 @@ export class PlaygroundBridge {
 		{
 			resolve: (value: unknown) => void;
 			reject: (error: Error) => void;
-			tabId: string;
+			socket: WebSocket;
 		}
+	>();
+	// Each write-only route belongs to one export requested over the paired socket.
+	private exportUploads = new Map<
+		string,
+		(req: IncomingMessage) => Promise<void>
 	>();
 	private requestId = 0;
 	private wss: WebSocketServer | undefined;
@@ -164,6 +174,32 @@ export class PlaygroundBridge {
 	}
 
 	private handleHttpRequest(req: IncomingMessage, res: ServerResponse) {
+		const route = req.url ?? '';
+		const upload = this.exportUploads.get(route);
+		if (upload) {
+			const origin = req.headers.origin;
+			if (!origin || !this.isAllowedOrigin(origin)) {
+				res.writeHead(403).end();
+				return;
+			}
+			res.setHeader('Access-Control-Allow-Origin', origin);
+			if (req.method === 'OPTIONS') {
+				res.setHeader('Access-Control-Allow-Methods', 'POST');
+				res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+				res.writeHead(204).end();
+				return;
+			}
+			if (req.method !== 'POST') {
+				res.writeHead(405).end();
+				return;
+			}
+			this.exportUploads.delete(route);
+			void upload(req).then(
+				() => res.writeHead(204).end(),
+				() => res.writeHead(500).end()
+			);
+			return;
+		}
 		if (req.url === '/bridge-token') {
 			const origin = req.headers.origin;
 			if (!origin || !this.isAllowedOrigin(origin)) {
@@ -229,7 +265,7 @@ export class PlaygroundBridge {
 
 				if (message.type === 'response') {
 					const pending = this.pendingRequests.get(message.id);
-					if (pending) {
+					if (pending?.socket === ws) {
 						this.pendingRequests.delete(message.id);
 						if (message.error) {
 							const errorMsg =
@@ -255,12 +291,15 @@ export class PlaygroundBridge {
 
 			// Reject pending requests for this tab
 			for (const [id, pending] of this.pendingRequests) {
-				if (pending.tabId === tabId) {
+				if (pending.socket === ws) {
 					pending.reject(new Error('Browser tab disconnected'));
 					this.pendingRequests.delete(id);
 				}
 			}
 
+			if (this.connections.get(tabId) !== ws) {
+				return;
+			}
 			this.connections.delete(tabId);
 
 			// Remove tab from all sites and clean up orphans
@@ -345,10 +384,55 @@ export class PlaygroundBridge {
 		}
 	}
 
+	/** Streams the active site's archive to a private, caller-owned local file. */
+	async exportZip(siteId: string, signal?: AbortSignal) {
+		const directory = await mkdtemp(
+			joinPaths(tmpdir(), 'playground-export-')
+		);
+		const path = joinPaths(directory, 'wordpress-playground.zip');
+		const token = randomUUID();
+		const route = `/exports/${token}`;
+		const controller = new AbortController();
+		let bytesReceived = 0;
+		let writing: Promise<void> | undefined;
+		this.exportUploads.set(route, (req) => {
+			const output = createWriteStream(path, {
+				flags: 'wx',
+				mode: 0o600,
+			});
+			writing = pipeline(req, output, { signal: controller.signal }).then(
+				() => {
+					bytesReceived = output.bytesWritten;
+				}
+			);
+			return writing;
+		});
+		try {
+			const bytes = await this.sendCommand(
+				siteId,
+				'exportZip',
+				[token],
+				signal
+			);
+			signal?.throwIfAborted();
+			if (!bytesReceived || bytesReceived !== bytes) {
+				throw new Error('Incomplete Playground ZIP transfer.');
+			}
+			return { siteId, path, bytes: bytesReceived };
+		} catch (error) {
+			this.exportUploads.delete(route);
+			controller.abort();
+			await writing?.catch(() => {});
+			await rm(directory, { recursive: true, force: true });
+			throw error;
+		}
+	}
+
 	sendCommand(
 		siteId: string,
 		method: string,
-		args: unknown[] = []
+		args: unknown[] = [],
+		signal?: AbortSignal
 	): Promise<unknown> {
 		const site = this.sites.get(siteId);
 		if (!site) {
@@ -391,27 +475,24 @@ export class PlaygroundBridge {
 		}
 
 		const id = String(++this.requestId);
-		return new Promise((resolve, reject) => {
-			const timeoutMs = 300_000;
-			const timeout = setTimeout(() => {
-				this.pendingRequests.delete(id);
-				reject(
+		const timeoutMs = 300_000;
+		const timeout = setTimeout(() => {
+			this.pendingRequests
+				.get(id)
+				?.reject(
 					new Error(
 						`Command "${method}" timed out after ${timeoutMs / 1000} seconds`
 					)
 				);
-			}, timeoutMs);
-			this.pendingRequests.set(id, {
-				resolve: (value: unknown) => {
-					clearTimeout(timeout);
-					resolve(value);
-				},
-				reject: (error: Error) => {
-					clearTimeout(timeout);
-					reject(error);
-				},
-				tabId: targetTabId,
-			});
+		}, timeoutMs);
+		const cancel = () =>
+			this.pendingRequests
+				.get(id)
+				?.reject(new Error('Command cancelled.'));
+		return new Promise<unknown>((resolve, reject) => {
+			signal?.throwIfAborted();
+			this.pendingRequests.set(id, { resolve, reject, socket: ws });
+			signal?.addEventListener('abort', cancel);
 			ws.send(
 				JSON.stringify({
 					id,
@@ -419,8 +500,17 @@ export class PlaygroundBridge {
 					method,
 					args,
 					siteSlug: site.siteSlug,
-				})
+				}),
+				(error) => {
+					if (error) {
+						reject(error);
+					}
+				}
 			);
+		}).finally(() => {
+			clearTimeout(timeout);
+			signal?.removeEventListener('abort', cancel);
+			this.pendingRequests.delete(id);
 		});
 	}
 

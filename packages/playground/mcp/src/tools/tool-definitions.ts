@@ -510,6 +510,14 @@ export function getSiteToolDefinitions(): Record<string, ToolDefinition> {
 			},
 			params: [],
 		},
+		playground_export_zip: {
+			title: 'Export Site as ZIP',
+			errorPrefix: 'Error exporting site',
+			description:
+				'Export the running WordPress site as a portable ZIP, including sites held only in this tab. The ZIP includes the database, wp-config.php, and user files and may contain private data.',
+			annotations: {},
+			params: [],
+		},
 		playground_open_site_in_new_tab: {
 			title: 'Open Site in New Tab',
 			errorPrefix: 'Error opening site in new tab',

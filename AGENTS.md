@@ -217,6 +217,11 @@ on their hostname or URL parameters. Keep these app-specific policies in Persona
 Deployment checks run once per Personal WP document; stale runtimes drain requests and flush
 OPFS before shutting down. Keep shared-runtime behavior behind the explicit opt-in.
 
+The website Sites API exports the running site with the Dock’s portable ZIP builder.
+Local MCP transfers the archive through a single-use, write-only loopback route and
+returns a private file path. WebMCP requests a browser download. Keep archive bytes
+out of tool results and bind each export to the site selected when the call starts.
+
 ### Blueprint System
 
 Blueprints are declarative JSON configurations that define WordPress site states. Located in `@wp-playground/blueprints`.

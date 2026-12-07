@@ -1,4 +1,4 @@
-import { joinPaths, phpVars } from '@php-wasm/util';
+import { joinPaths, phpVars, randomFilename } from '@php-wasm/util';
 import type { UniversalPHP } from '@php-wasm/universal';
 import { getLegacyPlaygroundRuntimeWpContentPaths } from '../utils/legacy-playground-runtime-wp-content-paths';
 
@@ -10,23 +10,11 @@ import { getLegacyPlaygroundRuntimeWpContentPaths } from '../utils/legacy-playgr
  * @param playground Playground client.
  */
 export const zipWpContent = async (playground: UniversalPHP) => {
-	const zipPath = '/tmp/wordpress-playground.zip';
-	const manifestPath = '/tmp/playground-export.json';
-
+	const zipPath = joinPaths('/tmp', `playground-${randomFilename()}.zip`);
 	const documentRoot = await playground.documentRoot;
 	const wpContentPath = joinPaths(documentRoot, 'wp-content');
-
-	// Create a manifest file containing metadata about this export,
-	// including the site URL (with scope). This will be used during import
-	// to update URLs in the database when the scope changes.
 	const siteUrl = await playground.absoluteUrl;
-	await playground.writeFile(
-		manifestPath,
-		new TextEncoder().encode(JSON.stringify({ formatVersion: 2, siteUrl }))
-	);
-
 	const additionalPaths: Record<string, string> = {
-		[manifestPath]: 'playground-export.json',
 		[joinPaths(documentRoot, 'wp-config.php')]: 'wp-config.php',
 	};
 	const excludedPaths = (
@@ -37,26 +25,29 @@ export const zipWpContent = async (playground: UniversalPHP) => {
 	).map((path) => joinPaths(wpContentPath, path));
 
 	const js = phpVars({
+		manifest: JSON.stringify({ formatVersion: 2, siteUrl }),
 		zipPath,
 		wpContentPath,
 		documentRoot,
 		excludedPaths,
 		additionalPaths,
 	});
-	await runPhpWithZipFunctions(
-		playground,
-		`zipDir(${js.wpContentPath}, ${js.zipPath}, array(
-			'exclude_paths' => ${js.excludedPaths},
-			'zip_root'      => ${js.documentRoot},
-			'additional_paths' => ${js.additionalPaths}
-		));`
-	);
-
-	const fileBuffer = await playground.readFileAsBuffer(zipPath);
-	playground.unlink(zipPath);
-	playground.unlink(manifestPath);
-
-	return fileBuffer;
+	try {
+		await runPhpWithZipFunctions(
+			playground,
+			`zipDir(${js.wpContentPath}, ${js.zipPath}, array(
+				'exclude_paths' => ${js.excludedPaths},
+				'zip_root'      => ${js.documentRoot},
+				'additional_paths' => ${js.additionalPaths},
+				'manifest' => ${js.manifest}
+			));`
+		);
+		return await playground.readFileAsBuffer(zipPath);
+	} finally {
+		if (await playground.fileExists(zipPath)) {
+			await playground.unlink(zipPath);
+		}
+	}
 };
 
 const zipFunctions = `<?php
@@ -101,8 +92,10 @@ function zipDir($root, $output, $options = array())
         foreach ($additionalPaths as $disk_path => $zip_path) {
             $zip->addFile($disk_path, $zip_path);
         }
-        $zip->close();
-        chmod($output, 0777);
+        $zip->addFromString('playground-export.json', $options['manifest']);
+        if (!$zip->close()) {
+            throw new Exception('Could not finish the Playground ZIP.');
+        }
     }
 }
 

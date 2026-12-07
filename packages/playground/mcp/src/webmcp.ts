@@ -6,6 +6,7 @@
  * with the running Playground site.
  */
 
+import saveAs from 'file-saver';
 import type { PlaygroundClient } from '@wp-playground/remote';
 import {
 	toolDefinitions,
@@ -134,6 +135,35 @@ export async function registerWebMCPTools(
 
 	// Site management tools
 	tools.push(...createSiteManagementTools(config));
+	if (config.exportZip) {
+		const exportZip = config.exportZip;
+		const def = siteToolDefinitions['playground_export_zip'];
+		tools.push({
+			name: 'playground_export_zip',
+			description:
+				def.description + ' Requests a download in this browser.',
+			inputSchema: paramsToJsonSchema(def.params),
+			execute: async (_input, client) => {
+				try {
+					client?.signal?.throwIfAborted();
+					const { slug } = getActiveSite(config);
+					const file = await exportZip(slug);
+					client?.signal?.throwIfAborted();
+					saveAs(file);
+					return {
+						siteId: slug,
+						status: 'download_requested',
+						filename: file.name,
+						bytes: file.size,
+					};
+				} catch (error) {
+					return {
+						error: `${def.errorPrefix}: ${stringifyError(error)}`,
+					};
+				}
+			},
+		});
+	}
 
 	const results = await Promise.allSettled(
 		tools.map(async (tool) => {
