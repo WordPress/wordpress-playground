@@ -186,6 +186,7 @@ docker run --rm \
 		set -euo pipefail
 		source /root/emsdk/emsdk_env.sh
 		cd /src
+		trap "chmod -R a+rwX vendor/libfoo" EXIT
 		emcmake cmake \
 			-S vendor/libfoo \
 			-B vendor/libfoo/build \
@@ -194,25 +195,25 @@ docker run --rm \
 			-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
 			-DBUILD_SHARED_LIBS=OFF
 		emmake cmake --build vendor/libfoo/build --target install
-		chmod -R a+rwX vendor/libfoo
 	'
 ```
 
 <!--
-The container runs as root, so the last command makes the build output
-writable for your user. Finally, run the same helper command again. It now
-finds the dependency and builds the extension.
+The container runs as root, so the `trap` makes the build output writable for
+your user when the shell exits, even if the build fails. Finally, run the same
+helper command again. It now finds the dependency and builds the extension.
 -->
 
-कंटेनर root यूज़र के रूप में चलता है, इसलिए आख़िरी कमांड बिल्ड आउटपुट को आपके यूज़र के लिए लिखने योग्य बनाती है। आख़िर में वही हेल्पर कमांड फिर से चलाएँ। अब उसे डिपेंडेंसी मिल जाती है और वह एक्सटेंशन बिल्ड करता है।
+कंटेनर root यूज़र के रूप में चलता है, इसलिए shell बंद होते समय `trap` बिल्ड आउटपुट को आपके यूज़र के लिए लिखने योग्य बना देता है, भले ही बिल्ड विफल हो जाए। आख़िर में वही हेल्पर कमांड फिर से चलाएँ। अब उसे डिपेंडेंसी मिल जाती है और वह एक्सटेंशन बिल्ड करता है।
 
 <!--
-With a local Emscripten 4.0.19 install, you do not need the image: source its
-`emsdk_env.sh`, run the commands inside the quotes from the extension
-directory, then run the helper command once.
+With a local Emscripten 4.0.19 install, you do not need to build the
+dependency inside the helper image: source its `emsdk_env.sh`, run only the
+`emcmake` and `emmake` commands from the extension directory, then run the
+helper command once.
 -->
 
-अगर आपके पास लोकल Emscripten 4.0.19 इंस्टॉल है, तो इमेज की ज़रूरत नहीं है: उसकी `emsdk_env.sh` को source करें, कोट्स के अंदर की कमांड एक्सटेंशन डायरेक्टरी से चलाएँ, फिर हेल्पर कमांड एक बार चलाएँ।
+अगर आपके पास लोकल Emscripten 4.0.19 इंस्टॉल है, तो डिपेंडेंसी को हेल्पर इमेज के अंदर बिल्ड करने की ज़रूरत नहीं है: उसकी `emsdk_env.sh` को source करें, एक्सटेंशन डायरेक्टरी से केवल `emcmake` और `emmake` कमांड चलाएँ, फिर हेल्पर कमांड एक बार चलाएँ।
 
 <!-- ## Makefile dependencies -->
 
@@ -249,6 +250,7 @@ docker run --rm \
 		set -euo pipefail
 		source /root/emsdk/emsdk_env.sh
 		cd /src
+		trap "chmod -R a+rwX vendor/libfoo" EXIT
 		emmake make -C vendor/libfoo \
 			CC=emcc \
 			CXX=em++ \
@@ -258,7 +260,6 @@ docker run --rm \
 			CXXFLAGS=-fPIC \
 			PREFIX="$PWD/vendor/libfoo/install" \
 			install
-		chmod -R a+rwX vendor/libfoo
 	'
 ```
 
@@ -272,11 +273,11 @@ If the dependency's Makefile puts include paths or defines in `CFLAGS` or
 
 <!--
 Finally, run the same helper command again. With a local Emscripten install,
-run the commands inside the quotes directly instead, as for CMake, then run the
-helper command once.
+source its `emsdk_env.sh` instead and run only the `emmake make` command from
+the extension directory, then run the helper command once.
 -->
 
-आख़िर में वही हेल्पर कमांड फिर से चलाएँ। लोकल Emscripten इंस्टॉल के साथ, CMake की तरह इसके बजाय कोट्स के अंदर की कमांड सीधे चलाएँ, फिर हेल्पर कमांड एक बार चलाएँ।
+आख़िर में वही हेल्पर कमांड फिर से चलाएँ। लोकल Emscripten इंस्टॉल के साथ, इसके बजाय उसकी `emsdk_env.sh` को source करें और एक्सटेंशन डायरेक्टरी से केवल `emmake make` कमांड चलाएँ, फिर हेल्पर कमांड एक बार चलाएँ।
 
 <!--
 The final PHP extension still needs a `phpize` build recipe. If the extension
@@ -397,11 +398,15 @@ done
 ```
 
 <!--
-This example assumes each archive was built with
-`CARGO_TARGET_DIR=target/php<version>`.
+This example assumes each archive was built into `target/php<version>`, for
+example with `CARGO_TARGET_DIR`. The target directory only keeps the archives
+apart and does not choose the PHP version. On Unix, `ext-php-rs` reads the PHP
+API version from the `php` executable named by `PHP` and the header paths from
+the `php-config` named by `PHP_CONFIG`, so set both for the matching PHP
+version in each build.
 -->
 
-यह उदाहरण मानता है कि हर आर्काइव `CARGO_TARGET_DIR=target/php<version>` के साथ बिल्ड किया गया था।
+यह उदाहरण मानता है कि हर आर्काइव `target/php<version>` में बिल्ड किया गया था, उदाहरण के लिए `CARGO_TARGET_DIR` से। टारगेट डायरेक्टरी केवल आर्काइव को अलग रखती है और PHP वर्शन नहीं चुनती। Unix पर `ext-php-rs` PHP API वर्शन `PHP` में दिए गए `php` एक्ज़ीक्यूटेबल से और हेडर पाथ `PHP_CONFIG` में दिए गए `php-config` से पढ़ता है, इसलिए हर बिल्ड में दोनों को मेल खाते PHP वर्शन पर सेट करें।
 
 <!--
 The helper itself still supports PHP `7.4`. The limitation is in the Rust

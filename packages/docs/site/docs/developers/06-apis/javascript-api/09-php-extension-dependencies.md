@@ -122,6 +122,7 @@ docker run --rm \
 		set -euo pipefail
 		source /root/emsdk/emsdk_env.sh
 		cd /src
+		trap "chmod -R a+rwX vendor/libfoo" EXIT
 		emcmake cmake \
 			-S vendor/libfoo \
 			-B vendor/libfoo/build \
@@ -130,17 +131,17 @@ docker run --rm \
 			-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
 			-DBUILD_SHARED_LIBS=OFF
 		emmake cmake --build vendor/libfoo/build --target install
-		chmod -R a+rwX vendor/libfoo
 	'
 ```
 
-The container runs as root, so the last command makes the build output
-writable for your user. Finally, run the same helper command again. It now
-finds the dependency and builds the extension.
+The container runs as root, so the `trap` makes the build output writable for
+your user when the shell exits, even if the build fails. Finally, run the same
+helper command again. It now finds the dependency and builds the extension.
 
-With a local Emscripten 4.0.19 install, you do not need the image: source its
-`emsdk_env.sh`, run the commands inside the quotes from the extension
-directory, then run the helper command once.
+With a local Emscripten 4.0.19 install, you do not need to build the
+dependency inside the helper image: source its `emsdk_env.sh`, run only the
+`emcmake` and `emmake` commands from the extension directory, then run the
+helper command once.
 
 ## Makefile dependencies
 
@@ -169,6 +170,7 @@ docker run --rm \
 		set -euo pipefail
 		source /root/emsdk/emsdk_env.sh
 		cd /src
+		trap "chmod -R a+rwX vendor/libfoo" EXIT
 		emmake make -C vendor/libfoo \
 			CC=emcc \
 			CXX=em++ \
@@ -178,7 +180,6 @@ docker run --rm \
 			CXXFLAGS=-fPIC \
 			PREFIX="$PWD/vendor/libfoo/install" \
 			install
-		chmod -R a+rwX vendor/libfoo
 	'
 ```
 
@@ -187,8 +188,8 @@ If the dependency's Makefile puts include paths or defines in `CFLAGS` or
 `CXXFLAGS`, add them to these values next to `-fPIC`.
 
 Finally, run the same helper command again. With a local Emscripten install,
-run the commands inside the quotes directly instead, as for CMake, then run the
-helper command once.
+source its `emsdk_env.sh` instead and run only the `emmake make` command from
+the extension directory, then run the helper command once.
 
 The final PHP extension still needs a `phpize` build recipe. If the extension
 itself is CMake-only or Makefile-only, add a thin `config.m4` wrapper that
@@ -270,8 +271,12 @@ for php in 8.0 8.1 8.2 8.3 8.4 8.5; do
 done
 ```
 
-This example assumes each archive was built with
-`CARGO_TARGET_DIR=target/php<version>`.
+This example assumes each archive was built into `target/php<version>`, for
+example with `CARGO_TARGET_DIR`. The target directory only keeps the archives
+apart and does not choose the PHP version. On Unix, `ext-php-rs` reads the PHP
+API version from the `php` executable named by `PHP` and the header paths from
+the `php-config` named by `PHP_CONFIG`, so set both for the matching PHP
+version in each build.
 
 The helper itself still supports PHP `7.4`. The limitation is in the Rust
 binding layer, not in the WebAssembly side-module ABI. Hand-written Rust
