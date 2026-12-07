@@ -40,13 +40,15 @@ dist/wp_mysql_parser/
 ```
 
 The manifest matches the `PHPExtensionManifest` shape from
-`@php-wasm/universal`. It records the extension name, the artifact matrix,
-and a `sourcePath` for each artifact relative to the manifest URL:
+`@php-wasm/universal`. It records the extension name, a version, the artifact
+matrix, and a `sourcePath` for each artifact relative to the manifest URL. The
+version comes from a `package.json` in the source directory, or is `0.0.0` if
+there is none:
 
 ```json
 {
 	"name": "wp_mysql_parser",
-	"version": "0.1.0",
+	"version": "0.0.0",
 	"artifacts": [
 		{
 			"phpVersion": "8.4",
@@ -63,9 +65,10 @@ artifact paths are resolved from the manifest URL.
 
 Pass `--extra-files <hostDir>:<vfsRoot>` to stage data directories, web UI
 assets, ICU data, or anything else the extension needs at runtime. The host
-directory is copied next to the manifest, and each entry is recorded under
-`extraFiles.nodes` with a `vfsPath` relative to `vfsRoot` and a `sourcePath`
-relative to the manifest URL:
+directory is copied into a subdirectory of the output directory with the same
+name. Each entry is recorded under the manifest's top-level `extraFiles.nodes`
+with a `vfsPath` relative to `vfsRoot` and a `sourcePath` relative to the
+manifest URL, such as `web-ui/index.html`:
 
 ```bash
 npx @php-wasm/compile-extension \
@@ -131,8 +134,9 @@ const php = new PHP(
 );
 ```
 
-Serve the `.so` artifacts with a static-file server that permits cross-origin
-requests from the page that creates the runtime.
+Serve the manifest, the `.so` artifacts, and any sidecar files with a
+static-file server that permits cross-origin requests from the page that
+creates the runtime.
 
 ## Direct artifacts
 
@@ -191,12 +195,15 @@ needs Docker and Node. A typical GitHub Actions job:
       --source ./my-extension \
       --name my_extension \
       --php-versions 8.0,8.1,8.2,8.3,8.4,8.5 \
+      --jobs 1 \
       --out ./dist/my-extension
 ```
 
-When you build the matrix in GitHub Actions, set `strategy.max-parallel: 1`
-on the WASM job. Parallel Docker builds on hosted runners frequently hit
-apt-mirror flakes during the base image build.
+The helper runs one Docker build per PHP version in parallel, up to the
+number of CPU cores. Parallel Docker builds on hosted runners frequently hit
+apt-mirror flakes during the base image build, so the example passes
+`--jobs 1`. If you split the PHP versions into a GitHub Actions job matrix,
+also set `strategy.max-parallel: 1` on that job.
 
 For native dependencies, see
 [PHP extension dependencies](/developers/apis/javascript-api/php-extension-dependencies).
