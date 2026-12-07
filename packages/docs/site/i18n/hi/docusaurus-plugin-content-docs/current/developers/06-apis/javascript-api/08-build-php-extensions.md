@@ -221,6 +221,15 @@ await loadWebRuntime('8.4', {
 });
 ```
 
+<!--
+`format: 'url'` loads only the `.so` file. It does not read the manifest, so
+sidecar files such as `web-ui/index.html` are not installed. If the extension
+needs them, load it from the manifest, or pass the files yourself in the
+extension's `extraFiles` option.
+-->
+
+`format: 'url'` केवल `.so` फ़ाइल लोड करता है। यह मैनिफ़ेस्ट नहीं पढ़ता, इसलिए `web-ui/index.html` जैसी साइडकार फ़ाइलें इंस्टॉल नहीं होतीं। अगर एक्सटेंशन को उनकी ज़रूरत है, तो उसे मैनिफ़ेस्ट से लोड करें, या फ़ाइलें खुद एक्सटेंशन के `extraFiles` विकल्प में दें।
+
 <!-- ## Compatibility -->
 
 ## संगतता {#compatibility}
@@ -284,14 +293,15 @@ needs Docker and Node. A typical GitHub Actions job:
 ```
 
 <!--
-The helper runs one Docker build per PHP version in parallel, up to the
-number of CPU cores. Parallel Docker builds on hosted runners frequently hit
-apt-mirror flakes during the base image build, so the example passes
-`--jobs 1`. If you split the PHP versions into a GitHub Actions job matrix,
-also set `strategy.max-parallel: 1` on that job.
+The helper builds the shared base image once, then runs one Docker build per
+PHP version in parallel. By default the limit is the number of CPU cores, and
+`--jobs` sets a different limit. Parallel builds on hosted runners frequently
+hit apt-mirror flakes, so the example passes `--jobs 1` to run the per-version
+builds one at a time. If you split the PHP versions into a GitHub Actions job
+matrix, also set `strategy.max-parallel: 1` on that job.
 -->
 
-हेल्पर हर PHP वर्शन के लिए एक Docker बिल्ड, CPU कोर की संख्या तक, एक साथ चलाता है। होस्ट किए गए रनर पर एक साथ चलने वाले Docker बिल्ड बेस इमेज बनाते समय अक्सर apt-mirror की गड़बड़ियों में फँस जाते हैं, इसलिए उदाहरण में `--jobs 1` दिया गया है। अगर आप PHP वर्शन को GitHub Actions के जॉब मैट्रिक्स में बाँटते हैं, तो उस जॉब पर `strategy.max-parallel: 1` भी सेट करें।
+हेल्पर साझा बेस इमेज एक बार बनाता है, फिर हर PHP वर्शन के लिए एक Docker बिल्ड एक साथ चलाता है। डिफ़ॉल्ट रूप से यह सीमा CPU कोर की संख्या होती है, और `--jobs` से आप अलग सीमा तय कर सकते हैं। होस्ट किए गए रनर पर एक साथ चलने वाले बिल्ड अक्सर apt-mirror की गड़बड़ियों में फँस जाते हैं, इसलिए उदाहरण में `--jobs 1` दिया गया है, ताकि हर वर्शन का बिल्ड एक-एक करके चले। अगर आप PHP वर्शन को GitHub Actions के जॉब मैट्रिक्स में बाँटते हैं, तो उस जॉब पर `strategy.max-parallel: 1` भी सेट करें।
 
 <!--
 For native dependencies, see
