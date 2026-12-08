@@ -10,6 +10,7 @@ import {
 	filterSchemaByDiscriminator,
 	getCurrentContainerType,
 	getCurrentDiscriminatorValue,
+	getDiscriminatorPropertyName,
 	getDiscriminatorValues,
 	getExistingKeysInCurrentObject,
 	getJsonPath,
@@ -77,7 +78,7 @@ export async function jsonSchemaCompletion(
 
 				// Check if this schema has a discriminator defined at the top level
 				const hasTopLevelDiscriminator =
-					currentSchema.discriminator?.propertyName;
+					getDiscriminatorPropertyName(currentSchema);
 
 				// Check if this array items has a discriminator
 				if (
@@ -97,7 +98,7 @@ export async function jsonSchemaCompletion(
 									firstOption,
 									schema
 								);
-								return resolved.discriminator?.propertyName;
+								return getDiscriminatorPropertyName(resolved);
 							}
 							return undefined;
 						})();
@@ -173,14 +174,15 @@ export async function jsonSchemaCompletion(
 
 	// Check for discriminator ONLY in the current schema level
 	// A valid discriminator must be present in the DIRECT anyOf/oneOf at this level
-	let discriminatorProp = currentSchema.discriminator?.propertyName;
+	let discriminatorProp = getDiscriminatorPropertyName(currentSchema);
 	if (!discriminatorProp && (currentSchema.anyOf || currentSchema.oneOf)) {
 		// Check if there's a discriminator defined at this level
 		const options = currentSchema.anyOf || currentSchema.oneOf;
 		if (options && options.length > 0) {
 			const firstOption = options[0];
 			const resolved = resolveSchemaRefs(firstOption, schema);
-			const candidateDiscriminator = resolved.discriminator?.propertyName;
+			const candidateDiscriminator =
+				getDiscriminatorPropertyName(resolved);
 
 			// Verify this discriminator actually belongs to THIS level by checking
 			// that it's defined as a property in the anyOf/oneOf options themselves

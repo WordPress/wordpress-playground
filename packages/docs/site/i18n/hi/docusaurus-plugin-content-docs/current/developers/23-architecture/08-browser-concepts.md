@@ -1,4 +1,5 @@
 ---
+title: ServiceWorker और Worker Thread के साथ ब्राउज़र में PHP ऐप चलाना
 slug: /developers/architecture/browser-concepts
 ---
 

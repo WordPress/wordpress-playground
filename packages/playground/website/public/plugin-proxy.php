@@ -184,7 +184,7 @@ class PluginDownloader
 	/**
 	 * Downloads one immutable upload, without resolving a branch or artifact name.
 	 */
-	public function streamFromGithubArtifact($organization, $repo, $artifact_id)
+	public function streamFromGithubArtifact($organization, $repo, $artifact_id, $pr = null)
 	{
 		if (!is_string($organization) || !in_array(strtolower($organization), self::ALLOWED_ORGS, true)) {
 			throw new ApiException('Invalid org. This organization is not allowed.');
@@ -194,6 +194,10 @@ class PluginDownloader
 		}
 		if (!is_string($artifact_id) || !preg_match('/\A[1-9][0-9]*\z/', $artifact_id)) {
 			throw new ApiException('invalid_artifact_id');
+		}
+
+		if (!is_string($pr) || !preg_match('/\A[1-9][0-9]*\z/', $pr)) {
+			throw new ApiException('invalid_pr_number');
 		}
 
 		$artifact_url = "https://api.github.com/repos/$organization/$repo/actions/artifacts/$artifact_id";
@@ -207,6 +211,7 @@ class PluginDownloader
 		if ($artifact->expired) {
 			throw new ApiException('artifact_expired');
 		}
+		$this->verifyArtifactPullRequest($organization, $repo, $artifact, $pr);
 		$this->streamGithubArtifact($artifact_url . '/zip');
 	}
 
@@ -302,6 +307,35 @@ class PluginDownloader
 			'body' => $decode ? json_decode($response) : $response,
 			'headers' => $headers
 		];
+	}
+
+	private function verifyArtifactPullRequest($organization, $repo, $artifact, $pr)
+	{
+		$run_id = $artifact->workflow_run->id ?? null;
+		if (!is_int($run_id) || $run_id <= 0) {
+			throw new ApiException('artifact_pr_mismatch');
+		}
+
+		$run = $this->gitHubRequest("https://api.github.com/repos/$organization/$repo/actions/runs/$run_id")['body'];
+		$pull_request = $this->gitHubRequest("https://api.github.com/repos/$organization/$repo/pulls/$pr")['body'];
+		// GitHub can omit pull_requests for fork runs. Compare source identities
+		// directly, and reject old builds when the PR head has moved on.
+		if (
+			($run->event ?? null) !== 'pull_request'
+			|| !isset(
+				$run->head_repository->id,
+				$run->head_branch,
+				$run->head_sha,
+				$pull_request->head->repo->id,
+				$pull_request->head->ref,
+				$pull_request->head->sha
+			)
+			|| $run->head_repository->id !== $pull_request->head->repo->id
+			|| $run->head_branch !== $pull_request->head->ref
+			|| $run->head_sha !== $pull_request->head->sha
+		) {
+			throw new ApiException('artifact_pr_mismatch');
+		}
 	}
 
 	private function streamGithubArtifact($zip_download_api_endpoint)
@@ -573,7 +607,8 @@ try {
 		$downloader->streamFromGithubArtifact(
 			$_GET['org'] ?? null,
 			$_GET['repo'] ?? null,
-			$_GET['artifact-id']
+			$_GET['artifact-id'],
+			$_GET['pr'] ?? null
 		);
 	} else if (isset($_GET['org']) && isset($_GET['repo']) && isset($_GET['workflow']) && isset($_GET['pr']) && isset($_GET['artifact'])) {
 		// Don't reveal the allowed orgs to the client, just give an error.

@@ -234,7 +234,7 @@ test('bounds redirect loops', async ({ request }) => {
  * Independent path: the HTTP fixture replaces only GitHub transport, records API
  * requests, and streams the selected archive through the production downloader.
  */
-test('downloads the exact artifact without looking up branches or names', async ({
+test('downloads the exact artifact for a matching fork without branch discovery', async ({
 	request,
 }) => {
 	const response = await request.get(urlForArtifact('101'));
@@ -243,18 +243,22 @@ test('downloads the exact artifact without looking up branches or names', async 
 	expect(await response.text()).toBe('exact artifact archive');
 	expect(requestDestinations).toEqual([
 		'api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/101',
+		'api.github.com /repos/Automattic/woocommerce-payments/actions/runs/201',
+		'api.github.com /repos/Automattic/woocommerce-payments/pulls/10',
 		'api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/101/zip',
 		'wordpress.org /artifact-101.zip',
 	]);
 });
 
-test('verifies an exact artifact without downloading it', async ({
+test('verifies the exact artifact and matching PR without downloading', async ({
 	request,
 }) => {
 	const response = await request.get(urlForArtifact('101') + '&verify_only');
 	expect(response.status()).toBe(200);
 	expect(requestDestinations).toEqual([
 		'api.github.com /repos/Automattic/woocommerce-payments/actions/artifacts/101',
+		'api.github.com /repos/Automattic/woocommerce-payments/actions/runs/201',
+		'api.github.com /repos/Automattic/woocommerce-payments/pulls/10',
 	]);
 });
 
@@ -308,12 +312,91 @@ test('rejects invalid exact-artifact query parameters before making API requests
 	expect(requestDestinations).toEqual([]);
 });
 
-function urlForArtifact(id: string) {
+/**
+ * Contract: supplying a PR number only serves an upload for that PR's current head.
+ * Regression: the exact-ID path ignores the PR or trusts a colliding branch name.
+ * Independent path: API fixtures supply conflicting repository, branch, SHA, and
+ * event metadata; the real downloader must reject them before any archive request.
+ */
+[
+	['another fork on the same branch and SHA', '101', '11'],
+	['another branch', '101', '12'],
+	['a previous PR commit', '101', '13'],
+	['a deleted source repository', '101', '14'],
+	['missing artifact workflow metadata', '105', '10'],
+	['a push workflow run', '106', '10'],
+	['a pull_request_target workflow run', '107', '10'],
+	['missing run source metadata', '108', '10'],
+].forEach(([scenario, artifact, pr]) => {
+	test(`rejects ${scenario} before downloading`, async ({ request }) => {
+		// verify_only must enforce the same checks as a download.
+		for (const suffix of ['', '&verify_only']) {
+			const response = await request.get(
+				urlForArtifact(artifact, pr) + suffix
+			);
+			expect(response.status()).toBe(400);
+			expect(await response.json()).toEqual({
+				error: 'artifact_pr_mismatch',
+			});
+		}
+		expect(
+			requestDestinations.every(
+				(path) =>
+					path.startsWith('api.github.com ') && !path.endsWith('/zip')
+			)
+		).toBe(true);
+	});
+});
+
+test('fails closed when the run or PR cannot be fetched', async ({
+	request,
+}) => {
+	for (const [artifact, pr] of [
+		['109', '10'],
+		['101', '16'],
+	]) {
+		const response = await request.get(urlForArtifact(artifact, pr));
+		expect(response.status()).toBe(400);
+		expect(await response.json()).toEqual({ error: 'Request failed' });
+	}
+	expect(requestDestinations.every((path) => !path.endsWith('/zip'))).toBe(
+		true
+	);
+});
+
+test('requires a PR number for downloads and verification before any API request', async ({
+	request,
+}) => {
+	const url = new URL(urlForArtifact('101'));
+	url.searchParams.delete('pr');
+	for (const suffix of ['', '&verify_only']) {
+		const response = await request.get(url.href + suffix);
+		expect(response.status()).toBe(400);
+		expect(await response.json()).toEqual({ error: 'invalid_pr_number' });
+	}
+	expect(requestDestinations).toEqual([]);
+});
+
+test('rejects malformed PR parameters before any API request', async ({
+	request,
+}) => {
+	for (const query of ['pr=0', 'pr=-1', 'pr=10/commits', 'pr=', 'pr[]=10']) {
+		const url = new URL(pluginProxyUrl);
+		url.search = new URL(urlForArtifact('101')).search + '&' + query;
+		const response = await request.get(url.href);
+		expect(response.status()).toBe(400);
+		expect(await response.json()).toEqual({ error: 'invalid_pr_number' });
+	}
+	expect(requestDestinations).toEqual([]);
+});
+
+function urlForArtifact(id: string, pr = '10') {
 	const url = new URL('/__test-github-artifact', pluginProxyUrl);
 	url.search = new URLSearchParams({
 		org: 'Automattic',
 		repo: 'woocommerce-payments',
 		'artifact-id': id,
+		pr,
 	}).toString();
 	return url.href;
 }
@@ -366,13 +449,69 @@ async function handleUpstreamRequest(
 	if (requestUrl.pathname === '/__github') {
 		const apiUrl = new URL(requestUrl.searchParams.get('url')!);
 		requestDestinations.push(`${apiUrl.hostname} ${apiUrl.pathname}`);
+		const runMatch = apiUrl.pathname.match(
+			/^\/repos\/Automattic\/woocommerce-payments\/actions\/runs\/(20[1-4])$/
+		);
+		if (runMatch) {
+			const id = runMatch[1];
+			response.end(
+				JSON.stringify({
+					body: JSON.stringify({
+						event:
+							id === '202'
+								? 'push'
+								: id === '203'
+									? 'pull_request_target'
+									: 'pull_request',
+						head_repository: id === '204' ? null : { id: 900 },
+						head_branch: 'feature',
+						head_sha: 'a'.repeat(40),
+						pull_requests: [],
+					}),
+					headers: [],
+				})
+			);
+			return;
+		}
+		const prMatch = apiUrl.pathname.match(
+			/^\/repos\/Automattic\/woocommerce-payments\/pulls\/(1[0-5])$/
+		);
+		if (prMatch) {
+			const pr = prMatch[1];
+			response.end(
+				JSON.stringify({
+					body: JSON.stringify({
+						head: {
+							repo:
+								pr === '14'
+									? null
+									: { id: pr === '11' ? 901 : 900 },
+							ref: pr === '12' ? 'another-branch' : 'feature',
+							sha: (pr === '13' ? 'b' : 'a').repeat(40),
+						},
+					}),
+					headers: [],
+				})
+			);
+			return;
+		}
 		const artifactPath =
 			'/repos/Automattic/woocommerce-payments/actions/artifacts/';
 		const id = apiUrl.pathname.slice(artifactPath.length);
 		response.setHeader('Content-Type', 'application/json');
 		if (
 			!apiUrl.pathname.startsWith(artifactPath) ||
-			!['101', '102', '103', '101/zip'].includes(id)
+			![
+				'101',
+				'102',
+				'103',
+				'105',
+				'106',
+				'107',
+				'108',
+				'109',
+				'101/zip',
+			].includes(id)
 		) {
 			response.end(JSON.stringify({ error: 'Request failed' }));
 		} else if (id === '101/zip') {
@@ -393,6 +532,15 @@ async function handleUpstreamRequest(
 						name: 'same-name',
 						size_in_bytes: id === '103' ? 100 : 4000,
 						expired: id === '102',
+						workflow_run:
+							id === '105'
+								? undefined
+								: {
+										id:
+											Number(id) >= 106
+												? Number(id) + 96
+												: 201,
+									},
 					}),
 					headers: [],
 				})
