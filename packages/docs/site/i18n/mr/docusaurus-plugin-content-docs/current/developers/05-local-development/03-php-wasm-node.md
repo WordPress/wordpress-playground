@@ -4,7 +4,7 @@ slug: /developers/local-development/php-wasm-node
 description: वर्डप्रेस प्लेग्राउंड WebAssembly वर चालणारे PHP Node.js मध्ये आणते, ज्यामुळे नेटिव्ह इन्स्टॉलेशनशिवाय सर्व्हर-साईड एक्झिक्युशन, डेटा प्रोसेसिंग आणि टेस्टिंग करता येते.
 ---
 
-# Node.js मध्ये वर्डप्रेस प्लेग्राउंड वापरणे
+# Node.js मध्ये वर्डप्रेस प्लेग्राउंड वापरणे {#using-wordpress-playground-in-nodejs}
 
 <!--
 # Using WordPress Playground in Node.js

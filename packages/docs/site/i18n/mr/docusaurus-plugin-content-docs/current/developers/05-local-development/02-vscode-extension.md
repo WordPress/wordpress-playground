@@ -3,7 +3,7 @@ title: VS Code एक्स्टेंशन
 slug: /developers/local-development/vscode-extension
 ---
 
-# VS Code एक्स्टेंशन
+# VS Code एक्स्टेंशन {#vs-code-extension}
 
 <!--
 # VS Code extension

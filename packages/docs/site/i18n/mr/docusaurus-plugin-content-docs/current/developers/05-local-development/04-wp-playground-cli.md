@@ -3,7 +3,7 @@ title: प्लेग्राउंड CLI
 slug: /developers/local-development/wp-playground-cli
 ---
 
-# प्लेग्राउंड CLI
+# प्लेग्राउंड CLI {#playground-cli}
 
 <!--
 # Playground CLI

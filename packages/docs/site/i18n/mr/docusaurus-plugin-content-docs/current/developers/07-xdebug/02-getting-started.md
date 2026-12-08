@@ -4,7 +4,7 @@ slug: /developers/xdebug/xdebug-getting-started
 description: डीबगिंग सुरू करण्यापूर्वी, आपल्याला Xdebug सक्षम करून वर्डप्रेस प्लेग्राउंड चालवावे लागते. ह्या मार्गदर्शकात त्याच्या मूलभूत गोष्टी दिल्या आहेत.
 ---
 
-# Xdebug सह सुरुवात
+# Xdebug सह सुरुवात {#getting-started-with-xdebug}
 
 <!--
 # Getting Started with Xdebug

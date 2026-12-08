@@ -4,7 +4,7 @@ slug: /developers/xdebug/trace-and-profile
 description: वर्डप्रेस प्लेग्राउंडमधून Xdebug फंक्शन ट्रेस आणि cachegrind प्रोफाइल रेकॉर्ड करा आणि ते Speedscope, KCachegrind किंवा आपल्या IDE मध्ये वाचा.
 ---
 
-# Xdebug सह ट्रेसिंग आणि प्रोफाइलिंग
+# Xdebug सह ट्रेसिंग आणि प्रोफाइलिंग {#tracing-and-profiling-with-xdebug}
 
 <!--
 # Tracing and Profiling with Xdebug

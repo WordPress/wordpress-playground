@@ -4,7 +4,7 @@ slug: /links-and-resources
 description: वर्डप्रेस प्लेग्राउंडबद्दल अधिक जाणून घेण्यासाठी उपयुक्त ॲप्स, साधने, लेख आणि व्हिडीओंच्या लिंक्सची निवडक यादी.
 ---
 
-# लिंक्स आणि संसाधने
+# लिंक्स आणि संसाधने {#links-and-resources}
 
 <!--
 # Links and Resources
@@ -140,7 +140,7 @@ There's a set of redirections in place to make it easier the access to some of t
 - [Testing WP Playground in VS Code (2024)](https://wordpress.tv/2024/04/25/testing-wp-playground-in-vs-code/) — Jonathan Bossenger
 - [Testing WP Playground with wp-now (2024)](https://wordpress.tv/2024/04/04/testing-wp-playground-with-wp-now/) — Jonathan Bossenger
 - [How to start using WordPress Playground (2023)](https://wordpress.tv/2023/06/26/how-to-start-using-wordpress-playground/) — Adam Zielinski
-- [Watch "WordPress Playground: the ultimate learning, testing, आणि teaching tool for WordPress" (2024)](https://www.youtube.com/watch?v=dN_LaenY8bI) — Anne McCarthy
+- [Watch "WordPress Playground: the ultimate learning, testing, & teaching tool for WordPress" (2024)](https://www.youtube.com/watch?v=dN_LaenY8bI) — Anne McCarthy
 - [Use WordPress with just a browser! WordPress Playground Tutorial: Basic usage of Playground (जपानी भाषेत) (2025)](https://www.youtube.com/watch?v=6s_B0WvJauU) — Shimomura Tomoki
 - [WordPress Playground: How to use Blueprints (2025)](https://www.youtube.com/watch?v=Vcao6uXguWg) — Shimomura Tomoki
 

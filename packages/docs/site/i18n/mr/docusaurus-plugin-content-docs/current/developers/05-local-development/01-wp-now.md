@@ -22,7 +22,7 @@ The NPM package @wp-now/wp-now is deprecated and won't receive updates in the fu
 </div>
 -->
 
-# wp-now NPM पॅकेज
+# wp-now NPM पॅकेज {#wp-now-npm-package}
 
 <!--
 # wp-now NPM package
