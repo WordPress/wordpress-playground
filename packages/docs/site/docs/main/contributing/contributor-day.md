@@ -56,7 +56,7 @@ The [Visual Studio Code Playground extension](https://marketplace.visualstudio.c
 
 #### Prerequisites
 
-`@wp-playground/cli` requires Node.js 20.18 or newer and NPM. If you haven’t yet, [download and install](https://nodejs.org/en/download) both before you begin.
+`@wp-playground/cli` requires Node.js 24.18 or newer and NPM. If you haven’t yet, [download and install](https://nodejs.org/en/download) both before you begin.
 
 Depending on the Make WordPress team you contribute to, you may need a different Node.js version than the one you have installed. You can use Node Version Manager (NVM) to switch between versions. [Find the installation guide here](https://github.com/nvm-sh/nvm#installing-and-updating).
 
@@ -78,7 +78,8 @@ npx @wp-playground/cli@latest server --auto-mount
 3. Install the necessary dependencies and build the code in development mode.
 
 ```bash
-git clone git@github.com:WordPress/gutenberg.git
+# replace <your-username> with your GitHub username #
+git clone git@github.com:<your-username>/gutenberg.git
 cd gutenberg
 npm install
 npm run dev
@@ -107,9 +108,9 @@ When you’re ready, commit and push your changes to your forked repository on G
 4. Finally, build the code in development mode.
 
 ```bash
-# copy the branch-name from GitHub #
+# copy the PR number from GitHub and fetch its branch #
+git fetch https://github.com/WordPress/gutenberg.git pull/<pr-number>/head:branch-name
 git checkout branch-name
-git pull
 npm install
 npm run dev
 

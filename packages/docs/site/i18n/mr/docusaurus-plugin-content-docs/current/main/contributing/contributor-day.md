@@ -154,10 +154,10 @@ The [Visual Studio Code Playground extension](https://marketplace.visualstudio.c
 #### Prerequisites
 -->
 
-`@wp-playground/cli` ला Node.js 20.18 किंवा नवीन आणि NPM आवश्यक आहे. आपण अजून केले नसेल, तर सुरुवात करण्यापूर्वी दोन्ही [डाउनलोड करून इन्स्टॉल करा](https://nodejs.org/en/download).
+`@wp-playground/cli` ला Node.js 24.18 किंवा नवीन आणि NPM आवश्यक आहे. आपण अजून केले नसेल, तर सुरुवात करण्यापूर्वी दोन्ही [डाउनलोड करून इन्स्टॉल करा](https://nodejs.org/en/download).
 
 <!--
-`@wp-playground/cli` requires Node.js 20.18 or newer and NPM. If you haven’t yet, [download and install](https://nodejs.org/en/download) both before you begin.
+`@wp-playground/cli` requires Node.js 24.18 or newer and NPM. If you haven’t yet, [download and install](https://nodejs.org/en/download) both before you begin.
 -->
 
 आपण ज्या Make WordPress टीममध्ये योगदान देता त्यानुसार, आपल्याला इन्स्टॉल केलेल्यापेक्षा वेगळ्या Node.js आवृत्तीची गरज असू शकते. आवृत्त्या बदलण्यासाठी आपण Node Version Manager (NVM) वापरू शकता. [इन्स्टॉलेशन मार्गदर्शक येथे पाहा](https://github.com/nvm-sh/nvm#installing-and-updating).
@@ -206,7 +206,8 @@ npx @wp-playground/cli@latest server --auto-mount
 -->
 
 ```bash
-git clone git@github.com:WordPress/gutenberg.git
+# <your-username> च्या जागी आपले गिटहब युजरनेम लिहा #
+git clone git@github.com:<your-username>/gutenberg.git
 cd gutenberg
 npm install
 npm run dev
@@ -258,9 +259,9 @@ When you’re ready, commit and push your changes to your forked repository on G
 -->
 
 ```bash
-# copy the branch-name from GitHub #
+# गिटहबवरून पीआर क्रमांक कॉपी करा आणि त्याची ब्रँच फेच करा #
+git fetch https://github.com/WordPress/gutenberg.git pull/<pr-number>/head:branch-name
 git checkout branch-name
-git pull
 npm install
 npm run dev
 
