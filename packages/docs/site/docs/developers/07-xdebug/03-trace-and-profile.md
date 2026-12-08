@@ -32,14 +32,16 @@ npx @wp-playground/cli@latest server \
 	--php-ini xdebug.mode debug,develop,trace,profile \
 	--php-ini xdebug.start_with_request trigger \
 	--php-ini xdebug.output_dir /xdebug-output \
-	--php-ini xdebug.trace_output_name trace.%u.%p \
-	--php-ini xdebug.profiler_output_name cachegrind.out.%u.%p
+	--php-ini xdebug.trace_output_name trace.%u.%p.%r \
+	--php-ini xdebug.profiler_output_name cachegrind.out.%u.%p.%r
 ```
 
-Then request the page you want to measure with the `XDEBUG_TRIGGER` parameter:
+Then request the page you want to measure with the `XDEBUG_TRIGGER` parameter.
+Use the URL the CLI prints at startup. The example below assumes the default
+`http://127.0.0.1:9400`:
 
 ```bash
-curl "http://127.0.0.1:9400/wp-json/wp/v2/posts?XDEBUG_TRIGGER=1"
+curl -L "http://127.0.0.1:9400/wp-json/wp/v2/posts?XDEBUG_TRIGGER=1"
 ```
 
 `./xdebug-output` now holds one `trace.*.xt` file and one `cachegrind.out.*`
@@ -69,17 +71,20 @@ and
 [`xdebug.profiler_output_name`](https://xdebug.org/docs/all_settings#profiler_output_name)
 for the default names.
 
-Adding `%u` (timestamp with microseconds) to `xdebug.trace_output_name` and
-`xdebug.profiler_output_name` keeps one file per request, as in the command
-above. Running with `--workers=1` also keeps the output predictable.
+Add `%r` (a random number) to both output names, as in the example above.
+In Playground, `%u` can have the same value for requests made within the same
+second. The random suffix reduces the chance of one recording overwriting
+another. Running with `--workers=1` also keeps the output predictable.
 
 ## Using the library API
 
 PHP reads `php.ini` before extension-specific ini files, so settings in
 `xdebug.ini` take precedence over matching settings in `php.ini`. The
-Playground CLI writes `xdebug.*` entries to `xdebug.ini` and all other entries
-to `php.ini`. When using `@php-wasm/node` directly, pass the Xdebug ini path to
-`setPhpIniEntries()`:
+Playground CLI writes each entry to the ini file of the extension it is named
+after, when that extension has one (`xdebug.mode` goes to `xdebug.ini`), and
+all other entries to `php.ini`. When using `@php-wasm/node` directly, pass the
+Xdebug ini path to `setPhpIniEntries()`. The example uses one PHP instance with
+`processId: 1`, records a triggered request, and shuts down the runtime.
 
 ```ts
 import { PHP, PHP_EXTENSIONS_DIR, setPhpIniEntries } from '@php-wasm/universal';
@@ -87,22 +92,38 @@ import { joinPaths } from '@php-wasm/util';
 import { mkdirSync } from 'node:fs';
 import { loadNodeRuntime, createNodeFsMountHandler } from '@php-wasm/node';
 
-const php = new PHP(await loadNodeRuntime('8.5', { extensions: ['xdebug'] }));
-
-await setPhpIniEntries(
-	php,
-	{
-		'xdebug.mode': 'debug,develop,trace,profile',
-		'xdebug.start_with_request': 'trigger',
-		'xdebug.output_dir': '/xdebug-output',
-		'xdebug.trace_output_name': 'trace.%u.%p',
-		'xdebug.profiler_output_name': 'cachegrind.out.%u.%p',
-	},
-	joinPaths(PHP_EXTENSIONS_DIR, 'xdebug.ini')
+const php = new PHP(
+	await loadNodeRuntime('8.5', {
+		extensions: ['xdebug'],
+		emscriptenOptions: { processId: 1 },
+	})
 );
 
-mkdirSync('./xdebug-output', { recursive: true });
-await php.mount('/xdebug-output', createNodeFsMountHandler('./xdebug-output'));
+try {
+	await setPhpIniEntries(
+		php,
+		{
+			'xdebug.mode': 'debug,develop,trace,profile',
+			'xdebug.start_with_request': 'trigger',
+			'xdebug.output_dir': '/xdebug-output',
+			'xdebug.trace_output_name': 'trace.%u.%p.%r',
+			'xdebug.profiler_output_name': 'cachegrind.out.%u.%p.%r',
+		},
+		joinPaths(PHP_EXTENSIONS_DIR, 'xdebug.ini')
+	);
+
+	mkdirSync('./xdebug-output', { recursive: true });
+	await php.mount('/xdebug-output', createNodeFsMountHandler('./xdebug-output'));
+
+	const response = await php.runStream({
+		code: '<?php echo "Recorded with Xdebug";',
+		relativeUri: '/?XDEBUG_TRIGGER=1',
+	});
+	console.log(await response.stdoutText);
+	await response.finished;
+} finally {
+	php.exit();
+}
 ```
 
 Call `setPhpIniEntries()` before the first request runs. PHP parses the ini
@@ -124,3 +145,8 @@ xdebug_stop_trace();
 
 This is the narrowest option. It records one block of code instead of a whole
 request, which keeps the trace file small enough to read by hand.
+
+Xdebug adds `.xt` to the file name, so running this code again overwrites
+`checkout.xt`. Change the name for each recording, or call
+`xdebug_start_trace()` without a file name to use `xdebug.output_dir` and
+`xdebug.trace_output_name`.

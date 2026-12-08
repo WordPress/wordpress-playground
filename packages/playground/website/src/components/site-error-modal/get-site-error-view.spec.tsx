@@ -35,7 +35,7 @@ describe('getSiteErrorView', () => {
 
 		expect(view.title).toBe('Start a new Playground to continue');
 		expect(renderToStaticMarkup(view.body)).toContain(
-			'This saved Playground is incomplete and can’t be reopened'
+			'This saved Playground is incomplete and can&#x27;t be reopened'
 		);
 		expect(renderToStaticMarkup(view.body)).toContain(
 			'the previous save stopped before all WordPress files were copied'

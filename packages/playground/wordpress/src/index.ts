@@ -25,6 +25,7 @@ export type {
 	PhpIniOptions,
 	PHPInstanceCreatedHook,
 	WordPressInstallMode,
+	WordPressPreInstallStep,
 } from './boot';
 export { defineWpConfigConstants, ensureWpConfig } from './wp-config';
 export { getLoadedWordPressVersion } from './version-detect';
@@ -500,7 +501,7 @@ function buildModernSqlitePreload(
 export async function unzipWordPress(
 	php: PHP,
 	wpZip: File,
-	options: { expectedFileCount?: number } = {}
+	options: { expectedFileCount?: number; skipDatabase?: boolean } = {}
 ) {
 	php.mkdir('/tmp/unzipped-wordpress');
 
@@ -569,6 +570,15 @@ export async function unzipWordPress(
 			) {
 				wpPath = joinPaths(wpPath, firstDir);
 			}
+		}
+	}
+
+	// Drop the factory database only from the temporary bundle extraction. A database
+	// already mounted in the document root must survive localized installation.
+	if (options.skipDatabase) {
+		const databaseDirectory = joinPaths(wpPath, 'wp-content/database');
+		if (php.isDir(databaseDirectory)) {
+			php.rmdir(databaseDirectory, { recursive: true });
 		}
 	}
 
@@ -727,6 +737,12 @@ export async function resolveWordPressRelease(versionQuery = 'latest') {
 				source: 'api',
 			};
 		}
+	}
+
+	if (versionQuery === 'beta') {
+		throw new Error(
+			'No WordPress beta or RC release is currently offered. Use "latest" or "trunk".'
+		);
 	}
 
 	/**

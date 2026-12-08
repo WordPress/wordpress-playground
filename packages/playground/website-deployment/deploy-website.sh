@@ -38,13 +38,16 @@ if ! [[ "$RELEASE_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
 fi
 echo "Release: $RELEASE_ID"
 
+# Discover qualifying catalogs before Vite generates the offline asset inventory.
 if [ "${PLAYGROUND_SKIP_BUILD:-0}" != 1 ]; then
+    npx nx run playground-website:i18n-download
     # Do not restore bundles built with a different WordPress origin or release.
     PLAYGROUND_RELEASE_ID="$RELEASE_ID" \
         PLAYGROUND_APP_ORIGIN="$APP_ORIGIN" \
         VITE_WORDPRESS_SITE_URL="$WORDPRESS_ORIGIN" \
         npx nx build playground-website --skip-nx-cache
 fi
+# With PLAYGROUND_SKIP_BUILD, retain the catalogs and offline inventory from that build.
 rsync -az -e "$SSH" --delete "$BUILD/" "$TARGET:~/updated-playground-files"
 
 # Host-specific deployment scripts and server config, plus the MIME map the PHP
