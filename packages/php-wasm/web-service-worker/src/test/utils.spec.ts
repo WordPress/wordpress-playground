@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
 	cloneRequest,
+	convertFetchEventToPHPRequest,
 	getRequestHeaders,
 	removeContentSecurityPolicyDirective,
 } from '../lib/utils';
@@ -119,5 +120,35 @@ describe('removeContentSecurityPolicyDirective', () => {
 			cspHeader
 		);
 		expect(filteredCspHeader).toBe("default-src 'self';");
+	});
+});
+
+describe('convertFetchEventToPHPRequest', () => {
+	it('should not throw on response header values outside ISO-8859-1', async () => {
+		vi.stubGlobal('self', { navigator: { userAgent: 'test' } });
+		const value = 'テスト';
+		const event = {
+			request: new Request(
+				'http://localhost/scope:abc/wp-json/wp/v2/users'
+			),
+		} as FetchEvent;
+		const response = await convertFetchEventToPHPRequest(
+			event,
+			async () => ({
+				httpStatusCode: 200,
+				headers: {
+					'content-type': ['application/json'],
+					'x-wp-deprecatedparam': [value],
+				},
+				bytes: new Uint8Array(),
+			})
+		);
+		expect(response.headers.get('content-type')).toBe('application/json');
+		const sent = response.headers.get('x-wp-deprecatedparam')!;
+		expect(
+			new TextDecoder().decode(
+				Uint8Array.from(sent, (c) => c.charCodeAt(0))
+			)
+		).toBe(value);
 	});
 });
