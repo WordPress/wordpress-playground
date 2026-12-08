@@ -242,6 +242,13 @@ process.stdout.write(process.argv.at(-1).includes('/sw.js?') ? '200' : '403');
 	const first = await makeBuild('A');
 	await symlink('main.js', join(first, 'assets/alias.js'));
 	await install('A', first);
+	assert.equal(
+		await readFile(
+			join(webRoot, 'languages/playground-website.pot'),
+			'utf8'
+		),
+		'template A'
+	);
 	// PHP endpoints never enter the public tree, where Nginx would run them.
 	await assert.rejects(stat(join(webRoot, 'releases/A/status.php')));
 	await stat(join(webRoot, '.playground-releases/A/files/status.php'));
@@ -457,6 +464,10 @@ require ${JSON.stringify(join(webRoot, 'custom-redirects.php'))};
 		await readFile(join(webRoot, 'new-page.html'), 'utf8'),
 		/new page$/
 	);
+	assert.equal(
+		await (await request('/languages/playground-website.pot', app)).text(),
+		'template B'
+	);
 	// Manual rollback uses the same inventory and removes pages introduced by B.
 	const retiredMetadata = join(
 		webRoot,
@@ -487,6 +498,13 @@ require ${JSON.stringify(join(webRoot, 'custom-redirects.php'))};
 		JSON.parse(await readFile(join(webRoot, 'release.json'), 'utf8'))
 			.release,
 		'A'
+	);
+	assert.equal(
+		await readFile(
+			join(webRoot, 'languages/playground-website.pot'),
+			'utf8'
+		),
+		'template A'
 	);
 	await assert.rejects(stat(join(webRoot, 'new-page.html')));
 	assert.match(
@@ -714,6 +732,9 @@ require ${JSON.stringify(join(webRoot, 'custom-redirects.php'))};
 	await assert.rejects(
 		rollback('initial', { PLAYGROUND_TEST_PURGE_FAILURE: '1' }),
 		failure('Fixture edge purge failed')
+	);
+	await assert.rejects(
+		stat(join(webRoot, 'languages/playground-website.pot'))
 	);
 	await assert.rejects(stat(join(webRoot, 'release.json')));
 	await assert.rejects(stat(join(webRoot, 'remote.html')));
@@ -954,6 +975,7 @@ async function makeBuild(release, origins = [app, wordpress]) {
 			: { 'new-page.html': 'new page' }),
 		'sw.js': `// worker ${release}`,
 		'assets/main.js': `main ${release}`,
+		'languages/playground-website.pot': `template ${release}`,
 		'assets/runtime.wasm': 'runtime',
 		'client/index.js': `sdk ${release}`,
 		'.well-known/mcp.json': `manifest ${release}`,

@@ -1,4 +1,5 @@
 ---
+title: VS Code एक्सटेंशन
 slug: /developers/local-development/vscode-extension
 ---
 

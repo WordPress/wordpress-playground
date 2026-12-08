@@ -1751,7 +1751,7 @@ wp-includes/css/dashicons.min.css
 wp-includes/css/wp-block-template-skip-link-rtl.min.css
 wp-includes/css/wp-pointer.css
 wp-includes/css/buttons.min.css
-wp-content/database/.ht.1b394b19523f84afac9b1bf9dc28c4d2/.htaccess
+wp-content/database/.ht.038a184ba6aa5f62a9f10f17c298ad83/.htaccess
 wp-content/database/.htaccess
 wp-content/database/.ht.sqlite.lock
 wp-content/themes/ipsum/.nvmrc
@@ -1818,6 +1818,7 @@ wp-content/themes/ipsum/styles/typography/besley.json
 wp-content/themes/ipsum/styles/typography/jetbrains-mono.json
 wp-content/themes/ipsum/styles/typography/stix-two-text.json
 wp-content/themes/ipsum/styles/typography/archivo.json
+wp-content/themes/ipsum/accessibility.txt
 wp-content/themes/ipsum/package.json
 wp-content/themes/ipsum/style.css
 wp-content/themes/ipsum/DESIGN.md

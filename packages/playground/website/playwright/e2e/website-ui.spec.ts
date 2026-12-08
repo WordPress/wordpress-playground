@@ -353,7 +353,7 @@ test('should retain developer drafts and remember toolbar visibility', async ({
 		name: 'Playground tools',
 	});
 	const toggle = dock.getByRole('button', {
-		name: 'Dev Tools',
+		name: 'Developer Tools',
 		exact: true,
 	});
 	await toggle.click();
@@ -2090,7 +2090,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		await mainAction.click();
 		await expect(wpSelect).toHaveValue('');
 		await expect(
-			website.page.getByText('WordPress Version is required')
+			website.page.getByText('WordPress version is required.')
 		).toBeVisible();
 		await wpSelect.selectOption(nextWpVersion);
 		await expect(mainAction).toBeEnabled();
@@ -2102,8 +2102,11 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		});
 		await expect(applyMenuItem).toHaveAttribute('aria-disabled', 'true');
 		await expect(applyMenuItem).toContainText(
-			'Changing WordPress version requires a fresh Playground.'
+			'Changing this setting requires a fresh Playground:'
 		);
+		await expect(
+			applyMenuItem.getByText('WordPress version', { exact: true })
+		).toBeVisible();
 		for (const menuItem of await website.page.getByRole('menuitem').all()) {
 			expect(
 				await menuItem.evaluate(
@@ -2262,7 +2265,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 				name: 'Operation failed',
 			})
 			.filter({
-				hasText: `Couldn’t save ${activeSite.name} locally`,
+				hasText: `Couldn't save ${activeSite.name} locally`,
 			});
 		await expect(notice).toBeVisible();
 		await expect(notice).toContainText(
@@ -2273,7 +2276,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		).toHaveCount(0);
 		await expect(
 			website.page.locator('[role="alert"]').filter({
-				hasText: `Couldn’t save ${activeSite.name} locally`,
+				hasText: `Couldn't save ${activeSite.name} locally`,
 			})
 		).toHaveCount(1);
 		await notice.evaluate(async (element) => {
@@ -2396,7 +2399,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		});
 		await expect(
 			newPane.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 		).toBeVisible();
@@ -2584,7 +2587,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			name: 'I am exporting:',
 		});
 		const repoUrl = githubExportPane.getByRole('textbox', {
-			name: /Pull Request to target this GitHub repo/,
+			name: /pull request to target this GitHub repository/,
 		});
 		const commitMessage = githubExportPane.getByRole('textbox', {
 			name: 'Commit message:',
@@ -2825,7 +2828,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 			.click();
@@ -2846,7 +2849,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 			.click();
@@ -3044,7 +3047,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		await savePane
 			.getByRole('radio', { name: /Save in a local directory/ })
 			.check();
-		await savePane.getByRole('button', { name: 'Choose...' }).click();
+		await savePane.getByRole('button', { name: 'Choose…' }).click();
 		await savePane.getByRole('button', { name: 'Save' }).click();
 
 		await expect(savePane).not.toBeVisible({ timeout: 90000 });
@@ -3210,7 +3213,7 @@ echo get_option('blogname');
 		const nudge = website.page.getByLabel('Recent autosaved Playground');
 		await expect(nudge).toBeVisible();
 		await nudge
-			.getByRole('button', { name: 'Don’t notify me about autosaves' })
+			.getByRole('button', { name: "Don't notify me about autosaves" })
 			.click();
 		await expect(nudge).toHaveCount(0);
 		await expect(

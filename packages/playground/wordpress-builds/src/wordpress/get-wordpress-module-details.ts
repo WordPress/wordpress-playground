@@ -63,8 +63,8 @@ export function getWordPressModuleDetails(
 				format: 'tar.zst',
 				container: 'tar',
 				codec: 'zstd',
-				size: 4429110,
-				sha256: "1ada9e447e48bf94f5b93322c6846b6a1f19152cb4be9f107d53c88ff39ca290",
+				size: 4396543,
+				sha256: "0957a548c568c06cda1dd8af1a0987dd59a1909936712983bd167cbf74e686bb",
 				fileCount: 2029,
 				url: url_beta,
 			};
