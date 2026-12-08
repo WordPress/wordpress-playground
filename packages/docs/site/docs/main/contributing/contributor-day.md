@@ -102,15 +102,16 @@ When you’re ready, commit and push your changes to your forked repository on G
 
 ### Test a Gutenberg PR
 
-1. To test other Gutenberg PRs, checkout the branch associated with it.
-2. Pull the latest changes to ensure your local copy is up to date.
+1. To test other Gutenberg PRs, fetch the pull request and check it out.
+2. Fetch the latest changes of the PR to ensure your local copy is up to date.
 3. Next, install the necessary dependencies, ensuring your testing environment matches the latest changes.
 4. Finally, build the code in development mode.
 
 ```bash
-# copy the PR number from GitHub and fetch its branch #
-git fetch https://github.com/WordPress/gutenberg.git pull/<pr-number>/head:branch-name
-git checkout branch-name
+# copy the PR number from GitHub, then fetch and check out its latest changes #
+# run these two commands again to test another PR or to update the same PR #
+git fetch https://github.com/WordPress/gutenberg.git pull/<pr-number>/head
+git checkout FETCH_HEAD
 npm install
 npm run dev
 

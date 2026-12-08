@@ -246,26 +246,27 @@ When you’re ready, commit and push your changes to your forked repository on G
 ### Test a Gutenberg PR
 -->
 
-1. इतर गटेनबर्ग पीआर तपासण्यासाठी, त्यांच्याशी संबंधित ब्रँच चेकआउट करा.
-2. आपली लोकल प्रत अद्ययावत असल्याची खात्री करण्यासाठी नवीनतम बदल पुल करा.
+1. इतर गटेनबर्ग पीआर तपासण्यासाठी, पुल रिक्वेस्ट फेच करून ती चेकआउट करा.
+2. आपली लोकल प्रत अद्ययावत असल्याची खात्री करण्यासाठी पीआरचे नवीनतम बदल फेच करा.
 3. नंतर, आपले टेस्टिंग एन्व्हायर्नमेंट नवीनतम बदलांशी जुळते याची खात्री करत आवश्यक डिपेंडन्सीज इन्स्टॉल करा.
 4. शेवटी, कोड डेव्हलपमेंट मोडमध्ये बिल्ड करा.
 
 <!--
-1. To test other Gutenberg PRs, checkout the branch associated with it.
-2. Pull the latest changes to ensure your local copy is up to date.
+1. To test other Gutenberg PRs, fetch the pull request and check it out.
+2. Fetch the latest changes of the PR to ensure your local copy is up to date.
 3. Next, install the necessary dependencies, ensuring your testing environment matches the latest changes.
 4. Finally, build the code in development mode.
 -->
 
 ```bash
-# गिटहबवरून पीआर क्रमांक कॉपी करा आणि त्याची ब्रँच फेच करा #
-git fetch https://github.com/WordPress/gutenberg.git pull/<pr-number>/head:branch-name
-git checkout branch-name
+# गिटहबवरून पीआर क्रमांक कॉपी करा, मग त्याचे नवीनतम बदल फेच करून चेकआउट करा #
+# दुसरा पीआर तपासण्यासाठी किंवा तोच पीआर अद्ययावत करण्यासाठी या दोन कमांड्स पुन्हा चालवा #
+git fetch https://github.com/WordPress/gutenberg.git pull/<pr-number>/head
+git checkout FETCH_HEAD
 npm install
 npm run dev
 
-# In a different terminal inside the Gutenberg directory *
+# गटेनबर्ग डिरेक्टरीमध्ये, वेगळ्या टर्मिनलमध्ये ही कमांड चालवा #
 npx @wp-playground/cli@latest server --auto-mount
 ```
 
