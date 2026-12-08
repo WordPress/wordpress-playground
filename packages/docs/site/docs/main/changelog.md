@@ -1,5 +1,6 @@
 ---
 title: Changelog
+description: See WordPress Playground releases by version to find features, bug fixes, and updates to Blueprints and PHP WebAssembly.
 slug: /changelog
 hide_table_of_contents: true
 mdx:

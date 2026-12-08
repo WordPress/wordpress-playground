@@ -1,4 +1,6 @@
 ---
+title: Using index.html and remote.html
+description: Pick a WordPress Playground endpoint for embeds. Use index.html for URL settings and remote.html for JavaScript control.
 slug: /developers/apis/javascript-api/-html-vs-remote-html
 ---
 

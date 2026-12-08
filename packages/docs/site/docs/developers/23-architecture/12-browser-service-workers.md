@@ -1,4 +1,6 @@
 ---
+title: Routing HTTP requests with service workers
+description: See how a service worker intercepts HTTP requests from WordPress Playground iframes and sends them to PHP for rendering.
 slug: /developers/architecture/browser-service-workers
 ---
 
