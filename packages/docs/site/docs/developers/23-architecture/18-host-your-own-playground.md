@@ -245,25 +245,30 @@ To rebuild the website to include the custom WordPress builds, follow the instru
 
 Here's an example of installing plugins for the data bundle.
 
-Before the section titled `Strip whitespaces from PHP files`.
+Add it to the `php` stage (`FROM php:8.0-cli AS php`), after the `COPY --from=emscripten` line and before the section titled `Strip whitespaces from PHP files`. That image includes `curl` but not `unzip`, so the example installs `unzip` first. `set -eu` stops the build if a download or an extraction fails.
 
 ```docker
 # === Preinstall plugins ===
 
-RUN cd wordpress/wp-content/mu-plugins && \
-    # Install plugins
+# The php:8.0-cli image includes curl but not unzip.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends unzip && \
+    rm -rf /var/lib/apt/lists/*
+
+# Download each plugin, extract it, and create its entry file in the mu-plugins root.
+RUN set -eu; \
+    cd wordpress/wp-content/mu-plugins; \
     for plugin_name in example-plugin-1 example-plugin-2; do \
-      curl -L https://downloads.wordpress.org/plugin/$plugin_name.latest-stable.zip -o $plugin_name.zip && \
-      unzip $plugin_name.zip && \
-      rm $plugin_name.zip && \
-      # Create entry file in mu-plugins root
-      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > $plugin_name.php; \
-    done;
+      curl -fL "https://downloads.wordpress.org/plugin/$plugin_name.latest-stable.zip" -o "$plugin_name.zip"; \
+      unzip -q "$plugin_name.zip"; \
+      rm "$plugin_name.zip"; \
+      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > "$plugin_name.php"; \
+    done
 ```
 
 You can download plugins from URLs other than the WordPress plugin directory, or use Git to pull them from elsewhere.
 
-It's also possible to copy from a local folder. For example, before `RUN`:
+It's also possible to copy from a local folder. For example, before the second `RUN`:
 
 ```
 COPY ./build-assets/*.zip /root/
