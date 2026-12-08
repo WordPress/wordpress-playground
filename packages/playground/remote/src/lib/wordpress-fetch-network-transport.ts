@@ -77,7 +77,7 @@ export class WordPressFetchNetworkTransport {
 			'/internal/shared/preload/use-fetch-for-requests.php',
 			`<?php
 			if (!defined('USE_FETCH_FOR_REQUESTS')) {
-				define('USE_FETCH_FOR_REQUESTS', ${enabled});
+				define('USE_FETCH_FOR_REQUESTS', ${enabled ? 'true' : 'false'});
 			}`
 		);
 	}

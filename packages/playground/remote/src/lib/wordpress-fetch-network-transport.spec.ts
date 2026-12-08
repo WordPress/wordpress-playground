@@ -38,5 +38,17 @@ describe('WordPressFetchNetworkTransport', () => {
 			});
 			expect(response.json).toBe(false);
 		});
+
+		it('should set USE_FETCH_FOR_REQUESTS back to false when disabled after being enabled', async () => {
+			const transport = new WordPressFetchNetworkTransport();
+
+			await transport.setEnabled(php, true);
+			await transport.setEnabled(php, false);
+
+			const response = await php.run({
+				code: `<?php echo json_encode(USE_FETCH_FOR_REQUESTS);`,
+			});
+			expect(response.json).toBe(false);
+		});
 	});
 });
