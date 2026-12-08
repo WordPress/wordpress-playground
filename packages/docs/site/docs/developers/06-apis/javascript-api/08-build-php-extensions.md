@@ -157,6 +157,11 @@ await loadWebRuntime('8.4', {
 });
 ```
 
+`format: 'url'` loads only the `.so` file. It does not read the manifest, so
+sidecar files such as `web-ui/index.html` are not installed. If the extension
+needs them, load it from the manifest, or pass the files yourself in the
+extension's `extraFiles` option.
+
 ## Compatibility
 
 Build every PHP version you plan to support. A `.so` built for PHP 8.4 cannot
@@ -199,11 +204,12 @@ needs Docker and Node. A typical GitHub Actions job:
       --out ./dist/my-extension
 ```
 
-The helper runs one Docker build per PHP version in parallel, up to the
-number of CPU cores. Parallel Docker builds on hosted runners frequently hit
-apt-mirror flakes during the base image build, so the example passes
-`--jobs 1`. If you split the PHP versions into a GitHub Actions job matrix,
-also set `strategy.max-parallel: 1` on that job.
+The helper builds the shared base image once, then runs one Docker build per
+PHP version in parallel. By default the limit is the number of CPU cores, and
+`--jobs` sets a different limit. Parallel builds on hosted runners frequently
+hit apt-mirror flakes, so the example passes `--jobs 1` to run the per-version
+builds one at a time. If you split the PHP versions into a GitHub Actions job
+matrix, also set `strategy.max-parallel: 1` on that job.
 
 For native dependencies, see
 [PHP extension dependencies](/developers/apis/javascript-api/php-extension-dependencies).
