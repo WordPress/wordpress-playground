@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 
 import css from './style.module.css';
 import BrowserChrome from '../browser-chrome';
@@ -147,11 +147,29 @@ export const KeepAliveTemporaryAndSyncingSitesViewport = () => {
 		(slug) => slug === activeSite?.slug
 	);
 
+	const listingProgress = useAppSelector(
+		(state) => state.sites.siteListingProgress
+	);
+	const listingState = useAppSelector(
+		(state) => state.sites.opfsSitesLoadingState
+	);
 	const sitesFinishedLoading = useAppSelector(selectSitesLoaded);
 	if (!sitesFinishedLoading) {
 		return (
 			<LoadingViewport
-				caption={__('Loading Playgrounds', 'playground-website')}
+				caption={
+					listingState === 'loading' && listingProgress.total > 0
+						? sprintf(
+								/* translators: %1$d: Processed directories, %2$d: Total directories. */
+								__(
+									'Loading Playgrounds: %1$d / %2$d',
+									'playground-website'
+								),
+								listingProgress.processed,
+								listingProgress.total
+							)
+						: __('Loading Playgrounds', 'playground-website')
+				}
 			/>
 		);
 	}

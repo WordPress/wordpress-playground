@@ -1,7 +1,6 @@
 import { logger } from '@php-wasm/logger';
 import type { UniversalPHP } from '@php-wasm/universal';
 import { fetchWithCorsProxy } from '@php-wasm/web-service-worker';
-import { defineWpConfigConsts } from '@wp-playground/blueprints';
 
 export interface RequestData {
 	url: string;
@@ -64,17 +63,23 @@ export class WordPressFetchNetworkTransport {
 	}
 
 	/**
-	 * Enable or disable network requests
+	 * Enable or disable network requests.
+	 *
+	 * The flag is a runtime setting, so it lives in a preload file instead of
+	 * consts.json, which the website saves with the site. A USE_FETCH_FOR_REQUESTS
+	 * constant defined through consts.json takes precedence.
 	 */
 	async setEnabled(
 		playground: UniversalPHP,
 		enabled: boolean
 	): Promise<void> {
-		await defineWpConfigConsts(playground, {
-			consts: {
-				USE_FETCH_FOR_REQUESTS: enabled,
-			},
-		});
+		await playground.writeFile(
+			'/internal/shared/preload/use-fetch-for-requests.php',
+			`<?php
+			if (!defined('USE_FETCH_FOR_REQUESTS')) {
+				define('USE_FETCH_FOR_REQUESTS', ${enabled ? 'true' : 'false'});
+			}`
+		);
 	}
 
 	/**

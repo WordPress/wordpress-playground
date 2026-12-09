@@ -1,4 +1,6 @@
 ---
+title: Self-hosting WordPress Playground
+description: Host WordPress Playground on your domain. Deploy the standalone build, configure NGINX, and bundle plugins or test data.
 slug: /developers/architecture/host-your-own-playground
 ---
 

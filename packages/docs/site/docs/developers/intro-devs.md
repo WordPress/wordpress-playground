@@ -1,5 +1,6 @@
 ---
 title: WordPress Playground Developers Docs
+description: Browse WordPress Playground developer guides for building apps, local development, using APIs, and browser architecture.
 slug: /developers/
 id: intro
 ---

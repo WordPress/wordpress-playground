@@ -1,5 +1,6 @@
 ---
 slug: /developers/architecture/wasm-php-overview
+description: Entenda como o WordPress Playground compila PHP para WebAssembly, expõe uma API JavaScript e acessa a rede no navegador.
 ---
 
 <!-- # WebAssembly PHP -->

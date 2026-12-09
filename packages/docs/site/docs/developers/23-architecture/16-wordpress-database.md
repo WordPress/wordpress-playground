@@ -1,5 +1,6 @@
 ---
 title: How does it work?
+description: See how the SQLite Database Integration plugin translates WordPress database queries from MySQL to SQLite in Playground.
 ---
 
 ## Database is supported via MySQL\<\-\>SQLite translation layer

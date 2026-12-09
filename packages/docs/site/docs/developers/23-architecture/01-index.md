@@ -1,5 +1,6 @@
 ---
 title: Architecture
+description: Explore WordPress Playground architecture, from PHP on WebAssembly and browser bindings to public APIs and the Nx build.
 slug: /developers/architecture
 ---
 

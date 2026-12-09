@@ -1,5 +1,6 @@
 ---
 title: Playground CLI
+description: Start a local WordPress site with Playground CLI. Choose PHP and WordPress versions, mount a plugin, or run a Blueprint.
 slug: /developers/local-development/wp-playground-cli
 ---
 

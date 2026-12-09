@@ -1,7 +1,7 @@
 ---
 title: Build
 slug: /about/build
-description: Build with WP Playground
+description: Desenvolva com o WordPress Playground no navegador ou no VS Code. Edite temas de blocos e envie as alterações no GitHub.
 sidebar_class_name: navbar-build-item
 ---
 
