@@ -2042,21 +2042,12 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 			`This test relies on OPFS which isn't available in Playwright's flavor of ${browserName}.`
 		);
 
-		await website.goto(getTemporaryPlaygroundUrl());
+		// Legacy exports omitted Twenty Twenty-Five. Use a release that bundles it;
+		// newer themes were never part of that historical omission list.
+		await website.goto(`${getTemporaryPlaygroundUrl()}&wp=6.8`);
 		const sourceSite = await getActivePlaygroundSite(website.page);
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
-		// Check the theme actually bundled with this WordPress version.
-		const defaultThemePath = await website.page.evaluate(async () => {
-			const playground = (window as any).playgroundSites.getClient();
-			const result = await playground.run({
-				code: `<?php
-				require '/wordpress/wp-load.php';
-				echo 'wp-content/themes/' . get_template() . '/style.css';
-			`,
-			});
-			return result.text;
-		});
 
 		await website.openDockPane('New Playground');
 		await website.page
@@ -2096,11 +2087,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 			.poll(
 				() =>
 					website.page.evaluate(
-						async ({
-							originalSlug,
-							markerPath,
-							defaultThemePath,
-						}) => {
+						async ({ originalSlug, markerPath }) => {
 							const sitesAPI = (window as any).playgroundSites;
 							if (!sitesAPI) {
 								return { marker: false, defaultTheme: false };
@@ -2122,14 +2109,13 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 									`${documentRoot}/${markerPath}`
 								),
 								defaultTheme: await playground.fileExists(
-									`${documentRoot}/${defaultThemePath}`
+									`${documentRoot}/wp-content/themes/twentytwentyfive/theme.json`
 								),
 							};
 						},
 						{
 							originalSlug: sourceSiteSlug,
 							markerPath: legacyMarkerPath,
-							defaultThemePath,
 						}
 					),
 				{ timeout: 120000 }
@@ -2306,6 +2292,16 @@ PHP;
 		const sourceSite = await getActivePlaygroundSite(website.page);
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
+		const themeFunctionsPath = await website.page.evaluate(async () => {
+			const playground = (window as any).playgroundSites.getClient();
+			const result = await playground.run({
+				code: `<?php
+				require '/wordpress/wp-load.php';
+				echo 'wp-content/themes/' . get_stylesheet() . '/functions.php';
+			`,
+			});
+			return result.text;
+		});
 
 		await website.openDockPane('Export');
 		const downloadPromise = website.page.waitForEvent('download');
@@ -2345,19 +2341,22 @@ PHP;
 		const importedSiteSlug = importedSite.slug;
 		await expect
 			.poll(() =>
-				website.page.evaluate(async (background) => {
-					const sitesAPI = (window as any).playgroundSites;
-					const playground = sitesAPI?.getClient();
-					if (!playground) {
-						return false;
-					}
-					const documentRoot = await playground.documentRoot;
-					return (
-						await playground.readFileAsText(
-							`${documentRoot}/wp-content/themes/twentytwentyfive/functions.php`
-						)
-					).includes(background);
-				}, purpleBackground)
+				website.page.evaluate(
+					async ({ background, themeFunctionsPath }) => {
+						const sitesAPI = (window as any).playgroundSites;
+						const playground = sitesAPI?.getClient();
+						if (!playground) {
+							return false;
+						}
+						const documentRoot = await playground.documentRoot;
+						return (
+							await playground.readFileAsText(
+								`${documentRoot}/${themeFunctionsPath}`
+							)
+						).includes(background);
+					},
+					{ background: purpleBackground, themeFunctionsPath }
+				)
 			)
 			.toBe(true);
 		await expect
