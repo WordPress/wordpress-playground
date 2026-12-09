@@ -16,4 +16,5 @@ export const wpContentPathsExcludedFromLegacyExports = [
 	'themes/twentytwentyfour',
 	'themes/twentytwentyfive',
 	'themes/twentytwentysix',
+	'themes/ipsum',
 ] as const;
