@@ -1,4 +1,5 @@
 ---
+title: Blueprint step shorthands
 slug: /blueprints/steps/shorthands
 description: A guide to the shorthand syntax for common Blueprint steps like login, plugins, and siteOptions for more concise code.
 ---
@@ -12,16 +13,22 @@ You can specify some `steps` using a `shorthand` syntax. The following `steps` a
 Use
 
 ```json
-	"login": true,
+{
+	"login": true
+}
 ```
 
 Or
 
 ```json
 {
-	"step": "login",
-	"username": "admin",
-	"password": "password"
+	"steps": [
+		{
+			"step": "login",
+			"username": "admin",
+			"password": "password"
+		}
+	]
 }
 ```
 
@@ -32,31 +39,35 @@ Or
 Use
 
 ```json
+{
 	"plugins": [
 		"hello-dolly",
 		"https://raw.githubusercontent.com/adamziel/blueprints/trunk/docs/assets/hello-from-the-dashboard.zip"
 	]
+}
 ```
 
 Or
 
 ```json
-[
-	{
-		"step": "installPlugin",
-		"pluginData": {
-			"resource": "wordpress.org/plugins",
-			"slug": "hello-dolly"
+{
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "hello-dolly"
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/adamziel/blueprints/trunk/docs/assets/hello-from-the-dashboard.zip"
+			}
 		}
-	},
-	{
-		"step": "installPlugin",
-		"pluginData": {
-			"resource": "url",
-			"url": "https://raw.githubusercontent.com/adamziel/blueprints/trunk/docs/assets/hello-from-the-dashboard.zip"
-		}
-	}
-]
+	]
+}
 ```
 
 ### `siteOptions`
@@ -64,18 +75,26 @@ Or
 Use
 
 ```json
+{
 	"siteOptions": {
 		"blogname": "My first Blueprint"
 	}
+}
 ```
 
 Or
 
 ```json
-	"step": "setSiteOptions",
-	"options": {
-		"blogname": "My first Blueprint"
-	}
+{
+	"steps": [
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"blogname": "My first Blueprint"
+			}
+		}
+	]
+}
 ```
 
 ### `defineWpConfigConsts`
@@ -86,8 +105,7 @@ Use
 
 ```json
 {
-	"step": "defineWpConfigConsts",
-	"consts": {
+	"constants": {
 		"WP_DISABLE_FATAL_ERROR_HANDLER": true,
 		"WP_DEBUG": true,
 		"WP_DEBUG_DISPLAY": true
@@ -98,24 +116,28 @@ Use
 Or
 
 ```json
-	{
-		"step": "defineWpConfigConsts",
-		"consts": {
-			"WP_DISABLE_FATAL_ERROR_HANDLER": true
+{
+	"steps": [
+		{
+			"step": "defineWpConfigConsts",
+			"consts": {
+				"WP_DISABLE_FATAL_ERROR_HANDLER": true
+			}
+		},
+		{
+			"step": "defineWpConfigConsts",
+			"consts": {
+				"WP_DEBUG": true
+			}
+		},
+		{
+			"step": "defineWpConfigConsts",
+			"consts": {
+				"WP_DEBUG_DISPLAY": true
+			}
 		}
-	},
-	{
-		"step": "defineWpConfigConsts",
-		"consts": {
-			"WP_DEBUG": true
-		}
-	},
-	{
-		"step": "defineWpConfigConsts",
-		"consts": {
-			"WP_DEBUG_DISPLAY": true
-		}
-	}
+	]
+}
 ```
 
 ---

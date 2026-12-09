@@ -28,6 +28,7 @@ import {
 import { basename, dirname, joinPaths } from '@php-wasm/util';
 import { logger } from '@php-wasm/logger';
 import { ensureWpConfig } from './wp-config';
+import { prepareLocalizedInstallation } from './installation-language';
 import { assertDatabasePrerequisites } from './database-prerequisites';
 import {
 	applyLegacyPhpIniOverrides,
@@ -153,7 +154,16 @@ export type WordPressInstallMode =
 	| 'install-from-existing-files-if-needed'
 	| 'do-not-attempt-installing';
 
+export type WordPressPreInstallStep = {
+	step: 'setSiteLanguage';
+	language: string;
+};
+
 export interface BootWordPressOptions {
+	/** Skip only the factory database in a known prebuilt WordPress bundle. */
+	skipWordPressBundleDatabase?: boolean;
+	/** Prepare inferred Blueprint steps before creating a fresh database. */
+	preInstallSteps?: WordPressPreInstallStep[];
 	/** PHP version string (e.g. '8.3', '5.2'). */
 	phpVersion?: string;
 	/**
@@ -253,6 +263,7 @@ export async function bootWordPress(
 		options.onProgress?.('Extracting WordPress files');
 		await unzipWordPress(php, await options.wordPressZip, {
 			expectedFileCount: options.wordPressBundleFileCount,
+			skipDatabase: options.skipWordPressBundleDatabase,
 		});
 	}
 
@@ -322,7 +333,7 @@ export async function bootWordPress(
 		// Install WordPress if it's not installed.
 		try {
 			options.onProgress?.('Running WordPress installer');
-			await installWordPress(php);
+			await installWordPress(php, options.preInstallSteps);
 		} catch (error) {
 			// If installation failed, check if it's a database issue
 			// to provide a more specific error message (but skip if user provided custom DB path)
@@ -349,7 +360,7 @@ export async function bootWordPress(
 			// Install WordPress if it's not installed.
 			try {
 				options.onProgress?.('Running WordPress installer');
-				await installWordPress(php);
+				await installWordPress(php, options.preInstallSteps);
 			} catch (error) {
 				// If installation failed, check if it's a database issue
 				// to provide a more specific error message (but skip if user provided custom DB path)
@@ -450,43 +461,42 @@ export async function bootRequestHandler(options: BootRequestHandlerOptions) {
 			phpIniEntries: options.phpIniEntries,
 		});
 
-		// Use the new AST-based SQLite driver.
-		// TODO: Remove this once the new driver is the default; when this is closed:
-		//         https://github.com/WordPress/sqlite-database-integration/issues/195
-		php.defineConstant('WP_SQLITE_AST_DRIVER', true);
-
-		// Define any custom constants provided via CLI or configuration
-		if (options.constants) {
-			for (const key in options.constants) {
-				php.defineConstant(key, options.constants[key]);
-			}
-		}
-
 		/**
-		 * Set up mu-plugins in /internal/mu-plugins
-		 * using auto_prepend_file to provide platform-level
-		 * customization without altering the installed WordPress
-		 * site.
+		 * Only the first boot of the primary PHP instance writes the
+		 * boot constants and the platform-level files below. Other
+		 * workers and proc_open() children share `/internal` and its
+		 * constants, so they must not rewrite them and race with
+		 * concurrent writers.
 		 *
-		 * We only do that in the primary PHP instance –
-		 * the filesystem there is the source of truth
-		 * for all other PHP instances.
+		 * The `.boot-files-written` file is our primitive synchronization
+		 * mechanism. It works, because secondary workers are only booted
+		 * once the primary worker has fully booted.
+		 *
+		 * Secondary PHP instances read these files through the
+		 * `/internal/shared` mount set up in `onPHPInstanceCreated`
+		 * (proxyFileSystem in the web worker).
 		 */
-		if (
-			isPrimary &&
-			/**
-			 * Only the first PHP instance of the first worker created
-			 * during WordPress boot writes these files – otherwise we'll keep
-			 * overwriting them with concurrent writers living in other worker
-			 * threads.
-			 *
-			 * The `.boot-files-written` file is our primitive synchronization
-			 * mechanism. It works, because secondary workers are only booted
-			 * once the primary worker has fully booted.
-			 */
-			!php.isFile('/internal/.boot-files-written')
-		) {
+		const isFirstBoot =
+			isPrimary && !php.isFile('/internal/.boot-files-written');
+
+		if (isFirstBoot) {
+			// Use the new AST-based SQLite driver.
+			// TODO: Remove this once the new driver is the default; when this is closed:
+			//         https://github.com/WordPress/sqlite-database-integration/issues/195
+			php.defineConstant('WP_SQLITE_AST_DRIVER', true);
+
+			// Define any custom constants provided via CLI or configuration
+			if (options.constants) {
+				for (const [key, value] of Object.entries(options.constants)) {
+					php.defineConstant(key, value);
+				}
+			}
+
 			// TODO: There is a race here when multiple workers are calling bootRequestHandler(). Fix it.
+
+			// Set up mu-plugins in /internal/mu-plugins using
+			// auto_prepend_file to provide platform-level customization
+			// without altering the installed WordPress site.
 			await setupPlatformLevelMuPlugins(php, {
 				phpVersion: options.phpVersion,
 			});
@@ -614,7 +624,21 @@ export async function isWordPressInstalled(php: PHP) {
  * Without them, the installer may take 60 seconds,
  * 300 seconds, or even more to complete.
  */
-async function installWordPress(php: PHP) {
+async function installWordPress(
+	php: PHP,
+	preInstallSteps: WordPressPreInstallStep[] = []
+) {
+	let localized: { language: string; title?: string } | undefined;
+	if (preInstallSteps.length && !(await isWordPressInstalled(php))) {
+		for (const step of preInstallSteps) {
+			if (step.step === 'setSiteLanguage') {
+				localized = await prepareLocalizedInstallation(
+					php,
+					step.language
+				);
+			}
+		}
+	}
 	const response = await withPHPIniValues(
 		php,
 		{
@@ -626,9 +650,9 @@ async function installWordPress(php: PHP) {
 				url: '/wp-admin/install.php?step=2',
 				method: 'POST',
 				body: {
-					language: 'en',
+					language: localized?.language ?? 'en',
 					prefix: 'wp_',
-					weblog_title: 'My WordPress Website',
+					weblog_title: localized?.title ?? 'My WordPress Website',
 					user_name: 'admin',
 					admin_password: 'password',
 					// The installation wizard demands typing the same password twice

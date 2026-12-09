@@ -75,7 +75,6 @@ Hay un conjunto de redirecciones disponibles para facilitar el acceso a algunas 
 - [Synchronization between two Playgrounds](https://playground.wordpress.net/demos/sync.html)
 - [Time Travel](https://playground.wordpress.net/demos/time-traveling.html)
 - [WP-CLI](https://playground.wordpress.net/demos/wp-cli.html)
-- [PHP implementation of Blueprints](https://playground.wordpress.net/demos/php-blueprints.html)
 -->
 
 ## Aplicaciones construidas con WordPress Playground {#apps-built-with-wordpress-playground}
@@ -93,7 +92,6 @@ Hay un conjunto de redirecciones disponibles para facilitar el acceso a algunas 
 - [Sincronización entre dos Playgrounds](https://playground.wordpress.net/demos/sync.html)
 - [Viaje en el Tiempo](https://playground.wordpress.net/demos/time-traveling.html)
 - [WP-CLI](https://playground.wordpress.net/demos/wp-cli.html)
-- [Implementación PHP de Blueprints](https://playground.wordpress.net/demos/php-blueprints.html)
 
 <!--
 ## Reading materials
@@ -128,6 +126,7 @@ Hay un conjunto de redirecciones disponibles para facilitar el acceso a algunas 
 - [Running WordPress directly from the JavaScript code with runCLI (2025)](https://wordpress.tv/2025/10/22/running-wordpress-directly-from-the-javascript-code-with-runcli/) by Fellyph Cintra
 - [WordPress Playground Block code editor theme support (2024)](https://wordpress.tv/2024/10/05/wordpress-playground-block-code-editor-theme-support/) by Jonathan Bossenger
 - [Submitting an enhancement to the WordPress Playground Block (2024)](https://wordpress.tv/2024/09/06/submitting-an-enhancement-to-the-wordpress-playground-block/) by Jonathan Bossenger
+- [Why would a WordPress user need to run a local site? (2024)](https://wordpress.tv/2024/08/21/why-would-a-wordpress-user-need-to-run-a-local-site/) by Wes Theron
 - [Testing WP Playground in VS Code (2024)](https://wordpress.tv/2024/04/25/testing-wp-playground-in-vs-code/) by Jonathan Bossenger
 - [Testing WP Playground with wp-now (2024)](https://wordpress.tv/2024/04/04/testing-wp-playground-with-wp-now/) by Jonathan Bossenger
 - [How to start using WordPress Playground (2023)](https://wordpress.tv/2023/06/26/how-to-start-using-wordpress-playground/) by Adam Zielinski
@@ -137,6 +136,7 @@ Hay un conjunto de redirecciones disponibles para facilitar el acceso a algunas 
 
 ### WordCamp talks
 
+- [Desenvolvimento agêntico com WordPress Playground (in Portuguese) (2026)](https://wordpress.tv/2026/11/30/desenvolvimento-agentico-com-wordpress-playground/) by Fellyph Cintra
 - [Discover How WordPress Playground is Transforming the WordPress Ecosystem (2026)](https://wordpress.tv/2026/07/24/discover-how-wordpress-playground-is-transforming-the-wordpress-ecosystem/) by Berislav Grgicak
 - [What’s new in WordPress Playground? (2026)](https://wordpress.tv/2026/06/05/whats-new-in-wordpress-playground/) by Fellyph Cintra
 - [Revolucionando WordPress: Innovaciones de IA que transforman tu trabajo diario (in Spanish) (2026)](https://wordpress.tv/2026/05/25/revolucionando-wordpress-innovaciones-de-ia-que-transforman-tu-trabajo-diario/) by Evan Tobiessen
@@ -194,6 +194,7 @@ Hay un conjunto de redirecciones disponibles para facilitar el acceso a algunas 
 - [Ejecutando WordPress directamente desde el código JavaScript con runCLI (2025)](https://wordpress.tv/2025/10/22/running-wordpress-directly-from-the-javascript-code-with-runcli/) por Fellyph Cintra
 - [Soporte de temas del editor de código de bloques de WordPress Playground (2024)](https://wordpress.tv/2024/10/05/wordpress-playground-block-code-editor-theme-support/) por Jonathan Bossenger
 - [Enviando una mejora al bloque de WordPress Playground (2024)](https://wordpress.tv/2024/09/06/submitting-an-enhancement-to-the-wordpress-playground-block/) por Jonathan Bossenger
+- [¿Por qué necesitaría un usuario de WordPress ejecutar un sitio en local? (en inglés) (2024)](https://wordpress.tv/2024/08/21/why-would-a-wordpress-user-need-to-run-a-local-site/) por Wes Theron
 - [Probando WordPress Playground en VS Code (2024)](https://wordpress.tv/2024/04/25/testing-wp-playground-in-vs-code/) por Jonathan Bossenger
 - [Probando WordPress Playground con wp-now (2024)](https://wordpress.tv/2024/04/04/testing-wp-playground-with-wp-now/) por Jonathan Bossenger
 - [Cómo empezar a usar WordPress Playground (2023)](https://wordpress.tv/2023/06/26/how-to-start-using-wordpress-playground/) por Adam Zielinski
@@ -203,6 +204,7 @@ Hay un conjunto de redirecciones disponibles para facilitar el acceso a algunas 
 
 ### Charlas de WordCamp {#wordcamp-talks}
 
+- [Desarrollo con agentes de IA en WordPress Playground (en portugués) (2026)](https://wordpress.tv/2026/11/30/desenvolvimento-agentico-com-wordpress-playground/) por Fellyph Cintra
 - [Descubre cómo WordPress Playground está transformando el ecosistema de WordPress (2026)](https://wordpress.tv/2026/07/24/discover-how-wordpress-playground-is-transforming-the-wordpress-ecosystem/) por Berislav Grgicak
 - [¿Qué hay de nuevo en WordPress Playground? (2026)](https://wordpress.tv/2026/06/05/whats-new-in-wordpress-playground/) por Fellyph Cintra
 - [Revolucionando WordPress: Innovaciones de IA que transforman tu trabajo diario (2026)](https://wordpress.tv/2026/05/25/revolucionando-wordpress-innovaciones-de-ia-que-transforman-tu-trabajo-diario/) por Evan Tobiessen

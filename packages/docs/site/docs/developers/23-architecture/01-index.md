@@ -1,5 +1,6 @@
 ---
 title: Architecture
+description: Explore WordPress Playground architecture, from PHP on WebAssembly and browser bindings to public APIs and the Nx build.
 slug: /developers/architecture
 ---
 
@@ -12,6 +13,7 @@ WordPress Playground consists of the following high-level components:
 - [Browser bindings](/developers/architecture/browser-concepts)
 - [PHP.wasm packages](/developers/architecture/php-wasm-packages) for the shared
   API, platform bindings, and version-specific binaries
+- [Universal packages](/developers/architecture/universal-packages)
 - [Public API](/developers/apis/)
 
 Visit each section to learn more about the specific parts of the architecture.
@@ -31,6 +33,6 @@ To learn more, head over to the [NX developer docs](https://nx.dev/getting-start
 
 WordPress Playground includes several NPM packages, a VS Code extension, WordPress plugins, a web app, and other GitHub releases, all managed across two monorepos: the main [wordpress-playground](https://github.com/WordPress/wordpress-playground) and [Playground Tools](https://github.com/WordPress/playground-tools/).
 
-We use [Lerna](https://lerna.js.org) to build, manage, and publish all JavaScript/TypeScript packages. Lerna handles everything simultaneously: it increments the version number, sets a new tag, and publishes the modified packages to `npm`.
+NX builds the packages, and we use [Lerna](https://lerna.js.org) to version and publish all JavaScript/TypeScript packages. Lerna handles everything simultaneously: it increments the version number, sets a new tag, and publishes the modified packages to `npm`.
 
 The published packages share the same version number, so when updating a single package, Lerna bumps the version number of all dependent packages.

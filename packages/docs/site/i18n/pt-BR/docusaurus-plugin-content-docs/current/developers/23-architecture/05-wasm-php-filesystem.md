@@ -1,5 +1,6 @@
 ---
 slug: /developers/architecture/wasm-php-filesystem
+description: Aprenda a criar pastas, ler e gravar arquivos no sistema de arquivos virtual do PHP e acessar pastas locais com Node.js.
 ---
 
 <!-- # PHP Filesystem -->

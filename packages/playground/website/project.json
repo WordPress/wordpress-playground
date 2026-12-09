@@ -14,14 +14,7 @@
 			"executor": "nx:run-commands",
 			"options": {
 				"commands": [
-					"rimraf --no-preserve-root ./wasm-wordpress-net",
-					"mkdir ./wasm-wordpress-net",
-					"cp -r ./blueprints/blueprint-schema.json ./wasm-wordpress-net/",
-					"cp -r ./client ./wasm-wordpress-net/",
-					"cp -r ./remote/* ./wasm-wordpress-net/",
-					"cp -r ./website/* ./wasm-wordpress-net/",
-					"cp -r ./website-extras/* ./wasm-wordpress-net/",
-					"cat ./remote/.htaccess ./website/.htaccess > ./wasm-wordpress-net/.htaccess",
+					"node ../../../packages/playground/website/bin/assemble-website.mjs . ./wasm-wordpress-net ./blueprints/blueprint-schema.json",
 					"curl https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar > wasm-wordpress-net/wp-cli.phar",
 					"cat wasm-wordpress-net/wp-cli.phar | gzip -c -9 > wasm-wordpress-net/wp-cli.phar.gz"
 				],
@@ -49,7 +42,8 @@
 			"dependsOn": [
 				"^build",
 				"playground-blueprints:build:blueprint-schema",
-				"sync-reprint"
+				"sync-reprint",
+				"i18n-extract"
 			]
 		},
 		"dev": {
@@ -124,7 +118,7 @@
 			"options": {
 				"useFlatConfig": false,
 				"lintFilePatterns": [
-					"packages/playground/website/**/*.{ts,tsx,js,jsx}",
+					"packages/playground/website/**/*.{ts,mts,tsx,js,jsx}",
 					"packages/playground/website/bin/*.mts"
 				],
 				"maxWarnings": 0
@@ -137,6 +131,15 @@
 					"tsc -p packages/playground/website/tsconfig.spec.json --noEmit",
 					"tsc -p packages/playground/website/tsconfig.app.json --noEmit"
 				]
+			}
+		},
+		"i18n-extract": {
+			"executor": "nx:run-commands",
+			"outputs": [
+				"{projectRoot}/public/languages/playground-website.pot"
+			],
+			"options": {
+				"command": "node packages/playground/website/bin/i18n.cjs extract"
 			}
 		},
 		"e2e": {
@@ -238,7 +241,11 @@
 			"executor": "nx:run-commands",
 			"options": {
 				"command": "node packages/playground/website/bin/wordpress-frame/build.mjs"
-			}
+			},
+			"dependsOn": [
+				"playground-wordpress-builds:validate-static-documents",
+				"i18n-extract"
+			]
 		},
 		"test:wordpress-frame-router": {
 			"executor": "nx:run-commands",
@@ -256,6 +263,13 @@
 			"executor": "nx:run-commands",
 			"options": {
 				"command": "npx playwright test --config=packages/playground/website/playwright/playwright.wordpress-frame.config.ts"
+			}
+		},
+		"i18n-download": {
+			"cache": false,
+			"executor": "nx:run-commands",
+			"options": {
+				"command": "node packages/playground/website/bin/download-translations.mjs packages/playground/website/public/assets/translations"
 			}
 		}
 	}
