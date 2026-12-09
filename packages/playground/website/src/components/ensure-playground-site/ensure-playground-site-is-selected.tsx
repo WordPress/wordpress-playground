@@ -10,6 +10,7 @@ import { isSiteSavingDisabled } from '../../lib/state/url/router';
 import { opfsSiteStorage } from '../../lib/state/opfs/opfs-site-storage';
 import {
 	OPFSSitesLoaded,
+	sitesSlice,
 	getSiteRecencyTimestamp,
 	isAutosavedSite,
 	isRestorableAutosavedSite,
@@ -127,26 +128,30 @@ export function EnsurePlaygroundSiteIsSelected({
 			dispatch(OPFSSitesLoaded([]));
 			return;
 		}
-		opfsSiteStorage.list().then(
-			(sites) => dispatch(OPFSSitesLoaded(sites)),
-			(error) => {
-				logger.error('Error loading sites:', error);
-				dispatch(
-					setDockOperationNotice({
-						status: 'error',
-						title: __(
-							"Couldn't load Playgrounds",
-							'playground-website'
-						),
-						message: __(
-							'Reload the page to try browser storage again.',
-							'playground-website'
-						),
-					})
-				);
-				dispatch(OPFSSitesLoaded([]));
-			}
-		);
+		opfsSiteStorage
+			.list((progress) => {
+				dispatch(sitesSlice.actions.setSiteListingProgress(progress));
+			})
+			.then(
+				(sites) => dispatch(OPFSSitesLoaded(sites)),
+				(error) => {
+					logger.error('Error loading sites:', error);
+					dispatch(
+						setDockOperationNotice({
+							status: 'error',
+							title: __(
+								"Couldn't load Playgrounds",
+								'playground-website'
+							),
+							message: __(
+								'Reload the page to try browser storage again.',
+								'playground-website'
+							),
+						})
+					);
+					dispatch(OPFSSitesLoaded([]));
+				}
+			);
 	}, [dispatch]);
 
 	useEffect(() => {
