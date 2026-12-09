@@ -7,8 +7,8 @@ import { randomUUID } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'os';
+import { join } from 'path';
 import { pipeline } from 'stream/promises';
-import { joinPaths } from '@php-wasm/util';
 import { formatStorageLabel } from './tools/tool-definitions';
 
 export interface SiteRegistration {
@@ -186,6 +186,15 @@ export class PlaygroundBridge {
 			if (req.method === 'OPTIONS') {
 				res.setHeader('Access-Control-Allow-Methods', 'POST');
 				res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+				if (
+					req.headers['access-control-request-private-network'] ===
+					'true'
+				) {
+					res.setHeader(
+						'Access-Control-Allow-Private-Network',
+						'true'
+					);
+				}
 				res.writeHead(204).end();
 				return;
 			}
@@ -386,10 +395,8 @@ export class PlaygroundBridge {
 
 	/** Streams the active site's archive to a private, caller-owned local file. */
 	async exportZip(siteId: string, signal?: AbortSignal) {
-		const directory = await mkdtemp(
-			joinPaths(tmpdir(), 'playground-export-')
-		);
-		const path = joinPaths(directory, 'wordpress-playground.zip');
+		const directory = await mkdtemp(join(tmpdir(), 'playground-export-'));
+		const path = join(directory, 'wordpress-playground.zip');
 		const token = randomUUID();
 		const route = `/exports/${token}`;
 		const controller = new AbortController();

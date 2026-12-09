@@ -143,6 +143,7 @@ export async function registerWebMCPTools(
 			description:
 				def.description + ' Requests a download in this browser.',
 			inputSchema: paramsToJsonSchema(def.params),
+			annotations: def.annotations,
 			execute: async (_input, client) => {
 				try {
 					client?.signal?.throwIfAborted();

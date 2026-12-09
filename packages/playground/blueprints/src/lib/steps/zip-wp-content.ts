@@ -44,8 +44,12 @@ export const zipWpContent = async (playground: UniversalPHP) => {
 		);
 		return await playground.readFileAsBuffer(zipPath);
 	} finally {
-		if (await playground.fileExists(zipPath)) {
-			await playground.unlink(zipPath);
+		try {
+			if (await playground.fileExists(zipPath)) {
+				await playground.unlink(zipPath);
+			}
+		} catch {
+			// Ignore cleanup failures so the original export error surfaces.
 		}
 	}
 };
@@ -61,41 +65,42 @@ function zipDir($root, $output, $options = array())
 
     $zip = new ZipArchive;
     $res = $zip->open($output, ZipArchive::CREATE);
-    if ($res === TRUE) {
-        $directories = array(
-            $root . '/'
-        );
-        while (sizeof($directories)) {
-            $current_dir = array_pop($directories);
+    if ($res !== TRUE) {
+        throw new Exception('Could not create the Playground ZIP.');
+    }
+    $directories = array(
+        $root . '/'
+    );
+    while (sizeof($directories)) {
+        $current_dir = array_pop($directories);
 
-            if ($handle = opendir($current_dir)) {
-                while (false !== ($entry = readdir($handle))) {
-                    if ($entry == '.' || $entry == '..') {
-                        continue;
-                    }
-
-                    $entry = join_paths($current_dir, $entry);
-                    if (in_array($entry, $excludePaths)) {
-                        continue;
-                    }
-                    if (is_dir($entry)) {
-                        $directory_path = $entry . '/';
-                        array_push($directories, $directory_path);
-                    } else if (is_file($entry)) {
-                        // ensure compliance with zip spec by only using relative paths for files
-                        $zip->addFile($entry, ltrim(substr($entry, strlen($zip_root)), '/'));
-                    }
+        if ($handle = opendir($current_dir)) {
+            while (false !== ($entry = readdir($handle))) {
+                if ($entry == '.' || $entry == '..') {
+                    continue;
                 }
-                closedir($handle);
+
+                $entry = join_paths($current_dir, $entry);
+                if (in_array($entry, $excludePaths)) {
+                    continue;
+                }
+                if (is_dir($entry)) {
+                    $directory_path = $entry . '/';
+                    array_push($directories, $directory_path);
+                } else if (is_file($entry)) {
+                    // ensure compliance with zip spec by only using relative paths for files
+                    $zip->addFile($entry, ltrim(substr($entry, strlen($zip_root)), '/'));
+                }
             }
+            closedir($handle);
         }
-        foreach ($additionalPaths as $disk_path => $zip_path) {
-            $zip->addFile($disk_path, $zip_path);
-        }
-        $zip->addFromString('playground-export.json', $options['manifest']);
-        if (!$zip->close()) {
-            throw new Exception('Could not finish the Playground ZIP.');
-        }
+    }
+    foreach ($additionalPaths as $disk_path => $zip_path) {
+        $zip->addFile($disk_path, $zip_path);
+    }
+    $zip->addFromString('playground-export.json', $options['manifest']);
+    if (!$zip->close()) {
+        throw new Exception('Could not finish the Playground ZIP.');
     }
 }
 

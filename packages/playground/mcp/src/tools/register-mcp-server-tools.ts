@@ -154,6 +154,7 @@ export function registerMcpServerTools(
 				exportZip.description +
 				' Returns a private ZIP path on the MCP server machine. Remove the file when finished.',
 			inputSchema: { siteId: siteIdSchema },
+			annotations: exportZip.annotations,
 		},
 		async ({ siteId }, { signal }) => {
 			try {

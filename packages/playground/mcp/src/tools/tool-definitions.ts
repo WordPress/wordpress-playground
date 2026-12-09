@@ -515,7 +515,10 @@ export function getSiteToolDefinitions(): Record<string, ToolDefinition> {
 			errorPrefix: 'Error exporting site',
 			description:
 				'Export the running WordPress site as a portable ZIP, including sites held only in this tab. The ZIP includes the database, wp-config.php, and user files and may contain private data.',
-			annotations: {},
+			annotations: {
+				readOnlyHint: false,
+				destructiveHint: false,
+			},
 			params: [],
 		},
 		playground_open_site_in_new_tab: {
