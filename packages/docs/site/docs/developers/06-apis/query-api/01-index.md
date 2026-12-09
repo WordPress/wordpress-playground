@@ -1,4 +1,5 @@
 ---
+title: WordPress Playground Query API
 sidebar_position: 5
 slug: /developers/apis/query-api
 description: This page details the WordPress Playground Query API, letting you configure a WP instance via URL query parameters.

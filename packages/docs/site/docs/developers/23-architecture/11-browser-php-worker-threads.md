@@ -1,4 +1,6 @@
 ---
+title: Running PHP in a web worker
+description: Run PHP in a web worker to keep the browser responsive. Launch a worker from JavaScript and use it to evaluate PHP code.
 slug: /developers/architecture/browser-php-worker-threads
 ---
 

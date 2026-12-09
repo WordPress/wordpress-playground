@@ -1,5 +1,6 @@
 ---
 slug: /developers/apis/javascript-api/blueprint-functions-in-api-client
+description: Use funções de Blueprint em JavaScript para fazer login e instalar um plugin a partir de um ZIP no WordPress Playground.
 ---
 
 <!-- # Blueprints Functions and the API Client -->
