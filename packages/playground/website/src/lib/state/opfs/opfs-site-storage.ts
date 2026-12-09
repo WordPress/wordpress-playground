@@ -101,6 +101,9 @@ try {
 
 class OpfsSiteStorage {
 	private readonly root: FileSystemDirectoryHandle;
+	// Automatic allocation scans must not immediately retry records that listing could not read.
+	// An explicit list/reload retries them; direct reads and exports remain independent.
+	private readonly unreadableMetadataDirectories = new Set<string>();
 	constructor(root: FileSystemDirectoryHandle) {
 		this.root = root;
 	}
@@ -199,6 +202,7 @@ class OpfsSiteStorage {
 	async list(
 		onProgress?: (progress: SiteListingProgress) => void
 	): Promise<SiteInfo[]> {
+		this.unreadableMetadataDirectories.clear();
 		const sites: SiteInfo[] = [];
 		const progress: SiteListingProgress = {
 			processed: 0,
@@ -251,11 +255,25 @@ class OpfsSiteStorage {
 			report();
 			for (const entry of entries) {
 				try {
+					const metadata = await measure(
+						'metadata loading',
+						entry.name,
+						async () => {
+							try {
+								return await this.readStoredSiteMetadata(entry);
+							} catch (error) {
+								this.unreadableMetadataDirectories.add(
+									entry.name
+								);
+								throw error;
+							}
+						}
+					);
 					const removed = await measure(
 						'autosave cleanup',
 						entry.name,
 						() =>
-							this.removeAbandonedAutosave(entry).catch(
+							this.removeAbandonedAutosave(entry, metadata).catch(
 								(error) => {
 									logger.warn(
 										`Unable to clean up autosave ${entry.name}:`,
@@ -267,9 +285,9 @@ class OpfsSiteStorage {
 					);
 					if (!removed) {
 						const site = await measure(
-							'metadata and Blueprint loading',
+							'Blueprint loading',
 							entry.name,
-							() => this.readSite(entry.name)
+							() => this.readSiteFromDirHandle(entry, metadata)
 						);
 						if (site) sites.push(site);
 					}
@@ -302,11 +320,15 @@ class OpfsSiteStorage {
 
 	/**
 	 * Lists persisted site metadata without loading Blueprint bundles.
+	 * Skips records that failed the last full listing until an explicit listing retries them.
 	 */
 	async listMetadata(): Promise<SiteInfo[]> {
 		const sites: SiteInfo[] = [];
 		for await (const entry of this.root.values()) {
-			if (entry.kind === 'directory') {
+			if (
+				entry.kind === 'directory' &&
+				!this.unreadableMetadataDirectories.has(entry.name)
+			) {
 				try {
 					const site = await this.readStoredSiteMetadata(entry);
 					sites.push(site);
@@ -398,9 +420,10 @@ class OpfsSiteStorage {
 	}
 
 	private async readSiteFromDirHandle(
-		siteDirectory: FileSystemDirectoryHandle
+		siteDirectory: FileSystemDirectoryHandle,
+		siteInfo?: SiteInfo
 	) {
-		const siteInfo = await this.readStoredSiteMetadata(siteDirectory);
+		siteInfo ??= await this.readStoredSiteMetadata(siteDirectory);
 		const sitePath = joinPaths(OPFS_SITES_ROOT_PATH, siteDirectory.name);
 		const isLegacyDirectoryName =
 			siteDirectory.name !== getDirectoryNameForSlug(siteInfo.slug);
@@ -411,21 +434,14 @@ class OpfsSiteStorage {
 		// If the blueprint source points to the bundle directory, load from there.
 		// This allows the site to access bundled resources, not just the JSON declaration.
 		if (siteInfo.metadata.originalBlueprintSource?.type === 'opfs-site') {
-			try {
-				siteInfo.metadata.originalBlueprint = isLegacyDirectoryName
-					? await readWithTimeout(() =>
-							loadPersistedBlueprintBundleFromPath(sitePath)
-						)
-					: await readWithTimeout(() =>
-							loadPersistedBlueprintBundle(siteInfo.slug)
-						);
-			} catch (error) {
-				logger.error(
-					`Failed to load blueprint bundle for site ${siteInfo.slug}`,
-					error
-				);
-				// Continue with the JSON declaration
-			}
+			const slug = siteInfo.slug;
+			// Bundle-backed metadata does not contain a fallback declaration.
+			// Propagate failures so listing can expose the site as unavailable and retryable.
+			siteInfo.metadata.originalBlueprint = await readWithTimeout(() =>
+				isLegacyDirectoryName
+					? loadPersistedBlueprintBundleFromPath(sitePath)
+					: loadPersistedBlueprintBundle(slug)
+			);
 		}
 
 		return siteInfo;
@@ -519,12 +535,12 @@ class OpfsSiteStorage {
 	 * between the check and deletion. Without Web Locks, leave the site alone.
 	 */
 	private async removeAbandonedAutosave(
-		directory: FileSystemDirectoryHandle
+		directory: FileSystemDirectoryHandle,
+		site: SiteInfo
 	) {
 		if (!navigator.locks) {
 			return false;
 		}
-		const site = await this.readStoredSiteMetadata(directory);
 		if (!isAbandonedAutosave(site)) {
 			return false;
 		}
