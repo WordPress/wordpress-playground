@@ -239,6 +239,8 @@ To rebuild the WordPress builds after customizing the `Dockerfile`, run the foll
 npm run rebuild:wordpress-builds
 ```
 
+This builds the WordPress releases bundled with Playground. `trunk` (also called `nightly`) is not built here: Playground downloads it from GitHub as it is, so it doesn't get your `Dockerfile` changes.
+
 To rebuild the website to include the custom WordPress builds, follow the instructions [here](#build-locally).
 
 ### Install plugins
@@ -257,6 +259,7 @@ RUN apt-get update && \
 
 # Download each plugin, extract it, and create its entry file in the mu-plugins root.
 RUN set -eu; \
+    mkdir -p wordpress/wp-content/mu-plugins; \
     cd wordpress/wp-content/mu-plugins; \
     for plugin_name in example-plugin-1 example-plugin-2; do \
       curl -fL "https://downloads.wordpress.org/plugin/$plugin_name.latest-stable.zip" -o "$plugin_name.zip"; \
@@ -265,6 +268,8 @@ RUN set -eu; \
       echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > "$plugin_name.php"; \
     done
 ```
+
+The loader line assumes each plugin's main file has the same name as its folder, such as `example-plugin-1/example-plugin-1.php`. Some plugins use another name: Hello Dolly's main file is `hello-dolly/hello.php`. For those, change the `require_once` path to the plugin's main file.
 
 You can download plugins from URLs other than the WordPress plugin directory, or use Git to pull them from elsewhere.
 
