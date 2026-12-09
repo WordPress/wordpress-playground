@@ -227,11 +227,11 @@ const definitions = [
 		icon: <Icon icon={list} size={24} />,
 		group: 'developer',
 		get title() {
-			return __('PHP error log', 'playground-website');
+			return __('Logs', 'playground-website');
 		},
 		get description() {
 			return __(
-				'Errors, warnings, and notices from your site.',
+				'Site errors and Playground diagnostics, including browser storage loading times.',
 				'playground-website'
 			);
 		},
