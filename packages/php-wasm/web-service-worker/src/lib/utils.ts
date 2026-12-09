@@ -177,8 +177,10 @@ export async function convertFetchEventToPHPRequest(
 	)) {
 		headers[name] = values
 			.map((value) =>
-				/[^\u0000-\u00ff]/.test(value)
-					? String.fromCharCode(...new TextEncoder().encode(value))
+				/[\u0100-\uffff]/.test(value)
+					? Array.from(new TextEncoder().encode(value), (byte) =>
+							String.fromCharCode(byte)
+						).join('')
 					: value
 			)
 			.join(',');
