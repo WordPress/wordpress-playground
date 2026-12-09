@@ -191,6 +191,27 @@ describe.each(blueprintVersions)(
 			expect(text).toContain('http://127.0.0.1:9500');
 		});
 
+		test('should use default site-url when it is only whitespace', async () => {
+			await using cliServer = await runCLI({
+				...suiteCliArgs,
+				port: 9500,
+				command: 'server',
+				'site-url': ' ',
+			});
+			await cliServer.playground.writeFile(
+				'/wordpress/site-url.php',
+				'<?php require_once "/wordpress/wp-load.php"; echo get_option("siteurl"); ?>'
+			);
+			const siteUrlTestUrl = new URL(
+				'/site-url.php',
+				cliServer.serverUrl
+			);
+			const response = await fetch(siteUrlTestUrl);
+			expect(response.status).toBe(200);
+			const text = await response.text();
+			expect(text).toContain('http://127.0.0.1:9500');
+		});
+
 		test('should set WordPress version', async () => {
 			const { MinifiedWordPressVersionsList } =
 				await import('@wp-playground/wordpress-builds');
@@ -1847,6 +1868,36 @@ describe('other run-cli behaviors', () => {
 			expect(res.headers['set-cookie']).toContain(
 				'playground_auto_login_already_happened=1; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/'
 			);
+		});
+
+		test('should reject a request for a foreign Host', async () => {
+			await using cliServer = await runCLI({
+				command: 'server',
+				wordpressInstallMode: 'do-not-attempt-installing',
+				skipSqliteSetup: true,
+				blueprint: undefined,
+				'site-url': 'http://foo.example',
+			});
+			const requestWithHost = (host: string) =>
+				new Promise<http.IncomingMessage>((resolve, reject) => {
+					// fetch() does not allow overriding the Host header.
+					const req = http.get(
+						cliServer.serverUrl,
+						{ headers: { host } },
+						(res) => {
+							res.resume();
+							resolve(res);
+						}
+					);
+					req.on('error', reject);
+				});
+
+			const foreign = await requestWithHost('bar.example');
+			expect(foreign.statusCode).toBe(403);
+
+			// The first request served redirects to itself.
+			const expected = await requestWithHost('foo.example');
+			expect(expected.statusCode).toBe(302);
 		});
 	});
 
