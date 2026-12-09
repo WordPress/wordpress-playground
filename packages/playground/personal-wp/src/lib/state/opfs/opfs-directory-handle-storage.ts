@@ -23,21 +23,6 @@ export function getIndexedDB() {
 	});
 }
 
-// Function to save directory handle to IndexedDB
-export async function saveDirectoryHandle(
-	siteSlug: string,
-	directoryHandle: FileSystemDirectoryHandle
-) {
-	const db = await getIndexedDB();
-	return new Promise((resolve, reject) => {
-		const tx = db.transaction(['fileSystemStore'], 'readwrite');
-		const store = tx.objectStore('fileSystemStore');
-		store.put(directoryHandle, siteSlug);
-		tx.oncomplete = resolve;
-		tx.onerror = reject;
-	});
-}
-
 // Function to retrieve directory handle from IndexedDB
 export async function loadDirectoryHandle(siteSlug: string) {
 	const db = await getIndexedDB();
