@@ -2107,7 +2107,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 									`${documentRoot}/${markerPath}`
 								),
 								defaultTheme: await playground.fileExists(
-									`${documentRoot}/wp-content/themes/twentytwentyfive/theme.json`
+									`${documentRoot}/wp-content/themes/ipsum/theme.json`
 								),
 							};
 						},
@@ -2262,7 +2262,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 				{
 					step: 'runPHP',
 					code: `<?php
-					$functions_path = '/wordpress/wp-content/themes/twentytwentyfive/functions.php';
+					$functions_path = '/wordpress/wp-content/themes/ipsum/functions.php';
 					$customization = <<<'PHP'
 add_action('wp_head', function() {
 	echo '<style>
@@ -2279,7 +2279,7 @@ PHP;
 				},
 				{
 					step: 'activateTheme',
-					themeFolderName: 'twentytwentyfive',
+					themeFolderName: 'ipsum',
 				},
 			],
 		};
@@ -2341,7 +2341,7 @@ PHP;
 					const documentRoot = await playground.documentRoot;
 					return (
 						await playground.readFileAsText(
-							`${documentRoot}/wp-content/themes/twentytwentyfive/functions.php`
+							`${documentRoot}/wp-content/themes/ipsum/functions.php`
 						)
 					).includes(background);
 				}, purpleBackground)
