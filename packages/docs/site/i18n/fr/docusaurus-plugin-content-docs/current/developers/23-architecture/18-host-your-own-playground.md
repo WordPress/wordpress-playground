@@ -1,5 +1,6 @@
 ---
 slug: /developers/architecture/host-your-own-playground
+description: Hébergez WordPress Playground sur votre domaine. Déployez la version autonome, configurez NGINX et installez des thèmes.
 ---
 
 <!-- # Host your own Playground -->
@@ -109,63 +110,58 @@ const client = await startPlaygroundWeb({
 
 <!-- ## Static assets -->
 
-## Ressources statiques
+## Ressources statiques {#static-assets}
 
-<!-- There are several ways to get the static assets necessary to host the Playground. -->
+<!-- Build the browser website from source to host it on your own domain. This does
+not require a GitHub Actions artifact. The `@wp-playground/client` npm package
+connects your app to an already hosted browser runtime. The
+`@wp-playground/cli` npm package runs WordPress locally with Node.js. Neither
+installs the browser website and its Dock. -->
 
-Il existe plusieurs façons d'obtenir les ressources statiques nécessaires pour héberger le Playground.
+Compilez le site web de Playground à partir du code source pour l’héberger sur votre propre domaine. Aucun artefact GitHub Actions n’est nécessaire. Le paquet npm `@wp-playground/client` connecte votre application à un environnement d’exécution dans le navigateur déjà hébergé. Le paquet npm `@wp-playground/cli` exécute WordPress localement avec Node.js. Aucun des deux n’installe le site web de Playground et son Dock.
 
-<!-- In order of convenience and ease: -->
+<!-- ### Download the standalone build -->
 
-Par ordre de commodité et de facilité :
+### Télécharger la version autonome {#download-the-standalone-build}
 
-<!-- - Download pre-built package -->
-<!-- - Fork the repository and build with GitHub Action -->
-<!-- - Build locally -->
+<!-- Sign in to GitHub and open a recent successful run of the
+[Deploy Playground website workflow](https://github.com/WordPress/wordpress-playground/actions/workflows/deploy-website.yml).
+Download `playground-website` from **Artifacts**. Unzip the download, then extract
+`wasm-wordpress-net.tar.gz`. Serve the contents of
+`dist/packages/playground/wasm-wordpress-net` as your site root. -->
 
-- Télécharger le package pré-construit
-- Forker le dépôt et construire avec GitHub Action
-- Construire localement
+Connectez-vous à GitHub. Dans le [workflow Deploy Playground website](https://github.com/WordPress/wordpress-playground/actions/workflows/deploy-website.yml), ouvrez une exécution récente qui s’est terminée avec succès. Téléchargez `playground-website` dans la section **Artifacts**. Décompressez le fichier ZIP, puis extrayez `wasm-wordpress-net.tar.gz`. Servez le contenu de `dist/packages/playground/wasm-wordpress-net` à la racine de votre site.
 
-<!-- ### Download pre-built package -->
+<!-- The standalone build uses root-relative asset paths and serves the Playground app
+and WordPress from the same origin (except when served from
+`playground.localhost`, where WordPress is served from `wp.playground.localhost`,
+so your server must serve that hostname too). For a public instance that runs
+untrusted plugins or Blueprints, WordPress scripts can read saved files on the app
+origin—use a separate WordPress origin to reduce exposure, as described in the
+[split-origin deployment guide](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website-deployment/wordpress-frame/README.md).
+If the artifact has expired or you need custom build settings,
+[build locally](#build-locally). -->
 
-### Télécharger le package pré-construit
+Cette version autonome utilise des chemins de ressources relatifs à la racine et sert l’application Playground et WordPress depuis la même origine (sauf lorsqu’elle est servie depuis `playground.localhost`, auquel cas WordPress est servi depuis `wp.playground.localhost`, et votre serveur doit donc également servir ce nom d’hôte). Sur une instance publique qui exécute des extensions ou des Blueprints non fiables, les scripts WordPress peuvent lire les fichiers enregistrés sur l’origine de l’application ; utilisez une origine distincte pour WordPress afin de réduire l’exposition, comme décrit dans le [guide de déploiement avec des origines distinctes](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website-deployment/wordpress-frame/README.md). Si l’artefact a expiré ou si vous souhaitez personnaliser les paramètres de compilation, [compilez le site localement](#build-locally).
 
-<!-- To host the Playground as is, without making changes, you can download the built artifact from [the latest successful GitHub Action](https://github.com/WordPress/wordpress-playground/actions/workflows/deploy-website.yml?query=is%3Asuccess). -->
+<!-- The workflow builds the artifact only on `trunk` and requires the deployment
+secrets. Manual runs require an authorized maintainer or the GitHub Actions bot. -->
 
-Pour héberger le Playground tel quel, sans modification, vous pouvez télécharger l'artefact construit depuis [la dernière GitHub Action réussie](https://github.com/WordPress/wordpress-playground/actions/workflows/deploy-website.yml?query=is%3Asuccess).
-
-<!-- - Click on **Deploy Playground website**. -->
-<!-- - In the section **Artifacts** at the bottom of the page, click `playground-website`. -->
-<!-- - It's a zip package with the same files deployed to the public site. -->
-
-- Cliquez sur **Deploy Playground website**.
-- Dans la section **Artifacts** en bas de la page, cliquez sur `playground-website`.
-- C'est un package zip avec les mêmes fichiers déployés sur le site public.
-
-<!-- ### Fork the repository and build with GitHub Action -->
-
-### Forker le dépôt et construire avec GitHub Action
-
-<!-- To customize the Playground, you can [fork the Git repository](https://github.com/WordPress/wordpress-playground/fork). -->
-
-Pour personnaliser le Playground, vous pouvez [forker le dépôt Git](https://github.com/WordPress/wordpress-playground/fork).
-
-<!-- Build it from the fork's GitHub page by going to: **Actions -> Deploy Playground website -> Run workflow**. -->
-
-Construisez-le depuis la page GitHub de votre fork en allant à : **Actions -> Deploy Playground website -> Run workflow**.
+Le workflow génère l’artefact uniquement sur la branche `trunk` et nécessite les secrets de déploiement. Seuls les membres autorisés de l’équipe de maintenance et le bot GitHub Actions peuvent lancer une exécution manuelle.
 
 <!-- ### Build locally -->
 
-### Construire localement
+### Compiler localement {#build-locally}
 
-<!-- The most flexible and customizable method is to build the site locally. -->
+<!-- Create a shallow clone of the Playground repository or your own fork. The
+command below uses the latest development source on `trunk`. To pin the
+Playground source to a specific version, replace `trunk` with a tag from the
+[releases page](https://github.com/WordPress/wordpress-playground/releases).
+The tag does not make the build reproducible: the build downloads
+`wp-cli.phar` from the `wp-cli/builds` repository's `gh-pages` branch, which
+can change between builds. -->
 
-La méthode la plus flexible et personnalisable est de construire le site localement.
-
-<!-- Create a shallow clone of the Playground repository, or your own fork. -->
-
-Créez un clone superficiel du dépôt Playground, ou de votre propre fork.
+Créez un clone superficiel du dépôt Playground ou de votre propre fork. La commande ci-dessous utilise le code de développement le plus récent de `trunk`. Pour fixer le code source de Playground à une version précise, remplacez `trunk` par un tag de la [page des versions](https://github.com/WordPress/wordpress-playground/releases). Le tag ne rend pas la compilation reproductible : la compilation télécharge `wp-cli.phar` depuis la branche `gh-pages` du dépôt `wp-cli/builds`, qui peut changer entre deux compilations.
 
 ```sh
 git clone -b trunk --single-branch --depth 1 --recurse-submodules https://github.com/WordPress/wordpress-playground.git
@@ -173,32 +169,100 @@ git clone -b trunk --single-branch --depth 1 --recurse-submodules https://github
 
 <!-- Enter the `wordpress-playground` directory. -->
 
-Entrez dans le répertoire `wordpress-playground`.
+Placez-vous dans le répertoire `wordpress-playground`.
 
 ```sh
 cd wordpress-playground
 ```
 
-<!-- Install dependencies, and build the website. -->
+<!-- Use the Node.js version in `.nvmrc`. The commands below require
+[nvm](https://github.com/nvm-sh/nvm#installing-and-updating) to be installed.
+`nvm install` installs and activates the required Node.js version. If you use
+another version manager, install and activate the version in `.nvmrc` with it
+instead. Then install the locked dependencies: -->
 
-Installez les dépendances et construisez le site web.
+Utilisez la version de Node.js indiquée dans `.nvmrc`. Les commandes ci-dessous nécessitent l’installation de [nvm](https://github.com/nvm-sh/nvm#installing-and-updating). `nvm install` installe et active la version requise de Node.js. Si vous utilisez un autre gestionnaire de versions, utilisez-le pour installer et activer la version indiquée dans `.nvmrc`. Installez ensuite les dépendances aux versions fixées dans le fichier de verrouillage :
 
 ```sh
-npm install
+nvm install
+npm ci
+```
+
+<!-- Before building, leave `PLAYGROUND_APP_ORIGIN` and `VITE_WORDPRESS_SITE_URL` unset to serve
+the Playground app and its WordPress pages from the same origin. For a public
+instance that runs untrusted plugins or Blueprints, use a separate WordPress
+origin to reduce exposure. This does not fully protect saved files or native
+directory handles. See the [split-origin deployment guide](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website-deployment/wordpress-frame/README.md). -->
+
+Avant de compiler, laissez `PLAYGROUND_APP_ORIGIN` et `VITE_WORDPRESS_SITE_URL` non définies pour servir l’application Playground et ses pages WordPress depuis la même origine. Pour une instance publique qui exécute des extensions ou des Blueprints non fiables, utilisez une origine distincte pour WordPress afin de réduire l’exposition. Cela ne protège pas complètement les fichiers enregistrés ni les identifiants d’accès aux répertoires natifs. Consultez le [guide de déploiement avec des origines distinctes](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website-deployment/wordpress-frame/README.md).
+
+<!-- For a same-origin build, run the following in a POSIX-compatible shell, such
+as Bash or Zsh: -->
+
+Pour compiler avec une origine unique, exécutez les commandes suivantes dans un shell compatible POSIX, comme Bash ou Zsh :
+
+```sh
+unset PLAYGROUND_APP_ORIGIN VITE_WORDPRESS_SITE_URL
 npm run build:website
 ```
 
 <!-- This command internally runs the `nx` task `build:wasm-wordpress-net`. It copies the built assets from packages `remote` and `website` into a new folder at the following path: -->
 
-Cette commande exécute en interne la tâche `nx` `build:wasm-wordpress-net`. Elle copie les ressources construites des packages `remote` et `website` dans un nouveau dossier au chemin suivant :
+Cette commande exécute en interne la tâche `nx` `build:wasm-wordpress-net`. Elle copie les ressources compilées des paquets `remote` et `website` dans un nouveau dossier au chemin suivant :
 
 ```
 dist/packages/playground/wasm-wordpress-net
 ```
 
-<!-- The entire service of the Playground consists of the content of this folder. -->
+<!-- Serve the contents of this folder as your site root. -->
 
-L'ensemble du service du Playground consiste en le contenu de ce dossier.
+Servez le contenu de ce dossier à la racine de votre site.
+
+<!-- This builds the files you serve. It does not make every Playground feature
+independent of external services. For example, production builds use the
+project's CORS proxy for requests that the browser cannot make directly,
+unless you set `CORS_PROXY_URL` at build time. -->
+
+Ce processus compile les fichiers que vous allez servir. Il ne rend pas toutes les fonctionnalités de Playground indépendantes des services externes. Par exemple, les compilations de production utilisent le proxy CORS du projet pour les requêtes que le navigateur ne peut pas effectuer directement, sauf si vous définissez `CORS_PROXY_URL` au moment de la compilation.
+
+<!-- ### Verify the local build -->
+
+### Vérifier la compilation locale {#verify-the-local-build}
+
+<!-- With PHP installed, run this command from the `wordpress-playground`
+directory to serve the built files locally: -->
+
+Avec PHP installé, exécutez cette commande depuis le répertoire `wordpress-playground` pour servir les fichiers compilés localement :
+
+```sh
+php -S localhost:9999 -t dist/packages/playground/wasm-wordpress-net
+```
+
+<!-- Open [http://localhost:9999/](http://localhost:9999/) in your browser. Confirm that: -->
+
+Ouvrez [http://localhost:9999/](http://localhost:9999/) dans votre navigateur. Vérifiez les points suivants :
+
+<!-- 1. The WordPress welcome page and Playground Dock appear.
+2. Entering `/wp-admin/` in the Dock's address field opens the WordPress Dashboard.
+3. The WordPress iframe URL, inspected with your browser's developer tools,
+   starts with `http://localhost:9999/scope:`. The app and WordPress should use
+   the same scheme, hostname, and port, rather than `wpsandbox.wordpress.net`. -->
+
+1. La page de bienvenue de WordPress et le Dock de Playground s’affichent.
+2. Saisir `/wp-admin/` dans le champ d’adresse du Dock ouvre le tableau de bord de WordPress.
+3. L’URL de l’iframe WordPress, inspectée avec les outils de développement du navigateur, commence par `http://localhost:9999/scope:`. L’application et WordPress doivent utiliser le même protocole, le même nom d’hôte et le même port, plutôt que `wpsandbox.wordpress.net`.
+
+<!-- Stop the server with `Ctrl+C`. This server is for local verification only.
+Use HTTPS when deploying to a public domain; service workers can run over
+HTTP on loopback addresses such as `127.0.0.1`. -->
+
+Arrêtez le serveur avec `Ctrl+C`. Ce serveur sert uniquement à la vérification locale. Utilisez HTTPS pour un déploiement sur un domaine public ; les service workers peuvent fonctionner en HTTP sur des adresses de boucle locale comme `127.0.0.1`.
+
+<!-- When reporting a test result, include the output of `git rev-parse HEAD`,
+`node --version`, and `npm --version`, along with the browser version and
+the command used to serve the files. -->
+
+Lorsque vous communiquez le résultat d’un test, indiquez la sortie de `git rev-parse HEAD`, `node --version` et `npm --version`, ainsi que la version du navigateur et la commande utilisée pour servir les fichiers.
 
 <!-- ## Summary of included files -->
 

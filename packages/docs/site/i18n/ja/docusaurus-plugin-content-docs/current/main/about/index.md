@@ -1,10 +1,10 @@
 ---
-title: WordPress プレイグラウンドについて
+title: WordPress Playground について
 slug: /about
 description: WordPress Playground の概要、それが何であるか、なぜ便利なのか、そしてブラウザで WordPress を実行する方法について説明します。
 ---
 
-# WordPress プレイグラウンドについて
+# WordPress Playground について
 
 <!--
 # About WordPress Playground
@@ -33,9 +33,9 @@ WordPress Playground is your place to build, test, and launch:
 - [リリース](/about/launch): WordPress Playground を使えば、製品を公開したり、ユーザーにライブで試用してもらったり、リードタイムなしで App Store にリリースしたりできます。
 
 <!--
--   [Build](/about/build): WordPress Playground can help you to build products with WordPress. Use it from where you work best, whether that's in the browser, Node.js, mobile apps, VS Code, or elsewhere.
--   [Test](/about/test): Upgrade your QA process with WordPress Playground. Quickly test your plugins or themes, experiment in a private sandbox, and create PRs from your WP Playground instance to any repo.
--   [Launch](/about/launch): Use WordPress Playground to showcase your product, let users try it live, or launch it in the App Store with zero lead time.
+- [Build](/about/build): WordPress Playground can help you to build products with WordPress. Use it from where you work best, whether that's in the browser, Node.js, mobile apps, VS Code, or elsewhere.
+- [Test](/about/test): Upgrade your QA process with WordPress Playground. Quickly test your plugins or themes, experiment in a private sandbox, and create PRs from your WP Playground instance to any repo.
+- [Launch](/about/launch): Use WordPress Playground to showcase your product, let users try it live, or launch it in the App Store with zero lead time.
 -->
 
 ## なぜ WordPress Playground なのか?
@@ -50,10 +50,15 @@ WordPress Playground is your place to build, test, and launch:
 ### Try themes and plugins on the fly
 -->
 
-WordPress Playground を使えば、あらゆる [テーマ](https://developer.wordpress.org/themes/getting-started/what-is-a-theme/) を試すことができます。豊富なテーマから選び、サイト上でどのように見えるかを確認できます。また、色、フォント、レイアウト、その他の視覚要素を変更して、独自のデザインを作成することもできます。テーマに加えて、プラグインも試すことができます。WordPress Playground では、さまざまなプラグインをインストールしてテストし、その動作やサイトでのメリットを確認できます。これにより、何かを壊す心配をすることなく、WordPress の機能を探索し、理解することができます。
+WordPress Playground を使えば、あらゆる [テーマ](https://developer.wordpress.org/themes/getting-started/what-is-a-theme/) を試すことができます。豊富なテーマから選び、サイト上でどのように見えるかを確認できます。また、色、フォント、レイアウト、その他の視覚要素を変更して、独自のデザインを作成することもできます。
 
 <!--
-With the WordPress Playground, you can explore any [theme](https://developer.wordpress.org/themes/getting-started/what-is-a-theme/). You can choose from a wide range of themes and see how they look on your site. You can also modify the colors, fonts, layouts, and other visual elements to create a unique design. \
+With WordPress Playground, you can explore any [theme](https://developer.wordpress.org/themes/getting-started/what-is-a-theme/). You can choose from a wide range of themes and see how they look on your site. You can also modify the colors, fonts, layouts, and other visual elements to create a unique design.
+-->
+
+テーマに加えて、プラグインも試すことができます。WordPress Playground では、さまざまなプラグインをインストールしてテストし、その動作やサイトでのメリットを確認できます。これにより、何かを壊す心配をすることなく、WordPress の機能を探索し、理解することができます。
+
+<!--
 In addition to themes, you can experiment with plugins too. With WordPress Playground, you can install and test different plugins to see how they work and what they can do for your site. This allows you to explore and understand the capabilities of WordPress without worrying about breaking anything.
 -->
 
@@ -69,7 +74,7 @@ WordPress Playground のもう一つの優れた機能は、コンテンツの�
 Another great feature of WordPress Playground is the ability to create and edit content. You can write blog posts, create pages, and add media like images and videos to your site. This helps you understand how to organize and structure your content effectively.
 -->
 
-作成したコンテンツはデバイス上のプレイグラウンドに限定され、そこから離れると消えてしまうため、実際のサイトを壊すリスクなしに自由に探索して遊ぶことができます。
+作成したコンテンツはデバイス上の Playground に限定され、そこから離れると消えてしまうため、実際のサイトを壊すリスクなしに自由に探索して遊ぶことができます。
 
 <!--
 The content you create is limited to the Playground on your device and disappears once you leave it, so you are free to explore and play without risking breaking any actual site.
