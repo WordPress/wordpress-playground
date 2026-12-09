@@ -1,5 +1,6 @@
 ---
 title: PHP.js JavaScript module
+description: See how php.js loads WebAssembly, initializes the PHP runtime, and exposes it to JavaScript in web browsers and Node.js.
 ---
 
 ### PHP.js JavaScript module

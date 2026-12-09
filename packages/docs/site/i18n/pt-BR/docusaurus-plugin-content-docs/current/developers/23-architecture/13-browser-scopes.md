@@ -1,5 +1,6 @@
 ---
 title: Escopos
+description: Veja como o WordPress Playground usa escopos de URL para encaminhar cada requisição HTTP à sessão de PHP da aba correta.
 ---
 
 <!-- # Scopes -->

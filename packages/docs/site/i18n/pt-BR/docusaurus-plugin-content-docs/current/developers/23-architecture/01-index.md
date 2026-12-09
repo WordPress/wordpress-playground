@@ -1,6 +1,7 @@
 ---
 title: Arquitetura
 slug: /developers/architecture
+description: Explore a estrutura do WordPress Playground, do PHP em WebAssembly às APIs públicas, e veja como o Nx compila o projeto.
 ---
 
 <!-- title: Architecture -->

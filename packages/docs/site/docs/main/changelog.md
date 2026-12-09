@@ -1,5 +1,6 @@
 ---
 title: Changelog
+description: See WordPress Playground releases by version to find features, bug fixes, and updates to Blueprints and PHP WebAssembly.
 slug: /changelog
 hide_table_of_contents: true
 mdx:
@@ -11,6 +12,109 @@ mdx:
 All notable changes to this project are documented in this file by a CI job
 that runs on every NPM release. The file follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 format.
+
+## [v3.1.68] (2026-12-07) 
+
+### Blueprints
+
+- Updating json schema\. ([#3236](https://github.com/WordPress/wordpress-playground/pull/3236))
+
+### Documentation
+
+- Docs\: Add Playground videos by Fellyph Cintra and Wes Theron\. ([#4822](https://github.com/WordPress/wordpress-playground/pull/4822))
+- Docs\: Correct Personal WP tracking description\. ([#4852](https://github.com/WordPress/wordpress-playground/pull/4852))
+- Update Japanese translations to quick start guide\. ([#4620](https://github.com/WordPress/wordpress-playground/pull/4620))
+- \[Docs\] Document Playground website translations\. ([#4851](https://github.com/WordPress/wordpress-playground/pull/4851))
+- \[Docs\] Document the standalone Playground self\-hosting artifact\. ([#4638](https://github.com/WordPress/wordpress-playground/pull/4638))
+- \[Docs\] Fix Xdebug tracing and profiling examples\. ([#4804](https://github.com/WordPress/wordpress-playground/pull/4804))
+- \[Docs\] Update the C API section of the Compiling PHP page\. ([#4824](https://github.com/WordPress/wordpress-playground/pull/4824))
+- \[i18n\] Add Bengali translation for blueprints resources and steps\. ([#3463](https://github.com/WordPress/wordpress-playground/pull/3463))
+- \[i18n\] Add Bengali translation for blueprints\/07\-json\-api\-and\-function\-api\.md\. ([#4795](https://github.com/WordPress/wordpress-playground/pull/4795))
+- \[i18n\] Add Bengali translation for blueprints\/intro\.md\. ([#4810](https://github.com/WordPress/wordpress-playground/pull/4810))
+- \[i18n\] Add Bengali translation for developers\/23\-architecture\/17\-browser\-wordpress\.md\. ([#4793](https://github.com/WordPress/wordpress-playground/pull/4793))
+- \[i18n\] Add Bengali translation for developers\/23\-architecture\/18\-host\-your\-own\-playground\.md\. ([#4794](https://github.com/WordPress/wordpress-playground/pull/4794))
+- \[i18n\] Add Bengali translation for main\/contributing\/github\-ui\.md\. ([#4812](https://github.com/WordPress/wordpress-playground/pull/4812))
+- \[i18n\] Add Bengali translation for main\/guides\/ai\-assistants\-mcp\.md\. ([#4816](https://github.com/WordPress/wordpress-playground/pull/4816))
+- \[i18n\] Add Marathi translation for Playground Contributor Badge page\. ([#4855](https://github.com/WordPress/wordpress-playground/pull/4855))
+- \[i18n\] Add Marathi translations\: Introduction\, Quick Start Guide and Web Instance\. ([#4854](https://github.com/WordPress/wordpress-playground/pull/4854))
+- \[i18n\] Apply review notes to the Blueprints Resources\, tutorial and troubleshooting pages\. ([#4783](https://github.com/WordPress/wordpress-playground/pull/4783))
+- \[i18n\] Fix three lines in the Hindi Query API page\. ([#4859](https://github.com/WordPress/wordpress-playground/pull/4859))
+- \[i18n\] Move the pt\-BR table lead guide to main\/contributing\. ([#4817](https://github.com/WordPress/wordpress-playground/pull/4817))
+- \[i18n\] Set the page title on 7 Hindi documentation pages\. ([#4832](https://github.com/WordPress/wordpress-playground/pull/4832))
+- \[i18n\] Set the page title on the Hindi iframe rendering page\. ([#4845](https://github.com/WordPress/wordpress-playground/pull/4845))
+- \[i18n\] Sync the Hindi GitHub web interface guide with English\. ([#4866](https://github.com/WordPress/wordpress-playground/pull/4866))
+- \[i18n\] Sync the Hindi intro and testing pages with English\. ([#4867](https://github.com/WordPress/wordpress-playground/pull/4867))
+- \[i18n\] Translate the APIs overview page into Hindi\. ([#4828](https://github.com/WordPress/wordpress-playground/pull/4828))
+- \[i18n\] Translate the Architecture Compiling PHP page into Hindi\. ([#4846](https://github.com/WordPress/wordpress-playground/pull/4846))
+- \[i18n\] Translate the Architecture Cross\-process communication page into Hindi\. ([#4869](https://github.com/WordPress/wordpress-playground/pull/4869))
+- \[i18n\] Translate the Architecture PHP Worker Threads page into Hindi\. ([#4847](https://github.com/WordPress/wordpress-playground/pull/4847))
+- \[i18n\] Translate the Architecture PHP filesystem page into Hindi\. ([#4818](https://github.com/WordPress/wordpress-playground/pull/4818))
+- \[i18n\] Translate the Architecture PHP\.js JavaScript module page into Hindi\. ([#4805](https://github.com/WordPress/wordpress-playground/pull/4805))
+- \[i18n\] Translate the Architecture PHP\.wasm packages page into Hindi\. ([#4819](https://github.com/WordPress/wordpress-playground/pull/4819))
+- \[i18n\] Translate the Architecture Service Workers page into Hindi\. ([#4856](https://github.com/WordPress/wordpress-playground/pull/4856))
+- \[i18n\] Translate the Architecture WebAssembly PHP page into Hindi\. ([#4803](https://github.com/WordPress/wordpress-playground/pull/4803))
+- \[i18n\] Translate the Architecture browser concepts page into Hindi\. ([#4820](https://github.com/WordPress/wordpress-playground/pull/4820))
+- \[i18n\] Translate the Architecture iframe rendering page into Hindi\. ([#4821](https://github.com/WordPress/wordpress-playground/pull/4821))
+- \[i18n\] Translate the Architecture overview page into Hindi\. ([#4802](https://github.com/WordPress/wordpress-playground/pull/4802))
+- \[i18n\] Translate the Blueprint Bundles page into Hindi\. ([#4766](https://github.com/WordPress/wordpress-playground/pull/4766))
+- \[i18n\] Translate the Blueprints Functions and the API Client page into Hindi\. ([#4843](https://github.com/WordPress/wordpress-playground/pull/4843))
+- \[i18n\] Translate the Blueprints JSON and the API Client page into Hindi\. ([#4837](https://github.com/WordPress/wordpress-playground/pull/4837))
+- \[i18n\] Translate the Blueprints Shorthands page into Hindi\. ([#4763](https://github.com/WordPress/wordpress-playground/pull/4763))
+- \[i18n\] Translate the Building PHP extensions page into Hindi\. ([#4872](https://github.com/WordPress/wordpress-playground/pull/4872))
+- \[i18n\] Translate the Developers documentation intro page into Hindi\. ([#4791](https://github.com/WordPress/wordpress-playground/pull/4791))
+- \[i18n\] Translate the JavaScript API page into Hindi\. ([#4829](https://github.com/WordPress/wordpress-playground/pull/4829))
+- \[i18n\] Translate the Limitations page into Hindi\. ([#4848](https://github.com/WordPress/wordpress-playground/pull/4848))
+- \[i18n\] Translate the Loading PHP extensions page into Hindi\. ([#4871](https://github.com/WordPress/wordpress-playground/pull/4871))
+- \[i18n\] Translate the Mount data page into Hindi\. ([#4844](https://github.com/WordPress/wordpress-playground/pull/4844))
+- \[i18n\] Translate the Playground API Client page into Hindi\. ([#4836](https://github.com/WordPress/wordpress-playground/pull/4836))
+- \[i18n\] Translate the Playground CLI page into Hindi\. ([#4787](https://github.com/WordPress/wordpress-playground/pull/4787))
+- \[i18n\] Translate the Quick Start Guide for Developers page into Hindi\. ([#4850](https://github.com/WordPress/wordpress-playground/pull/4850))
+- \[i18n\] Translate the Xdebug getting started page into Hindi\. ([#4789](https://github.com/WordPress/wordpress-playground/pull/4789))
+- \[i18n\] Translate the Xdebug tracing and profiling page into Hindi\. ([#4790](https://github.com/WordPress/wordpress-playground/pull/4790))
+- \[i18n\] Translate the remote\.html vs index\.html page into Hindi\. ([#4835](https://github.com/WordPress/wordpress-playground/pull/4835))
+- \[i18n\] Update Japanese translations for web instance and about and build\. ([#4823](https://github.com/WordPress/wordpress-playground/pull/4823))
+- \[i18n\] Update Japanese translations to Troubleshooting\. ([#4750](https://github.com/WordPress/wordpress-playground/pull/4750))
+
+### Experiments
+
+
+#### Blueprints
+
+- \[CLI\] Read only the file\'s own bytes from local Blueprint ZIPs\. ([#4798](https://github.com/WordPress/wordpress-playground/pull/4798))
+
+#### GitHub integration
+
+- \[Storage\] Reject unsafe Git tree entry names and update isomorphic\-git to 1\.44\.19\. ([#4753](https://github.com/WordPress/wordpress-playground/pull/4753))
+
+### PHP WebAssembly
+
+- \[CLI\] Require \-\-follow\-symlinks to auto\-mount a symlinked wp\-content child\. ([#4747](https://github.com/WordPress/wordpress-playground/pull/4747))
+
+#### Blueprints
+
+- \[Blueprints\] Localize starter content using an initial setSiteLanguage step\. ([#4515](https://github.com/WordPress/wordpress-playground/pull/4515))
+
+### Website
+
+- \[Personal WP\] Isolate remote\-access relay mappings per viewer\. ([#4596](https://github.com/WordPress/wordpress-playground/pull/4596))
+- Add support to internationalization\. ([#2823](https://github.com/WordPress/wordpress-playground/pull/2823))
+- Download exact GitHub artifacts by ID\. ([#4826](https://github.com/WordPress/wordpress-playground/pull/4826))
+- Handle browser refresh in Playground iframe\. ([#3649](https://github.com/WordPress/wordpress-playground/pull/3649))
+- Improve translatable strings and copy consistency\. ([#4849](https://github.com/WordPress/wordpress-playground/pull/4849))
+- Keep Network access changes available after applying site settings\. ([#4567](https://github.com/WordPress/wordpress-playground/pull/4567))
+- Require PR verification for exact artifact downloads\. ([#4842](https://github.com/WordPress/wordpress-playground/pull/4842))
+
+### Various
+
+- \[GitHub Actions\] Close stale draft pull requests\. ([#3799](https://github.com/WordPress/wordpress-playground/pull/3799))
+- \[Website\] Accept the WordPress 7\.2 About page SVG files in static documents\. ([#4799](https://github.com/WordPress/wordpress-playground/pull/4799))
+
+### Contributors
+
+The following contributors merged PRs in this release:
+
+@adamziel @akirk @brandonpayton @ekamran @fellyph @JanJakes @MakarandMane @mayankmajeji @mho22 @pefalne @perashanid @shamiulbishal @shimotmk
+
 
 ## [v3.1.67] (2026-11-30) 
 

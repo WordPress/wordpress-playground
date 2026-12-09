@@ -354,6 +354,34 @@ export function getCurrentContainerType(
 }
 
 /**
+ * Find the property that selects a oneOf branch.
+ *
+ * The published Blueprint schema omits the non-standard `discriminator`
+ * keyword, so a required property that every branch fixes to a distinct
+ * string constant is the discriminator too.
+ */
+export function getDiscriminatorPropertyName(
+	schema: JSONSchema
+): string | undefined {
+	const declaredName = schema.discriminator?.propertyName;
+	if (declaredName) {
+		return declaredName;
+	}
+
+	return schema.required?.find((name) => {
+		const values = (schema.oneOf ?? []).map(
+			(option) => option.properties?.[name]?.const
+		);
+
+		return (
+			values.length > 0 &&
+			values.every((value) => typeof value === 'string' && value) &&
+			new Set(values).size === values.length
+		);
+	});
+}
+
+/**
  * Extract all possible discriminator values from a schema with oneOf/anyOf
  */
 export function getDiscriminatorValues(

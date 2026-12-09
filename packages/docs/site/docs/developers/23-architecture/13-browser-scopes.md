@@ -1,3 +1,8 @@
+---
+title: URL scopes across browser tabs
+description: Learn how WordPress Playground uses URL scopes to route HTTP requests to the right PHP instance when many tabs are open.
+---
+
 # Scopes
 
 Scopes keep your app working when you open it in two different browser tabs.
