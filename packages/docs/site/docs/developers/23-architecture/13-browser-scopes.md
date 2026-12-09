@@ -46,6 +46,8 @@ const requestHandler = new PHPRequestHandler({
 	phpFactory: async () => new PHP(await loadWebRuntime('8.4')),
 	documentRoot: '/',
 	absoluteUrl: scopedUrl,
+	// Keep every request on the primary PHP instance and its filesystem:
+	maxPhpInstances: 1,
 });
 const endpoint = new PHPWorker(requestHandler);
 

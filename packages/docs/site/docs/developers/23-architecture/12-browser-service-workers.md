@@ -59,6 +59,9 @@ import { convertFetchEventToPHPRequest } from '@php-wasm/web-service-worker';
 
 self.addEventListener('fetch', (event) => {
 	const url = new URL(event.request.url);
+	if (url.origin !== self.location.origin) {
+		return;
+	}
 
 	// Passes the HTTP requests to scoped URLs to the browser tab,
 	// which forwards them to the Worker Thread.
@@ -74,7 +77,7 @@ self.addEventListener('fetch', (event) => {
 		: null;
 	if (referrer && referrer.origin === url.origin && isURLScoped(referrer)) {
 		event.respondWith(
-			Response.redirect(setURLScope(url, getURLScope(referrer)))
+			Response.redirect(setURLScope(url, getURLScope(referrer)), 307)
 		);
 	}
 });
