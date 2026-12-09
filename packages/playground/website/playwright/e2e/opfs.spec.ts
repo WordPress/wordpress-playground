@@ -2046,6 +2046,17 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 		const sourceSite = await getActivePlaygroundSite(website.page);
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
+		// Check the theme actually bundled with this WordPress version.
+		const defaultThemePath = await website.page.evaluate(async () => {
+			const playground = (window as any).playgroundSites.getClient();
+			const result = await playground.run({
+				code: `<?php
+				require '/wordpress/wp-load.php';
+				echo 'wp-content/themes/' . get_template() . '/style.css';
+			`,
+			});
+			return result.text;
+		});
 
 		await website.openDockPane('New Playground');
 		await website.page
@@ -2085,7 +2096,11 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 			.poll(
 				() =>
 					website.page.evaluate(
-						async ({ originalSlug, markerPath }) => {
+						async ({
+							originalSlug,
+							markerPath,
+							defaultThemePath,
+						}) => {
 							const sitesAPI = (window as any).playgroundSites;
 							if (!sitesAPI) {
 								return { marker: false, defaultTheme: false };
@@ -2107,13 +2122,14 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 									`${documentRoot}/${markerPath}`
 								),
 								defaultTheme: await playground.fileExists(
-									`${documentRoot}/wp-content/themes/twentytwentyfive/theme.json`
+									`${documentRoot}/${defaultThemePath}`
 								),
 							};
 						},
 						{
 							originalSlug: sourceSiteSlug,
 							markerPath: legacyMarkerPath,
+							defaultThemePath,
 						}
 					),
 				{ timeout: 120000 }
@@ -2262,7 +2278,8 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 				{
 					step: 'runPHP',
 					code: `<?php
-					$functions_path = '/wordpress/wp-content/themes/twentytwentyfive/functions.php';
+					require '/wordpress/wp-load.php';
+					$functions_path = get_stylesheet_directory() . '/functions.php';
 					$customization = <<<'PHP'
 add_action('wp_head', function() {
 	echo '<style>
@@ -2272,14 +2289,10 @@ body { background-color: ${purpleBackground} !important; }
 PHP;
 					file_put_contents(
 						$functions_path,
-						"\n$customization\n",
+						(file_exists($functions_path) ? "" : "<?php\n") . "\n$customization\n",
 						FILE_APPEND
 					);
 				`,
-				},
-				{
-					step: 'activateTheme',
-					themeFolderName: 'twentytwentyfive',
 				},
 			],
 		};

@@ -1088,7 +1088,7 @@ test('should make every Dock tool reachable on mobile', async ({ website }) => {
 		['Site Settings', 'Site Settings pane'],
 		['Database', 'Database pane'],
 		['Files', 'Files pane'],
-		['Logs', 'PHP error log pane'],
+		['Logs', 'Logs pane'],
 		['Export', 'Export pane'],
 	] as const;
 
