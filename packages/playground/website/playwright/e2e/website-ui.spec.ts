@@ -1088,7 +1088,7 @@ test('should make every Dock tool reachable on mobile', async ({ website }) => {
 		['Site Settings', 'Site Settings pane'],
 		['Database', 'Database pane'],
 		['Files', 'Files pane'],
-		['Logs', 'PHP error log pane'],
+		['Logs', 'Logs pane'],
 		['Export', 'Export pane'],
 	] as const;
 
@@ -1997,6 +1997,25 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			website.page.getByRole('button', { name: 'Autosaved' })
 		).toBeVisible({ timeout: 120000 });
 		const originalSite = await getActivePlaygroundSite(website.page);
+		const readSavedMetadata = () =>
+			website.page.evaluate(async (siteDirectoryName) => {
+				const root = await navigator.storage.getDirectory();
+				const sites = await root.getDirectoryHandle('sites');
+				const site = await sites.getDirectoryHandle(siteDirectoryName);
+				const metadata = await site.getFileHandle('wp-runtime.json');
+				return JSON.parse(await (await metadata.getFile()).text());
+			}, getDirectoryNameForSlug(originalSite.slug));
+		await expect
+			.poll(
+				async () => (await readSavedMetadata()).initialOpfsSyncPending
+			)
+			.toBe(false);
+		const savedMetadata = await readSavedMetadata();
+		expect(savedMetadata.runtimeConfiguration.networking).toBe(true);
+		expect(savedMetadata.playgroundDefinedConstants).toBeDefined();
+		expect(savedMetadata.playgroundDefinedConstants).not.toHaveProperty(
+			'USE_FETCH_FOR_REQUESTS'
+		);
 
 		await website.openDockPane('Site Settings');
 		const phpSelect = website.page.getByLabel('PHP version');

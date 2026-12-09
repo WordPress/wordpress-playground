@@ -1,4 +1,6 @@
 ---
+title: How Playground runs WordPress
+description: See how WordPress Playground runs WordPress on PHP WebAssembly with SQLite in browsers and Node.js. Compare both builds.
 slug: /developers/architecture/wordpress
 ---
 

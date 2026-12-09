@@ -36,7 +36,7 @@ export function LogModal(props: { description?: JSX.Element; title?: string }) {
 
 	return (
 		<Modal
-			title={props.title || __('PHP error log', 'playground-website')}
+			title={props.title || __('Logs', 'playground-website')}
 			onRequestClose={onClose}
 		>
 			<div>{props.description}</div>
@@ -77,7 +77,7 @@ export function SiteLogs({ className }: { className?: string }) {
 		}
 	}, [tierFilter, searchTerm]);
 
-	const entries = useMemo(() => parseLogs(logs), [logs]);
+	const entries = useMemo(() => parseLogs(logs, true), [logs]);
 
 	// Keep each entry's original append-only position as its stable React key.
 	const searchedEntries = useMemo(() => {

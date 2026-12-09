@@ -2042,7 +2042,9 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 			`This test relies on OPFS which isn't available in Playwright's flavor of ${browserName}.`
 		);
 
-		await website.goto(getTemporaryPlaygroundUrl());
+		// Legacy exports omitted Twenty Twenty-Five. Use a release that bundles it;
+		// newer themes were never part of that historical omission list.
+		await website.goto(`${getTemporaryPlaygroundUrl()}&wp=6.8`);
 		const sourceSite = await getActivePlaygroundSite(website.page);
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
@@ -2262,7 +2264,8 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 				{
 					step: 'runPHP',
 					code: `<?php
-					$functions_path = '/wordpress/wp-content/themes/twentytwentyfive/functions.php';
+					require '/wordpress/wp-load.php';
+					$functions_path = get_stylesheet_directory() . '/functions.php';
 					$customization = <<<'PHP'
 add_action('wp_head', function() {
 	echo '<style>
@@ -2272,14 +2275,10 @@ body { background-color: ${purpleBackground} !important; }
 PHP;
 					file_put_contents(
 						$functions_path,
-						"\n$customization\n",
+						(file_exists($functions_path) ? "" : "<?php\n") . "\n$customization\n",
 						FILE_APPEND
 					);
 				`,
-				},
-				{
-					step: 'activateTheme',
-					themeFolderName: 'twentytwentyfive',
 				},
 			],
 		};
@@ -2293,6 +2292,16 @@ PHP;
 		const sourceSite = await getActivePlaygroundSite(website.page);
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
+		const themeFunctionsPath = await website.page.evaluate(async () => {
+			const playground = (window as any).playgroundSites.getClient();
+			const result = await playground.run({
+				code: `<?php
+				require '/wordpress/wp-load.php';
+				echo 'wp-content/themes/' . get_stylesheet() . '/functions.php';
+			`,
+			});
+			return result.text;
+		});
 
 		await website.openDockPane('Export');
 		const downloadPromise = website.page.waitForEvent('download');
@@ -2332,19 +2341,22 @@ PHP;
 		const importedSiteSlug = importedSite.slug;
 		await expect
 			.poll(() =>
-				website.page.evaluate(async (background) => {
-					const sitesAPI = (window as any).playgroundSites;
-					const playground = sitesAPI?.getClient();
-					if (!playground) {
-						return false;
-					}
-					const documentRoot = await playground.documentRoot;
-					return (
-						await playground.readFileAsText(
-							`${documentRoot}/wp-content/themes/twentytwentyfive/functions.php`
-						)
-					).includes(background);
-				}, purpleBackground)
+				website.page.evaluate(
+					async ({ background, themeFunctionsPath }) => {
+						const sitesAPI = (window as any).playgroundSites;
+						const playground = sitesAPI?.getClient();
+						if (!playground) {
+							return false;
+						}
+						const documentRoot = await playground.documentRoot;
+						return (
+							await playground.readFileAsText(
+								`${documentRoot}/${themeFunctionsPath}`
+							)
+						).includes(background);
+					},
+					{ background: purpleBackground, themeFunctionsPath }
+				)
 			)
 			.toBe(true);
 		await expect

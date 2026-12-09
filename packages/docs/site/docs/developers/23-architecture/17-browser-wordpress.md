@@ -1,3 +1,8 @@
+---
+title: Bundling WordPress for the browser
+description: Build a browser-ready WordPress bundle with Docker and Nx. See how Playground adds SQLite and compresses the site files.
+---
+
 # Bundling WordPress for the browser
 
 The [web bundler Dockerfile](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/wordpress-builds/build/Dockerfile) turns a vanilla WordPress into a browser-optimized one:

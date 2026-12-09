@@ -174,9 +174,9 @@ export function bootSiteClient(
 				...site.metadata.runtimeConfiguration.constants,
 				...site.metadata.playgroundDefinedConstants,
 			};
-			// The worker sets this flag from the Network access setting. A saved
-			// `true` would keep the fetch transport selected after networking is
-			// turned off.
+			// The worker sets this flag from the Network access setting. Sites saved
+			// while the worker stored it in consts.json may hold `true`, which would
+			// keep the fetch transport selected after networking is turned off.
 			delete constants.USE_FETCH_FOR_REQUESTS;
 			blueprint = {
 				preferredVersions: {

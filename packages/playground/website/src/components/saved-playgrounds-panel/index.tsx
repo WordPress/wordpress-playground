@@ -73,6 +73,7 @@ import { useSitesAPI } from '../../lib/state/redux/site-management-api-middlewar
 import { WordPressIcon } from '@wp-playground/components';
 import useFetch from '../../lib/hooks/use-fetch';
 import { PlaygroundRoute, redirectTo } from '../../lib/state/url/router';
+import { InlineProgress } from '../pane-loading';
 import { OverlaySection } from '../overlay';
 import { TruncatedText } from '../truncated-text';
 import { MenuItemWithDescription } from '../menu-item-with-description';
@@ -170,6 +171,12 @@ export function SavedPlaygroundsPanel({
 	panel,
 	onPaneHeaderChange,
 }: SavedPlaygroundsPanelProps) {
+	const listingProgress = useAppSelector(
+		(state) => state.sites.siteListingProgress
+	);
+	const listingState = useAppSelector(
+		(state) => state.sites.opfsSitesLoadingState
+	);
 	const offline = useAppSelector((state) => state.ui.offline);
 	const storedSites = useAppSelector(selectSortedSites).filter(
 		(site) => site.metadata.storage !== 'none'
@@ -1531,6 +1538,42 @@ export function SavedPlaygroundsPanel({
 
 		return (
 			<OverlaySection className={css.playgroundsSection}>
+				{listingState === 'loading' && (
+					<InlineProgress
+						message={sprintf(
+							/* translators: %1$d: Processed directories, %2$d: Total directories. */
+							__(
+								'Loading Playgrounds: %1$d / %2$d',
+								'playground-website'
+							),
+							listingProgress.processed,
+							listingProgress.total
+						)}
+					/>
+				)}
+				{listingProgress.failures.length > 0 && (
+					<div className={css.siteGroup}>
+						<h3 className={css.siteGroupTitle}>
+							{__("Couldn't load", 'playground-website')}
+						</h3>
+						<p>
+							{__(
+								'These directories are still in browser storage. Reload to retry, or check Logs for details.',
+								'playground-website'
+							)}
+						</p>
+						<ul>
+							{listingProgress.failures.map(
+								({ directory, error }) => (
+									<li key={directory}>
+										{directory} — {error}
+									</li>
+								)
+							)}
+						</ul>
+					</div>
+				)}
+
 				{!hasSites ? (
 					<p className={css.emptyMessage}>
 						{__(

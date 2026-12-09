@@ -1,5 +1,6 @@
 ---
 slug: /developers/apis/javascript-api
+description: Intégrez WordPress Playground dans une iframe et utilisez son API JavaScript pour piloter le site et tester du code PHP.
 ---
 
 <!-- # JavaScript API -->
