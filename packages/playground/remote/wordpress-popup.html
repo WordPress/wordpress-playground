@@ -17,6 +17,13 @@
 		</style>
 	</head>
 	<body>
+		<!--
+			allow-popups-to-escape-sandbox lets checkout and OAuth popups load
+			responses that send Cross-Origin-Opener-Policy. Those popups are not
+			sandboxed, so one that keeps window.opener can navigate this tab.
+			Leaving out allow-top-navigation does not stop that. The risk is
+			accepted so those popups can load.
+		-->
 		<iframe
 			id="wp"
 			name="wordpress-popup"
