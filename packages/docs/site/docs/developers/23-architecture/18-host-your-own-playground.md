@@ -281,6 +281,18 @@ COPY ./build-assets/*.zip /root/
 
 Then put the plugin zip files in `build-assets`. In this case, you may want to add their paths to `.gitignore`.
 
+`COPY` only puts the ZIP files in `/root`. To install them, extract them in the plugin `RUN` instead of downloading them:
+
+```docker
+RUN set -eu; \
+    mkdir -p wordpress/wp-content/mu-plugins; \
+    cd wordpress/wp-content/mu-plugins; \
+    for plugin_name in my-private-plugin; do \
+      unzip -q "/root/$plugin_name.zip"; \
+      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > "$plugin_name.php"; \
+    done
+```
+
 ### Import content
 
 Here's an example of importing content.

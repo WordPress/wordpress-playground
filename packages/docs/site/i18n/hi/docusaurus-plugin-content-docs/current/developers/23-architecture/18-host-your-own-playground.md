@@ -469,6 +469,20 @@ COPY ./build-assets/*.zip /root/
 
 फिर प्लगइन की zip फ़ाइलें `build-assets` में रखें। इस स्थिति में, आप उनके पाथ `.gitignore` में जोड़ना चाह सकते हैं।
 
+<!-- `COPY` only puts the ZIP files in `/root`. To install them, extract them in the plugin `RUN` instead of downloading them: -->
+
+`COPY` सिर्फ़ ZIP फ़ाइलों को `/root` में रखता है। उन्हें इंस्टॉल करने के लिए, प्लगइन वाले `RUN` में उन्हें डाउनलोड करने की जगह एक्सट्रैक्ट करें:
+
+```docker
+RUN set -eu; \
+    mkdir -p wordpress/wp-content/mu-plugins; \
+    cd wordpress/wp-content/mu-plugins; \
+    for plugin_name in my-private-plugin; do \
+      unzip -q "/root/$plugin_name.zip"; \
+      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > "$plugin_name.php"; \
+    done
+```
+
 <!-- ### Import content -->
 
 ### कंटेंट इम्पोर्ट करें {#import-content}
