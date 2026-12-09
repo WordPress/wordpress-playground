@@ -469,9 +469,9 @@ COPY ./build-assets/*.zip /root/
 
 फिर प्लगइन की zip फ़ाइलें `build-assets` में रखें। इस स्थिति में, आप उनके पाथ `.gitignore` में जोड़ना चाह सकते हैं।
 
-<!-- `COPY` only puts the ZIP files in `/root`. To install them, extract them in the plugin `RUN` instead of downloading them: -->
+<!-- `COPY` only puts the ZIP files in `/root`. To install them, extract them in the plugin `RUN` instead of downloading them. Name each ZIP after the plugin's folder (for example, rename `my-private-plugin.1.2.zip` to `my-private-plugin.zip`), because the loop uses that name for the archive, the folder, and the loader. The `test -f` line stops the build if the main file isn't where the loader expects it: -->
 
-`COPY` सिर्फ़ ZIP फ़ाइलों को `/root` में रखता है। उन्हें इंस्टॉल करने के लिए, प्लगइन वाले `RUN` में उन्हें डाउनलोड करने की जगह एक्सट्रैक्ट करें:
+`COPY` सिर्फ़ ZIP फ़ाइलों को `/root` में रखता है। उन्हें इंस्टॉल करने के लिए, प्लगइन वाले `RUN` में उन्हें डाउनलोड करने की जगह एक्सट्रैक्ट करें। हर ZIP का नाम प्लगइन के फ़ोल्डर के नाम पर रखें (उदाहरण के लिए, `my-private-plugin.1.2.zip` का नाम बदलकर `my-private-plugin.zip` करें), क्योंकि लूप इसी नाम को आर्काइव, फ़ोल्डर और लोडर तीनों के लिए इस्तेमाल करता है। अगर मुख्य फ़ाइल वहाँ नहीं है जहाँ लोडर उसे ढूँढता है, तो `test -f` वाली लाइन बिल्ड को रोक देती है:
 
 ```docker
 RUN set -eu; \
@@ -479,6 +479,7 @@ RUN set -eu; \
     cd wordpress/wp-content/mu-plugins; \
     for plugin_name in my-private-plugin; do \
       unzip -q "/root/$plugin_name.zip"; \
+      test -f "$plugin_name/$plugin_name.php"; \
       echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > "$plugin_name.php"; \
     done
 ```

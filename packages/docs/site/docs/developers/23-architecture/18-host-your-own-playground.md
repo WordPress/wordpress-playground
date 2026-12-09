@@ -281,7 +281,7 @@ COPY ./build-assets/*.zip /root/
 
 Then put the plugin zip files in `build-assets`. In this case, you may want to add their paths to `.gitignore`.
 
-`COPY` only puts the ZIP files in `/root`. To install them, extract them in the plugin `RUN` instead of downloading them:
+`COPY` only puts the ZIP files in `/root`. To install them, extract them in the plugin `RUN` instead of downloading them. Name each ZIP after the plugin's folder (for example, rename `my-private-plugin.1.2.zip` to `my-private-plugin.zip`), because the loop uses that name for the archive, the folder, and the loader. The `test -f` line stops the build if the main file isn't where the loader expects it:
 
 ```docker
 RUN set -eu; \
@@ -289,6 +289,7 @@ RUN set -eu; \
     cd wordpress/wp-content/mu-plugins; \
     for plugin_name in my-private-plugin; do \
       unzip -q "/root/$plugin_name.zip"; \
+      test -f "$plugin_name/$plugin_name.php"; \
       echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > "$plugin_name.php"; \
     done
 ```
