@@ -36,6 +36,7 @@ import {
 	type SitePersistence,
 	type SiteStorageType,
 } from './slice-sites';
+import { exportPlaygroundAsZip } from '../../download-playground-as-zip';
 import { randomSiteName } from './random-site-name';
 import { persistTemporarySite } from './persist-temporary-site';
 import type { PlaygroundClient } from '@wp-playground/remote';
@@ -252,6 +253,31 @@ export function createSitesAPI(
 				throw new Error('Client unavailable after boot.');
 			}
 			await client.isReady();
+		},
+
+		/**
+		 * Exports the running WordPress site, including temporary sites.
+		 * Bridge callers can supply the expected slug to guard against a tab switch.
+		 */
+		async exportZip(expectedSiteSlug?: string): Promise<File> {
+			const state = getState();
+			const site = selectActiveSite(state);
+			if (
+				!site ||
+				(expectedSiteSlug !== undefined &&
+					expectedSiteSlug !== site.slug)
+			) {
+				throw new Error(
+					'The requested Playground site is not active in this tab.'
+				);
+			}
+			const client = selectClientBySiteSlug(state, site.slug);
+			if (!client) {
+				throw new Error(
+					'Wait for the Playground site to finish starting before exporting.'
+				);
+			}
+			return exportPlaygroundAsZip(client);
 		},
 
 		/**

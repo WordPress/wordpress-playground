@@ -276,6 +276,40 @@ describe('Blueprint JSON schema completion', () => {
 			])
 		);
 	});
+
+	it.each([
+		{
+			name: 'v1',
+			source: `{
+	"$schema": "SCHEMA_URL",
+	"steps": [{ "step": "installPlugin", "options": { "CURSOR } }]
+}`,
+			labels: ['activate', 'targetFolderName'],
+		},
+		{
+			name: 'v2',
+			source: `{
+	"$schema": "SCHEMA_URL",
+	"version": 2,
+	"additionalStepsAfterExecution": [
+		{ "step": "defineConstants", "constants": { "CURSOR } }
+	]
+}`,
+			labels: ['WP_DEBUG', 'SCRIPT_DEBUG'],
+		},
+	])(
+		'completes nested fields of the selected $name step',
+		async ({ source, labels }) => {
+			const { completion } = await complete(
+				source,
+				publicBlueprintSchema as unknown as JSONSchema
+			);
+
+			expect(completion?.options.map(({ label }) => label)).toEqual(
+				expect.arrayContaining(labels)
+			);
+		}
+	);
 });
 
 async function complete(source: string, schemaToFetch = schema) {

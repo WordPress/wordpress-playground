@@ -170,6 +170,14 @@ export function bootSiteClient(
 
 		let blueprint: Blueprint;
 		if (shouldBootFromStoredFiles) {
+			const constants = {
+				...site.metadata.runtimeConfiguration.constants,
+				...site.metadata.playgroundDefinedConstants,
+			};
+			// The worker sets this flag from the Network access setting. Sites saved
+			// while the worker stored it in consts.json may hold `true`, which would
+			// keep the fetch transport selected after networking is turned off.
+			delete constants.USE_FETCH_FOR_REQUESTS;
 			blueprint = {
 				preferredVersions: {
 					php: site.metadata.runtimeConfiguration.phpVersion,
@@ -181,10 +189,7 @@ export function bootSiteClient(
 				},
 				extraLibraries: site.metadata.runtimeConfiguration
 					.extraLibraries as any[],
-				constants: {
-					...site.metadata.runtimeConfiguration.constants,
-					...site.metadata.playgroundDefinedConstants,
-				},
+				constants,
 			};
 		} else {
 			blueprint = site.metadata.originalBlueprint as Blueprint;

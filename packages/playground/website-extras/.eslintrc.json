@@ -24,12 +24,6 @@
 			}
 		},
 		{
-			"files": ["demos/**/*", "builder/**/*", "vite.oauth.ts"],
-			"rules": {
-				"no-console": 0
-			}
-		},
-		{
 			"files": ["playwright/**/*"],
 			"rules": {
 				// This rule was incorrectly considering Playwright API as React hooks.

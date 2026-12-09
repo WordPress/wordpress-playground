@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import { stat } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 
 const test = base.extend<{ webmcpPage: Page }>({
@@ -116,6 +117,7 @@ test('WebMCP registers all tools', async ({ webmcpPage }) => {
 		'playground_delete_directory',
 		'playground_delete_file',
 		'playground_execute_php',
+		'playground_export_zip',
 		'playground_file_exists',
 		'playground_get_current_url',
 		'playground_get_site_info',
@@ -175,7 +177,43 @@ test('WebMCP cleanup preserves other tools and allows registration again', async
 	expect(result.afterCleanup).toEqual(['other_tool']);
 	expect(result.afterRegistration).toContain('playground_get_site_info');
 	expect(result.afterRegistration).toContain('other_tool');
+	expect(result.afterRegistration).not.toContain('playground_export_zip');
 	expect(result.afterSecondCleanup).toEqual(['other_tool']);
+});
+
+test('WebMCP downloads a temporary site without saving it in the browser', async ({
+	webmcpPage,
+}) => {
+	const siteId = await webmcpPage.evaluate(() =>
+		(window as any).playgroundSites.createNewTemporarySite(
+			undefined,
+			undefined,
+			{ updateUrl: false }
+		)
+	);
+	const [download, result] = await Promise.all([
+		webmcpPage.waitForEvent('download'),
+		webmcpPage.evaluate(() =>
+			(window as any).__webmcpExecutors.playground_export_zip({})
+		),
+	]);
+	const path = await download.path();
+	expect(result).toMatchObject({
+		siteId,
+		status: 'download_requested',
+		filename: download.suggestedFilename(),
+		bytes: (await stat(path!)).size,
+	});
+	const { sites } = await webmcpPage.evaluate(() =>
+		(window as any).__webmcpExecutors.playground_list_sites({})
+	);
+	expect(sites).toContainEqual(
+		expect.objectContaining({
+			siteId,
+			isActive: true,
+			storage: 'temporary',
+		})
+	);
 });
 
 test('WebMCP playground_execute_php runs PHP code', async ({ webmcpPage }) => {

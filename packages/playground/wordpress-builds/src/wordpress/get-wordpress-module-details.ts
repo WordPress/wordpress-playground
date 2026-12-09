@@ -1,6 +1,8 @@
 // @ts-ignore
 import url_beta from './wp-beta.tar.zst?url';
 // @ts-ignore
+import url_7_2 from './wp-7.2.tar.zst?url';
+// @ts-ignore
 import url_7_1 from './wp-7.1.tar.zst?url';
 // @ts-ignore
 import url_7_0 from './wp-7.0.tar.zst?url';
@@ -44,7 +46,7 @@ export interface WordPressModuleDetails {
 }
 
 export function getWordPressModuleDetails(
-	wpVersion: string = "7.1"
+	wpVersion: string = "7.2"
 ): WordPressModuleDetails {
 	switch (wpVersion) {
 		
@@ -63,10 +65,22 @@ export function getWordPressModuleDetails(
 				format: 'tar.zst',
 				container: 'tar',
 				codec: 'zstd',
-				size: 4381654,
-				sha256: "3d16ad4adbbf9e6193971168563e297eb2cb9d081d0af5b510568f95cb90d3d2",
-				fileCount: 2011,
+				size: 4396543,
+				sha256: "0957a548c568c06cda1dd8af1a0987dd59a1909936712983bd167cbf74e686bb",
+				fileCount: 2029,
 				url: url_beta,
+			};
+			
+		case '7.2':
+			/** @ts-ignore */
+			return {
+				format: 'tar.zst',
+				container: 'tar',
+				codec: 'zstd',
+				size: 4396661,
+				sha256: "7d1a2ca1f040df3baf78a2cc3b2279b97d92a81e4cee79ec60da21a03bba8292",
+				fileCount: 2029,
+				url: url_7_2,
 			};
 			
 		case '7.1':
@@ -75,9 +89,9 @@ export function getWordPressModuleDetails(
 				format: 'tar.zst',
 				container: 'tar',
 				codec: 'zstd',
-				size: 4686555,
-				sha256: "a3172c0a793a8021272b7dfef84098e9d047c110219a30c77512956ae1f46c11",
-				fileCount: 1935,
+				size: 4688367,
+				sha256: "5244d39e693ce21c1845962499e4a071f933694bade4e1a8175982fe57294af7",
+				fileCount: 1936,
 				url: url_7_1,
 			};
 			
@@ -87,8 +101,8 @@ export function getWordPressModuleDetails(
 				format: 'tar.zst',
 				container: 'tar',
 				codec: 'zstd',
-				size: 4703590,
-				sha256: "254200fe79ae7d3a7622f9b02798865df95ae53a1b3ebebdcb87bed665c34a6e",
+				size: 4704190,
+				sha256: "a0ad107b5b25d2a8058d093bdc636992fce74bc4ed539c63918d0e8061e44b20",
 				fileCount: 2146,
 				url: url_7_0,
 			};
@@ -99,8 +113,8 @@ export function getWordPressModuleDetails(
 				format: 'tar.zst',
 				container: 'tar',
 				codec: 'zstd',
-				size: 4277948,
-				sha256: "ec70f03be5a30b8d2e98747aff9d56982cdfe2e5697dcef31eb840c5e10ce486",
+				size: 4277096,
+				sha256: "70e6565c607a5424c7a827633672e47358d025c46606ed70c6b986bcf26d1287",
 				fileCount: 1600,
 				url: url_6_9,
 			};
@@ -111,8 +125,8 @@ export function getWordPressModuleDetails(
 				format: 'tar.zst',
 				container: 'tar',
 				codec: 'zstd',
-				size: 4316603,
-				sha256: "5ba38598c43fce4a4d0a2dd05b2d087b025118c96bd905ade63164d8d86e5a59",
+				size: 4316623,
+				sha256: "468a1eba8827dd9aad94de9636d425898910c8caa74f102ccf597d072ba0e532",
 				fileCount: 1540,
 				url: url_6_8,
 			};
