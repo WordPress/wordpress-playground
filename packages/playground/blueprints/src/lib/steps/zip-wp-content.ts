@@ -1,4 +1,4 @@
-import { joinPaths, phpVars } from '@php-wasm/util';
+import { joinPaths, phpVars, randomFilename } from '@php-wasm/util';
 import type { UniversalPHP } from '@php-wasm/universal';
 import { getLegacyPlaygroundRuntimeWpContentPaths } from '../utils/legacy-playground-runtime-wp-content-paths';
 
@@ -10,23 +10,11 @@ import { getLegacyPlaygroundRuntimeWpContentPaths } from '../utils/legacy-playgr
  * @param playground Playground client.
  */
 export const zipWpContent = async (playground: UniversalPHP) => {
-	const zipPath = '/tmp/wordpress-playground.zip';
-	const manifestPath = '/tmp/playground-export.json';
-
+	const zipPath = joinPaths('/tmp', `playground-${randomFilename()}.zip`);
 	const documentRoot = await playground.documentRoot;
 	const wpContentPath = joinPaths(documentRoot, 'wp-content');
-
-	// Create a manifest file containing metadata about this export,
-	// including the site URL (with scope). This will be used during import
-	// to update URLs in the database when the scope changes.
 	const siteUrl = await playground.absoluteUrl;
-	await playground.writeFile(
-		manifestPath,
-		new TextEncoder().encode(JSON.stringify({ formatVersion: 2, siteUrl }))
-	);
-
 	const additionalPaths: Record<string, string> = {
-		[manifestPath]: 'playground-export.json',
 		[joinPaths(documentRoot, 'wp-config.php')]: 'wp-config.php',
 	};
 	const excludedPaths = (
@@ -37,26 +25,33 @@ export const zipWpContent = async (playground: UniversalPHP) => {
 	).map((path) => joinPaths(wpContentPath, path));
 
 	const js = phpVars({
+		manifest: JSON.stringify({ formatVersion: 2, siteUrl }),
 		zipPath,
 		wpContentPath,
 		documentRoot,
 		excludedPaths,
 		additionalPaths,
 	});
-	await runPhpWithZipFunctions(
-		playground,
-		`zipDir(${js.wpContentPath}, ${js.zipPath}, array(
-			'exclude_paths' => ${js.excludedPaths},
-			'zip_root'      => ${js.documentRoot},
-			'additional_paths' => ${js.additionalPaths}
-		));`
-	);
-
-	const fileBuffer = await playground.readFileAsBuffer(zipPath);
-	playground.unlink(zipPath);
-	playground.unlink(manifestPath);
-
-	return fileBuffer;
+	try {
+		await runPhpWithZipFunctions(
+			playground,
+			`zipDir(${js.wpContentPath}, ${js.zipPath}, array(
+				'exclude_paths' => ${js.excludedPaths},
+				'zip_root'      => ${js.documentRoot},
+				'additional_paths' => ${js.additionalPaths},
+				'manifest' => ${js.manifest}
+			));`
+		);
+		return await playground.readFileAsBuffer(zipPath);
+	} finally {
+		try {
+			if (await playground.fileExists(zipPath)) {
+				await playground.unlink(zipPath);
+			}
+		} catch {
+			// Ignore cleanup failures so the original export error surfaces.
+		}
+	}
 };
 
 const zipFunctions = `<?php
@@ -70,39 +65,42 @@ function zipDir($root, $output, $options = array())
 
     $zip = new ZipArchive;
     $res = $zip->open($output, ZipArchive::CREATE);
-    if ($res === TRUE) {
-        $directories = array(
-            $root . '/'
-        );
-        while (sizeof($directories)) {
-            $current_dir = array_pop($directories);
+    if ($res !== TRUE) {
+        throw new Exception('Could not create the Playground ZIP.');
+    }
+    $directories = array(
+        $root . '/'
+    );
+    while (sizeof($directories)) {
+        $current_dir = array_pop($directories);
 
-            if ($handle = opendir($current_dir)) {
-                while (false !== ($entry = readdir($handle))) {
-                    if ($entry == '.' || $entry == '..') {
-                        continue;
-                    }
-
-                    $entry = join_paths($current_dir, $entry);
-                    if (in_array($entry, $excludePaths)) {
-                        continue;
-                    }
-                    if (is_dir($entry)) {
-                        $directory_path = $entry . '/';
-                        array_push($directories, $directory_path);
-                    } else if (is_file($entry)) {
-                        // ensure compliance with zip spec by only using relative paths for files
-                        $zip->addFile($entry, ltrim(substr($entry, strlen($zip_root)), '/'));
-                    }
+        if ($handle = opendir($current_dir)) {
+            while (false !== ($entry = readdir($handle))) {
+                if ($entry == '.' || $entry == '..') {
+                    continue;
                 }
-                closedir($handle);
+
+                $entry = join_paths($current_dir, $entry);
+                if (in_array($entry, $excludePaths)) {
+                    continue;
+                }
+                if (is_dir($entry)) {
+                    $directory_path = $entry . '/';
+                    array_push($directories, $directory_path);
+                } else if (is_file($entry)) {
+                    // ensure compliance with zip spec by only using relative paths for files
+                    $zip->addFile($entry, ltrim(substr($entry, strlen($zip_root)), '/'));
+                }
             }
+            closedir($handle);
         }
-        foreach ($additionalPaths as $disk_path => $zip_path) {
-            $zip->addFile($disk_path, $zip_path);
-        }
-        $zip->close();
-        chmod($output, 0777);
+    }
+    foreach ($additionalPaths as $disk_path => $zip_path) {
+        $zip->addFile($disk_path, $zip_path);
+    }
+    $zip->addFromString('playground-export.json', $options['manifest']);
+    if (!$zip->close()) {
+        throw new Exception('Could not finish the Playground ZIP.');
     }
 }
 

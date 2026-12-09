@@ -1,4 +1,6 @@
 ---
+title: How the browser tab starts WordPress Playground
+description: Trace the WordPress Playground boot sequence as a browser tab starts the workers and renders PHP responses in an iframe.
 slug: /developers/architecture/browser-tab-orchestrates-execution
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: Compiler PHP
 slug: /developers/architecture/wasm-php-compiling
+description: Compilez PHP en WebAssembly avec Docker et Emscripten. Choisissez une version de PHP et ciblez le navigateur ou Node.js.
 ---
 
 <!--

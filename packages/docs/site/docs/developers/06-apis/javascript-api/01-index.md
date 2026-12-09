@@ -1,4 +1,6 @@
 ---
+title: WordPress Playground JavaScript API
+description: Embed WordPress Playground in an iframe and use the JavaScript API client to run PHP and control the site from your app.
 slug: /developers/apis/javascript-api
 ---
 

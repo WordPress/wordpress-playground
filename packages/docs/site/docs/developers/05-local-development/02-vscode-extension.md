@@ -1,4 +1,6 @@
 ---
+title: WordPress Playground for VS Code
+description: Use the WordPress Playground extension for VS Code to develop a plugin or theme locally without running Apache or MySQL.
 slug: /developers/local-development/vscode-extension
 ---
 

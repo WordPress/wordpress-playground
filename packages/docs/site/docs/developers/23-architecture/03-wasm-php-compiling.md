@@ -1,4 +1,6 @@
 ---
+title: Compiling PHP to WebAssembly
+description: Compile PHP to WebAssembly with Docker and Emscripten. Set a PHP version and compile the runtime for the web or Node.js.
 slug: /developers/architecture/wasm-php-compiling
 ---
 

@@ -1,6 +1,8 @@
 // @ts-ignore
 import url_beta from './wp-beta.tar.zst?url';
 // @ts-ignore
+import url_7_2 from './wp-7.2.tar.zst?url';
+// @ts-ignore
 import url_7_1 from './wp-7.1.tar.zst?url';
 // @ts-ignore
 import url_7_0 from './wp-7.0.tar.zst?url';
@@ -44,7 +46,7 @@ export interface WordPressModuleDetails {
 }
 
 export function getWordPressModuleDetails(
-	wpVersion: string = "7.1"
+	wpVersion: string = "7.2"
 ): WordPressModuleDetails {
 	switch (wpVersion) {
 		
@@ -63,10 +65,22 @@ export function getWordPressModuleDetails(
 				format: 'tar.zst',
 				container: 'tar',
 				codec: 'zstd',
-				size: 4395241,
-				sha256: "b5ebbda25f6a9cc913b1fadfde7ae2955c982ace741f4e38526d4280fe98c643",
+				size: 4396543,
+				sha256: "0957a548c568c06cda1dd8af1a0987dd59a1909936712983bd167cbf74e686bb",
 				fileCount: 2029,
 				url: url_beta,
+			};
+			
+		case '7.2':
+			/** @ts-ignore */
+			return {
+				format: 'tar.zst',
+				container: 'tar',
+				codec: 'zstd',
+				size: 4396661,
+				sha256: "7d1a2ca1f040df3baf78a2cc3b2279b97d92a81e4cee79ec60da21a03bba8292",
+				fileCount: 2029,
+				url: url_7_2,
 			};
 			
 		case '7.1':
