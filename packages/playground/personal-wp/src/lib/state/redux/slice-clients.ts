@@ -62,14 +62,11 @@ export const { addClientInfo, updateClientInfo, removeClientInfo } =
 export default clientsSlice.reducer;
 
 // Export selectors
-export const {
-	selectAll: selectAllClientInfo,
-	selectById: selectClientInfoBySiteSlug,
-	selectIds: selectClientInfoSiteSlugs,
-} = clientsAdapter.getSelectors(
-	(state: { clients: ReturnType<typeof clientsSlice.reducer> }) =>
-		state.clients
-);
+export const { selectById: selectClientInfoBySiteSlug } =
+	clientsAdapter.getSelectors(
+		(state: { clients: ReturnType<typeof clientsSlice.reducer> }) =>
+			state.clients
+	);
 
 export function selectClientBySiteSlug(
 	state: { clients: ReturnType<typeof clientsSlice.reducer> },

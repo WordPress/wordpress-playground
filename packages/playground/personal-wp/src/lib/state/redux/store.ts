@@ -1,17 +1,14 @@
-import { configureStore, createSelector } from '@reduxjs/toolkit';
+import { configureStore } from '@reduxjs/toolkit';
 import type { SiteError, SerializedSiteErrorDetails } from './slice-ui';
 import uiReducer, {
 	__internal_uiSlice,
 	listenToOnlineOfflineEventsMiddleware,
 } from './slice-ui';
 import type { SiteInfo } from './slice-sites';
-import sitesReducer, {
-	selectSiteBySlug,
-	selectTemporarySites,
-} from './slice-sites';
+import sitesReducer, { selectSiteBySlug } from './slice-sites';
 import { PlaygroundRoute, redirectTo } from '../url/router';
 import type { ClientInfo } from './slice-clients';
-import clientsReducer, { selectAllClientInfo } from './slice-clients';
+import clientsReducer from './slice-clients';
 import { useDispatch, useSelector } from 'react-redux';
 import { mcpBridgeMiddleware } from './init-mcp-bridge';
 
@@ -67,8 +64,6 @@ const store = configureStore({
 		),
 });
 
-export type RootState = ReturnType<typeof store.getState>;
-
 export function useAppSelector<T>(
 	selector: (state: PlaygroundReduxState) => T
 ): T {
@@ -122,16 +117,6 @@ export const getActiveClientInfo = (
 	state.ui.activeSite?.slug
 		? state.clients.entities[state.ui.activeSite.slug]
 		: undefined;
-
-export const selectBootedTemporarySites = createSelector(
-	selectAllClientInfo,
-	selectTemporarySites,
-	(clientInfo, temporarySites) => {
-		return temporarySites.filter((site) =>
-			clientInfo.some((client) => client.siteSlug === site.slug)
-		);
-	}
-);
 
 // Define RootState type
 export type PlaygroundReduxState = ReturnType<typeof store.getState>;
