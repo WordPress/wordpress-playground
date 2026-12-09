@@ -484,6 +484,10 @@ RUN set -eu; \
     done
 ```
 
+<!-- If a plugin's main file has another name, such as Hello Dolly's `hello-dolly/hello.php`, use that path in both the `test -f` line and the `require_once` line. Otherwise `test -f` checks a file that doesn't exist and stops the build. -->
+
+अगर किसी प्लगइन की मुख्य फ़ाइल का नाम अलग है, जैसे Hello Dolly की `hello-dolly/hello.php`, तो वही पाथ `test -f` वाली लाइन और `require_once` वाली लाइन, दोनों में इस्तेमाल करें। वरना `test -f` ऐसी फ़ाइल ढूँढेगा जो मौजूद नहीं है और बिल्ड रुक जाएगा।
+
 <!-- ### Import content -->
 
 ### कंटेंट इम्पोर्ट करें {#import-content}

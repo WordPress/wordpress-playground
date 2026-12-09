@@ -294,6 +294,8 @@ RUN set -eu; \
     done
 ```
 
+If a plugin's main file has another name, such as Hello Dolly's `hello-dolly/hello.php`, use that path in both the `test -f` line and the `require_once` line. Otherwise `test -f` checks a file that doesn't exist and stops the build.
+
 ### Import content
 
 Here's an example of importing content.
