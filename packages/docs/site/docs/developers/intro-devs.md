@@ -1,5 +1,6 @@
 ---
 title: WordPress Playground Developers Docs
+description: Browse WordPress Playground developer guides for building apps, local development, using APIs, and browser architecture.
 slug: /developers/
 id: intro
 ---
@@ -23,8 +24,8 @@ This docs hub is focused on Developers info and is divided into the following ma
 
 - [Local Development](/developers/local-development): Discover the tools provided by Playground to streamline the process of setting up and managing WordPress sites and build your apps.
 
-- [Playground APIs](/developers/apis): Explore the main APIs exposed by WordPress Playground to interact with the Playground: [Query API](/developers/apis/query-api/), [Blueprints](/blueprints/), [Javascript API](/developers/apis/javascript-api/)
+- [Playground APIs](/developers/apis): Explore the main APIs exposed by WordPress Playground to interact with the Playground: [Query API](/developers/apis/query-api/), [Blueprints](/blueprints/), [JavaScript API](/developers/apis/javascript-api/)
 
 - [Architecture](/developers/architecture): The specifics of WordPress Playground's architecture, including its various components and tools.
 
-- [Limitations](/developers/limitations/): Learn more about the current limitations of WordPress Playground, which include disabled network connections, browser persistence and recovery constraints, iframe quirks, PHP function execution requirements, and partial WP-CLI support.
+- [Limitations](/developers/limitations/): Learn more about the current limitations of WordPress Playground, which include browser persistence and recovery constraints, iframe quirks, PHP function execution requirements, and partial WP-CLI support.

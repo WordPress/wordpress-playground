@@ -126,6 +126,7 @@ Playground સાથે સંબંધિત કેટલાક ટૂલ્સ
 - [Running WordPress directly from the JavaScript code with runCLI (2025)](https://wordpress.tv/2025/10/22/running-wordpress-directly-from-the-javascript-code-with-runcli/) by Fellyph Cintra
 - [WordPress Playground Block code editor theme support (2024)](https://wordpress.tv/2024/10/05/wordpress-playground-block-code-editor-theme-support/) by Jonathan Bossenger
 - [Submitting an enhancement to the WordPress Playground Block (2024)](https://wordpress.tv/2024/09/06/submitting-an-enhancement-to-the-wordpress-playground-block/) by Jonathan Bossenger
+- [Why would a WordPress user need to run a local site? (2024)](https://wordpress.tv/2024/08/21/why-would-a-wordpress-user-need-to-run-a-local-site/) by Wes Theron
 - [Testing WP Playground in VS Code (2024)](https://wordpress.tv/2024/04/25/testing-wp-playground-in-vs-code/) by Jonathan Bossenger
 - [Testing WP Playground with wp-now (2024)](https://wordpress.tv/2024/04/04/testing-wp-playground-with-wp-now/) by Jonathan Bossenger
 - [How to start using WordPress Playground (2023)](https://wordpress.tv/2023/06/26/how-to-start-using-wordpress-playground/) by Adam Zielinski
@@ -135,6 +136,7 @@ Playground સાથે સંબંધિત કેટલાક ટૂલ્સ
 
 ### WordCamp talks
 
+- [Desenvolvimento agêntico com WordPress Playground (in Portuguese) (2026)](https://wordpress.tv/2026/11/30/desenvolvimento-agentico-com-wordpress-playground/) by Fellyph Cintra
 - [Discover How WordPress Playground is Transforming the WordPress Ecosystem (2026)](https://wordpress.tv/2026/07/24/discover-how-wordpress-playground-is-transforming-the-wordpress-ecosystem/) by Berislav Grgicak
 - [What’s new in WordPress Playground? (2026)](https://wordpress.tv/2026/06/05/whats-new-in-wordpress-playground/) by Fellyph Cintra
 - [Revolucionando WordPress: Innovaciones de IA que transforman tu trabajo diario (in Spanish) (2026)](https://wordpress.tv/2026/05/25/revolucionando-wordpress-innovaciones-de-ia-que-transforman-tu-trabajo-diario/) by Evan Tobiessen
@@ -192,6 +194,7 @@ Playground સાથે સંબંધિત કેટલાક ટૂલ્સ
 - [runCLI વડે JavaScript કોડમાંથી સીધું WordPress ચલાવવું (અંગ્રેજીમાં) (2025)](https://wordpress.tv/2025/10/22/running-wordpress-directly-from-the-javascript-code-with-runcli/) Fellyph Cintra દ્વારા
 - [WordPress Playground બ્લોકના કોડ એડિટરમાં થીમ સપોર્ટ (અંગ્રેજીમાં) (2024)](https://wordpress.tv/2024/10/05/wordpress-playground-block-code-editor-theme-support/) Jonathan Bossenger દ્વારા
 - [WordPress Playground Block માં સુધારો સબમિટ કરવો (અંગ્રેજીમાં) (2024)](https://wordpress.tv/2024/09/06/submitting-an-enhancement-to-the-wordpress-playground-block/) Jonathan Bossenger દ્વારા
+- [WordPress વપરાશકર્તાને લોકલ સાઇટ ચલાવવાની જરૂર કેમ પડે? (અંગ્રેજીમાં) (2024)](https://wordpress.tv/2024/08/21/why-would-a-wordpress-user-need-to-run-a-local-site/) Wes Theron દ્વારા
 - [VS Code માં WordPress Playground નું પરીક્ષણ (અંગ્રેજીમાં) (2024)](https://wordpress.tv/2024/04/25/testing-wp-playground-in-vs-code/) Jonathan Bossenger દ્વારા
 - [wp-now સાથે WordPress Playground નું પરીક્ષણ (અંગ્રેજીમાં) (2024)](https://wordpress.tv/2024/04/04/testing-wp-playground-with-wp-now/) Jonathan Bossenger દ્વારા
 - [WordPress Playground નો ઉપયોગ કેવી રીતે શરૂ કરવો (અંગ્રેજીમાં) (2023)](https://wordpress.tv/2023/06/26/how-to-start-using-wordpress-playground/) Adam Zielinski દ્વારા
@@ -201,6 +204,7 @@ Playground સાથે સંબંધિત કેટલાક ટૂલ્સ
 
 ### WordCamp વ્યાખ્યાનો {#wordcamp-talks}
 
+- [WordPress Playground સાથે AI એજન્ટનો ઉપયોગ કરીને ડેવલપમેન્ટ (પોર્ટુગીઝમાં) (2026)](https://wordpress.tv/2026/11/30/desenvolvimento-agentico-com-wordpress-playground/) Fellyph Cintra દ્વારા
 - [WordPress Playground કેવી રીતે WordPress ઇકોસિસ્ટમને બદલી રહ્યું છે (અંગ્રેજીમાં) (2026)](https://wordpress.tv/2026/07/24/discover-how-wordpress-playground-is-transforming-the-wordpress-ecosystem/) Berislav Grgicak દ્વારા
 - [WordPress Playground માં નવું શું છે? (અંગ્રેજીમાં) (2026)](https://wordpress.tv/2026/06/05/whats-new-in-wordpress-playground/) Fellyph Cintra દ્વારા
 - [WordPressમાં ક્રાંતિ: તમારા રોજિંદા કામને બદલતી AI નવીનતાઓ (સ્પેનિશમાં) (2026)](https://wordpress.tv/2026/05/25/revolucionando-wordpress-innovaciones-de-ia-que-transforman-tu-trabajo-diario/) Evan Tobiessen દ્વારા

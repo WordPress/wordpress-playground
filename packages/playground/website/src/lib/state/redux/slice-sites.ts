@@ -6,10 +6,10 @@ import {
 } from '@reduxjs/toolkit';
 import type { PlaygroundDispatch, PlaygroundReduxState } from './store';
 import { selectActiveSite, setActiveSite } from './store';
+import type { SiteListingProgress } from '../opfs/opfs-site-storage';
 import { opfsSiteStorage } from '../opfs/opfs-site-storage';
 import type { OriginalUrlParams } from '../original-url-params';
 import {
-	BlueprintReflection,
 	type RuntimeConfiguration,
 	resolveRuntimeConfiguration,
 	InvalidBlueprintError,
@@ -95,6 +95,11 @@ const sitesAdapter = createEntityAdapter<SiteInfo, string>({
 const initialState = sitesAdapter.getInitialState({
 	opfsSitesLoadingState: 'loading' as LoadingState,
 	firstTemporarySiteCreated: false,
+	siteListingProgress: {
+		processed: 0,
+		total: 0,
+		failures: [],
+	} as SiteListingProgress,
 });
 
 // Create the slice
@@ -102,6 +107,12 @@ const sitesSlice = createSlice({
 	name: 'sites',
 	initialState,
 	reducers: {
+		setSiteListingProgress: (
+			state,
+			action: PayloadAction<SiteListingProgress>
+		) => {
+			state.siteListingProgress = action.payload;
+		},
 		// Add one or many sites
 		addSites: sitesAdapter.addMany,
 		addSite: sitesAdapter.addOne,
@@ -774,25 +785,21 @@ async function resolveSiteBlueprintFromUrl(playgroundUrlWithQueryApiArgs: URL) {
 }
 
 /**
- * Applies URL query overrides before storing Blueprint v1 declarations.
+ * Applies URL query overrides before storing the Blueprint.
  *
  * `resolveBlueprintFromURL()` loads the Blueprint source, but runtime query
- * params such as `php`, `wp`, and `networking` still need to be folded into v1
- * Blueprints so the stored site boots from the same setup the URL requested.
+ * params still need to be folded into the declaration so the site boots from
+ * the setup the URL requested. V2 supports the networking override here; the
+ * other overrides still only apply to v1.
  */
 async function prepareResolvedBlueprint(
 	resolvedBlueprint: ResolvedBlueprint,
 	playgroundUrlWithQueryApiArgs: URL
 ) {
-	const reflection = await BlueprintReflection.create(
-		resolvedBlueprint.blueprint
+	resolvedBlueprint.blueprint = await applyQueryOverrides(
+		resolvedBlueprint.blueprint,
+		playgroundUrlWithQueryApiArgs.searchParams
 	);
-	if (reflection.getVersion() === 1) {
-		resolvedBlueprint.blueprint = await applyQueryOverrides(
-			resolvedBlueprint.blueprint as any,
-			playgroundUrlWithQueryApiArgs.searchParams
-		);
-	}
 	return resolvedBlueprint;
 }
 

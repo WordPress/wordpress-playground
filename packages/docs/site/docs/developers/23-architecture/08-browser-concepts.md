@@ -1,4 +1,6 @@
 ---
+title: Running PHP in the browser with web workers
+description: Follow a WordPress request through an iframe, a service worker, and a PHP worker to see how Playground runs PHP locally.
 slug: /developers/architecture/browser-concepts
 ---
 

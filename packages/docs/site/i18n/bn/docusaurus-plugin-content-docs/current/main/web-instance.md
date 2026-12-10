@@ -103,6 +103,12 @@ The options available from the **Playground Settings Panel**, correspond to the 
 - `wp`: ওয়ার্ডপ্রেস সংস্করণ নির্ধারণ করে।
 
 <!--
+The [`language` URL parameter](/developers/apis/query-api#language) also translates the Playground interface when the website has a catalog for that locale.
+-->
+
+[URL-এর `language` প্যারামিটার](/developers/apis/query-api#language) প্লেগ্রাউন্ডের ইন্টারফেসের ভাষাও বদলায়, যদি ওয়েবসাইটে সেই ভাষার অনুবাদ ক্যাটালগ থাকে।
+
+<!--
 ## Playground Manager
 -->
 

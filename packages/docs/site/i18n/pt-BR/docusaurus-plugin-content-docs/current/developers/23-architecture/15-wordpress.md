@@ -1,6 +1,7 @@
 ---
 slug: /developers/architecture/wordpress
 title: Suporte ao WordPress
+description: Entenda como o WordPress Playground usa PHP em WebAssembly e SQLite para executar o WordPress no navegador e no Node.js.
 ---
 
 <!-- # WordPress support -->

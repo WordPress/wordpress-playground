@@ -1,5 +1,6 @@
 ---
 slug: /developers/apis/javascript-api/playground-api-client
+description: Utilisez le client API de WordPress Playground pour exécuter du PHP, régler php.ini et gérer vos fichiers en JavaScript.
 ---
 
 <!--

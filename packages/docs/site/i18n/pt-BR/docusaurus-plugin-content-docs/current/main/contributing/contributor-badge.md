@@ -1,7 +1,7 @@
 ---
 title: Playground Contributor Badge
 slug: /contributing/contributor-badge
-description: Find out the criteria for the WordPress Playground Contributor Badge and how to request it for your WordPress.org profile.
+description: Veja quem pode contribuir no WordPress Playground e descubra como pedir o distintivo para o seu perfil no WordPress.org.
 ---
 
 <!--

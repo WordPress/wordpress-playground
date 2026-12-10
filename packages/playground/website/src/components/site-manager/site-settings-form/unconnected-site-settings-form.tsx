@@ -2,6 +2,7 @@ import type { AllPHPVersion } from '@php-wasm/universal';
 import { PHPNextVersion, SupportedPHPVersionsList } from '@php-wasm/universal';
 import css from './style.module.css';
 import { CheckboxControl, SelectControl } from '@wordpress/components';
+import { __, sprintf } from '@wordpress/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import {
 	Controller,
@@ -64,11 +65,11 @@ export function UnconnectedSiteSettingsForm({
 	const mergedDefaults = useMemo<SiteFormData>(
 		() => ({
 			phpVersion: RecommendedPHPVersion as AllPHPVersion,
-			wpVersion: 'latest',
 			language: '',
 			withNetworking: true,
 			multisite: false,
 			...defaultValues,
+			wpVersion: defaultValues.wpVersion || 'latest',
 		}),
 		[defaultValues]
 	);
@@ -89,8 +90,7 @@ export function UnconnectedSiteSettingsForm({
 		() => ({
 			...mergedDefaults,
 			wpVersion:
-				latestWPVersion &&
-				['', 'latest'].includes(mergedDefaults.wpVersion)
+				latestWPVersion && mergedDefaults.wpVersion === 'latest'
 					? latestWPVersion
 					: mergedDefaults.wpVersion,
 		}),
@@ -109,13 +109,13 @@ export function UnconnectedSiteSettingsForm({
 	const forcedPhpVersion = getForcedPhpVersionForWordPress(currentWpVersion);
 
 	useEffect(() => {
-		if (
-			latestWPVersion &&
-			['', 'latest'].includes(getValues('wpVersion'))
-		) {
+		// Applying PHP or networking settings can reset the form to 'latest'.
+		// Resolve just that field. Resetting the whole form when the version
+		// list arrives can discard edits, including an explicitly empty choice.
+		if (latestWPVersion && getValues('wpVersion') === 'latest') {
 			setValue('wpVersion', latestWPVersion);
 		}
-	}, [latestWPVersion, setValue, getValues]);
+	}, [latestWPVersion, currentWpVersion, getValues, setValue]);
 
 	// Lock phpVersion to whatever is compatible with the selected
 	// WordPress release. The callback fires on every wpVersion
@@ -183,7 +183,10 @@ export function UnconnectedSiteSettingsForm({
 					name="wpVersion"
 					rules={{
 						required: {
-							message: 'WordPress Version is required',
+							message: __(
+								'WordPress version is required.',
+								'playground-website'
+							),
 							value: true,
 						},
 					}}
@@ -193,7 +196,10 @@ export function UnconnectedSiteSettingsForm({
 							<SelectControl
 								size="compact"
 								__nextHasNoMarginBottom={true}
-								label="WordPress Version"
+								label={__(
+									'WordPress version',
+									'playground-website'
+								)}
 								labelPosition="side"
 								help={errors.wpVersion?.message}
 								className={classNames(css.addSiteInput, {
@@ -209,10 +215,16 @@ export function UnconnectedSiteSettingsForm({
 							{enabledFields.wpVersion && (
 								<CheckboxControl
 									className={css.subOption}
-									label="Include older versions"
+									label={__(
+										'Include older versions',
+										'playground-website'
+									)}
 									help={
 										includeOlderVersions
-											? 'Selecting an older version locks the PHP version to the one it runs on.'
+											? __(
+													'Selecting an older version locks the PHP version to the one it runs on.',
+													'playground-website'
+												)
 											: undefined
 									}
 									checked={includeOlderVersions}
@@ -228,7 +240,10 @@ export function UnconnectedSiteSettingsForm({
 					name="phpVersion"
 					rules={{
 						required: {
-							message: 'PHP Version is required',
+							message: __(
+								'PHP version is required.',
+								'playground-website'
+							),
 							value: true,
 						},
 					}}
@@ -236,12 +251,19 @@ export function UnconnectedSiteSettingsForm({
 						<SelectControl
 							size="compact"
 							__nextHasNoMarginBottom={true}
-							label="PHP Version"
+							label={__('PHP version', 'playground-website')}
 							labelPosition="side"
 							disabled={!!forcedPhpVersion}
 							help={
 								forcedPhpVersion
-									? `Locked to PHP ${forcedPhpVersion} for this WordPress version.`
+									? sprintf(
+											/* translators: %s: PHP version number, e.g. 7.4. */
+											__(
+												'Locked to PHP %s for this WordPress version.',
+												'playground-website'
+											),
+											forcedPhpVersion
+										)
 									: errors.phpVersion?.message
 							}
 							className={classNames(css.addSiteInput, {
@@ -263,7 +285,7 @@ export function UnconnectedSiteSettingsForm({
 						<SelectControl
 							size="compact"
 							__nextHasNoMarginBottom={true}
-							label="Language"
+							label={__('Language', 'playground-website')}
 							labelPosition="side"
 							help={errors.language?.message}
 							className={classNames(css.addSiteInput, {
@@ -529,7 +551,10 @@ export function UnconnectedSiteSettingsForm({
 					name="withNetworking"
 					render={({ field: { onChange, ref, ...rest } }) => (
 						<CheckboxControl
-							label="Allow network access"
+							label={__(
+								'Allow network access',
+								'playground-website'
+							)}
 							onChange={(isChecked) => {
 								setValue('withNetworking', isChecked);
 							}}
@@ -546,7 +571,10 @@ export function UnconnectedSiteSettingsForm({
 					disabled={!enabledFields.multisite}
 					render={({ field: { onChange, ref, ...rest } }) => (
 						<CheckboxControl
-							label="Create a multisite network"
+							label={__(
+								'Create a multisite network',
+								'playground-website'
+							)}
 							onChange={(isChecked) => {
 								setValue('multisite', isChecked);
 							}}
