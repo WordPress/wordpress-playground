@@ -225,12 +225,17 @@ export function Dock({
 	const [isFolding, setIsFolding] = useState(false);
 	const [isUnfolding, setIsUnfolding] = useState(false);
 	const [isMaximizing, setIsMaximizing] = useState(false);
-	const [isPaneExpanded, setIsPaneExpanded] = useState(false);
+	const [expandedSection, setExpandedSection] =
+		useState<DockPaneSection | null>(null);
 	const [paneExitComplete, setPaneExitComplete] = useState(!dockPaneIsOpen);
-	const isExpandedEditorPane = !isMobile && isEditorSection && isPaneExpanded;
+	const isExpandedEditorPane =
+		!isMobile && isEditorSection && expandedSection === section;
 	const togglePaneExpanded = useCallback(
-		() => setIsPaneExpanded((expanded) => !expanded),
-		[]
+		() =>
+			setExpandedSection((current) =>
+				current === section ? null : section
+			),
+		[section]
 	);
 	// Retain the full pane body until its exit motion finishes. Hiding it when
 	// close starts would collapse the surface to its header before it can leave.
@@ -368,20 +373,6 @@ export function Dock({
 	}, [dockSize.height, isCollapsed, isFullWidth, isMobile, toolsHeight]);
 
 	useEffect(() => {
-		if (
-			(!dockPaneIsOpen && paneExitComplete) ||
-			!isEditorSection ||
-			isMobile
-		) {
-			setIsPaneExpanded(false);
-		}
-	}, [dockPaneIsOpen, paneExitComplete, isEditorSection, isMobile]);
-
-	useEffect(() => {
-		setIsPaneExpanded(false);
-	}, [section]);
-
-	useEffect(() => {
 		// Opening Store permanently from the visible status must not unfold a
 		// collapsed Dock. Tool buttons unfold explicitly in openSection().
 		if (!dockPaneIsOpen || section === 'save') {
@@ -461,6 +452,7 @@ export function Dock({
 		setIsFolding(false);
 		setIsUnfolding(false);
 		setIsMaximizing(false);
+		setExpandedSection(null);
 	}, [isMobile]);
 
 	useEffect(() => {
@@ -581,6 +573,7 @@ export function Dock({
 					document.activeElement as HTMLElement | null;
 			}
 			setIsCollapsed(false);
+			setExpandedSection(null);
 			dragSideRef.current = null;
 			setCornerSide(null);
 			dispatch(setDockPaneSection(nextSection));
@@ -1117,8 +1110,14 @@ export function Dock({
 				in={dockPaneIsOpen}
 				timeout={240}
 				mountOnEnter
-				onEnter={() => setPaneExitComplete(false)}
-				onExited={() => setPaneExitComplete(true)}
+				onEnter={() => {
+					setPaneExitComplete(false);
+					setExpandedSection(null);
+				}}
+				onExited={() => {
+					setPaneExitComplete(true);
+					setExpandedSection(null);
+				}}
 				classNames={{
 					enter: css.paneEnter,
 					enterActive: css.paneEnterActive,

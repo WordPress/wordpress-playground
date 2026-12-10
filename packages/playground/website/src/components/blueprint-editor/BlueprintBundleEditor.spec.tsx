@@ -686,7 +686,10 @@ describe('BlueprintBundleEditor Run barrier', () => {
 		const sidebarToggle = container.querySelector<HTMLButtonElement>(
 			'button[aria-label="Blueprint files"]'
 		);
+		const sidebar = container.querySelector('aside');
 		expect(sidebarToggle).not.toBeNull();
+		expect(sidebar?.id).toBeTruthy();
+		expect(sidebarToggle!.getAttribute('aria-controls')).toBe(sidebar?.id);
 		expect(sidebarToggle!.getAttribute('aria-expanded')).toBe('true');
 		expect(container.querySelector('h2')?.textContent).toBeUndefined();
 

@@ -41,6 +41,7 @@ import {
 	forwardRef,
 	useCallback,
 	useEffect,
+	useId,
 	useImperativeHandle,
 	useMemo,
 	useRef,
@@ -359,6 +360,7 @@ export const BlueprintBundleEditor = forwardRef<
 		useState<boolean>(false);
 	const [isSidebarCollapsedOnDesktop, setIsSidebarCollapsedOnDesktop] =
 		useState<boolean>(false);
+	const sidebarId = useId();
 	const paneExpand = useDockPaneExpand();
 	const [messageContent, setMessageContent] = useState<
 		string | JSX.Element | null
@@ -1084,7 +1086,11 @@ export const BlueprintBundleEditor = forwardRef<
 	const desktopSidebarToggle = dockPresentation ? (
 		<div className={styles.editorHeaderLeading}>
 			<WpTooltip
-				text={isSidebarCollapsedOnDesktop ? 'Show files' : 'Hide files'}
+				text={
+					isSidebarCollapsedOnDesktop
+						? __('Show files', 'playground-website')
+						: __('Hide files', 'playground-website')
+				}
 				delay={0}
 				placement="top"
 			>
@@ -1094,8 +1100,9 @@ export const BlueprintBundleEditor = forwardRef<
 						styles.editorIconButton,
 						styles.desktopSidebarToggle
 					)}
-					aria-label="Blueprint files"
+					aria-label={__('Blueprint files', 'playground-website')}
 					aria-expanded={!isSidebarCollapsedOnDesktop}
+					aria-controls={sidebarId}
 					onClick={() =>
 						setIsSidebarCollapsedOnDesktop(
 							(collapsed) => !collapsed
@@ -1106,7 +1113,9 @@ export const BlueprintBundleEditor = forwardRef<
 				</button>
 			</WpTooltip>
 			{isSidebarCollapsedOnDesktop && (
-				<h2 className={styles.desktopCollapsedTitle}>Blueprint</h2>
+				<h2 className={styles.desktopCollapsedTitle}>
+					{__('Blueprint', 'playground-website')}
+				</h2>
 			)}
 		</div>
 	) : null;
@@ -1115,8 +1124,8 @@ export const BlueprintBundleEditor = forwardRef<
 			<WpTooltip
 				text={
 					paneExpand.isExpanded
-						? 'Restore editor size'
-						: 'Expand Blueprint editor'
+						? __('Restore editor size', 'playground-website')
+						: __('Expand Blueprint editor', 'playground-website')
 				}
 				delay={0}
 				placement="top"
@@ -1127,7 +1136,10 @@ export const BlueprintBundleEditor = forwardRef<
 						styles.editorIconButton,
 						styles.desktopExpandToggle
 					)}
-					aria-label="Expand Blueprint editor"
+					aria-label={__(
+						'Expand Blueprint editor',
+						'playground-website'
+					)}
 					aria-pressed={paneExpand.isExpanded}
 					onClick={paneExpand.toggleExpanded}
 				>
@@ -1178,6 +1190,7 @@ export const BlueprintBundleEditor = forwardRef<
 						onClick={() => setShowExplorerOnMobile(false)}
 					/>
 					<aside
+						id={sidebarId}
 						className={classNames(
 							styles.sidebarWrapper,
 							hideRootStyles.hideRoot
