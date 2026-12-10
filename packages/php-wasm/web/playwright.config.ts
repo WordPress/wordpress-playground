@@ -6,6 +6,7 @@ export default defineConfig({
 	testMatch: [
 		'php-dynamic-loading.spec.ts',
 		'php-networking.spec.ts',
+		'php-openssl.spec.ts',
 		'readable-stream-transfer.spec.ts',
 		'sendmail-stream.spec.ts',
 		'opfs-symlinks.spec.ts',

@@ -5,6 +5,7 @@ import {
 	type PHPRuntime,
 	type FileLockManager,
 	loadPHPRuntime,
+	normalizePreRunHooks,
 	FSHelpers,
 	createLegacyPhpIniPreRunStep,
 	isLegacyPHPVersion,
@@ -23,10 +24,6 @@ import {
 } from './extensions/load-extensions';
 import { dirname, joinPaths, toPosixPath } from '@php-wasm/util';
 import { jspi } from 'wasm-feature-detect';
-import {
-	createOpenSslConfigPreRunStep,
-	DEFAULT_OPENSSL_CONF_PATH,
-} from './openssl-config';
 
 export interface PHPLoaderOptions {
 	followSymlinks?: boolean;
@@ -172,15 +169,6 @@ export async function loadNodeRuntime(
 		);
 	}
 
-	const callerEnv = options.emscriptenOptions?.ENV;
-	const callerPreRun = normalizePreRunHooks(
-		(options.emscriptenOptions as any)?.preRun
-	);
-	const defaultPreRun = [
-		createOpenSslConfigPreRunStep(),
-		...(isLegacy ? [createLegacyPhpIniPreRunStep()] : []),
-	];
-
 	let emscriptenOptions: EmscriptenOptions = {
 		/**
 		 * Emscripten default behavior is to kill the process when
@@ -197,17 +185,22 @@ export async function loadNodeRuntime(
 			return bindUserSpace({ fileLockManager }, userSpaceContext);
 		},
 		...(options.emscriptenOptions || {}),
-		ENV: {
-			...(callerEnv || {}),
-			...(callerEnv?.['OPENSSL_CONF'] === undefined
-				? { OPENSSL_CONF: DEFAULT_OPENSSL_CONF_PATH }
-				: {}),
-		},
 		phpWasmAsyncMode,
 		processId,
-		// Seed runtime config files before PHP SAPI startup while keeping any
-		// caller-provided preRun hooks authoritative by running them afterwards.
-		preRun: [...defaultPreRun, ...callerPreRun],
+		// For legacy PHP: pre-create php.ini via a preRun step. See
+		// createLegacyPhpIniPreRunStep for why this must run before
+		// the PHP SAPI starts. Merge with any caller-provided preRun
+		// hooks (the spread above may have set them).
+		...(isLegacy
+			? {
+					preRun: [
+						createLegacyPhpIniPreRunStep(),
+						...normalizePreRunHooks(
+							options.emscriptenOptions?.preRun
+						),
+					],
+				}
+			: {}),
 		onRuntimeInitialized: (phpRuntime: PHPRuntime) => {
 			// Node.js omits "." and ".." from readdirSync(), unlike MEMFS and native PHP.
 			const nodeFs = phpRuntime.FS.filesystems.NODEFS;
@@ -417,14 +410,4 @@ function hasBuiltInExtension(
 		}
 		return !('source' in extension) && extension.name === name;
 	});
-}
-
-function normalizePreRunHooks(preRun: unknown): Array<(module: any) => void> {
-	if (Array.isArray(preRun)) {
-		return preRun;
-	}
-	if (typeof preRun === 'function') {
-		return [preRun as (module: any) => void];
-	}
-	return [];
 }

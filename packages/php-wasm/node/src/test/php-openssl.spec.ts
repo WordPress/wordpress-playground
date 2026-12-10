@@ -1,9 +1,11 @@
-import { LatestSupportedPHPVersion, PHP } from '@php-wasm/universal';
-import { loadNodeRuntime } from '../lib';
 import {
 	DEFAULT_OPENSSL_CONF_CONTENT,
 	DEFAULT_OPENSSL_CONF_PATH,
-} from '../lib/openssl-config';
+	LatestSupportedPHPVersion,
+	PHP,
+} from '@php-wasm/universal';
+import { phpVar } from '@php-wasm/util';
+import { loadNodeRuntime } from '../lib';
 
 describe('PHP OpenSSL configuration', () => {
 	it.each([LatestSupportedPHPVersion, '7.4'] as const)(
@@ -11,7 +13,7 @@ describe('PHP OpenSSL configuration', () => {
 		async (phpVersion) => {
 			const php = new PHP(await loadNodeRuntime(phpVersion));
 			try {
-				const result = await php.run({
+				const response = await php.runStream({
 					code: `<?php
 						$key = openssl_pkey_new(array(
 							'private_key_bits' => 2048,
@@ -43,8 +45,8 @@ describe('PHP OpenSSL configuration', () => {
 					`,
 				});
 
-				expect(result.errors).toBe('');
-				const parsed = JSON.parse(result.text);
+				expect(await response.stderrText).toBe('');
+				const parsed = JSON.parse(await response.stdoutText);
 				expect(parsed).toMatchObject({
 					hasKey: true,
 					exported: true,
@@ -69,7 +71,7 @@ describe('PHP OpenSSL configuration', () => {
 	it('generates a CSR and self-signed certificate with default OpenSSL config', async () => {
 		const php = new PHP(await loadNodeRuntime(LatestSupportedPHPVersion));
 		try {
-			const result = await php.run({
+			const response = await php.runStream({
 				code: `<?php
 					$key = openssl_pkey_new(array(
 						'private_key_bits' => 2048,
@@ -88,8 +90,8 @@ describe('PHP OpenSSL configuration', () => {
 				`,
 			});
 
-			expect(result.errors).toBe('');
-			expect(JSON.parse(result.text)).toEqual({
+			expect(await response.stderrText).toBe('');
+			expect(JSON.parse(await response.stdoutText)).toEqual({
 				hasCsr: true,
 				hasCert: true,
 				exported: true,
@@ -100,46 +102,50 @@ describe('PHP OpenSSL configuration', () => {
 		}
 	});
 
-	it('applies default OpenSSL configuration consistently across repeated fresh runtimes', async () => {
-		for (let run = 0; run < 2; run++) {
-			const php = new PHP(
-				await loadNodeRuntime(LatestSupportedPHPVersion)
-			);
-			try {
-				const result = await php.run({
-					code: `<?php
-						$key = openssl_pkey_new(array(
-							'private_key_bits' => 2048,
-							'private_key_type' => OPENSSL_KEYTYPE_RSA,
-						));
-						$pem = '';
-						$exported = $key !== false ? openssl_pkey_export($key, $pem) : false;
-						$details = $key !== false ? openssl_pkey_get_details($key) : false;
-						echo json_encode(array(
-							'opensslConf' => getenv('OPENSSL_CONF'),
-							'hasKey' => $key !== false,
-							'exported' => $exported,
-							'detailsBits' => is_array($details) ? $details['bits'] : null,
-							'isRsaType' => is_array($details) && $details['type'] === OPENSSL_KEYTYPE_RSA,
-						));
-					`,
-				});
+	it('preserves default OpenSSL configuration after runtime rotation', async () => {
+		const recreateRuntime = vitest.fn(() =>
+			loadNodeRuntime(LatestSupportedPHPVersion)
+		);
+		const php = new PHP(await loadNodeRuntime(LatestSupportedPHPVersion));
+		php.enableRuntimeRotation({
+			recreateRuntime,
+			maxRequests: 1,
+		});
+		try {
+			// First request triggers rotation when maxRequests is reached.
+			const first = await php.runStream({ code: '<?php echo "ok";' });
+			expect(await first.stdoutText).toBe('ok');
 
-				expect(result.errors).toBe('');
-				expect(JSON.parse(result.text)).toEqual({
-					opensslConf: DEFAULT_OPENSSL_CONF_PATH,
-					hasKey: true,
-					exported: true,
-					detailsBits: 2048,
-					isRsaType: true,
-				});
-			} finally {
-				php.exit();
-			}
+			const rotated = await php.runStream({
+				code: `<?php
+					$key = openssl_pkey_new(array(
+						'private_key_bits' => 2048,
+						'private_key_type' => OPENSSL_KEYTYPE_RSA,
+					));
+					$details = $key !== false ? openssl_pkey_get_details($key) : false;
+					echo json_encode(array(
+						'opensslConf' => getenv('OPENSSL_CONF'),
+						'hasKey' => $key !== false,
+						'detailsBits' => is_array($details) ? $details['bits'] : null,
+						'isRsaType' => is_array($details) && $details['type'] === OPENSSL_KEYTYPE_RSA,
+					));
+				`,
+			});
+
+			expect(recreateRuntime).toHaveBeenCalledTimes(1);
+			expect(await rotated.stderrText).toBe('');
+			expect(JSON.parse(await rotated.stdoutText)).toEqual({
+				opensslConf: DEFAULT_OPENSSL_CONF_PATH,
+				hasKey: true,
+				detailsBits: 2048,
+				isRsaType: true,
+			});
+		} finally {
+			php.exit();
 		}
 	});
 
-	it('preserves caller-provided OPENSSL_CONF env and preRun config overrides', async () => {
+	it('preserves caller-provided OPENSSL_CONF env and array preRun overrides', async () => {
 		const customConfigPath = '/tmp/custom-openssl.cnf';
 		const customConfigContent =
 			'# custom openssl config\n' + DEFAULT_OPENSSL_CONF_CONTENT;
@@ -151,14 +157,7 @@ describe('PHP OpenSSL configuration', () => {
 						OPENSSL_CONF: customConfigPath,
 					},
 					preRun: [
-						(module: {
-							FS: {
-								writeFile: (
-									path: string,
-									content: string
-								) => void;
-							};
-						}) => {
+						(module) => {
 							module.FS.writeFile(
 								customConfigPath,
 								customConfigContent
@@ -173,7 +172,7 @@ describe('PHP OpenSSL configuration', () => {
 			})
 		);
 		try {
-			const result = await php.run({
+			const response = await php.runStream({
 				code: `<?php
 					$key = openssl_pkey_new(array(
 						'private_key_bits' => 2048,
@@ -181,17 +180,93 @@ describe('PHP OpenSSL configuration', () => {
 					));
 					echo json_encode(array(
 						'opensslConf' => getenv('OPENSSL_CONF'),
-						'defaultFile' => file_get_contents(${JSON.stringify(DEFAULT_OPENSSL_CONF_PATH)}),
+						'defaultFile' => file_get_contents(${phpVar(DEFAULT_OPENSSL_CONF_PATH)}),
 						'hasKey' => $key !== false,
 					));
 				`,
 			});
 
-			expect(result.errors).toBe('');
-			expect(JSON.parse(result.text)).toEqual({
+			expect(await response.stderrText).toBe('');
+			expect(JSON.parse(await response.stdoutText)).toEqual({
 				opensslConf: customConfigPath,
 				defaultFile: '# overwritten by caller preRun\n',
 				hasKey: true,
+			});
+		} finally {
+			php.exit();
+		}
+	});
+
+	it('supports function-form preRun hooks overriding default OpenSSL config', async () => {
+		const customConfigContent =
+			'# function-form preRun override\n' + DEFAULT_OPENSSL_CONF_CONTENT;
+
+		const php = new PHP(
+			await loadNodeRuntime(LatestSupportedPHPVersion, {
+				emscriptenOptions: {
+					preRun: (module) => {
+						module.FS.writeFile(
+							DEFAULT_OPENSSL_CONF_PATH,
+							customConfigContent
+						);
+					},
+				},
+			})
+		);
+		try {
+			const response = await php.runStream({
+				code: `<?php
+					$key = openssl_pkey_new(array(
+						'private_key_bits' => 2048,
+						'private_key_type' => OPENSSL_KEYTYPE_RSA,
+					));
+					echo json_encode(array(
+						'opensslConf' => getenv('OPENSSL_CONF'),
+						'defaultFile' => file_get_contents(${phpVar(DEFAULT_OPENSSL_CONF_PATH)}),
+						'hasKey' => $key !== false,
+					));
+				`,
+			});
+
+			expect(await response.stderrText).toBe('');
+			expect(JSON.parse(await response.stdoutText)).toEqual({
+				opensslConf: DEFAULT_OPENSSL_CONF_PATH,
+				defaultFile: customConfigContent,
+				hasKey: true,
+			});
+		} finally {
+			php.exit();
+		}
+	});
+
+	it('allows explicit empty OPENSSL_CONF to opt out of default config', async () => {
+		const php = new PHP(
+			await loadNodeRuntime(LatestSupportedPHPVersion, {
+				emscriptenOptions: {
+					ENV: {
+						OPENSSL_CONF: '',
+					},
+				},
+			})
+		);
+		try {
+			const response = await php.runStream({
+				code: `<?php
+					$key = openssl_pkey_new(array(
+						'private_key_bits' => 2048,
+						'private_key_type' => OPENSSL_KEYTYPE_RSA,
+					));
+					echo json_encode(array(
+						'opensslConf' => getenv('OPENSSL_CONF'),
+						'hasKey' => $key !== false,
+					));
+				`,
+			});
+
+			expect(await response.stderrText).toBe('');
+			expect(JSON.parse(await response.stdoutText)).toEqual({
+				opensslConf: '',
+				hasKey: false,
 			});
 		} finally {
 			php.exit();
