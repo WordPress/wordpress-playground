@@ -1,8 +1,10 @@
 import { Button, Icon, Flex, FlexItem } from '@wordpress/components';
 import { logger } from '@php-wasm/logger';
+import { __, sprintf } from '@wordpress/i18n';
 import { external } from '@wordpress/icons';
 import { useEffect, useState } from 'react';
 import css from './style.module.css';
+import { getWordPressPopupUrl } from '../../../lib/wordpress-popup';
 import {
 	type PlaygroundClient,
 	type StepDefinition,
@@ -53,6 +55,7 @@ async function installAdminer(playground: PlaygroundClient) {
 	await runBlueprintV1Steps(blueprint, playground as UniversalPHP);
 }
 
+/** Install and open Adminer without moving WordPress into another storage partition. */
 export function AdminerButton({
 	playground,
 }: {
@@ -91,6 +94,7 @@ export function AdminerButton({
 		};
 	}, [playground]);
 
+	/** Open the installed tool through the matching WordPress browsing context. */
 	const handleOpenAdminer = async () => {
 		if (!playground) {
 			return;
@@ -108,7 +112,9 @@ export function AdminerButton({
 			} catch (error) {
 				setState('idle');
 				setError(
-					error instanceof Error ? error.message : 'Unknown error'
+					error instanceof Error
+						? error.message
+						: __('Unknown error', 'playground-website')
 				);
 				return;
 			}
@@ -117,7 +123,7 @@ export function AdminerButton({
 		const playgroundUrl = await playground.absoluteUrl;
 		if (playgroundUrl) {
 			window.open(
-				`${playgroundUrl}/adminer/`,
+				getWordPressPopupUrl(`${playgroundUrl}/adminer/`),
 				'_blank',
 				'noopener,noreferrer'
 			);
@@ -135,7 +141,9 @@ export function AdminerButton({
 					onClick={handleOpenAdminer}
 				>
 					<Flex justify="space-between" gap={2} expanded={true}>
-						<FlexItem>Open Adminer</FlexItem>
+						<FlexItem>
+							{__('Open Adminer', 'playground-website')}
+						</FlexItem>
 						<FlexItem>
 							<Icon icon={external} size={16} />
 						</FlexItem>
@@ -144,7 +152,14 @@ export function AdminerButton({
 			</Flex>
 			{error && (
 				<div className={css.error}>
-					Failed to install Adminer. Please try again. Error: {error}
+					{sprintf(
+						/* translators: %s: Error message from installing Adminer. */
+						__(
+							'Failed to install Adminer. Please try again. Error: %s',
+							'playground-website'
+						),
+						error
+					)}
 				</div>
 			)}
 		</>

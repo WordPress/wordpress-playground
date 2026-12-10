@@ -3,7 +3,6 @@ import { createSlice, createEntityAdapter } from '@reduxjs/toolkit';
 import type { SyncProgress } from '@php-wasm/web';
 import type { MountDevice } from '@wp-playground/storage';
 import type { PlaygroundClient } from '@wp-playground/remote';
-import type { MainTabStatus } from './tab-coordinator';
 
 export type OpfsSync =
 	| {
@@ -23,8 +22,6 @@ export interface ClientInfo {
 		mountpoint: string;
 	};
 	opfsSync?: OpfsSync;
-	isDependentMode?: boolean;
-	mainTabStatus?: MainTabStatus;
 }
 
 // Create an entity adapter for ClientInfo
@@ -65,14 +62,11 @@ export const { addClientInfo, updateClientInfo, removeClientInfo } =
 export default clientsSlice.reducer;
 
 // Export selectors
-export const {
-	selectAll: selectAllClientInfo,
-	selectById: selectClientInfoBySiteSlug,
-	selectIds: selectClientInfoSiteSlugs,
-} = clientsAdapter.getSelectors(
-	(state: { clients: ReturnType<typeof clientsSlice.reducer> }) =>
-		state.clients
-);
+export const { selectById: selectClientInfoBySiteSlug } =
+	clientsAdapter.getSelectors(
+		(state: { clients: ReturnType<typeof clientsSlice.reducer> }) =>
+			state.clients
+	);
 
 export function selectClientBySiteSlug(
 	state: { clients: ReturnType<typeof clientsSlice.reducer> },

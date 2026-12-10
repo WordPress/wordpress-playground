@@ -24,17 +24,6 @@
 			}
 		},
 		{
-			"files": [
-				"demos/**/*",
-				"cypress/**/*",
-				"builder/**/*",
-				"vite.oauth.ts"
-			],
-			"rules": {
-				"no-console": 0
-			}
-		},
-		{
 			"files": ["playwright/**/*"],
 			"rules": {
 				// This rule was incorrectly considering Playwright API as React hooks.
@@ -47,18 +36,6 @@
 		},
 		{
 			"files": ["*.js", "*.jsx"],
-			"rules": {}
-		},
-		{
-			"files": ["*.cy.{ts,js,tsx,jsx}", "cypress/**/*.{ts,js,tsx,jsx}"],
-			"rules": {}
-		},
-		{
-			"files": ["*.cy.{ts,js,tsx,jsx}", "cypress/**/*.{ts,js,tsx,jsx}"],
-			"rules": {}
-		},
-		{
-			"files": ["*.cy.{ts,js,tsx,jsx}", "cypress/**/*.{ts,js,tsx,jsx}"],
 			"rules": {}
 		}
 	]

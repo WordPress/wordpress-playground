@@ -6,14 +6,15 @@ import {
 } from '@reduxjs/toolkit';
 import type { PlaygroundDispatch, PlaygroundReduxState } from './store';
 import { selectActiveSite, setActiveSite } from './store';
+import type { SiteListingProgress } from '../opfs/opfs-site-storage';
 import { opfsSiteStorage } from '../opfs/opfs-site-storage';
 import type { OriginalUrlParams } from '../original-url-params';
 import {
-	BlueprintReflection,
 	type RuntimeConfiguration,
 	resolveRuntimeConfiguration,
 	InvalidBlueprintError,
 	BlueprintFetchError,
+	type GitDirectoryReference,
 } from '@wp-playground/blueprints';
 import {
 	type BlueprintSource,
@@ -31,7 +32,7 @@ import { logger } from '@php-wasm/logger';
 import { setActiveSiteError, type SiteError } from './slice-ui';
 import { RecommendedPHPVersion } from '@wp-playground/common';
 import { findFirewallErrorInCauseChain } from './error-utils';
-import { deriveSlugFromSiteName, getUniqueSiteSlug } from './site-slug';
+import { getUniqueSiteSlug } from './site-slug';
 import {
 	getAutosavedSitesToPrune,
 	getSitesSortedByRecency,
@@ -94,6 +95,11 @@ const sitesAdapter = createEntityAdapter<SiteInfo, string>({
 const initialState = sitesAdapter.getInitialState({
 	opfsSitesLoadingState: 'loading' as LoadingState,
 	firstTemporarySiteCreated: false,
+	siteListingProgress: {
+		processed: 0,
+		total: 0,
+		failures: [],
+	} as SiteListingProgress,
 });
 
 // Create the slice
@@ -101,26 +107,17 @@ const sitesSlice = createSlice({
 	name: 'sites',
 	initialState,
 	reducers: {
+		setSiteListingProgress: (
+			state,
+			action: PayloadAction<SiteListingProgress>
+		) => {
+			state.siteListingProgress = action.payload;
+		},
 		// Add one or many sites
 		addSites: sitesAdapter.addMany,
 		addSite: sitesAdapter.addOne,
 		updateSite: sitesAdapter.updateOne,
 		removeSite: sitesAdapter.removeOne,
-
-		// Custom reducer for updating nested properties
-		updateSiteMetadata: (
-			state,
-			action: PayloadAction<{
-				slug: string;
-				metadata: Partial<SiteMetadata>;
-			}>
-		) => {
-			const { slug, metadata } = action.payload;
-			const site = state.entities[slug];
-			if (site) {
-				site.metadata = { ...site.metadata, ...metadata };
-			}
-		},
 
 		setSites: sitesAdapter.setAll,
 		setOPFSSitesLoadingState: (
@@ -152,18 +149,6 @@ export const OPFSSitesLoaded = (sites: SiteInfo[]) => {
 		dispatch(setOPFSSitesLoadingState('loaded'));
 	};
 };
-
-// New selector for loading state
-export const getSitesLoadingState = (state: {
-	sites: ReturnType<typeof sitesSlice.reducer>;
-}) => state.sites.opfsSitesLoadingState;
-
-export function deriveSiteNameFromSlug(slug: string) {
-	return slug
-		.replaceAll('-', ' ')
-		.replaceAll(/\b\w/g, (c) => c.toUpperCase())
-		.replaceAll(/WordPress/gi, 'WordPress');
-}
 
 /**
  * Updates site metadata in redux and, for stored sites, in OPFS.
@@ -521,7 +506,11 @@ export function setTemporarySiteSpec(
 		};
 
 		const currentTemporarySite = selectTemporarySite(getState());
-		if (currentTemporarySite && !options.replaceExisting) {
+		if (
+			currentTemporarySite &&
+			!options.replaceExisting &&
+			!preferredSlug
+		) {
 			// If the current temporary site is the same as the site we're setting,
 			// then we don't need to create a new site.
 			if (
@@ -532,23 +521,15 @@ export function setTemporarySiteSpec(
 			}
 		}
 
-		// Temporary sites are removed before the new one is added, so they
-		// should not force the replacement site to take a numeric suffix.
 		const storedSites = selectAllSites(getState()).filter(
 			(site) => site.metadata.storage !== 'none'
 		);
-		const unavailableSlugs = storedSites.map((site) => site.slug);
-		if (currentTemporarySite && options.replaceExisting) {
-			// Reserve the old slug so selecting the replacement changes the active
-			// slug and React boots a fresh iframe for it.
-			unavailableSlugs.push(currentTemporarySite.slug);
-		}
 		const unavailableNames = storedSites.map((site) => site.metadata.name);
-		const getAvailableSiteSlug = (name: string) =>
-			getUniqueSiteSlug(preferredSlug || deriveSlugFromSiteName(name), {
-				unavailableSlugs,
-			});
-		let siteSlug = getAvailableSiteSlug(siteName);
+		// Reserve the current temporary slug too, even though its record is removed
+		// below. A fresh slug makes React boot a fresh iframe for the new site.
+		const siteSlug = getUniqueSiteSlug(preferredSlug, {
+			unavailableSlugs: selectSiteSlugs(getState()),
+		});
 
 		const sites = getState().sites.entities;
 
@@ -591,19 +572,17 @@ export function setTemporarySiteSpec(
 				playgroundUrlWithQueryApiArgs
 			);
 			let displayName = siteName;
-			let slugBaseName = siteName;
 			if (!preferredSlug) {
-				slugBaseName = getDefaultSiteNameFromBlueprint(
+				const defaultName = getDefaultSiteNameFromBlueprint(
 					resolvedBlueprint.blueprint,
 					siteName
 				);
 				displayName = getSiteNameWithCreationTimeIfDuplicate(
-					slugBaseName,
+					defaultName,
 					unavailableNames,
 					new Date()
 				);
 			}
-			siteSlug = getAvailableSiteSlug(slugBaseName);
 			const newSiteInfo: SiteInfo = {
 				slug: siteSlug,
 				originalUrlParams: newSiteUrlParams,
@@ -715,19 +694,20 @@ export function createStoredSite(
 		}
 		const sites = [...sitesBySlug.values()];
 		let displayName = siteName;
-		let slugBaseName = siteName;
 		if (!preferredSlug) {
-			slugBaseName = getDefaultSiteNameFromBlueprint(blueprint, siteName);
+			const defaultName = getDefaultSiteNameFromBlueprint(
+				blueprint,
+				siteName
+			);
 			displayName = getSiteNameWithCreationTimeIfDuplicate(
-				slugBaseName,
+				defaultName,
 				sites.map((site) => site.metadata.name),
 				new Date(now)
 			);
 		}
-		const siteSlug = getUniqueSiteSlug(
-			preferredSlug || deriveSlugFromSiteName(slugBaseName),
-			{ unavailableSlugs: sites.map((site) => site.slug) }
-		);
+		const siteSlug = getUniqueSiteSlug(preferredSlug, {
+			unavailableSlugs: sites.map((site) => site.slug),
+		});
 		const blueprintBundle = isTraversableFilesystemBackend(blueprint)
 			? blueprint
 			: undefined;
@@ -805,25 +785,21 @@ async function resolveSiteBlueprintFromUrl(playgroundUrlWithQueryApiArgs: URL) {
 }
 
 /**
- * Applies URL query overrides before storing Blueprint v1 declarations.
+ * Applies URL query overrides before storing the Blueprint.
  *
  * `resolveBlueprintFromURL()` loads the Blueprint source, but runtime query
- * params such as `php`, `wp`, and `networking` still need to be folded into v1
- * Blueprints so the stored site boots from the same setup the URL requested.
+ * params still need to be folded into the declaration so the site boots from
+ * the setup the URL requested. V2 supports the networking override here; the
+ * other overrides still only apply to v1.
  */
 async function prepareResolvedBlueprint(
 	resolvedBlueprint: ResolvedBlueprint,
 	playgroundUrlWithQueryApiArgs: URL
 ) {
-	const reflection = await BlueprintReflection.create(
-		resolvedBlueprint.blueprint
+	resolvedBlueprint.blueprint = await applyQueryOverrides(
+		resolvedBlueprint.blueprint,
+		playgroundUrlWithQueryApiArgs.searchParams
 	);
-	if (reflection.getVersion() === 1) {
-		resolvedBlueprint.blueprint = await applyQueryOverrides(
-			resolvedBlueprint.blueprint as any,
-			playgroundUrlWithQueryApiArgs.searchParams
-		);
-	}
 	return resolvedBlueprint;
 }
 
@@ -936,6 +912,12 @@ export interface SiteMetadata {
 	runtimeConfiguration: RuntimeConfiguration;
 	originalBlueprint: unknown;
 	originalBlueprintSource: BlueprintSource;
+	/**
+	 * Plugin/theme folders installed from a `git:directory` Blueprint
+	 * resource, keyed by their absolute install path (as it appears in the
+	 * Files browser, e.g. `/wordpress/wp-content/plugins/hello-dolly`).
+	 */
+	gitDirectorySources?: Record<string, GitDirectoryReference>;
 }
 
 /**
@@ -965,16 +947,6 @@ export const {
 export const selectSortedSites = createSelector(
 	[selectAllSites],
 	(sites: SiteInfo[]) => getSitesSortedByRecency(sites)
-);
-
-/**
- * Returns storage-backed Playgrounds, including autosaves, in recency order.
- * Temporary Playgrounds remain outside this list because they are only
- * available for the current session.
- */
-export const selectSortedStoredSites = createSelector(
-	[selectSortedSites],
-	(sites: SiteInfo[]) => sites.filter(isStoredSite)
 );
 
 export const selectTemporarySite = createSelector(

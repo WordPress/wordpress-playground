@@ -40,7 +40,9 @@ Vous pouvez l’essayer tout de suite. Playground installera automatiquement le 
 ## Available options
 -->
 
-## Options disponibles
+<a id="options-disponibles"></a>
+
+## Options disponibles {#available-options}
 
 | Option             | Valeur par défaut     | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -58,7 +60,7 @@ Vous pouvez l’essayer tout de suite. Playground installera automatiquement le 
 | `import-site`      |                       | Importe les fichiers du site et la base de données depuis une archive ZIP indiquée par une URL.                                                                                                                                                                                                                                                                                                                                                                       |
 | `import-wxr`       |                       | Importe le contenu du site depuis un fichier WXR indiqué par une URL. Utilise l’extension WordPress Importer. l’administrateur par défaut doit être connecté.                                                                                                                                                                                                                                                                                                         |
 | `site-slug`        |                       | Sélectionne le site à charger depuis le stockage du navigateur. Si le site n’existe pas, l’utilisateur est invité à en enregistrer un nouveau avec le slug indiqué.                                                                                                                                                                                                                                                                                                   |
-| `language`         | `en_US`               | Définit la localisation de l’instance WordPress. À utiliser avec `networking=yes`, sinon WordPress ne pourra pas télécharger les traductions.                                                                                                                                                                                                                                                                                                                         |
+| `language`         | `en_US`               | Définit la langue de l’instance WordPress et de l’interface du site Playground. Utilisez un code de langue WordPress comme `de_DE` ou choisissez `browser`. Voir [Langue](#language).                                                                                                                                                                                                                                                                                 |
 | `core-pr`          |                       | Installe une PR spécifique du core sur https://github.com/WordPress/wordpress-develop. Accepte le numéro de PR. Par exemple, `core-pr=6883`.                                                                                                                                                                                                                                                                                                                          |
 | `gutenberg-pr`     |                       | Installe une PR spécifique de Gutenberg sur https://github.com/WordPress/gutenberg. Accepte le numéro de PR. Par exemple, `gutenberg-pr=65337`.                                                                                                                                                                                                                                                                                                                       |
 | `gutenberg-branch` |                       | Installe une branche spécifique depuis https://github.com/WordPress/gutenberg. Accepte le nom de branche. Par exemple, `gutenberg-branch=trunk`.                                                                                                                                                                                                                                                                                                                      |
@@ -88,6 +90,40 @@ To import files from a URL, such as a site zip package, they must be served with
 Pour importer des fichiers depuis une URL, comme une archive zip du site, ils doivent être servis avec l’en-tête `Access-Control-Allow-Origin` défini. Référence : [Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#the_http_response_headers).
 
 </div>
+
+<!--
+## Language
+
+The `language` parameter sets the locale for both the Playground website interface and the WordPress instance.
+The website uses translation catalogs bundled at build time, even with `networking=no`.
+If the requested catalog is unavailable, the interface falls back to US English (`en_US`).
+
+When `language` sets the locale for a fresh WordPress site, Playground downloads the WordPress core translations in the browser before installation, even with `networking=no`.
+Translation downloads that WordPress makes through PHP after installation need `networking=yes`. For example, WordPress uses PHP to install a language from **Settings → General → Site Language**.
+
+With `language=browser`, the Playground website checks `navigator.languages` in preference order against its bundled catalogs.
+For each preference, it tries an exact locale match before looking for a catalog for the same language.
+WordPress resolves the browser's preferences independently against its own available translations.
+Both use US English if no translation matches.
+
+[Open Playground in your browser's language](https://playground.wordpress.net/?language=browser).
+-->
+
+## Langue {#language}
+
+Le paramètre `language` définit la langue de l’interface du site Playground et de l’instance WordPress.
+Le site utilise des catalogues de traduction intégrés lors de sa génération, même avec `networking=no`.
+Si le catalogue demandé est indisponible, l’interface s’affiche en anglais américain (`en_US`).
+
+Lorsque `language` définit la langue d’un nouveau site WordPress, Playground télécharge les traductions du cœur de WordPress dans le navigateur avant l’installation, même avec `networking=no`.
+WordPress a besoin de `networking=yes` pour les téléchargements de traductions qu’il effectue via PHP après l’installation. Par exemple, WordPress utilise PHP pour installer une langue depuis **Réglages → Général → Langue du site**.
+
+Avec `language=browser`, le site Playground parcourt les langues de `navigator.languages` par ordre de préférence et les compare à ses catalogues intégrés.
+Pour chaque préférence, il cherche d’abord un catalogue pour la variante exacte, puis un catalogue pour la même langue.
+WordPress examine les préférences du navigateur séparément, en fonction de ses propres traductions disponibles.
+Si aucune traduction ne correspond, chacun utilise l’anglais américain.
+
+[Ouvrir Playground dans la langue de votre navigateur](https://playground.wordpress.net/?language=browser).
 
 <!--
 ## GitHub Export Options

@@ -9,6 +9,7 @@ export {
 	normalizePath,
 	isParentOf,
 	resolvePathUnder,
+	joinPathUnderRoot,
 	ensureAbsolutePath,
 	toPosixPath,
 } from './paths';
@@ -21,6 +22,7 @@ export {
 } from './spawn-handlers/sendmail';
 export type { PHPSendmailSpawnedEvent } from './spawn-handlers/sendmail';
 export { randomString } from './random-string';
+export { formatBytes } from './format-bytes';
 export { randomFilename } from './random-filename';
 export { splitShellCommand } from './split-shell-command';
 export {

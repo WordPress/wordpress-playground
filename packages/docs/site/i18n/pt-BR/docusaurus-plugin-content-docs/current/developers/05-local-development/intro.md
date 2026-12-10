@@ -1,6 +1,7 @@
 ---
 title: Desenvolvimento Local
 slug: /developers/local-development
+description: Compare as opções de desenvolvimento local do WordPress Playground. Crie sites pelo terminal, no VS Code ou com Node.js.
 ---
 
 <!-- ## Local WordPress Development with Playground -->

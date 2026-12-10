@@ -1,5 +1,6 @@
 ---
 title: APIs overview
+description: Use the Query, Blueprints, Sites, and JavaScript APIs to configure WordPress Playground, manage sites, and build embeds.
 slug: /developers/apis/
 ---
 
@@ -116,8 +117,7 @@ The `@wp-playground/client` package provides a JavaScript API you can use to ful
 ```html
 <iframe id="wp" style="width: 100%; height: 300px; border: 1px solid #000;"></iframe>
 <script type="module">
-	// Use unpkg for convenience
-	import { startPlaygroundWeb } from 'https://playground.wordpress.net/client/index.js';
+	const { startPlaygroundWeb } = await import('https://playground.wordpress.net/client/index.js');
 
 	const client = await startPlaygroundWeb({
 		iframe: document.getElementById('wp'),
@@ -146,7 +146,7 @@ To prepare such a link, use either the [Query API](/developers/apis/query-api) (
 
 Once it's ready, simply post it on your site. It makes a great "Try it yourself" button in a tutorial, for example.
 
-#### Embed in an `<iframe>`
+### Embed in an `<iframe>`
 
 WordPress Playground can be embedded in your app using an `<iframe>`:
 
@@ -156,7 +156,7 @@ WordPress Playground can be embedded in your app using an `<iframe>`:
 
 To customize that Playground instance, you can:
 
-- Load it from special link prepared using the [Query API](/developers/apis/query-api) (easy) or the [JSON Blueprints API](/blueprints) (medium).
+- Load it from a special link prepared using the [Query API](/developers/apis/query-api) (easy) or the [JSON Blueprints API](/blueprints) (medium).
 - Control it using the [JavaScript API](/developers/apis/javascript-api/).
 
 The JavaScript API gives you the most control, but it is also the least convenient option as it requires loading the Playground Client library.
@@ -175,10 +175,10 @@ If you need certain availability, you should [host your own WordPress Playground
 
 The following Playground APIs are available in the browser:
 
-- [Query API](/developers/apis/query-api) enable basic operations using only query parameters
-- [Blueprints API](/blueprints) give you a great degree of control with a simple JSON file
+- [Query API](/developers/apis/query-api) enables basic operations using only query parameters
+- [Blueprints API](/blueprints) gives you a great degree of control with a simple JSON file
 - [Sites API](/developers/apis/sites-api) lets scripts running on playground.wordpress.net manage saved sites
-- [JavaScript API](/developers/apis/javascript-api) give you full control via a JavaScript client from an npm package
+- [JavaScript API](/developers/apis/javascript-api) gives you full control via a JavaScript client from an npm package
 
 ### In Node.js
 
@@ -187,4 +187,4 @@ The following Playground APIs are available in Node.js:
 - [JSON Blueprints API](/blueprints)
 - [JavaScript API](/developers/apis/javascript-api/)
 
-These APIs are very similar to their web counterparts, but, unsurprisingly, they are not based or links or iframes.
+These APIs are very similar to their web counterparts, but, unsurprisingly, they are not based on links or iframes.

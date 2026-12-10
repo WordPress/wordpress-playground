@@ -129,6 +129,8 @@ class PluginDownloader
 			throw new ApiException('artifact_not_found');
 		}
 
+		$found_stale_artifact = false;
+
 		foreach ($artifactsUrls as $artifactsUrl) {
 			$zip_download_api_endpoint = $zip_url = null;
 
@@ -156,47 +158,17 @@ class PluginDownloader
 				}
 			}
 			if (!$zip_download_api_endpoint) {
+				if ($artifacts->artifacts) {
+					$found_stale_artifact = true;
+				}
 				continue;
 			}
 
-			/*
-			 * Short-circuit with HTTP 200 OK when we only want to
-			 * verify whether the CI artifact seems to exist but we
-			 * don't want to download it yet.
-			 */
-			if (array_key_exists('verify_only', $_GET)) {
-				header('HTTP/1.1 200 OK');
-				return;
-			}
-
-			$allowed_headers = array(
-				'content-length',
-				'content-disposition',
-				'x-frame-options',
-				'last-modified',
-				'etag',
-				'date',
-				'age',
-				'vary',
-				'cache-control'
-			);
-			$artifact_res = $this->gitHubRequest($zip_download_api_endpoint, false, false);
-			ob_end_flush();
-			flush();
-
-			// The API endpoint returns the actual artifact URL as a 302 Location header.
-			foreach ($artifact_res['headers'] as $header_line) {
-				$header_name = strtolower(substr($header_line, 0, strpos($header_line, ':')));
-				$header_value = trim(substr($header_line, 1 + strpos($header_line, ':')));
-				if ($header_name === 'location') {
-					streamHttpResponse($header_value, 'GET', [], NULL, $allowed_headers, [
-						'Content-Type: application/zip',
-					]);
-					die();
-				}
-			}
-
-			throw new ApiException('artifact_redirect_not_present');
+			$this->streamGithubArtifact($zip_download_api_endpoint);
+			return;
+		}
+		if ($found_stale_artifact) {
+			throw new ApiException('artifact_invalid');
 		}
 		if (!$artifacts) {
 			throw new ApiException('artifact_not_available');
@@ -207,6 +179,40 @@ class PluginDownloader
 		if (!$zip_url) {
 			throw new ApiException('artifact_not_available');
 		}
+	}
+
+	/**
+	 * Downloads one immutable upload, without resolving a branch or artifact name.
+	 */
+	public function streamFromGithubArtifact($organization, $repo, $artifact_id, $pr = null)
+	{
+		if (!is_string($organization) || !in_array(strtolower($organization), self::ALLOWED_ORGS, true)) {
+			throw new ApiException('Invalid org. This organization is not allowed.');
+		}
+		if (!is_string($repo) || !preg_match('/\A[a-zA-Z0-9_.-]+\z/', $repo)) {
+			throw new ApiException('invalid_repository');
+		}
+		if (!is_string($artifact_id) || !preg_match('/\A[1-9][0-9]*\z/', $artifact_id)) {
+			throw new ApiException('invalid_artifact_id');
+		}
+
+		if (!is_string($pr) || !preg_match('/\A[1-9][0-9]*\z/', $pr)) {
+			throw new ApiException('invalid_pr_number');
+		}
+
+		$artifact_url = "https://api.github.com/repos/$organization/$repo/actions/artifacts/$artifact_id";
+		$artifact = $this->gitHubRequest($artifact_url)['body'];
+		if (!$artifact || !isset($artifact->size_in_bytes, $artifact->expired)) {
+			throw new ApiException('artifact_not_available');
+		}
+		if ($artifact->size_in_bytes < 3000) {
+			throw new ApiException('artifact_invalid');
+		}
+		if ($artifact->expired) {
+			throw new ApiException('artifact_expired');
+		}
+		$this->verifyArtifactPullRequest($organization, $repo, $artifact, $pr);
+		$this->streamGithubArtifact($artifact_url . '/zip');
 	}
 
 	public function streamFromGithubBranch($organization, $repo, $branch, $workflow_name, $artifact_name)
@@ -301,6 +307,75 @@ class PluginDownloader
 			'body' => $decode ? json_decode($response) : $response,
 			'headers' => $headers
 		];
+	}
+
+	private function verifyArtifactPullRequest($organization, $repo, $artifact, $pr)
+	{
+		$run_id = $artifact->workflow_run->id ?? null;
+		if (!is_int($run_id) || $run_id <= 0) {
+			throw new ApiException('artifact_pr_mismatch');
+		}
+
+		$run = $this->gitHubRequest("https://api.github.com/repos/$organization/$repo/actions/runs/$run_id")['body'];
+		$pull_request = $this->gitHubRequest("https://api.github.com/repos/$organization/$repo/pulls/$pr")['body'];
+		// GitHub can omit pull_requests for fork runs. Compare source identities
+		// directly, and reject old builds when the PR head has moved on.
+		if (
+			($run->event ?? null) !== 'pull_request'
+			|| !isset(
+				$run->head_repository->id,
+				$run->head_branch,
+				$run->head_sha,
+				$pull_request->head->repo->id,
+				$pull_request->head->ref,
+				$pull_request->head->sha
+			)
+			|| $run->head_repository->id !== $pull_request->head->repo->id
+			|| $run->head_branch !== $pull_request->head->ref
+			|| $run->head_sha !== $pull_request->head->sha
+		) {
+			throw new ApiException('artifact_pr_mismatch');
+		}
+	}
+
+	private function streamGithubArtifact($zip_download_api_endpoint)
+	{
+		/*
+		 * Short-circuit with HTTP 200 OK when we only want to
+		 * verify whether the CI artifact seems to exist but we
+		 * don't want to download it yet.
+		 */
+		if (array_key_exists('verify_only', $_GET)) {
+			header('HTTP/1.1 200 OK');
+			return;
+		}
+
+		$allowed_headers = array(
+			'content-length',
+			'content-disposition',
+			'x-frame-options',
+			'last-modified',
+			'etag',
+			'date',
+			'age',
+			'vary',
+			'cache-control'
+		);
+		$artifact_res = $this->gitHubRequest($zip_download_api_endpoint, false, false);
+
+		// The API endpoint returns the actual artifact URL as a 302 Location header.
+		foreach ($artifact_res['headers'] as $header_line) {
+			$header_name = strtolower(substr($header_line, 0, strpos($header_line, ':')));
+			$header_value = trim(substr($header_line, 1 + strpos($header_line, ':')));
+			if ($header_name === 'location') {
+				streamHttpResponse($header_value, 'GET', [], NULL, $allowed_headers, [
+					'Content-Type: application/zip',
+				]);
+				die();
+			}
+		}
+
+		throw new ApiException('artifact_redirect_not_present');
 	}
 }
 
@@ -528,6 +603,13 @@ try {
 		$downloader->streamFromDirectory($_GET['plugin'], PluginDownloader::PLUGINS);
 	} else if (isset($_GET['theme'])) {
 		$downloader->streamFromDirectory($_GET['theme'], PluginDownloader::THEMES);
+	} else if (isset($_GET['artifact-id'])) {
+		$downloader->streamFromGithubArtifact(
+			$_GET['org'] ?? null,
+			$_GET['repo'] ?? null,
+			$_GET['artifact-id'],
+			$_GET['pr'] ?? null
+		);
 	} else if (isset($_GET['org']) && isset($_GET['repo']) && isset($_GET['workflow']) && isset($_GET['pr']) && isset($_GET['artifact'])) {
 		// Don't reveal the allowed orgs to the client, just give an error.
 		// Lowercase the org name to make the check case-insensitive.

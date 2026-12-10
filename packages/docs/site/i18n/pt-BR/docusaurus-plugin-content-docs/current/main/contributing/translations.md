@@ -1,7 +1,7 @@
 ---
 title: Contribuições para traduções
 slug: /contributing/translations
-description: Aprenda a traduzir a documentação do Playground, incluindo a estrutura de arquivos, testes locais e o processo de revisão.
+description: Aprenda a traduzir a interface do site do Playground no GlotPress e a contribuir com traduções da documentação no GitHub.
 ---
 
 <!--
@@ -11,10 +11,54 @@ description: Aprenda a traduzir a documentação do Playground, incluindo a estr
 # Contribuições para traduções
 
 <!--
-Help make WordPress Playground accessible to a global audience by translating its documentation. This guide provides everything you need to know to get started. Contributing translations follows the same workflow as any other documentation change. You can either fork the [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) repository and create a pull request (PR) with your changes or edit pages directly using the GitHub UI.
+## Translate the Playground website UI
+
+Website builds extract interface strings into the [Playground website POT template](https://playground.wordpress.net/languages/playground-website.pot).
+Submit translations for your locale in the [Playground project on GlotPress](https://translate.wordpress.org/projects/meta/playground/).
+For help submitting translations and requesting a review, see [How to Translate in the Polyglots handbook](https://make.wordpress.org/polyglots/handbook/translating/how-to-translate/).
+
+Once at least 90% of the strings in a locale's default translation set have approved translations, the next deployment that builds the website bundles that catalog.
+
+Copy any locally edited catalogs out of `packages/playground/website/public/assets/translations/` before running the command. The download replaces the entire directory, including catalogs for other locales.
+
+To download a catalog for local testing at any translation percentage, run this command from the repository root:
+
+```bash
+npm run i18n:website:download -- --locale=<code>
+```
+
+Replace `<code>` with a GlotPress slug such as `de` or a WordPress locale such as `de_DE`.
+Follow the preview steps in the [Playground website README](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website/README.md#website-translations).
 -->
 
-Ajude a tornar o WordPress Playground acessível a um público global traduzindo sua documentação. Este guia fornece tudo o que você precisa saber para começar. Contribuir com traduções segue o mesmo fluxo de trabalho que qualquer outra alteração de documentação. Você pode fazer um fork do repositório [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) e criar um pull request (PR) com suas alterações, ou editar páginas diretamente usando a interface do GitHub.
+## Traduzir a interface do site do Playground
+
+Durante a compilação do site, os textos da interface são extraídos para o [modelo POT do site do Playground](https://playground.wordpress.net/languages/playground-website.pot).
+Envie traduções para o seu idioma no [projeto Playground no GlotPress](https://translate.wordpress.org/projects/meta/playground/).
+Para saber como enviar traduções e solicitar uma revisão, consulte o [guia de tradução do manual da equipe Polyglots](https://make.wordpress.org/polyglots/handbook/translating/how-to-translate/).
+
+Quando pelo menos 90% dos textos do conjunto padrão de um idioma tiverem traduções aprovadas, a próxima publicação que gerar uma nova versão do site incluirá esse catálogo.
+
+Antes de executar o comando, copie os catálogos que você editou localmente para fora de `packages/playground/website/public/assets/translations/`. O download substitui todo o conteúdo do diretório, incluindo os catálogos de outros idiomas.
+
+Para baixar um catálogo e testá-lo localmente, independentemente do percentual traduzido, execute este comando na raiz do repositório.
+
+```bash
+npm run i18n:website:download -- --locale=<code>
+```
+
+Substitua `<code>` por um slug do GlotPress, como `de`, ou por um código de idioma do WordPress, como `de_DE`.
+Siga os passos de pré-visualização no [README do site do Playground](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website/README.md#website-translations).
+
+<!--
+## Translate the documentation
+
+Documentation translations follow the same workflow as any other documentation change. You can either fork the [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) repository and create a pull request (PR) with your changes or edit pages directly using the GitHub UI.
+-->
+
+## Traduzir a documentação
+
+As traduções da documentação seguem o mesmo fluxo que qualquer outra alteração na documentação. Você pode fazer um fork do repositório [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) e abrir um pull request (PR) com suas alterações. Você também pode editar as páginas diretamente na interface do GitHub.
 
 <!--
 <div class="callout callout-info">
@@ -214,7 +258,7 @@ Como uma diretriz, um idioma deve ser tornado publicamente disponível no seleto
 -   [About Playground](https://wordpress.github.io/wordpress-playground/about)
 -   [Guides](https://wordpress.github.io/wordpress-playground/guides)
 -   [Contributing](https://wordpress.github.io/wordpress-playground/contributing)
--   [Links and Resources](https://wordpress.github.io/wordpress-playground/resources)
+-   [Links and Resources](https://wordpress.github.io/wordpress-playground/links-and-resources)
 -->
 
 - [Guia de Início Rápido](https://wordpress.github.io/wordpress-playground/quick-start-guide)
@@ -222,7 +266,7 @@ Como uma diretriz, um idioma deve ser tornado publicamente disponível no seleto
 - [Sobre o Playground](https://wordpress.github.io/wordpress-playground/about)
 - [Guias](https://wordpress.github.io/wordpress-playground/guides)
 - [Contribuindo](https://wordpress.github.io/wordpress-playground/contributing)
-- [Links e Recursos](https://wordpress.github.io/wordpress-playground/resources)
+- [Links e Recursos](https://wordpress.github.io/wordpress-playground/links-and-resources)
 
 <!--
 All languages are available once the i18n setup for a language is complete and the correct file structure is in place under `i18n`.

@@ -16,6 +16,7 @@ import {
 	Notice,
 	Tooltip as WpTooltip,
 } from '@wordpress/components';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { chevronDown, download, help, link, warning } from '@wordpress/icons';
 import {
 	resolveRuntimeConfiguration,
@@ -41,7 +42,9 @@ import {
 	CodeEditor,
 	FileExplorerSidebar,
 	type CodeEditorHandle,
+	type FileExplorerSidebarHandle,
 } from '@wp-playground/components';
+import { buildUpdatedBlueprintDeclaration } from './git-directory-blueprint';
 import {
 	formatEditor,
 	getStringNodeAtPosition,
@@ -81,6 +84,15 @@ import hideRootStyles from './hide-root.module.css';
 import validationStyles from './validation-panel.module.css';
 
 const BLUEPRINT_JSON_PATH = '/blueprint.json';
+/**
+ * A read-only companion file this editor generates automatically, showing
+ * the Blueprint plus any plugins/themes mounted live via the Files
+ * browser's "Mount via git…" action — kept fresh so the user can open it
+ * and compare against `blueprint.json`, without this editor ever having to
+ * mutate the site's stored Blueprint in place (which would be unsafe or
+ * impossible for some Blueprint shapes — see `buildUpdatedBlueprintDeclaration`).
+ */
+const GIT_MOUNTS_PREVIEW_PATH = '/blueprint-updated.json';
 
 /**
  * Format a validation error into a human-readable message for the error panel
@@ -94,23 +106,39 @@ function formatValidationError(error: {
 	// Provide better messages based on error type
 	if (error.keyword === 'additionalProperties' && error.params) {
 		const prop = error.params.additionalProperty;
-		return `Unknown property "${prop}"`;
+		return sprintf(
+			/* translators: %s: Property name in Blueprint JSON. */
+			__('Unknown property "%s"', 'playground-website'),
+			prop
+		);
 	}
 	if (error.keyword === 'required' && error.params) {
 		const prop = error.params.missingProperty;
-		return `Missing required property "${prop}"`;
+		return sprintf(
+			/* translators: %s: Required property name in Blueprint JSON. */
+			__('Missing required property "%s"', 'playground-website'),
+			prop
+		);
 	}
 	if (error.keyword === 'enum' && error.params) {
 		const allowed = error.params.allowedValues;
 		if (Array.isArray(allowed)) {
-			return `Value must be one of: ${allowed.join(', ')}`;
+			return sprintf(
+				/* translators: %s: Comma-separated list of allowed values. */
+				__('Value must be one of: %s', 'playground-website'),
+				allowed.join(', ')
+			);
 		}
 	}
 	if (error.keyword === 'type' && error.params) {
 		const expected = error.params.type;
-		return `Expected ${expected}`;
+		return sprintf(
+			/* translators: %s: Expected JSON value type (e.g. "string", "object"). */
+			__('Expected %s', 'playground-website'),
+			expected
+		);
 	}
-	return error.message || 'Validation error';
+	return error.message || __('Validation error', 'playground-website');
 }
 
 interface StringEditorState {
@@ -155,8 +183,11 @@ function createStringEditorTooltip(openStringEditor: () => boolean): Extension {
 
 					const button = document.createElement('button');
 					button.className = 'cm-string-editor-button';
-					button.innerHTML = '✎ Multiline Edit';
-					button.title = 'Edit string (Cmd/Ctrl+E)';
+					button.textContent = `✎ ${__('Multiline edit', 'playground-website')}`;
+					button.title = __(
+						'Edit string (Cmd/Ctrl+E)',
+						'playground-website'
+					);
 					button.onmousedown = (e) => {
 						e.preventDefault();
 						e.stopPropagation();
@@ -375,6 +406,13 @@ export const BlueprintBundleEditor = forwardRef<
 	const editorRef = useRef<CodeEditorHandle | null>(null);
 	// Store the CodeMirror EditorView for string editor operations
 	const cmViewRef = useRef<EditorView | null>(null);
+	const sidebarRef = useRef<FileExplorerSidebarHandle | null>(null);
+	// Guards the git-mounts preview write below against writing a stale
+	// declaration if two runs of that effect overlap (e.g. a mount and a
+	// rename happening close together).
+	const previewWriteSeqRef = useRef(0);
+	const previewWriteBarrierRef = useRef<Promise<void>>(Promise.resolve());
+	const latestBlueprintDeclarationRef = useRef<unknown>(undefined);
 	/**
 	 * `flush()` starts the latest delayed save. This ordered promise also includes
 	 * earlier in-flight writes, so Run can wait before reading the Blueprint bundle.
@@ -394,7 +432,12 @@ export const BlueprintBundleEditor = forwardRef<
 				return true;
 			} catch (error) {
 				logger.error('Failed to save file', error);
-				setSaveError('Could not save changes. Try again.');
+				setSaveError(
+					__(
+						'Could not save changes. Try again.',
+						'playground-website'
+					)
+				);
 				return false;
 			}
 		});
@@ -403,7 +446,11 @@ export const BlueprintBundleEditor = forwardRef<
 
 	const handleCodeChange = useCallback(
 		(newCode: string) => {
-			if (readOnly || isBlueprintRunPending) {
+			if (
+				readOnly ||
+				isBlueprintRunPending ||
+				currentPath === GIT_MOUNTS_PREVIEW_PATH
+			) {
 				return;
 			}
 			setCode(newCode);
@@ -417,11 +464,18 @@ export const BlueprintBundleEditor = forwardRef<
 	// Load initial blueprint.json and focus tree
 	useEffect(() => {
 		let cancelled = false;
+		latestBlueprintDeclarationRef.current = undefined;
 		(async () => {
 			try {
 				const blueprintJsonContent =
 					await filesystem.readFileAsText(BLUEPRINT_JSON_PATH);
 				if (cancelled) return;
+				try {
+					latestBlueprintDeclarationRef.current =
+						JSON.parse(blueprintJsonContent);
+				} catch {
+					latestBlueprintDeclarationRef.current = undefined;
+				}
 				setCurrentPath(BLUEPRINT_JSON_PATH);
 				setDisplayPath(BLUEPRINT_JSON_PATH);
 				setCode(blueprintJsonContent);
@@ -436,6 +490,84 @@ export const BlueprintBundleEditor = forwardRef<
 			cancelled = true;
 		};
 	}, [filesystem]);
+
+	// Keep a `/blueprint-updated.json` preview in sync whenever a
+	// plugin/theme is mounted live (or renamed) via the Files browser's
+	// "Mount via git…" action, so it's there to compare against
+	// `blueprint.json` even if this editor was already open when that
+	// happened.
+	const currentBlueprintCode =
+		currentPath === BLUEPRINT_JSON_PATH ? code : undefined;
+	useEffect(() => {
+		const gitDirectorySources = site?.metadata.gitDirectorySources;
+		if (!site || !gitDirectorySources) {
+			return;
+		}
+		// Claim this run's turn immediately (synchronously): if a newer run
+		// starts before this one's write happens, its check below will see
+		// a mismatch and skip writing a now-stale declaration.
+		const seq = ++previewWriteSeqRef.current;
+		let cancelled = false;
+		(async () => {
+			try {
+				if (currentBlueprintCode !== undefined) {
+					try {
+						latestBlueprintDeclarationRef.current =
+							JSON.parse(currentBlueprintCode);
+					} catch {
+						return;
+					}
+				}
+				const { declaration, hasChanges } =
+					await buildUpdatedBlueprintDeclaration(
+						latestBlueprintDeclarationRef.current ??
+							site.metadata.originalBlueprint,
+						gitDirectorySources
+					);
+				if (
+					!hasChanges ||
+					cancelled ||
+					previewWriteSeqRef.current !== seq
+				) {
+					return;
+				}
+				const previewContent = JSON.stringify(declaration, null, 2);
+				previewWriteBarrierRef.current = previewWriteBarrierRef.current
+					.catch(() => undefined)
+					.then(async () => {
+						if (cancelled || previewWriteSeqRef.current !== seq) {
+							return;
+						}
+						await filesystem.writeFile(
+							GIT_MOUNTS_PREVIEW_PATH,
+							previewContent
+						);
+						if (previewWriteSeqRef.current !== seq) {
+							return;
+						}
+						if (currentPath === GIT_MOUNTS_PREVIEW_PATH) {
+							setCode(previewContent);
+						}
+						await sidebarRef.current?.refreshPath('/');
+					});
+				await previewWriteBarrierRef.current;
+			} catch (error) {
+				logger.error(
+					'Failed to write the Blueprint preview with git mounts',
+					error
+				);
+			}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, [
+		filesystem,
+		currentBlueprintCode,
+		currentPath,
+		site?.metadata.originalBlueprint,
+		site?.metadata.gitDirectorySources,
+	]);
 
 	// Sync the URL hash from the hook to the browser's location
 	useEffect(() => {
@@ -470,16 +602,25 @@ export const BlueprintBundleEditor = forwardRef<
 				dispatch(
 					setDockOperationNotice({
 						status: 'success',
-						title: 'Blueprint is running in a new Playground',
-						message: 'Opening the new Playground now.',
+						title: __(
+							'Blueprint is running in a new Playground',
+							'playground-website'
+						),
+						message: __(
+							'Opening the new Playground now.',
+							'playground-website'
+						),
 					})
 				);
 			} else {
 				dispatch(
 					setDockOperationNotice({
 						status: 'success',
-						title: 'Blueprint is running',
-						message: 'Recreating this Playground now.',
+						title: __('Blueprint is running', 'playground-website'),
+						message: __(
+							'Recreating this Playground now.',
+							'playground-website'
+						),
 					})
 				);
 			}
@@ -543,8 +684,14 @@ export const BlueprintBundleEditor = forwardRef<
 			logger.error('Failed to run Blueprint', error);
 			setSaveError(
 				runInNewPlayground
-					? 'Could not create Playground. Try again.'
-					: 'Could not recreate Playground. Try again.'
+					? __(
+							'Could not create Playground. Try again.',
+							'playground-website'
+						)
+					: __(
+							'Could not recreate Playground. Try again.',
+							'playground-website'
+						)
 			);
 		} finally {
 			runInProgressRef.current = false;
@@ -772,19 +919,27 @@ export const BlueprintBundleEditor = forwardRef<
 			dispatch(
 				setDockOperationNotice({
 					status: 'success',
-					title: 'Blueprint downloaded',
+					title: __('Blueprint downloaded', 'playground-website'),
 				})
 			);
 		} catch (error) {
 			logger.error('Failed to download bundle', error);
-			setSaveError('Could not download bundle. Try again.');
+			setSaveError(
+				__(
+					'Could not download bundle. Try again.',
+					'playground-website'
+				)
+			);
 		}
 	}, [filesystem, dispatch]);
 
 	const handleShareBlueprint = async () => {
 		if (false === newUrl) {
 			alert(
-				'Linking to blueprint bundles is not supported yet. Only single-file blueprints can be shared via link.'
+				__(
+					'Linking to blueprint bundles is not supported yet. Only single-file blueprints can be shared via link.',
+					'playground-website'
+				)
 			);
 			return;
 		}
@@ -794,12 +949,14 @@ export const BlueprintBundleEditor = forwardRef<
 			dispatch(
 				setDockOperationNotice({
 					status: 'success',
-					title: 'Link copied to clipboard',
+					title: __('Link copied to clipboard', 'playground-website'),
 				})
 			);
 		} catch (error) {
 			logger.error('Failed to share blueprint', error);
-			setSaveError('Could not copy link. Try again.');
+			setSaveError(
+				__('Could not copy link. Try again.', 'playground-website')
+			);
 		}
 	};
 
@@ -823,14 +980,16 @@ export const BlueprintBundleEditor = forwardRef<
 			variant="secondary"
 			onClick={() => setShowExplorerOnMobile((previous) => !previous)}
 		>
-			{showExplorerOnMobile ? 'Hide files' : 'Browse files'}
+			{showExplorerOnMobile
+				? __('Hide files', 'playground-website')
+				: __('Browse files', 'playground-website')}
 		</Button>
 	);
 	const dockExportDropdown = (
 		<DropdownMenu
 			className={styles.editorExport}
 			icon={null}
-			label="Export"
+			label={__('Export', 'playground-website')}
 			toggleProps={{
 				variant: 'secondary',
 				className: classNames(
@@ -840,7 +999,7 @@ export const BlueprintBundleEditor = forwardRef<
 				showTooltip: false,
 				children: (
 					<>
-						Export
+						{__('Export', 'playground-website')}
 						<Icon icon={chevronDown} size={16} />
 					</>
 				),
@@ -855,7 +1014,10 @@ export const BlueprintBundleEditor = forwardRef<
 						icon={link}
 						info={
 							!isBundleShareable
-								? 'Multi-file Blueprints can’t be shared as a URL — download a zip instead.'
+								? __(
+										"Multi-file Blueprints can't be shared as a URL — download a .zip file instead.",
+										'playground-website'
+									)
 								: undefined
 						}
 						aria-disabled={!isBundleShareable}
@@ -868,7 +1030,7 @@ export const BlueprintBundleEditor = forwardRef<
 								: undefined
 						}
 					>
-						Copy Blueprint URL
+						{__('Copy Blueprint URL', 'playground-website')}
 					</MenuItemWithDescription>
 					{/* Start on the available action. ArrowUp still reaches the
 					    unavailable item's explanation. */}
@@ -880,7 +1042,7 @@ export const BlueprintBundleEditor = forwardRef<
 							onClose();
 						}}
 					>
-						Download Zip
+						{__('Download .zip', 'playground-website')}
 					</MenuItem>
 				</MenuGroup>
 			)}
@@ -888,7 +1050,7 @@ export const BlueprintBundleEditor = forwardRef<
 	);
 	const dockDocsLink = (
 		<WpTooltip
-			text="See Blueprints documentation"
+			text={__('See Blueprints documentation', 'playground-website')}
 			delay={0}
 			placement="top"
 		>
@@ -897,7 +1059,10 @@ export const BlueprintBundleEditor = forwardRef<
 				href="https://wordpress.github.io/wordpress-playground/blueprints"
 				target="_blank"
 				rel="noreferrer"
-				aria-label="See Blueprints documentation"
+				aria-label={__(
+					'See Blueprints documentation',
+					'playground-website'
+				)}
 			>
 				<Icon icon={help} size={24} />
 			</a>
@@ -950,6 +1115,7 @@ export const BlueprintBundleEditor = forwardRef<
 						)}
 					>
 						<FileExplorerSidebar
+							ref={sidebarRef}
 							filesystem={filesystem}
 							currentPath={currentPath}
 							selectedDirPath={selectedDirPath}
@@ -961,8 +1127,14 @@ export const BlueprintBundleEditor = forwardRef<
 							readOnly={readOnly || isBlueprintRunPending}
 							{...(dockPresentation
 								? {
-										title: 'Blueprint',
-										mobileSubsectionTitle: 'Files',
+										title: __(
+											'Blueprint',
+											'playground-website'
+										),
+										mobileSubsectionTitle: __(
+											'Files',
+											'playground-website'
+										),
 										showBinaryPreviewHeader: false,
 										dockPresentation: true,
 										useWordPressTooltips: true,
@@ -982,7 +1154,10 @@ export const BlueprintBundleEditor = forwardRef<
 								>
 									{displayPath ||
 										selectedDirPath ||
-										'Browse files under /'}
+										__(
+											'Browse files under /',
+											'playground-website'
+										)}
 								</div>
 							)}
 
@@ -1013,8 +1188,14 @@ export const BlueprintBundleEditor = forwardRef<
 												styles.editorToolbarButton
 											}
 											onClick={handleShareBlueprint}
-											title="Copy link to blueprint"
-											aria-label="Copy link to blueprint"
+											title={__(
+												'Copy link to blueprint',
+												'playground-website'
+											)}
+											aria-label={__(
+												'Copy link to blueprint',
+												'playground-website'
+											)}
 											disabled={!isBundleShareable}
 										>
 											<Icon icon={link} />
@@ -1025,7 +1206,10 @@ export const BlueprintBundleEditor = forwardRef<
 												styles.editorToolbarButton
 											}
 											onClick={handleDownloadBundle}
-											title="Download bundle"
+											title={__(
+												'Download bundle',
+												'playground-website'
+											)}
 										>
 											<Icon icon={download} />
 										</Button>
@@ -1048,7 +1232,10 @@ export const BlueprintBundleEditor = forwardRef<
 										data-testid="run-blueprint"
 										title={
 											hasValidationErrors
-												? 'Fix validation errors before running'
+												? __(
+														'Fix validation errors before running',
+														'playground-website'
+													)
 												: undefined
 										}
 									>
@@ -1058,10 +1245,19 @@ export const BlueprintBundleEditor = forwardRef<
 											}
 										/>
 										{isWaitingToRun
-											? 'Finishing Playground sync…'
+											? __(
+													'Finishing Playground sync…',
+													'playground-website'
+												)
 											: isStored
-												? 'Run in a new Playground'
-												: 'Discard current Playground & run Blueprint'}
+												? __(
+														'Run in a new Playground',
+														'playground-website'
+													)
+												: __(
+														'Discard current Playground & run Blueprint',
+														'playground-website'
+													)}
 									</Button>
 								)}
 							</div>
@@ -1078,10 +1274,10 @@ export const BlueprintBundleEditor = forwardRef<
 						!isBundleShareable ? (
 							<div style={{ padding: '8px 16px' }}>
 								<Notice status="warning" isDismissible={false}>
-									This Blueprint bundle contains multiple
-									files and cannot be shared via URL. Use the
-									download button to export the bundle as a
-									zip file.
+									{__(
+										'This Blueprint bundle contains multiple files and cannot be shared via URL. Use the download button to export the bundle as a .zip file.',
+										'playground-website'
+									)}
 								</Notice>
 							</div>
 						) : null}
@@ -1092,19 +1288,28 @@ export const BlueprintBundleEditor = forwardRef<
 							<p className={styles.runHint}>
 								<Icon icon={warning} size={18} />
 								<span>
-									{isWaitingToRun ? (
-										'Run will wait for this Playground to finish saving.'
-									) : (
-										<>
-											Running this Blueprint creates a
-											fresh autosaved Playground. “
-											{site?.metadata.name}” stays in{' '}
-											{isAutosaved
-												? 'Recent autosaves'
-												: 'Saved Playgrounds'}
-											.
-										</>
-									)}
+									{isWaitingToRun
+										? __(
+												'Run will wait for this Playground to finish saving.',
+												'playground-website'
+											)
+										: isAutosaved
+											? sprintf(
+													/* translators: %s: Name of the current Playground. */
+													__(
+														'Running this Blueprint creates a fresh autosaved Playground. “%s” stays in Recent autosaves.',
+														'playground-website'
+													),
+													site?.metadata.name
+												)
+											: sprintf(
+													/* translators: %s: Name of the current Playground. */
+													__(
+														'Running this Blueprint creates a fresh autosaved Playground. “%s” stays in Saved Playgrounds.',
+														'playground-website'
+													),
+													site?.metadata.name
+												)}
 								</span>
 							</p>
 						) : null}
@@ -1122,7 +1327,10 @@ export const BlueprintBundleEditor = forwardRef<
 										currentPath={currentPath}
 										className={styles.editor}
 										readOnly={
-											readOnly || isBlueprintRunPending
+											readOnly ||
+											isBlueprintRunPending ||
+											currentPath ===
+												GIT_MOUNTS_PREVIEW_PATH
 										}
 										additionalExtensions={
 											currentPath === BLUEPRINT_JSON_PATH
@@ -1159,10 +1367,18 @@ export const BlueprintBundleEditor = forwardRef<
 															/>
 														</svg>
 													</span>
-													{validationResult.errors
-														.length === 1
-														? '1 validation error'
-														: `${validationResult.errors.length} validation errors`}
+													{sprintf(
+														/* translators: %d: Number of Blueprint JSON validation errors. */
+														_n(
+															'%d validation error',
+															'%d validation errors',
+															validationResult
+																.errors.length,
+															'playground-website'
+														),
+														validationResult.errors
+															.length
+													)}
 												</div>
 												<ul
 													className={
@@ -1207,7 +1423,10 @@ export const BlueprintBundleEditor = forwardRef<
 							)
 						) : (
 							<div className={styles.placeholder}>
-								Select a file to view or edit its contents.
+								{__(
+									'Select a file to view or edit its contents.',
+									'playground-website'
+								)}
 							</div>
 						)}
 					</section>

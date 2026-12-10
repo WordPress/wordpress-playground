@@ -4,10 +4,16 @@ import {
 	legacyOpfsPathSymbol,
 	opfsSiteStorage,
 } from '../opfs/opfs-site-storage';
-import { addClientInfo, updateClientInfo } from './slice-clients';
+import {
+	addClientInfo,
+	addClientEmail,
+	updateClientInfo,
+} from './slice-clients';
 import { logBlueprintEvents, logTrackingEvent } from '../../tracking';
 import {
 	type Blueprint,
+	type OnStepCompleted,
+	type GitDirectoryReference,
 	BlueprintFilesystemRequiredError,
 	InvalidBlueprintError,
 	isBlueprintBundle,
@@ -31,6 +37,7 @@ import {
 	updateSite,
 	updateSiteMetadata,
 } from './slice-sites';
+import { extractGitDirectorySource } from './git-directory-sources';
 // @ts-ignore
 import { corsProxyUrl } from 'virtual:cors-proxy-url';
 import { modalSlugs } from './slice-ui';
@@ -44,6 +51,8 @@ import {
 } from './error-utils';
 import { PHPMYADMIN_PATH_ALIAS } from '@wp-playground/tools';
 import { phpExtensionQueryArgsToExtensionsArray } from '../url/php-extension-query';
+import type { PHPSendmailSpawnedEvent } from '@php-wasm/util';
+import PostalMime from 'postal-mime';
 import { runSiteFirstBootInitializer } from './site-first-boot-initializer';
 import { captureAndPersistSiteThumbnail } from './capture-site-thumbnail';
 import { getPlaygroundDefinedPHPConstants } from './playground-defined-php-constants';
@@ -161,6 +170,14 @@ export function bootSiteClient(
 
 		let blueprint: Blueprint;
 		if (shouldBootFromStoredFiles) {
+			const constants = {
+				...site.metadata.runtimeConfiguration.constants,
+				...site.metadata.playgroundDefinedConstants,
+			};
+			// The worker sets this flag from the Network access setting. Sites saved
+			// while the worker stored it in consts.json may hold `true`, which would
+			// keep the fetch transport selected after networking is turned off.
+			delete constants.USE_FETCH_FOR_REQUESTS;
 			blueprint = {
 				preferredVersions: {
 					php: site.metadata.runtimeConfiguration.phpVersion,
@@ -172,10 +189,7 @@ export function bootSiteClient(
 				},
 				extraLibraries: site.metadata.runtimeConfiguration
 					.extraLibraries as any[],
-				constants: {
-					...site.metadata.runtimeConfiguration.constants,
-					...site.metadata.playgroundDefinedConstants,
-				},
+				constants,
 			};
 		} else {
 			blueprint = site.metadata.originalBlueprint as Blueprint;
@@ -225,6 +239,17 @@ export function bootSiteClient(
 		}
 
 		let playground: PlaygroundClient | undefined = undefined;
+		// Collects git:directory provenance for any installPlugin/installTheme
+		// step this boot runs, so it can be persisted into site metadata and
+		// surfaced as a badge in the Files browser.
+		const gitDirectorySources: Record<string, GitDirectoryReference> = {};
+		const onBlueprintStepCompleted: OnStepCompleted = (result, step) => {
+			const extracted = extractGitDirectorySource(step, result);
+			if (!extracted) {
+				return;
+			}
+			gitDirectorySources[extracted.assetPath] = extracted.source;
+		};
 		try {
 			const phpExtensions = phpExtensionQueryArgsToExtensionsArray(
 				site.originalUrlParams?.searchParams?.['php-extension'],
@@ -248,6 +273,7 @@ export function bootSiteClient(
 				},
 				// Log Blueprint events
 				onBlueprintValidated: logBlueprintEvents,
+				onBlueprintStepCompleted,
 				mounts,
 				wordpressInstallMode,
 				corsProxy: corsProxyUrl,
@@ -362,6 +388,30 @@ export function bootSiteClient(
 		}
 		const connectedPlayground = playground as PlaygroundClient;
 
+		if (Object.keys(gitDirectorySources).length > 0) {
+			try {
+				await dispatch(
+					updateSiteMetadata({
+						slug: site.slug,
+						changes: {
+							gitDirectorySources: {
+								...site.metadata.gitDirectorySources,
+								...gitDirectorySources,
+							},
+						},
+					})
+				);
+			} catch (error) {
+				// Best-effort: the site is already connected at this point,
+				// so a failure to persist provenance metadata shouldn't
+				// abort the rest of client setup below.
+				logger.error(
+					'Error persisting git directory source metadata',
+					error
+				);
+			}
+		}
+
 		setupPostMessageRelay(iframe, document.location.origin);
 
 		const syncOperation = isAutosavedSite(site) ? 'autosave' : 'save';
@@ -370,6 +420,7 @@ export function bootSiteClient(
 				siteSlug: site.slug,
 				url: '/',
 				client: connectedPlayground,
+				emails: [],
 				opfsMountDescriptor: mountDescriptor,
 				opfsSync: mountDescriptorForInitialOpfsSync
 					? {
@@ -379,6 +430,44 @@ export function bootSiteClient(
 					: undefined,
 			})
 		);
+		let emailProcessingQueue = Promise.resolve();
+		try {
+			await connectedPlayground.addEventListener(
+				'sendmail.spawned',
+				(event) => {
+					const { stdin } = event as PHPSendmailSpawnedEvent;
+					emailProcessingQueue = emailProcessingQueue.then(
+						async () => {
+							if (signal.aborted) {
+								await stdin.cancel().catch(() => {});
+								return;
+							}
+							let email;
+							try {
+								email = await PostalMime.parse(stdin);
+							} catch (error) {
+								logger.error(
+									'Failed to parse captured email',
+									error
+								);
+								return;
+							}
+							if (signal.aborted) {
+								return;
+							}
+							dispatch(
+								addClientEmail({
+									siteSlug: site.slug,
+									email,
+								})
+							);
+						}
+					);
+				}
+			);
+		} catch (error) {
+			logger.error('Failed to start capturing emails', error);
+		}
 		try {
 			await runSiteFirstBootInitializer(site.slug, connectedPlayground);
 		} catch (error) {

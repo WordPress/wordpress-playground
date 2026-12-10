@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { logger } from '@php-wasm/logger';
 import { Button, Icon, Flex, FlexItem } from '@wordpress/components';
+import { __, sprintf } from '@wordpress/i18n';
 import { external } from '@wordpress/icons';
 import css from './style.module.css';
+import { getWordPressPopupUrl } from '../../../lib/wordpress-popup';
 import {
 	type PlaygroundClient,
 	type UniversalPHP,
@@ -27,6 +29,7 @@ async function installPhpMyAdmin(playground: PlaygroundClient) {
 	await runBlueprintV1Steps(blueprint, playground as UniversalPHP);
 }
 
+/** Install and open phpMyAdmin without moving WordPress into another storage partition. */
 export function PhpMyAdminButton({
 	playground,
 }: {
@@ -65,6 +68,7 @@ export function PhpMyAdminButton({
 		};
 	}, [playground]);
 
+	/** Open the installed tool through the matching WordPress browsing context. */
 	const handleOpenPhpMyAdmin = async () => {
 		if (!playground) {
 			return;
@@ -82,7 +86,9 @@ export function PhpMyAdminButton({
 			} catch (error) {
 				setState('idle');
 				setError(
-					error instanceof Error ? error.message : 'Unknown error'
+					error instanceof Error
+						? error.message
+						: __('Unknown error', 'playground-website')
 				);
 				return;
 			}
@@ -91,7 +97,9 @@ export function PhpMyAdminButton({
 		const playgroundUrl = await playground.absoluteUrl;
 		if (playgroundUrl) {
 			window.open(
-				`${playgroundUrl}${PHPMYADMIN_URL_PATH}${PHPMYADMIN_ENTRY_PATH}`,
+				getWordPressPopupUrl(
+					`${playgroundUrl}${PHPMYADMIN_URL_PATH}${PHPMYADMIN_ENTRY_PATH}`
+				),
 				'_blank',
 				'noopener,noreferrer'
 			);
@@ -109,7 +117,9 @@ export function PhpMyAdminButton({
 					onClick={handleOpenPhpMyAdmin}
 				>
 					<Flex justify="space-between" gap={2} expanded={true}>
-						<FlexItem>Open phpMyAdmin</FlexItem>
+						<FlexItem>
+							{__('Open phpMyAdmin', 'playground-website')}
+						</FlexItem>
 						<FlexItem>
 							<Icon icon={external} size={16} />
 						</FlexItem>
@@ -118,8 +128,14 @@ export function PhpMyAdminButton({
 			</Flex>
 			{error && (
 				<div className={css.error}>
-					Failed to install phpMyAdmin. Please try again. Error:{' '}
-					{error}
+					{sprintf(
+						/* translators: %s: Error message from installing phpMyAdmin. */
+						__(
+							'Failed to install phpMyAdmin. Please try again. Error: %s',
+							'playground-website'
+						),
+						error
+					)}
 				</div>
 			)}
 		</>

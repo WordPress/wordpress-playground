@@ -586,7 +586,7 @@ export class PHP implements Disposable {
 	 * // result.text === "Hello world!"
 	 * ```
 	 *
-	 * In this mode, information like __DIR__ or __FILE__ isn't very
+	 * In this mode, information like `__DIR__` or `__FILE__` isn't very
 	 * useful because the code is not associated with any file.
 	 *
 	 * Under the hood, the PHP snippet is passed to the `zend_eval_string`
@@ -598,9 +598,9 @@ export class PHP implements Disposable {
 	 * found at a that path:
 	 *
 	 * ```ts
-	 * php.writeFile(
+	 * await php.writeFile(
 	 * 	"/www/index.php",
-	 * 	`<?php echo "Hello world!";"`
+	 * 	`<?php echo "Hello world!";`
 	 * );
 	 * const result = await php.run({
 	 * 	scriptPath: "/www/index.php"
@@ -608,8 +608,8 @@ export class PHP implements Disposable {
 	 * // result.text === "Hello world!"
 	 * ```
 	 *
-	 * In this mode, you can rely on path-related information like __DIR__
-	 * or __FILE__.
+	 * In this mode, you can rely on path-related information like `__DIR__`
+	 * or `__FILE__`.
 	 *
 	 * Under the hood, the PHP file is executed with the `php_execute_script`
 	 * C function.
@@ -683,7 +683,7 @@ export class PHP implements Disposable {
 	 * }
 	 * ```
 	 *
-	 * In this mode, information like __DIR__ or __FILE__ isn't very
+	 * In this mode, information like `__DIR__` or `__FILE__` isn't very
 	 * useful because the code is not associated with any file.
 	 *
 	 * Under the hood, the PHP snippet is passed to the `zend_eval_string`
@@ -708,8 +708,8 @@ export class PHP implements Disposable {
 	 * }
 	 * ```
 	 *
-	 * In this mode, you can rely on path-related information like __DIR__
-	 * or __FILE__.
+	 * In this mode, you can rely on path-related information like `__DIR__`
+	 * or `__FILE__`.
 	 *
 	 * Under the hood, the PHP file is executed with the `php_execute_script`
 	 * C function.
@@ -1673,7 +1673,17 @@ export class PHP implements Disposable {
 			},
 		};
 		this.#mounts[virtualFSPath] = mountObject;
-		return () => mountObject.unmount();
+		return async () => {
+			// After rotation, the old mount is already unmounted. Don't call its
+			// cleanup twice when the caller invokes this saved function again.
+			// Look up the current mount instead; it has a new cleanup callback.
+			// Rotation reuses mountHandler. Leave a mount with a different handler
+			// at the same path alone.
+			const currentMount = this.#mounts[virtualFSPath];
+			if (currentMount?.mountHandler === mountHandler) {
+				await currentMount.unmount();
+			}
+		};
 	}
 
 	/**
@@ -1697,11 +1707,11 @@ export class PHP implements Disposable {
 			return this.subProcess(argv, options);
 		}
 
+		const release = await this.semaphore.acquire();
+
 		if (this.#phpWasmInitCalled) {
 			this.#rotationOptions.needsRotating = true;
 		}
-
-		const release = await this.semaphore.acquire();
 
 		return await this.#executeWithErrorHandling(() => {
 			if (options.cwd !== undefined) {

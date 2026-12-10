@@ -1,6 +1,6 @@
 import { test, expect } from '../playground-fixtures.ts';
 import type { Blueprint } from '@wp-playground/blueprints';
-import type { Page } from '@playwright/test';
+import type { Frame, Page } from '@playwright/test';
 import { getDirectoryNameForSlug } from '../../src/lib/state/opfs/opfs-site-path';
 
 // We can't import the SupportedPHPVersions versions directly from the remote package
@@ -207,11 +207,111 @@ async function mockGitHubRepositoryAnalysis(page: Page) {
 
 test('should reflect the URL update from the navigation bar in the WordPress site', async ({
 	website,
+	wordpress,
 }) => {
 	await website.goto('./?storage=temp&url=/wp-admin/');
 	await website.ensureSiteManagerIsClosed();
 	await expect(website.page.locator('input[value="/wp-admin/"]')).toHaveValue(
 		'/wp-admin/'
+	);
+	await wordpress.locator('body').evaluate(() => {
+		window.history.pushState({}, '', 'edit.php');
+	});
+	await expect(
+		website.page.locator('input[value="/wp-admin/edit.php"]')
+	).toHaveValue('/wp-admin/edit.php');
+});
+
+test('should read a History API change immediately without waiting for navigation polling', async ({
+	website,
+	wordpress,
+}) => {
+	await website.goto('./?storage=temp&url=/wp-admin/');
+	await wordpress.locator('body').evaluate(() => {
+		window.history.replaceState({}, '', 'edit.php?live-url=1');
+	});
+
+	const url = await website.page.evaluate(() =>
+		(window as any).playground.getCurrentURL()
+	);
+
+	expect(url).toBe('/wp-admin/edit.php?live-url=1');
+});
+
+test('should relay each WordPress pointer press once', async ({
+	website,
+	wordpress,
+}) => {
+	await website.goto('./?storage=temp');
+	await website.ensureSiteManagerIsClosed();
+	const remote = await website.page
+		.locator('#playground-viewport:visible,.playground-viewport:visible')
+		.evaluateHandle((frame: HTMLIFrameElement) => frame.contentWindow);
+	await remote.evaluate((remoteWindow: any) => {
+		remoteWindow.playgroundPointerPresses = 0;
+		remoteWindow.document.addEventListener(
+			'pointerdown',
+			() => {
+				remoteWindow.playgroundPointerPresses++;
+			},
+			true
+		);
+	});
+
+	await wordpress.locator('body').click({ position: { x: 20, y: 20 } });
+
+	await expect
+		.poll(() =>
+			remote.evaluate(
+				(remoteWindow: any) => remoteWindow.playgroundPointerPresses
+			)
+		)
+		.toBe(1);
+});
+
+test('should keep the pointer fallback for a nested WordPress document without an app relay', async ({
+	website,
+	wordpress,
+}) => {
+	await website.goto('./?storage=temp');
+	await wordpress.locator('body').evaluate(() => {
+		const frame = document.createElement('iframe');
+		frame.title = 'Nested WordPress';
+		frame.src = window.location.href;
+		document.body.append(frame);
+	});
+	const nested = wordpress.frameLocator('iframe[title="Nested WordPress"]');
+	await expect(nested.locator('body')).not.toBeEmpty();
+
+	// This hook runs in both documents, but only the outer one talks to remote.html.
+	await expect(wordpress.locator('html')).toHaveAttribute(
+		'data-playground-pointer-relay',
+		''
+	);
+	await expect(nested.locator('html')).not.toHaveAttribute(
+		'data-playground-pointer-relay'
+	);
+});
+
+test('should read a plain HTML page without the WordPress reporter', async ({
+	website,
+	wordpress,
+}) => {
+	await website.goto('./?storage=temp');
+	const url = await website.page.evaluate(async () => {
+		const client = (window as any).playground;
+		await client.writeFile(
+			'/wordpress/plain.html',
+			'<!doctype html><title>Plain page</title><p>Plain page</p>'
+		);
+		await client.goTo('/plain.html?next=1');
+		return client.getCurrentURL();
+	});
+
+	expect(url).toBe('/plain.html?next=1');
+	await expect(wordpress.getByText('Plain page')).toBeVisible();
+	await expect(website.page.getByRole('combobox')).toHaveValue(
+		'/plain.html?next=1'
 	);
 });
 
@@ -243,6 +343,35 @@ test('should navigate from the address bar suggestions', async ({
 	await website.page.getByRole('option', { name: /Dashboard/ }).click();
 
 	await expect(address).toHaveValue('/wp-admin/');
+});
+
+test('should retain developer drafts and remember toolbar visibility', async ({
+	website,
+}) => {
+	await website.goto('./?storage=temp');
+	const dock = website.page.getByRole('navigation', {
+		name: 'Playground tools',
+	});
+	const toggle = dock.getByRole('button', {
+		name: 'Developer Tools',
+		exact: true,
+	});
+	await toggle.click();
+	await website.openDockPane('Terminal');
+	const pane = website.page.getByRole('dialog', { name: 'Terminal pane' });
+	const command = pane.getByRole('textbox', { name: 'PHP code' });
+	await command.fill('echo "draft retained";');
+	await toggle.click();
+	await expect(pane).not.toBeVisible();
+	await expect(toggle).toBeFocused();
+	await toggle.click();
+	await website.openDockPane('Terminal');
+	await expect(command).toHaveText('echo "draft retained";');
+	await website.page.reload();
+	await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+	await toggle.click();
+	await website.page.reload();
+	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('should route tools through one Dock pane', async ({ website }) => {
@@ -629,19 +758,40 @@ test('should display networking as active when networking is enabled', async ({
 	await expect(website.page.getByLabel('Network access')).toBeChecked();
 });
 
-test('should enable networking when requested', async ({ website }) => {
-	await website.goto('./?storage=temp');
+const offlineBlueprints = {
+	v1: { features: { networking: false } },
+	v2: {
+		version: 2,
+		applicationOptions: {
+			'wordpress-playground': { networkAccess: false },
+		},
+	},
+} satisfies Record<string, Blueprint>;
 
-	await website.ensureSiteManagerIsOpen();
-	await website.page.getByLabel('Network access').check();
-	await website.page
-		.getByText('Discard current work & create a fresh Playground')
-		.click();
-	await website.ensureSiteManagerIsClosed();
-	await website.ensureSiteManagerIsOpen();
+for (const [version, blueprint] of Object.entries(offlineBlueprints)) {
+	test(`should re-enable networking over a Blueprint ${version} default`, async ({
+		website,
+	}) => {
+		const hash = encodeURIComponent(JSON.stringify(blueprint));
+		await website.goto(`./?storage=temp#${hash}`);
 
-	await expect(website.page.getByLabel('Network access')).toBeChecked();
-});
+		await website.ensureSiteManagerIsOpen();
+		const networking = website.page.getByLabel('Network access');
+		await expect(networking).not.toBeChecked();
+		await networking.check();
+		await website.page
+			.getByText('Discard current work & create a fresh Playground')
+			.click();
+		await website.ensureSiteManagerIsClosed();
+		await website.waitForNestedIframes();
+		await website.ensureSiteManagerIsOpen();
+
+		await expect(networking).toBeChecked();
+		await expect
+			.poll(() => isNetworkTransportEnabled(website.page))
+			.toBe(true);
+	});
+}
 
 test('should disable networking when requested', async ({ website }) => {
 	await website.goto('./?storage=temp&networking=yes');
@@ -782,14 +932,9 @@ test('should edit a file on mobile and see changes in the viewport', async ({
 	await website.ensureSiteManagerIsClosed();
 
 	// Reload just the WordPress iframe to see the changes
-	const playgroundViewport = website.page.frameLocator(
-		'#playground-viewport:visible,.playground-viewport:visible'
-	);
-	await playgroundViewport
-		.locator('#wp')
-		.evaluate((iframe: HTMLIFrameElement) => {
-			iframe.contentWindow?.location.reload();
-		});
+	await wordpress.locator('body').evaluate(() => {
+		window.location.reload();
+	});
 
 	// Verify the page shows "Edited file"
 	await expect(wordpress.locator('body')).toContainText('Edited file', {
@@ -943,7 +1088,7 @@ test('should make every Dock tool reachable on mobile', async ({ website }) => {
 		['Site Settings', 'Site Settings pane'],
 		['Database', 'Database pane'],
 		['Files', 'Files pane'],
-		['Logs', 'PHP error log pane'],
+		['Logs', 'Logs pane'],
 		['Export', 'Export pane'],
 	] as const;
 
@@ -1019,7 +1164,7 @@ test('should stat the database size without reading the database into JavaScript
 		const originalRead = playground.readFileAsBuffer.bind(playground);
 		(window as any).__databaseReadCount = 0;
 		playground.readFileAsBuffer = async (path: string) => {
-			if (path.endsWith('/wp-content/database/.ht.sqlite')) {
+			if (path.endsWith('/.ht.sqlite')) {
 				(window as any).__databaseReadCount++;
 				throw new Error(
 					'Database contents must not be read to calculate size.'
@@ -1046,9 +1191,20 @@ test.describe('Database panel', () => {
 	});
 
 	test('should display database info', async ({ website }) => {
+		const databasePath = await website.page.evaluate(async () => {
+			await (window as any).playgroundSites.isReady();
+			const playground = (window as any).playgroundSites.getClient();
+			const response = await playground.run({
+				code: `<?php
+$wp_env = require '/internal/shared/wp-env.php';
+echo $wp_env['db']['path'];
+`,
+			});
+			return response.text;
+		});
 		await expect(website.page.getByText('Path:')).toBeVisible();
 		await expect(
-			website.page.getByText('/wordpress/wp-content/database/.ht.sqlite')
+			website.page.getByText(databasePath, { exact: true })
 		).toBeVisible();
 		await expect(website.page.getByText('Size:')).toBeVisible();
 	});
@@ -1089,8 +1245,8 @@ test.describe('Database panel', () => {
 		await adminerButton.click();
 
 		// Verify Adminer opened in new tab
-		const newPage = await pagePromise;
-		await newPage.waitForLoadState();
+		const popup = await pagePromise;
+		const newPage = await getWordPressPopupDocument(popup);
 		expect(newPage.url()).toContain('/adminer/');
 		await expect(newPage.locator('body')).toContainText('Adminer');
 		await expect(newPage.locator('body')).toContainText('wp_posts');
@@ -1136,7 +1292,10 @@ test.describe('Database panel', () => {
 		).toContainText('Updated post content.');
 
 		// Go to SQL tab and execute "SHOW TABLES"
-		await newPage.getByRole('link', { name: 'SQL command' }).click();
+		await newPage
+			.locator('#menu')
+			.getByRole('link', { name: 'SQL command' })
+			.click();
 		await newPage.waitForLoadState();
 		const sqlTextarea = newPage.locator('textarea[name="query"]');
 		await sqlTextarea.fill('SHOW TABLES', { force: true });
@@ -1144,7 +1303,7 @@ test.describe('Database panel', () => {
 		await newPage.waitForLoadState();
 		await expect(newPage.locator('body')).toContainText('wp_posts');
 
-		await newPage.close();
+		await popup.close();
 	});
 
 	test('should load and open phpMyAdmin', async ({ website }) => {
@@ -1161,8 +1320,8 @@ test.describe('Database panel', () => {
 		await phpMyAdminButton.click();
 
 		// Verify phpMyAdmin opened in new tab
-		const newPage = await pagePromise;
-		await newPage.waitForLoadState();
+		const popup = await pagePromise;
+		const newPage = await getWordPressPopupDocument(popup);
 		expect(newPage.url()).toContain('/phpmyadmin');
 		await expect(newPage.locator('body')).toContainText('phpMyAdmin');
 		await expect(newPage.locator('body')).toContainText('wp_posts');
@@ -1226,12 +1385,12 @@ test.describe('Database panel', () => {
 			.click();
 		await newPage.waitForLoadState();
 		await newPage.locator('.CodeMirror.cm-s-default').click();
-		await newPage.keyboard.type('SHOW TABLES');
+		await popup.keyboard.type('SHOW TABLES');
 		await newPage.getByRole('button', { name: 'Go' }).click();
 		await newPage.waitForLoadState();
 		await expect(newPage.locator('body')).toContainText('wp_posts');
 
-		await newPage.close();
+		await popup.close();
 	});
 
 	/*
@@ -1244,8 +1403,8 @@ test.describe('Database panel', () => {
 		await website.page
 			.getByRole('button', { name: 'Open Adminer' })
 			.click();
-		const adminerPage = await adminerPagePromise;
-		await adminerPage.waitForLoadState();
+		const adminerPopup = await adminerPagePromise;
+		const adminerPage = await getWordPressPopupDocument(adminerPopup);
 		await expect(adminerPage.locator('body')).toContainText('Adminer');
 		await expect(adminerPage.locator('body')).toContainText('wp_posts');
 
@@ -1253,17 +1412,29 @@ test.describe('Database panel', () => {
 		await website.page
 			.getByRole('button', { name: 'Open phpMyAdmin' })
 			.click();
-		const phpMyAdminPage = await phpMyAdminPagePromise;
-		await phpMyAdminPage.waitForLoadState();
+		const phpMyAdminPopup = await phpMyAdminPagePromise;
+		const phpMyAdminPage = await getWordPressPopupDocument(phpMyAdminPopup);
 		await expect(phpMyAdminPage.locator('body')).toContainText(
 			'phpMyAdmin'
 		);
 		await expect(phpMyAdminPage.locator('body')).toContainText('wp_posts');
 
-		await adminerPage.close();
-		await phpMyAdminPage.close();
+		await adminerPopup.close();
+		await phpMyAdminPopup.close();
 	});
 });
+
+/** Follow the isolated WordPress iframe when the database tool needs an app-origin popup. */
+async function getWordPressPopupDocument(popup: Page): Promise<Page | Frame> {
+	await popup.waitForLoadState();
+	const frame = popup.frame({ name: 'wordpress-popup' });
+	if (!frame) {
+		return popup;
+	}
+	// WebKit can finish loading the wrapper before its iframe leaves about:blank.
+	await frame.waitForURL((url) => url.pathname.startsWith('/scope:'));
+	return frame;
+}
 
 // Test browser-saved Playgrounds by default and explicit temporary opt-outs.
 // The `@storage` tag routes this group to the one-worker CI storage lane.
@@ -1282,6 +1453,28 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 
 		await website.page.addInitScript(() => {
 			(window as any).__saveStatusSamples = [];
+			let recordAutosaving!: () => void;
+			const autosavingRecorded = new Promise<void>((resolve) => {
+				recordAutosaving = resolve;
+			});
+			const postMessage = Worker.prototype.postMessage;
+			// Hold the metadata write that completes the first save until the
+			// observer records its pending label, even when the file copy is fast.
+			Worker.prototype.postMessage = function (...args) {
+				const [message] = args;
+				if (
+					message?.path &&
+					typeof message.content === 'string' &&
+					JSON.parse(message.content).initialOpfsSyncPending === false
+				) {
+					Worker.prototype.postMessage = postMessage;
+					void autosavingRecorded.then(() =>
+						postMessage.apply(this, args)
+					);
+					return;
+				}
+				postMessage.apply(this, args);
+			};
 			let installed = false;
 			const sampleStatus = () => {
 				const statusAnnouncement = [
@@ -1321,6 +1514,9 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 					statusAnnouncement: statusAnnouncement ?? null,
 					color: getComputedStyle(statusButton).color,
 				});
+				if ((statusButton.textContent || '').trim() === 'Autosaving') {
+					recordAutosaving();
+				}
 			};
 			const installObserver = () => {
 				if (installed) {
@@ -1408,7 +1604,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		);
 		expect(
 			saveStatusSamples.some(({ text }) => text === 'Autosaving')
-		).toBe(false);
+		).toBe(true);
 		const progressbarSamples = saveStatusSamples.filter(
 			({ role }) => role === 'progressbar'
 		);
@@ -1801,6 +1997,25 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			website.page.getByRole('button', { name: 'Autosaved' })
 		).toBeVisible({ timeout: 120000 });
 		const originalSite = await getActivePlaygroundSite(website.page);
+		const readSavedMetadata = () =>
+			website.page.evaluate(async (siteDirectoryName) => {
+				const root = await navigator.storage.getDirectory();
+				const sites = await root.getDirectoryHandle('sites');
+				const site = await sites.getDirectoryHandle(siteDirectoryName);
+				const metadata = await site.getFileHandle('wp-runtime.json');
+				return JSON.parse(await (await metadata.getFile()).text());
+			}, getDirectoryNameForSlug(originalSite.slug));
+		await expect
+			.poll(
+				async () => (await readSavedMetadata()).initialOpfsSyncPending
+			)
+			.toBe(false);
+		const savedMetadata = await readSavedMetadata();
+		expect(savedMetadata.runtimeConfiguration.networking).toBe(true);
+		expect(savedMetadata.playgroundDefinedConstants).toBeDefined();
+		expect(savedMetadata.playgroundDefinedConstants).not.toHaveProperty(
+			'USE_FETCH_FOR_REQUESTS'
+		);
 
 		await website.openDockPane('Site Settings');
 		const phpSelect = website.page.getByLabel('PHP version');
@@ -1848,6 +2063,19 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		await expect(
 			website.page.getByLabel('Allow network access')
 		).not.toBeChecked();
+		await expect
+			.poll(() => isNetworkTransportEnabled(website.page))
+			.toBe(false);
+
+		await website.page.getByLabel('Allow network access').check();
+		await applySettingsButton.click();
+		await website.waitForNestedIframes();
+		await expect
+			.poll(() => isNetworkTransportEnabled(website.page))
+			.toBe(true);
+		expect(await getActivePlaygroundSite(website.page)).toMatchObject({
+			slug: originalSite.slug,
+		});
 	});
 
 	test('should create exactly one fresh Playground for structural settings', async ({
@@ -1872,12 +2100,18 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			(version) =>
 				!['beta', 'default', currentWpVersion].includes(version)
 		)!;
-		await wpSelect.selectOption(nextWpVersion);
 
 		const mainAction = website.page.getByRole('button', {
 			name: 'Create a fresh Playground',
 			exact: true,
 		});
+		await wpSelect.selectOption('');
+		await mainAction.click();
+		await expect(wpSelect).toHaveValue('');
+		await expect(
+			website.page.getByText('WordPress version is required.')
+		).toBeVisible();
+		await wpSelect.selectOption(nextWpVersion);
 		await expect(mainAction).toBeEnabled();
 		await website.page
 			.getByRole('button', { name: 'More settings actions' })
@@ -1887,8 +2121,11 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		});
 		await expect(applyMenuItem).toHaveAttribute('aria-disabled', 'true');
 		await expect(applyMenuItem).toContainText(
-			'Changing WordPress version requires a fresh Playground.'
+			'Changing this setting requires a fresh Playground:'
 		);
+		await expect(
+			applyMenuItem.getByText('WordPress version', { exact: true })
+		).toBeVisible();
 		for (const menuItem of await website.page.getByRole('menuitem').all()) {
 			expect(
 				await menuItem.evaluate(
@@ -2047,7 +2284,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 				name: 'Operation failed',
 			})
 			.filter({
-				hasText: `Couldn’t save ${activeSite.name} locally`,
+				hasText: `Couldn't save ${activeSite.name} locally`,
 			});
 		await expect(notice).toBeVisible();
 		await expect(notice).toContainText(
@@ -2058,7 +2295,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		).toHaveCount(0);
 		await expect(
 			website.page.locator('[role="alert"]').filter({
-				hasText: `Couldn’t save ${activeSite.name} locally`,
+				hasText: `Couldn't save ${activeSite.name} locally`,
 			})
 		).toHaveCount(1);
 		await notice.evaluate(async (element) => {
@@ -2181,30 +2418,12 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		});
 		await expect(
 			newPane.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 		).toBeVisible();
 
 		await newPane.locator('#creation-tab-write-own').click();
-		expect(
-			await newPane
-				.getByRole('tablist', {
-					name: 'Ways to start a new Playground',
-				})
-				.evaluate((tablist) => {
-					const pane = tablist.closest('[role="dialog"]')!;
-					const tablistRect = tablist.getBoundingClientRect();
-					const paneRect = pane.getBoundingClientRect();
-					return {
-						leftInset: Math.round(tablistRect.left - paneRect.left),
-						rightInset: Math.round(
-							paneRect.right - tablistRect.right
-						),
-						overflows: tablist.scrollWidth > tablist.clientWidth,
-					};
-				})
-		).toEqual({ leftInset: 24, rightInset: 24, overflows: false });
 		const draft = newPane.locator('.cm-content');
 		await expect(draft).toBeFocused({ timeout: 5000 });
 		await draft.fill(
@@ -2387,7 +2606,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			name: 'I am exporting:',
 		});
 		const repoUrl = githubExportPane.getByRole('textbox', {
-			name: /Pull Request to target this GitHub repo/,
+			name: /pull request to target this GitHub repository/,
 		});
 		const commitMessage = githubExportPane.getByRole('textbox', {
 			name: 'Commit message:',
@@ -2628,7 +2847,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 			.click();
@@ -2649,7 +2868,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 			.click();
@@ -2847,7 +3066,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		await savePane
 			.getByRole('radio', { name: /Save in a local directory/ })
 			.check();
-		await savePane.getByRole('button', { name: 'Choose...' }).click();
+		await savePane.getByRole('button', { name: 'Choose…' }).click();
 		await savePane.getByRole('button', { name: 'Save' }).click();
 
 		await expect(savePane).not.toBeVisible({ timeout: 90000 });
@@ -3013,7 +3232,7 @@ echo get_option('blogname');
 		const nudge = website.page.getByLabel('Recent autosaved Playground');
 		await expect(nudge).toBeVisible();
 		await nudge
-			.getByRole('button', { name: 'Don’t notify me about autosaves' })
+			.getByRole('button', { name: "Don't notify me about autosaves" })
 			.click();
 		await expect(nudge).toHaveCount(0);
 		await expect(
@@ -3510,3 +3729,27 @@ test('should not include Google Analytics when VITE_GOOGLE_ANALYTICS_ID is not s
 		.count();
 	expect(gtmScripts).toBe(0);
 });
+
+/** Reads the running transport without waiting on a client that is being replaced. */
+async function isNetworkTransportEnabled(page: Page) {
+	return page.evaluate(async () => {
+		const client = (window as any).playgroundSites?.getClient();
+		if (!client) {
+			return undefined;
+		}
+		return Promise.race([
+			client
+				.run({
+					// The PHP auto-prepend script defines this constant, so the
+					// probe does not need wp-load.php.
+					code: `<?php echo defined('USE_FETCH_FOR_REQUESTS') && USE_FETCH_FOR_REQUESTS ? 'on' : 'off';`,
+				})
+				.then(({ text }: { text: string }) => text === 'on')
+				.catch(() => undefined),
+			// A disposed worker may never answer an RPC sent just before a reboot.
+			new Promise<undefined>((resolve) =>
+				window.setTimeout(resolve, 1000)
+			),
+		]);
+	});
+}

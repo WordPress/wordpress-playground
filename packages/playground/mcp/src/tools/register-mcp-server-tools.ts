@@ -145,6 +145,29 @@ export function registerMcpServerTools(
 		}
 	);
 
+	const exportZip = siteToolDefinitions['playground_export_zip'];
+	server.registerTool(
+		'playground_export_zip',
+		{
+			title: exportZip.title,
+			description:
+				exportZip.description +
+				' Returns a private ZIP path on the MCP server machine. Remove the file when finished.',
+			inputSchema: { siteId: siteIdSchema },
+			annotations: exportZip.annotations,
+		},
+		async ({ siteId }, { signal }) => {
+			try {
+				const result = await bridge.exportZip(siteId, signal);
+				return {
+					content: [{ type: 'text', text: JSON.stringify(result) }],
+				};
+			} catch (error) {
+				return errorResult(exportZip.errorPrefix, error);
+			}
+		}
+	);
+
 	const openSiteInNewTab =
 		siteToolDefinitions['playground_open_site_in_new_tab'];
 	server.registerTool(
@@ -354,6 +377,10 @@ export function registerMcpServerTools(
 						fileExists: (...args) =>
 							sendCommand(id, 'fileExists', args) as ReturnType<
 								ToolClient['fileExists']
+							>,
+						listEmails: () =>
+							sendCommand(id, 'listEmails', []) as ReturnType<
+								ToolClient['listEmails']
 							>,
 					};
 					const result = await executor(client, input);

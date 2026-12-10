@@ -41,6 +41,8 @@ export {
 
 // TODO: Decide on metadata filename
 const SITE_METADATA_FILENAME = 'wp-runtime.json';
+const ABANDONED_AUTOSAVE_AGE_MS = 24 * 60 * 60 * 1000;
+const INITIAL_SYNC_LOCK_PREFIX = 'wordpress-playground:initial-opfs-sync:';
 // 0o40755 = 0o40000 | 0o755; ZIP stores it in externalFileAttributes' upper 16 bits.
 const ZIP_DIRECTORY_EXTERNAL_FILE_ATTRIBUTES = 0o40755 << 16;
 
@@ -64,6 +66,12 @@ export const legacyOpfsPathSymbol = Symbol('legacyOpfsPath');
 export interface StoredSiteMetadata extends SiteMetadata {
 	slug: string;
 	originalUrlParams?: OriginalUrlParams;
+}
+
+export interface SiteListingProgress {
+	processed: number;
+	total: number;
+	failures: Array<{ directory: string; error: string }>;
 }
 
 type StoredSiteChanges = {
@@ -93,6 +101,9 @@ try {
 
 class OpfsSiteStorage {
 	private readonly root: FileSystemDirectoryHandle;
+	// Automatic allocation scans must not immediately retry records that listing could not read.
+	// An explicit list/reload retries them; direct reads and exports remain independent.
+	private readonly unreadableMetadataDirectories = new Set<string>();
 	constructor(root: FileSystemDirectoryHandle) {
 		this.root = root;
 	}
@@ -109,6 +120,24 @@ class OpfsSiteStorage {
 		const existingSiteDirName = await this.findExistingSiteDirName(slug);
 		if (existingSiteDirName) {
 			throw new Error(`Site with slug '${slug}' already exists.`);
+		}
+		// A new site's files may remain in MEMFS long after metadata is written.
+		// Keep cleanup away for this document's lifetime, including background
+		// sync and retries. Other documents cannot boot a pending stored site.
+		// The browser releases this lock when the document goes away.
+		if (navigator.locks) {
+			await new Promise<void>((resolve, reject) => {
+				void navigator.locks
+					.request(
+						`${INITIAL_SYNC_LOCK_PREFIX}${slug}`,
+						{ mode: 'shared' },
+						() => {
+							resolve();
+							return new Promise<void>(() => {});
+						}
+					)
+					.catch(reject);
+			});
 		}
 		await this.root.getDirectoryHandle(newSiteDirName, {
 			create: true,
@@ -169,34 +198,137 @@ class OpfsSiteStorage {
 		});
 	}
 
-	async list(): Promise<SiteInfo[]> {
+	/** Loads sites and reports unreadable directories without hiding their existence. */
+	async list(
+		onProgress?: (progress: SiteListingProgress) => void
+	): Promise<SiteInfo[]> {
+		this.unreadableMetadataDirectories.clear();
 		const sites: SiteInfo[] = [];
-		for await (const entry of this.root.values()) {
-			if (entry.kind === 'directory') {
-				try {
-					const site = await this.readSite(entry.name);
-					if (site) {
-						sites.push(site);
-					}
-				} catch (e) {
-					// @TODO: Still return this site's info, just in an error state.
-					logger.error(`Error reading site ${entry.name}:`, e);
-					// @TODO: Handle per-site errors somehow.
-					// throw e;
+		const progress: SiteListingProgress = {
+			processed: 0,
+			total: 0,
+			failures: [],
+		};
+		const started = performance.now();
+		let operation = 'enumerating directories';
+		let operationStarted = started;
+		const durations = new Map<string, number>();
+		const elapsed = () => Math.round(performance.now() - started);
+		const report = () =>
+			onProgress?.({ ...progress, failures: [...progress.failures] });
+		const measure = async <T>(
+			stage: string,
+			directory: string,
+			run: () => Promise<T>
+		) => {
+			operation = `${stage} (${directory})`;
+			operationStarted = performance.now();
+			try {
+				return await run();
+			} finally {
+				const duration = performance.now() - operationStarted;
+				durations.set(stage, (durations.get(stage) ?? 0) + duration);
+				if (duration >= 1000) {
+					logger.warn(
+						`Saved Playgrounds: ${operation} took ${Math.round(duration)} ms.`
+					);
 				}
 			}
+		};
+		logger.info('Saved Playgrounds: loading started.');
+		const heartbeat = setInterval(() => {
+			logger.warn(
+				`Saved Playgrounds: ${progress.processed}/${progress.total} processed after ${elapsed()} ms; ` +
+					`${operation} pending for ${Math.round(performance.now() - operationStarted)} ms.`
+			);
+		}, 5000);
+		try {
+			// Finish iteration before cleanup mutates the directory.
+			const entries: FileSystemDirectoryHandle[] = [];
+			for await (const entry of this.root.values()) {
+				if (entry.kind === 'directory') entries.push(entry);
+			}
+			progress.total = entries.length;
+			logger.info(
+				`Saved Playgrounds: found ${entries.length} directories in ${elapsed()} ms.`
+			);
+			report();
+			for (const entry of entries) {
+				try {
+					const metadata = await measure(
+						'metadata loading',
+						entry.name,
+						async () => {
+							try {
+								return await this.readStoredSiteMetadata(entry);
+							} catch (error) {
+								this.unreadableMetadataDirectories.add(
+									entry.name
+								);
+								throw error;
+							}
+						}
+					);
+					const removed = await measure(
+						'autosave cleanup',
+						entry.name,
+						() =>
+							this.removeAbandonedAutosave(entry, metadata).catch(
+								(error) => {
+									logger.warn(
+										`Unable to clean up autosave ${entry.name}:`,
+										error
+									);
+									return false;
+								}
+							)
+					);
+					if (!removed) {
+						const site = await measure(
+							'Blueprint loading',
+							entry.name,
+							() => this.readSiteFromDirHandle(entry, metadata)
+						);
+						if (site) sites.push(site);
+					}
+				} catch (error) {
+					// Keep diagnostics separate from SiteInfo: malformed records cannot be booted safely.
+					const reason =
+						error instanceof Error ? error.name : 'UnknownError';
+					progress.failures.push({
+						directory: entry.name,
+						error: reason,
+					});
+					logger.error(
+						`Saved Playgrounds: unable to read ${entry.name} (${reason}).`
+					);
+				} finally {
+					progress.processed++;
+					report();
+				}
+			}
+			return sites;
+		} finally {
+			clearInterval(heartbeat);
+			logger.info(
+				`Saved Playgrounds: listing ended after ${elapsed()} ms; ` +
+					`${progress.processed}/${progress.total} processed, ${sites.length} loaded, ` +
+					`${progress.failures.length} unreadable. Stage timings (ms): ${JSON.stringify(Object.fromEntries([...durations].map(([stage, duration]) => [stage, Math.round(duration)])))}`
+			);
 		}
-
-		return sites;
 	}
 
 	/**
 	 * Lists persisted site metadata without loading Blueprint bundles.
+	 * Skips records that failed the last full listing until an explicit listing retries them.
 	 */
 	async listMetadata(): Promise<SiteInfo[]> {
 		const sites: SiteInfo[] = [];
 		for await (const entry of this.root.values()) {
-			if (entry.kind === 'directory') {
+			if (
+				entry.kind === 'directory' &&
+				!this.unreadableMetadataDirectories.has(entry.name)
+			) {
 				try {
 					const site = await this.readStoredSiteMetadata(entry);
 					sites.push(site);
@@ -288,9 +420,10 @@ class OpfsSiteStorage {
 	}
 
 	private async readSiteFromDirHandle(
-		siteDirectory: FileSystemDirectoryHandle
+		siteDirectory: FileSystemDirectoryHandle,
+		siteInfo?: SiteInfo
 	) {
-		const siteInfo = await this.readStoredSiteMetadata(siteDirectory);
+		siteInfo ??= await this.readStoredSiteMetadata(siteDirectory);
 		const sitePath = joinPaths(OPFS_SITES_ROOT_PATH, siteDirectory.name);
 		const isLegacyDirectoryName =
 			siteDirectory.name !== getDirectoryNameForSlug(siteInfo.slug);
@@ -301,17 +434,14 @@ class OpfsSiteStorage {
 		// If the blueprint source points to the bundle directory, load from there.
 		// This allows the site to access bundled resources, not just the JSON declaration.
 		if (siteInfo.metadata.originalBlueprintSource?.type === 'opfs-site') {
-			try {
-				siteInfo.metadata.originalBlueprint = isLegacyDirectoryName
-					? await loadPersistedBlueprintBundleFromPath(sitePath)
-					: await loadPersistedBlueprintBundle(siteInfo.slug);
-			} catch (error) {
-				logger.error(
-					`Failed to load blueprint bundle for site ${siteInfo.slug}`,
-					error
-				);
-				// Continue with the JSON declaration
-			}
+			const slug = siteInfo.slug;
+			// Bundle-backed metadata does not contain a fallback declaration.
+			// Propagate failures so listing can expose the site as unavailable and retryable.
+			siteInfo.metadata.originalBlueprint = await readWithTimeout(() =>
+				isLegacyDirectoryName
+					? loadPersistedBlueprintBundleFromPath(sitePath)
+					: loadPersistedBlueprintBundle(slug)
+			);
 		}
 
 		return siteInfo;
@@ -326,15 +456,14 @@ class OpfsSiteStorage {
 	private async readStoredSiteMetadata(
 		siteDirectory: FileSystemDirectoryHandle
 	) {
-		const siteInfoFileHandle = await siteDirectory.getFileHandle(
-			SITE_METADATA_FILENAME
-		);
-		const file = await siteInfoFileHandle.getFile();
-		// TODO: Read metadata file and parse and validate via JSON schema
-		// TODO: Backfill site info file if missing, detecting actual WP version if possible
-		//       ^ do not do it implicitly. Require user interaction. Maybe constrain this just
-		//         to the site files import flow.
-		return storedFormatToMetadata(await file.text());
+		// A suspended tab or browser storage issue must not hold up every other site.
+		return await readWithTimeout(async () => {
+			const siteInfoFileHandle = await siteDirectory.getFileHandle(
+				SITE_METADATA_FILENAME
+			);
+			const file = await siteInfoFileHandle.getFile();
+			return storedFormatToMetadata(await file.text());
+		});
 	}
 
 	async delete(slug: string): Promise<void> {
@@ -399,6 +528,65 @@ class OpfsSiteStorage {
 
 		return undefined;
 	}
+	/**
+	 * Never infer abandonment from the pending flag alone: a live tab may still
+	 * be installing WordPress in memory. Recheck under both the initial-sync
+	 * lock and the metadata lock so a concurrent save cannot become explicit
+	 * between the check and deletion. Without Web Locks, leave the site alone.
+	 */
+	private async removeAbandonedAutosave(
+		directory: FileSystemDirectoryHandle,
+		site: SiteInfo
+	) {
+		if (!navigator.locks) {
+			return false;
+		}
+		if (!isAbandonedAutosave(site)) {
+			return false;
+		}
+		return await navigator.locks.request(
+			`${INITIAL_SYNC_LOCK_PREFIX}${site.slug}`,
+			{ ifAvailable: true },
+			async (lock) => {
+				if (!lock) {
+					return false;
+				}
+				// Listing must not wait for another tab's metadata transaction.
+				return await navigator.locks.request(
+					`wordpress-playground:site-metadata:${site.slug}`,
+					{ ifAvailable: true },
+					async (metadataLock) => {
+						if (!metadataLock) {
+							logger.info(
+								`Saved Playgrounds: skipped cleanup of ${directory.name}; metadata lock busy.`
+							);
+							return false;
+						}
+						if (
+							!isAbandonedAutosave(
+								await this.readStoredSiteMetadata(directory)
+							)
+						) {
+							return false;
+						}
+						for await (const entry of directory.values()) {
+							// Preserve partial copies and Blueprint bundles, even empty ones.
+							if (
+								entry.kind !== 'file' ||
+								entry.name !== SITE_METADATA_FILENAME
+							) {
+								return false;
+							}
+						}
+						await this.root.removeEntry(directory.name, {
+							recursive: true,
+						});
+						return true;
+					}
+				);
+			}
+		);
+	}
 }
 
 export const opfsSiteStorage: OpfsSiteStorage | undefined = opfsSitesRoot
@@ -406,6 +594,44 @@ export const opfsSiteStorage: OpfsSiteStorage | undefined = opfsSitesRoot
 	: undefined;
 
 export const isOpfsAvailable = !!opfsSiteStorage;
+
+/** Bounds read-only storage work; a late result cannot mutate or replace site data. */
+async function readWithTimeout<T>(read: () => Promise<T>): Promise<T> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		return await Promise.race([
+			read(),
+			new Promise<never>((_, reject) => {
+				timer = setTimeout(
+					() =>
+						reject(
+							new DOMException(
+								'Browser storage did not respond within 10 seconds.',
+								'TimeoutError'
+							)
+						),
+					10000
+				);
+			}),
+		]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+function isAbandonedAutosave(site: SiteInfo) {
+	const lastUsed = site.metadata.whenLastUsed ?? site.metadata.whenCreated;
+	return (
+		site.metadata.storage === 'opfs' &&
+		site.metadata.persistence === 'autosave' &&
+		site.metadata.initialOpfsSyncPending === true &&
+		site.metadata.opfsSiteRemovalPending !== true &&
+		typeof lastUsed === 'number' &&
+		Number.isFinite(lastUsed) &&
+		lastUsed > 0 &&
+		lastUsed <= Date.now() - ABANDONED_AUTOSAVE_AGE_MS
+	);
+}
 
 /**
  * Runs a site metadata transaction under an origin-wide exclusive lock.
@@ -621,19 +847,6 @@ async function addDirectoryEntries(
 			);
 		}
 	}
-}
-
-export async function deleteDirectory(path: string) {
-	let parentDirHandle = await navigator.storage.getDirectory();
-
-	const pathParts = path.split('/').filter((p) => p.length > 0);
-	const targetName = pathParts.pop();
-
-	for (const part of pathParts) {
-		parentDirHandle = await parentDirHandle.getDirectoryHandle(part);
-	}
-
-	await parentDirHandle.removeEntry(targetName!, { recursive: true });
 }
 
 const lastWriteByPath = new Map<string, Promise<void>>();

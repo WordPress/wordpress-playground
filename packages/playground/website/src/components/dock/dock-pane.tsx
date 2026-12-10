@@ -13,16 +13,28 @@ import type {
 	ReactNode,
 	RefObject,
 } from 'react';
+import { __, sprintf } from '@wordpress/i18n';
 import { Icon, chevronLeft, close } from '@wordpress/icons';
 import css from './style.module.css';
 
-export type DockPaneHeaderOverride = {
+/** A back action always has an accessible label; title-only headers have neither. */
+export type DockPaneBackAction =
+	| {
+			backLabel: string;
+			backButtonRef?: RefObject<HTMLButtonElement>;
+			focusBackButton?: boolean;
+			onBack: MouseEventHandler<HTMLButtonElement>;
+	  }
+	| {
+			backLabel?: undefined;
+			backButtonRef?: undefined;
+			focusBackButton?: undefined;
+			onBack?: undefined;
+	  };
+
+export type DockPaneHeaderOverride = DockPaneBackAction & {
 	title: string;
 	description?: string;
-	backLabel: string;
-	backButtonRef?: RefObject<HTMLButtonElement>;
-	focusBackButton?: boolean;
-	onBack: MouseEventHandler<HTMLButtonElement>;
 };
 
 export type DockPaneProps = {
@@ -39,6 +51,8 @@ export type DockPaneProps = {
 	headerAction?: ReactNode;
 	headerOverride?: DockPaneHeaderOverride;
 	ariaLabel?: string;
+	annotatableSection?: string;
+	annotationMetadata?: string;
 	closeDisabled?: boolean;
 	closeTitle?: string;
 	onClose?: MouseEventHandler<HTMLButtonElement>;
@@ -66,6 +80,8 @@ export const DockPane = forwardRef<HTMLElement, DockPaneProps>(
 			headerAction,
 			headerOverride,
 			ariaLabel,
+			annotatableSection,
+			annotationMetadata,
 			closeDisabled = false,
 			closeTitle,
 			onClose,
@@ -79,17 +95,18 @@ export const DockPane = forwardRef<HTMLElement, DockPaneProps>(
 		const displayedDescription = headerOverride
 			? headerOverride.description
 			: description;
+		const closeLabel = __('Close', 'playground-website');
 		const closeDescription =
-			closeTitle && closeTitle !== 'Close' ? closeTitle : undefined;
+			closeTitle && closeTitle !== closeLabel ? closeTitle : undefined;
 		const closeButton = onClose ? (
 			<button
 				type="button"
 				className={css.paneClose}
-				aria-label="Close"
+				aria-label={closeLabel}
 				aria-describedby={
 					closeDescription ? closeDescriptionId : undefined
 				}
-				title={closeTitle ?? 'Close'}
+				title={closeTitle ?? closeLabel}
 				disabled={closeDisabled}
 				onClick={onClose}
 			>
@@ -118,7 +135,21 @@ export const DockPane = forwardRef<HTMLElement, DockPaneProps>(
 				style={style}
 				role="dialog"
 				tabIndex={-1}
-				aria-label={ariaLabel ?? `${displayedTitle} pane`}
+				aria-label={
+					ariaLabel ??
+					sprintf(
+						/* translators: %s: Dock pane title. */
+						__('%s pane', 'playground-website'),
+						displayedTitle
+					)
+				}
+				oai-annotation-container=""
+				oai-annotation-metadata={annotationMetadata}
+				oai-annotatable={
+					annotatableSection
+						? `dock-pane-${annotatableSection}`
+						: 'dock-pane'
+				}
 			>
 				{closeButton && closeDescription && (
 					<span
@@ -130,7 +161,7 @@ export const DockPane = forwardRef<HTMLElement, DockPaneProps>(
 				)}
 				{showHeader && (
 					<div className={css.paneHeader}>
-						{headerOverride && (
+						{headerOverride?.onBack && (
 							<button
 								ref={headerOverride.backButtonRef}
 								type="button"

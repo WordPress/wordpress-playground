@@ -2,6 +2,7 @@ import { test, expect } from '../playground-fixtures.ts';
 import type { Blueprint } from '@wp-playground/blueprints';
 import type { BrowserContext, Page } from '@playwright/test';
 import { encodeZip, collectBytes } from '@php-wasm/stream-compression';
+import { joinPaths } from '@php-wasm/util';
 import { getDirectoryNameForSlug } from '../../src/lib/state/opfs/opfs-site-path';
 import { readFile } from 'node:fs/promises';
 
@@ -49,7 +50,7 @@ async function dropZipFile(
 		{ name, base64: zipBuffer.toString('base64') }
 	);
 	await expect(
-		page.getByRole('button', { name: /Drop a Playground ZIP here/ })
+		page.getByRole('button', { name: /Drop a Playground \.zip here/ })
 	).toBeVisible();
 	const pane = page.getByRole('dialog', { name: 'New Playground pane' });
 	const paneText = await pane.innerText();
@@ -492,6 +493,31 @@ async function waitForInitialOpfsSync(page: Page, siteSlug: string) {
 		.toBe(false);
 }
 
+async function readOpfsWpContentFile(
+	page: Page,
+	siteSlug: string,
+	filename: string
+) {
+	return page.evaluate(
+		async ({ directoryName, filename }) => {
+			try {
+				const root = await navigator.storage.getDirectory();
+				const sites = await root.getDirectoryHandle('sites');
+				const site = await sites.getDirectoryHandle(directoryName);
+				const wpContent = await site.getDirectoryHandle('wp-content');
+				const file = await wpContent.getFileHandle(filename);
+				return await (await file.getFile()).text();
+			} catch (error) {
+				if (error?.name === 'NotFoundError') {
+					return undefined;
+				}
+				throw error;
+			}
+		},
+		{ directoryName: getDirectoryNameForSlug(siteSlug), filename }
+	);
+}
+
 async function waitForActivePlaygroundSiteSlug(
 	page: Page,
 	matchesSlug: (slug: string) => boolean
@@ -535,6 +561,108 @@ async function openPlaygroundPath(page: Page, path: string) {
 test.describe('OPFS', { tag: '@storage' }, () => {
 	// Default mode retries only the failed test instead of replaying the suite.
 	test.describe.configure({ mode: 'default' });
+
+	test('migrates a legacy stored site URL once before opening WordPress', async ({
+		website,
+		wordpress,
+		browserName,
+	}) => {
+		test.skip(browserName !== 'chromium', 'This test needs browser OPFS.');
+		await website.goto(getTemporaryPlaygroundUrl());
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
+		const saved = await website.page.evaluate(() =>
+			(window as any).playgroundSites.saveInBrowser()
+		);
+		await waitForInitialOpfsSync(website.page, saved.slug);
+		await website.page.waitForFunction(() =>
+			Boolean((window as any).playgroundSites?.getClient())
+		);
+		const seeded = await website.page.evaluate(async () => {
+			const client = (window as any).playgroundSites.getClient();
+			const currentUrl = (await client.absoluteUrl) + '/';
+			const oldUrl = new URL(
+				new URL(currentUrl).pathname,
+				window.location.origin
+			).href;
+			if (await client.fileExists('/wordpress/.playground-site-url')) {
+				await client.unlink('/wordpress/.playground-site-url');
+			}
+			await client.mkdir('/wordpress/wp-content/uploads');
+			await client.writeFile(
+				'/wordpress/wp-content/uploads/migration.svg',
+				'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>'
+			);
+			const result = await client.run({
+				code: `<?php
+				require '/wordpress/wp-load.php';
+				$old_url = ${JSON.stringify(oldUrl)};
+				update_option('migration_settings', array('nested' => array('image' => $old_url . 'wp-content/uploads/migration.svg')));
+				echo wp_insert_post(array(
+					'post_status' => 'publish',
+					'post_title' => 'Migration image',
+					'post_content' => '<img alt="Migrated image" src="' . $old_url . 'wp-content/uploads/migration.svg">',
+				));
+				`,
+			});
+			await client.flushOpfs('/wordpress');
+			return { currentUrl, oldUrl, postId: Number(result.text) };
+		});
+		expect(seeded.oldUrl).not.toBe(seeded.currentUrl);
+
+		await website.goto(`./?site-slug=${encodeURIComponent(saved.slug)}`);
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
+		await openPlaygroundPath(website.page, `/?p=${seeded.postId}`);
+		const image = wordpress.getByAltText('Migrated image');
+		await expect(image).toHaveAttribute(
+			'src',
+			`${seeded.currentUrl}wp-content/uploads/migration.svg`
+		);
+		await expect
+			.poll(() =>
+				image.evaluate(
+					(element: HTMLImageElement) => element.naturalWidth
+				)
+			)
+			.toBeGreaterThan(0);
+		const settings = await website.page.evaluate(async () => {
+			const client = (window as any).playgroundSites.getClient();
+			const result = await client.run({
+				code: `<?php require '/wordpress/wp-load.php'; echo json_encode(get_option('migration_settings'));`,
+			});
+			return result.json;
+		});
+		expect(settings).toEqual({
+			nested: {
+				image: `${seeded.currentUrl}wp-content/uploads/migration.svg`,
+			},
+		});
+
+		// A later user edit must not trigger another scan of an already migrated site.
+		await website.page.evaluate(async (oldUrl) => {
+			const client = (window as any).playgroundSites.getClient();
+			await client.run({
+				code: `<?php require '/wordpress/wp-load.php'; update_option('later_link', ${JSON.stringify(oldUrl)});`,
+			});
+			await client.flushOpfs('/wordpress');
+		}, seeded.oldUrl);
+		await website.goto(`./?site-slug=${encodeURIComponent(saved.slug)}`);
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
+		const laterLink = await website.page.evaluate(async () => {
+			const result = await (window as any).playgroundSites
+				.getClient()
+				.run({
+					code: `<?php require '/wordpress/wp-load.php'; echo get_option('later_link');`,
+				});
+			return result.text;
+		});
+		expect(laterLink).toBe(seeded.oldUrl);
+	});
 
 	test('should retry pending OPFS cleanup after another tab releases storage', async ({
 		website,
@@ -682,6 +810,130 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 			});
 	});
 
+	test('should persist pooled PHP request writes to an autosaved OPFS site', async ({
+		website,
+		browserName,
+	}) => {
+		test.skip(
+			browserName !== 'chromium',
+			`This test relies on OPFS which isn't available in Playwright's flavor of ${browserName}.`
+		);
+
+		await website.goto(`./?random=${Date.now()}`);
+		await website.page.waitForFunction(() =>
+			Boolean((window as any).playgroundSites?.getClient())
+		);
+		await expect(
+			website.page.getByRole('button', { name: 'Autosaved' })
+		).toBeVisible({ timeout: 120000 });
+		const site = await getActivePlaygroundSite(website.page);
+		await waitForInitialOpfsSync(website.page, site.slug);
+
+		const testId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+		const markerName = `pooled-request-${testId}.txt`;
+		const markerContents = 'written by a pooled PHP instance';
+		const documentRoot = await website.page.evaluate(async () => {
+			const playground = (window as any).playgroundSites.getClient();
+			return await playground.documentRoot;
+		});
+		const markerPath = joinPaths(documentRoot, 'wp-content', markerName);
+		const primaryOnlyMarkerPath = `/primary-php-${testId}`;
+
+		const result = await website.page.evaluate(
+			async ({
+				markerContents,
+				markerPath,
+				primaryOnlyMarkerPath,
+				testId,
+			}) => {
+				const playground = (window as any).playgroundSites.getClient();
+				// This random path is outside the proxied filesystems. Writing it through
+				// the client creates it only on the primary, so each request can report
+				// which pooled PHP instance handled it.
+				await playground.writeFile(
+					primaryOnlyMarkerPath,
+					'only the primary PHP instance can see this file'
+				);
+
+				const waitForFile = async (path: string) => {
+					const deadline = Date.now() + 10_000;
+					while (!(await playground.fileExists(path))) {
+						if (Date.now() >= deadline) {
+							throw new Error(
+								`Timed out waiting for file: ${path}`
+							);
+						}
+						await new Promise((resolve) => setTimeout(resolve, 10));
+					}
+				};
+
+				// The pool does not expose replica selection. Hold two requests behind
+				// file barriers so the first occupies the primary and the second uses a
+				// replica, then finish the primary before the replica writes the marker.
+				const firstRequestBarrierPath = `/tmp/barrier-first-${testId}`;
+				const firstRequest = playground.run({
+					code: `<?php
+file_put_contents(${JSON.stringify(firstRequestBarrierPath)}, 'ready');
+while (file_get_contents(${JSON.stringify(firstRequestBarrierPath)}) !== 'release') {
+	usleep(1000);
+}
+echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
+	? 'primary'
+	: 'secondary';
+`,
+				});
+				await waitForFile(firstRequestBarrierPath);
+
+				const secondRequestBarrierPath = `/tmp/barrier-second-${testId}`;
+				const secondRequest = playground.run({
+					code: `<?php
+file_put_contents(${JSON.stringify(secondRequestBarrierPath)}, 'ready');
+while (file_get_contents(${JSON.stringify(secondRequestBarrierPath)}) !== 'release') {
+	usleep(1000);
+}
+file_put_contents(
+	${JSON.stringify(markerPath)},
+	${JSON.stringify(markerContents)}
+);
+echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
+	? 'primary'
+	: 'secondary';
+`,
+				});
+				await waitForFile(secondRequestBarrierPath);
+
+				await playground.writeFile(firstRequestBarrierPath, 'release');
+				const firstResponse = await firstRequest;
+				await playground.writeFile(secondRequestBarrierPath, 'release');
+				const secondResponse = await secondRequest;
+
+				return {
+					liveMarkerContents:
+						await playground.readFileAsText(markerPath),
+					firstRequestRole: firstResponse.text,
+					secondRequestRole: secondResponse.text,
+				};
+			},
+			{ markerContents, markerPath, primaryOnlyMarkerPath, testId }
+		);
+
+		expect(result.firstRequestRole).toBe('primary');
+		expect(result.secondRequestRole).toBe('secondary');
+		// The write reached the shared live VFS, isolating persistence as the
+		// only possible cause if the same bytes are missing from OPFS below.
+		expect(result.liveMarkerContents).toBe(markerContents);
+
+		// The primary request has fully ended before the secondary is allowed to
+		// write. Thus only the secondary request can trigger this persistence.
+		await expect
+			.poll(
+				() =>
+					readOpfsWpContentFile(website.page, site.slug, markerName),
+				{ timeout: 3000 }
+			)
+			.toBe(markerContents);
+	});
+
 	test('should switch between sites', async ({ website, browserName }) => {
 		test.skip(
 			browserName !== 'chromium',
@@ -711,7 +963,7 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 			.click();
@@ -800,7 +1052,7 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 			.click();
@@ -1206,7 +1458,7 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		const marker = 'TEMPORARY_ZIP_IMPORT_MARKER';
@@ -1319,7 +1571,7 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		const marker = 'PAGE_DROP_ZIP_IMPORT_MARKER';
@@ -1350,7 +1602,7 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 		await website.goto(getTemporaryPlaygroundUrl());
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 		await dropZipFile(
 			website.page,
@@ -1380,7 +1632,7 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 		expect(sourceSite?.slug).toBeTruthy();
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		const zipBuffer = await createPluginThemeExportZip();
@@ -1533,7 +1785,7 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 		// Open the New pane where ZIP imports start.
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		// Create a test ZIP with imported content marker
@@ -1639,7 +1891,7 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 		// Open the New pane where ZIP imports start.
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		// Create a test ZIP
@@ -1725,7 +1977,7 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		const importedMarker = 'ZIP_IMPORT_PERSISTED_MARKER';
@@ -1790,14 +2042,16 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 			`This test relies on OPFS which isn't available in Playwright's flavor of ${browserName}.`
 		);
 
-		await website.goto(getTemporaryPlaygroundUrl());
+		// Legacy exports omitted Twenty Twenty-Five. Use a release that bundles it;
+		// newer themes were never part of that historical omission list.
+		await website.goto(`${getTemporaryPlaygroundUrl()}&wp=6.8`);
 		const sourceSite = await getActivePlaygroundSite(website.page);
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
 
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		const legacyMarker = 'LEGACY_ZIP_IMPORT_MARKER';
@@ -1963,7 +2217,7 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 		const acceptImportDialog = async (dialog: {
 			accept(): Promise<void>;
@@ -2010,7 +2264,8 @@ test.describe('OPFS', { tag: '@storage' }, () => {
 				{
 					step: 'runPHP',
 					code: `<?php
-					$functions_path = '/wordpress/wp-content/themes/twentytwentyfive/functions.php';
+					require '/wordpress/wp-load.php';
+					$functions_path = get_stylesheet_directory() . '/functions.php';
 					$customization = <<<'PHP'
 add_action('wp_head', function() {
 	echo '<style>
@@ -2020,14 +2275,10 @@ body { background-color: ${purpleBackground} !important; }
 PHP;
 					file_put_contents(
 						$functions_path,
-						"\n$customization\n",
+						(file_exists($functions_path) ? "" : "<?php\n") . "\n$customization\n",
 						FILE_APPEND
 					);
 				`,
-				},
-				{
-					step: 'activateTheme',
-					themeFolderName: 'twentytwentyfive',
 				},
 			],
 		};
@@ -2041,6 +2292,16 @@ PHP;
 		const sourceSite = await getActivePlaygroundSite(website.page);
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
+		const themeFunctionsPath = await website.page.evaluate(async () => {
+			const playground = (window as any).playgroundSites.getClient();
+			const result = await playground.run({
+				code: `<?php
+				require '/wordpress/wp-load.php';
+				echo 'wp-content/themes/' . get_stylesheet() . '/functions.php';
+			`,
+			});
+			return result.text;
+		});
 
 		await website.openDockPane('Export');
 		const downloadPromise = website.page.waitForEvent('download');
@@ -2055,7 +2316,7 @@ PHP;
 
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 		let importDialogAccepted = false;
 		const acceptImportDialog = async (dialog: {
@@ -2080,19 +2341,22 @@ PHP;
 		const importedSiteSlug = importedSite.slug;
 		await expect
 			.poll(() =>
-				website.page.evaluate(async (background) => {
-					const sitesAPI = (window as any).playgroundSites;
-					const playground = sitesAPI?.getClient();
-					if (!playground) {
-						return false;
-					}
-					const documentRoot = await playground.documentRoot;
-					return (
-						await playground.readFileAsText(
-							`${documentRoot}/wp-content/themes/twentytwentyfive/functions.php`
-						)
-					).includes(background);
-				}, purpleBackground)
+				website.page.evaluate(
+					async ({ background, themeFunctionsPath }) => {
+						const sitesAPI = (window as any).playgroundSites;
+						const playground = sitesAPI?.getClient();
+						if (!playground) {
+							return false;
+						}
+						const documentRoot = await playground.documentRoot;
+						return (
+							await playground.readFileAsText(
+								`${documentRoot}/${themeFunctionsPath}`
+							)
+						).includes(background);
+					},
+					{ background: purpleBackground, themeFunctionsPath }
+				)
 			)
 			.toBe(true);
 		await expect
@@ -2148,7 +2412,7 @@ PHP;
 			// The modal should appear early, even before WordPress fully loads
 			await expect(
 				website.page.getByRole('dialog', {
-					name: 'This is a dialog window which overlays the main content of the page. It offers the user a choice between using an Unsaved Playground and a persistent Playground that is saved to browser storage.',
+					name: 'This is a dialog window which overlays the main content of the page. It offers the user a choice between using an unsaved Playground and a persistent Playground that is saved to browser storage.',
 				})
 			).toBeVisible({ timeout: 30000 });
 		});
@@ -2172,14 +2436,14 @@ PHP;
 
 			// Wait for modal
 			const dialog = website.page.getByRole('dialog', {
-				name: 'This is a dialog window which overlays the main content of the page. It offers the user a choice between using an Unsaved Playground and a persistent Playground that is saved to browser storage.',
+				name: 'This is a dialog window which overlays the main content of the page. It offers the user a choice between using an unsaved Playground and a persistent Playground that is saved to browser storage.',
 			});
 			await expect(dialog).toBeVisible({ timeout: 30000 });
 
 			// Click dismiss button
 			await dialog
 				.getByRole('button', {
-					name: 'Keep using an Unsaved Playground',
+					name: 'Keep using an unsaved Playground',
 				})
 				.click();
 
