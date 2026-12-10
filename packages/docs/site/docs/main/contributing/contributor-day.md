@@ -56,7 +56,7 @@ The [Visual Studio Code Playground extension](https://marketplace.visualstudio.c
 
 #### Prerequisites
 
-`@wp-playground/cli` requires Node.js 20.18 or newer and NPM. If you haven’t yet, [download and install](https://nodejs.org/en/download) both before you begin.
+`@wp-playground/cli` requires Node.js 24.18 or newer and NPM. If you haven’t yet, [download and install](https://nodejs.org/en/download) both before you begin.
 
 Depending on the Make WordPress team you contribute to, you may need a different Node.js version than the one you have installed. You can use Node Version Manager (NVM) to switch between versions. [Find the installation guide here](https://github.com/nvm-sh/nvm#installing-and-updating).
 
@@ -78,7 +78,8 @@ npx @wp-playground/cli@latest server --auto-mount
 3. Install the necessary dependencies and build the code in development mode.
 
 ```bash
-git clone git@github.com:WordPress/gutenberg.git
+# replace <your-username> with your GitHub username #
+git clone git@github.com:<your-username>/gutenberg.git
 cd gutenberg
 npm install
 npm run dev
@@ -101,15 +102,16 @@ When you’re ready, commit and push your changes to your forked repository on G
 
 ### Test a Gutenberg PR
 
-1. To test other Gutenberg PRs, checkout the branch associated with it.
-2. Pull the latest changes to ensure your local copy is up to date.
+1. To test other Gutenberg PRs, fetch the pull request and check it out.
+2. Fetch the latest changes of the PR to ensure your local copy is up to date.
 3. Next, install the necessary dependencies, ensuring your testing environment matches the latest changes.
 4. Finally, build the code in development mode.
 
 ```bash
-# copy the branch-name from GitHub #
-git checkout branch-name
-git pull
+# copy the PR number from GitHub, then fetch and check out its latest changes #
+# run these two commands again to test another PR or to update the same PR #
+git fetch https://github.com/WordPress/gutenberg.git pull/<pr-number>/head
+git checkout FETCH_HEAD
 npm install
 npm run dev
 

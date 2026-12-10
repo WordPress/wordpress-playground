@@ -1,5 +1,6 @@
 ---
 slug: /developers/architecture/browser-concepts
+description: Acompanhe uma requisição no WordPress Playground e entenda como o service worker envia o pedido do iframe ao worker PHP.
 ---
 
 # Executando aplicativos PHP no navegador com ServiceWorkers e Worker Threads

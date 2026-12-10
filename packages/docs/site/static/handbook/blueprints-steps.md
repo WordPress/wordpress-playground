@@ -1,4 +1,5 @@
 ---
+title: Blueprint steps
 slug: /blueprints/steps
 description: The main API reference for the steps property.
 ---
