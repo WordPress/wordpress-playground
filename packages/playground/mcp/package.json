@@ -1,6 +1,6 @@
 {
 	"name": "@wp-playground/mcp",
-	"version": "3.1.66",
+	"version": "3.1.68",
 	"description": "MCP server for WordPress Playground - enables AI agents to interact with the WordPress Playground website.",
 	"repository": {
 		"type": "git",
@@ -37,6 +37,7 @@
 	},
 	"dependencies": {
 		"@modelcontextprotocol/sdk": "^1.27.0",
+		"file-saver": "^2.0.5",
 		"ws": "8.21.0",
 		"zod": "^4.3"
 	},

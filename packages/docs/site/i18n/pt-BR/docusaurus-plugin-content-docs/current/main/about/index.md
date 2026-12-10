@@ -1,6 +1,7 @@
 ---
 title: Sobre o Playground
 slug: /about
+description: Conheça o WordPress Playground e veja como ele roda o WordPress no navegador, sem precisar configurar um servidor local.
 ---
 
 <!--

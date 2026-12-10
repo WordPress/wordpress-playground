@@ -88,6 +88,8 @@ Open **Site Settings** to change runtime and WordPress setup options.
 
 PHP version and networking can be applied to an existing stored Playground. WordPress version, language, and multisite change the WordPress installation itself, so they require a fresh Playground.
 
+The [`language` URL parameter](/developers/apis/query-api#language) also translates the Playground interface when the website has a catalog for that locale.
+
 Running an edited Blueprint keeps stored and autosaved Playgrounds. It discards a temporary Playground because the new run starts from a fresh setup.
 
 ## Inspect the current Blueprint

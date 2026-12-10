@@ -1,5 +1,6 @@
 ---
 title: Playground CLI
+description: Start a local WordPress site with Playground CLI. Choose PHP and WordPress versions, mount a plugin, or run a Blueprint.
 slug: /developers/local-development/wp-playground-cli
 ---
 
@@ -210,7 +211,7 @@ project directory.
 
 #### Persistence behavior
 
-- **Default (no WordPress root mount)**: WordPress files and database persist in `~/.wordpress-playground/sites/<path-hash>/`. Changes survive between CLI restarts.
+- **Default (no WordPress root mount)**: WordPress files and database persist in `~/.wordpress-playground/sites/<path-hash>/`, except content mounted from your project, including an existing auto-mounted `wp-content/database/` folder (see the database list below). Changes survive between CLI restarts.
 - **Full WordPress directory or explicit `/wordpress` mount**: Automatic persistence in `~/.wordpress-playground/sites/<path-hash>/` is skipped. The mounted WordPress directory is the persistent store.
 
 The database location depends on your configuration:
@@ -218,6 +219,9 @@ The database location depends on your configuration:
 - **Default (automatic persistence)**:
     - Database directory: `~/.wordpress-playground/sites/<path-hash>/wp-content/database/`
     - **Persisted automatically** between sessions
+- **Auto-mounting a `wp-content` directory that already has a `database/` folder**:
+    - Database directory: `<your-local-project>/wp-content/database/`
+    - **Persisted in your project folder**, not in `~/.wordpress-playground/sites/<path-hash>/`
 - **Full WordPress directory or explicit `/wordpress` mount**:
     - Database: Follows the mounted WordPress directory
     - **Persisted in that mounted directory**
@@ -238,7 +242,7 @@ Use `--reset` when:
 
 <div class="callout callout-info">
 
-The `--reset` flag works only with `start`. The `server` command keeps the site in a temporary directory that is removed after the server stops. If you mount your own `/wordpress` directory, delete or restore that directory manually.
+The `--reset` flag works only with `start`. The `server` command keeps the site in a temporary directory that is removed after the server stops. If you mount your own `/wordpress` directory, delete or restore that directory manually. `--reset` removes only the site directory in `~/.wordpress-playground/sites/<path-hash>/`. A `wp-content/database/` folder auto-mounted from your project is not reset.
 
 </div>
 
@@ -297,6 +301,7 @@ The `start` command supports these common optional arguments. Run
 - `--reset`: Delete the stored site and start fresh. Defaults to false.
 - `--no-auto-mount`: Disable automatic project detection.
 - `--codespaces-public-port`: In GitHub Codespaces, make the forwarded port public so anyone with the URL can open the site without signing in to GitHub. Ports stay private by default. Turns off the default auto-login unless you also pass `--login`.
+- `--follow-symlinks`: Allow Playground to follow symlinks. Required to auto-mount a `wp-content` directory that has a symlink as a direct child.
 
 The `server` command supports these common optional arguments. Run `npx @wp-playground/cli@latest server --help` for the full list:
 

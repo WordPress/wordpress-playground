@@ -92,7 +92,7 @@ This docs hub is focused on starting with WordPress Playground and is divided in
 ## First steps
 Whether you're a developer, a non-technical user, or a contributor, these docs will guide you as you start your learning journey:
 - [Start using WordPress Playground](/quick-start-guide) in 5 minutes (and check out the [demo site](https://playground.wordpress.net/))
-- [Get started for developing](/developers/build-your-first-app) with WordPress Playground
+- [Get started for developing](https://developer.wordpress.org/playground/developers/build-an-app/) with WordPress Playground
 - Use Playground as a zero-setup [local development environment](/developers/local-development/)
 - Read about the [limitations](/developers/limitations)
 - [WordCamp Contributor Day](/contributing/contributor-day)
@@ -101,7 +101,7 @@ Whether you're a developer, a non-technical user, or a contributor, these docs w
 चाहे आप डेवलपर हों, गैर-तकनीकी उपयोगकर्ता हों, या योगदानकर्ता हों, ये डॉक्स आपकी सीखने की यात्रा की शुरुआत में आपका मार्गदर्शन करेंगे:
 
 - [5 मिनट में WordPress Playground का उपयोग शुरू करें](/quick-start-guide) (और [डेमो साइट](https://playground.wordpress.net/) भी देखें)
-- WordPress Playground के साथ [डेवलपमेंट शुरू करें](/developers/build-your-first-app)
+- WordPress Playground के साथ [डेवलपमेंट शुरू करें](https://developer.wordpress.org/playground/developers/build-an-app/)
 - Playground को zero-setup [लोकल डेवलपमेंट एनवायरनमेंट](/developers/local-development/) के रूप में उपयोग करें
 - [सीमाओं](/developers/limitations) के बारे में पढ़ें
 - [WordCamp Contributor Day](/contributing/contributor-day)

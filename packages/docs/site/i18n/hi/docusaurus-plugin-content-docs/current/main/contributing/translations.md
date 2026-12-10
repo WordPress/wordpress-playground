@@ -1,16 +1,62 @@
 ---
 slug: /contributing/translations
 title: अनुवाद में योगदान
-description: Playground दस्तावेज़ का अनुवाद करना सीखें, जिसमें फ़ाइल संरचना, लोकल परीक्षण और समीक्षा की प्रक्रिया शामिल है।
+description: GlotPress में Playground वेबसाइट के इंटरफ़ेस का अनुवाद करना और GitHub पर दस्तावेज़ के अनुवाद में योगदान करना सीखें।
 ---
 
 <!-- # Contributions to translations -->
 
 # अनुवाद में योगदान
 
-<!-- Help make WordPress Playground accessible to a global audience by translating its documentation. This guide provides everything you need to know to get started. Contributing translations follows the same workflow as any other documentation change. You can either fork the [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) repository and create a pull request (PR) with your changes or edit pages directly using the GitHub UI. -->
+<!--
+## Translate the Playground website UI
 
-WordPress Playground के दस्तावेज़ का अनुवाद करके इसे दुनिया भर के लोगों के लिए सुलभ बनाने में मदद करें। शुरू करने के लिए आपको जो कुछ भी जानना ज़रूरी है, वह सब इस गाइड में है। अनुवाद में योगदान करने का तरीका वही है, जो दस्तावेज़ में किसी भी दूसरे बदलाव का है। आप या तो [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) रिपॉज़िटरी फ़ोर्क करके अपने बदलावों के साथ एक पुल रिक्वेस्ट (PR) बना सकते हैं, या GitHub UI का उपयोग करके सीधे पेज संपादित कर सकते हैं।
+Website builds extract interface strings into the [Playground website POT template](https://playground.wordpress.net/languages/playground-website.pot).
+Submit translations for your locale in the [Playground project on GlotPress](https://translate.wordpress.org/projects/meta/playground/).
+For help submitting translations and requesting a review, see [How to Translate in the Polyglots handbook](https://make.wordpress.org/polyglots/handbook/translating/how-to-translate/).
+
+Once at least 90% of the strings in a locale's default translation set have approved translations, the next deployment that builds the website bundles that catalog.
+
+Copy any locally edited catalogs out of `packages/playground/website/public/assets/translations/` before running the command. The download replaces the entire directory, including catalogs for other locales.
+
+To download a catalog for local testing at any translation percentage, run this command from the repository root:
+
+```bash
+npm run i18n:website:download -- --locale=<code>
+```
+
+Replace `<code>` with a GlotPress slug such as `de` or a WordPress locale such as `de_DE`.
+Follow the preview steps in the [Playground website README](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website/README.md#website-translations).
+-->
+
+## Playground वेबसाइट के इंटरफ़ेस का अनुवाद करें {#translate-the-playground-website-ui}
+
+वेबसाइट का बिल्ड इंटरफ़ेस के अनुवाद योग्य टेक्स्ट को [Playground वेबसाइट के POT टेम्पलेट](https://playground.wordpress.net/languages/playground-website.pot) में निकालता है।
+अपनी भाषा के अनुवाद [GlotPress पर Playground प्रोजेक्ट](https://translate.wordpress.org/projects/meta/playground/) में भेजें।
+अनुवाद भेजने और समीक्षा का अनुरोध करने का तरीका [Polyglots हैंडबुक की अनुवाद गाइड](https://make.wordpress.org/polyglots/handbook/translating/how-to-translate/) में देखें।
+
+किसी भाषा के डिफ़ॉल्ट अनुवाद सेट में कम से कम 90% टेक्स्ट के अनुवाद मंज़ूर हो जाने पर, साइट का नया बिल्ड बनाने वाले अगले डिप्लॉयमेंट में उस भाषा का कैटलॉग शामिल होगा।
+
+कमांड चलाने से पहले अपने कंप्यूटर पर संपादित कैटलॉग की कॉपी `packages/playground/website/public/assets/translations/` डायरेक्टरी के बाहर रखें। डाउनलोड इस पूरी डायरेक्टरी की सामग्री बदल देता है और दूसरी भाषाओं के कैटलॉग भी हटा देता है।
+
+अनुवाद का प्रतिशत चाहे जो हो, अपने कंप्यूटर पर परीक्षण करने के लिए रिपॉज़िटरी की रूट डायरेक्टरी से यह कमांड चलाएँ।
+
+```bash
+npm run i18n:website:download -- --locale=<code>
+```
+
+`<code>` की जगह `de` जैसा GlotPress स्लग या `de_DE` जैसा WordPress लोकेल दें।
+प्रीव्यू देखने के लिए [Playground वेबसाइट के README](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website/README.md#website-translations) में दिए गए चरणों का पालन करें।
+
+<!--
+## Translate the documentation
+
+Documentation translations follow the same workflow as any other documentation change. You can either fork the [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) repository and create a pull request (PR) with your changes or edit pages directly using the GitHub UI.
+-->
+
+## दस्तावेज़ का अनुवाद करें {#translate-the-documentation}
+
+दस्तावेज़ के अनुवाद में योगदान करने का तरीका वही है जो दस्तावेज़ में किसी दूसरे बदलाव का है। आप [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) रिपॉज़िटरी फ़ोर्क करके अपने बदलावों के साथ एक पुल रिक्वेस्ट (PR) बना सकते हैं। आप GitHub के वेब इंटरफ़ेस में पेज सीधे संपादित भी कर सकते हैं।
 
 <div class="callout callout-info">
 
