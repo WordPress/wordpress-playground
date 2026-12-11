@@ -90,6 +90,31 @@ describe('Playground updates', () => {
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
+	it('refreshes one hour after a delayed response completes', async () => {
+		let finish!: (response: Response) => void;
+		vi.mocked(fetch).mockReturnValueOnce(
+			new Promise((resolve) => {
+				finish = resolve;
+			})
+		);
+		await render(false);
+		await act(() => vi.advanceTimersByTimeAsync(1000));
+		await act(async () => finish(new Response(JSON.stringify([post]))));
+		await act(() => vi.advanceTimersByTimeAsync(60 * 60 * 1000 - 1));
+		expect(fetch).toHaveBeenCalledTimes(1);
+		await act(() => vi.advanceTimersByTimeAsync(1));
+		expect(fetch).toHaveBeenCalledTimes(2);
+	});
+
+	it('refreshes a fresh cache when its remaining lifetime expires', async () => {
+		cachePosts(Date.now() - 30 * 60 * 1000);
+		await render(false);
+		await act(() => vi.advanceTimersByTimeAsync(30 * 60 * 1000 - 1));
+		expect(fetch).not.toHaveBeenCalled();
+		await act(() => vi.advanceTimersByTimeAsync(1));
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
 	it('retains cached posts when the next refresh fails', async () => {
 		cachePosts(Date.now() - 2 * 60 * 60 * 1000);
 		vi.mocked(fetch).mockRejectedValue(new TypeError('Offline'));

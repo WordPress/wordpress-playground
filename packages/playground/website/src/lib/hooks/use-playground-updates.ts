@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 
 // Category 7 is Make Playground's existing Updates category. Meetings and
 // status reports have separate categories and do not belong in this pane.
+// Tag 27 is p2-xpost; exclude cross-posts even when categorized as Updates.
 const UPDATES_URL =
-	'https://make.wordpress.org/playground/wp-json/wp/v2/posts?categories=7&per_page=5&_fields=id,date_gmt,link,title';
+	'https://make.wordpress.org/playground/wp-json/wp/v2/posts?categories=7&tags_exclude=27&per_page=5&_fields=id,date_gmt,link,title';
 const CACHE_KEY = 'playground-updates';
 const LAST_SEEN_KEY = 'playground-updates-last-seen';
 const REFRESH_INTERVAL = 60 * 60 * 1000;
@@ -32,9 +33,11 @@ export function usePlaygroundUpdates(isOpen: boolean) {
 	useEffect(() => {
 		let disposed = false;
 		let pending: AbortController | undefined;
+		let refreshTimer: number | undefined;
 
 		/** Checks for updates when a long-running Playground becomes visible. */
 		function refreshWhenVisible() {
+			window.clearTimeout(refreshTimer);
 			if (document.visibilityState === 'visible') {
 				void refresh();
 			}
@@ -42,7 +45,12 @@ export function usePlaygroundUpdates(isOpen: boolean) {
 
 		/** Refreshes stale posts without competing with an in-flight request. */
 		async function refresh() {
-			if (pending || Date.now() - fetchedAt.current < REFRESH_INTERVAL) {
+			if (pending) {
+				return;
+			}
+			const remaining = fetchedAt.current + REFRESH_INTERVAL - Date.now();
+			if (remaining > 0) {
+				refreshTimer = window.setTimeout(refreshWhenVisible, remaining);
 				return;
 			}
 			const controller = new AbortController();
@@ -83,20 +91,22 @@ export function usePlaygroundUpdates(isOpen: boolean) {
 			} finally {
 				window.clearTimeout(timeout);
 				pending = undefined;
+				if (!disposed) {
+					refreshTimer = window.setTimeout(
+						refreshWhenVisible,
+						REFRESH_INTERVAL
+					);
+				}
 			}
 		}
 
 		refreshWhenVisible();
-		const interval = window.setInterval(
-			refreshWhenVisible,
-			REFRESH_INTERVAL
-		);
 		window.addEventListener('online', refreshWhenVisible);
 		document.addEventListener('visibilitychange', refreshWhenVisible);
 		return () => {
 			disposed = true;
 			pending?.abort();
-			window.clearInterval(interval);
+			window.clearTimeout(refreshTimer);
 			window.removeEventListener('online', refreshWhenVisible);
 			document.removeEventListener(
 				'visibilitychange',
