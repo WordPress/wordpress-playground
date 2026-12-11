@@ -15,7 +15,7 @@ const currentDirPath =
 		: path.dirname(fileURLToPath(import.meta.url));
 const dependencyFilename = path.join(currentDirPath, '8_5_13', 'php_8_5.wasm');
 export { dependencyFilename };
-export const dependenciesTotalSize = 26744726;
+export const dependenciesTotalSize = 26745242;
 const phpVersionString = '8.5.13';
 export function init(RuntimeName, PHPLoader) {
 	// The rest of the code comes from the built php.js file and esm-suffix.js
@@ -6710,7 +6710,6 @@ export function init(RuntimeName, PHPLoader) {
 					 * and some consumers pass `child_process.spawn` directly to php.setSpawnHandler()
 					 */ {
 						...options,
-						shell: true,
 						stdio: ['pipe', 'pipe', 'pipe'],
 					}
 				);
@@ -9428,7 +9427,10 @@ export function init(RuntimeName, PHPLoader) {
 		return Asyncify.handleAsync(async () => {
 			let cp;
 			try {
-				const options = {};
+				const isShellCommand = argsPtr === 0;
+				const options = {
+					shell: isShellCommand,
+				};
 				if (cwdstr !== null) {
 					options.cwd = cwdstr;
 				}
@@ -9443,6 +9445,9 @@ export function init(RuntimeName, PHPLoader) {
 				if (e.code === 'SPAWN_UNSUPPORTED') {
 					return -ERRNO_CODES.ENOSYS;
 				}
+				if (e.syscall === 'spawn') {
+					return -(ERRNO_CODES[e.code] ?? ERRNO_CODES.ECHILD);
+				}
 				if (typeof FS == 'undefined' || !(e.name === 'ErrnoError'))
 					throw e;
 				return -e.errno;
@@ -9451,7 +9456,9 @@ export function init(RuntimeName, PHPLoader) {
 				pid: cp.pid,
 				exited: false,
 			};
-			PHPWASM.processTable[ProcInfo.pid] = ProcInfo;
+			if (ProcInfo.pid) {
+				PHPWASM.processTable[ProcInfo.pid] = ProcInfo;
+			}
 			const stdinParentFd = std[0]?.parent,
 				stdinChildFd = std[0]?.child,
 				stdoutChildFd = std[1]?.child,
@@ -9475,6 +9482,10 @@ export function init(RuntimeName, PHPLoader) {
 				childPipesClosed = true;
 				for (const detach of detachPipeDataListeners) {
 					detach();
+				}
+				// Without a child, the C caller still owns both ends of each pipe.
+				if (!ProcInfo.pid) {
+					return;
 				}
 				for (const fd of [stdoutChildFd, stderrChildFd, stdinChildFd]) {
 					if (FS.streams[fd] && !FS.isClosed(FS.streams[fd])) {
@@ -9596,6 +9607,10 @@ export function init(RuntimeName, PHPLoader) {
 					return -(ERRNO_CODES[e.code] ?? ERRNO_CODES.ECHILD);
 				}
 				return ProcInfo.pid;
+			}
+			if (!ProcInfo.pid) {
+				closeChildPipes();
+				return -ERRNO_CODES.ECHILD;
 			}
 			// Now we want to pass data from the STDIN source supplied by PHP
 			// to the child process.
@@ -10469,7 +10484,9 @@ export function init(RuntimeName, PHPLoader) {
 		return returnCallback(async (wakeUp) => {
 			let cp;
 			try {
-				cp = PHPWASM.spawnProcess(cmdstr, []);
+				cp = PHPWASM.spawnProcess(cmdstr, [], {
+					shell: true,
+				});
 				if (cp instanceof Promise) {
 					cp = await cp;
 				}
@@ -12085,69 +12102,69 @@ export function init(RuntimeName, PHPLoader) {
 			wasmExports['__indirect_function_table'];
 	}
 
-	var _core_globals = (Module['_core_globals'] = 18177088);
+	var _core_globals = (Module['_core_globals'] = 18177104);
 
-	var _php_ini_opened_path = (Module['_php_ini_opened_path'] = 18064928);
+	var _php_ini_opened_path = (Module['_php_ini_opened_path'] = 18064944);
 
-	var _php_ini_scanned_path = (Module['_php_ini_scanned_path'] = 18064932);
+	var _php_ini_scanned_path = (Module['_php_ini_scanned_path'] = 18064948);
 
-	var _php_ini_scanned_files = (Module['_php_ini_scanned_files'] = 18064936);
+	var _php_ini_scanned_files = (Module['_php_ini_scanned_files'] = 18064952);
 
-	var _sapi_module = (Module['_sapi_module'] = 18060096);
+	var _sapi_module = (Module['_sapi_module'] = 18060112);
 
-	var _sapi_globals = (Module['_sapi_globals'] = 18060248);
+	var _sapi_globals = (Module['_sapi_globals'] = 18060264);
 
-	var _module_registry = (Module['_module_registry'] = 18178976);
+	var _module_registry = (Module['_module_registry'] = 18178992);
 
-	var _zend_ce_closure = (Module['_zend_ce_closure'] = 18177964);
+	var _zend_ce_closure = (Module['_zend_ce_closure'] = 18177980);
 
-	var _compiler_globals = (Module['_compiler_globals'] = 18181656);
+	var _compiler_globals = (Module['_compiler_globals'] = 18181672);
 
-	var _executor_globals = (Module['_executor_globals'] = 18182072);
+	var _executor_globals = (Module['_executor_globals'] = 18182088);
 
-	var _zend_compile_file = (Module['_zend_compile_file'] = 18183504);
+	var _zend_compile_file = (Module['_zend_compile_file'] = 18183520);
 
-	var _zend_ce_exception = (Module['_zend_ce_exception'] = 18178092);
+	var _zend_ce_exception = (Module['_zend_ce_exception'] = 18178108);
 
-	var _zend_ce_error = (Module['_zend_ce_error'] = 18178216);
+	var _zend_ce_error = (Module['_zend_ce_error'] = 18178232);
 
 	var _zend_throw_exception_hook = (Module['_zend_throw_exception_hook'] =
-		18178088);
+		18178104);
 
-	var _zend_ce_throwable = (Module['_zend_ce_throwable'] = 18178096);
+	var _zend_ce_throwable = (Module['_zend_ce_throwable'] = 18178112);
 
-	var _zend_execute_ex = (Module['_zend_execute_ex'] = 18181632);
+	var _zend_execute_ex = (Module['_zend_execute_ex'] = 18181648);
 
-	var _zend_execute_internal = (Module['_zend_execute_internal'] = 18181636);
+	var _zend_execute_internal = (Module['_zend_execute_internal'] = 18181652);
 
 	var _zend_pass_function = (Module['_zend_pass_function'] = 17543712);
 
-	var _zend_extensions = (Module['_zend_extensions'] = 18177932);
+	var _zend_extensions = (Module['_zend_extensions'] = 18177948);
 
-	var _gc_collect_cycles = (Module['_gc_collect_cycles'] = 18179360);
+	var _gc_collect_cycles = (Module['_gc_collect_cycles'] = 18179376);
 
 	var _zend_empty_array = (Module['_zend_empty_array'] = 17542832);
 
-	var _zend_ce_aggregate = (Module['_zend_ce_aggregate'] = 18059456);
+	var _zend_ce_aggregate = (Module['_zend_ce_aggregate'] = 18059472);
 
-	var _zend_ce_iterator = (Module['_zend_ce_iterator'] = 18059460);
+	var _zend_ce_iterator = (Module['_zend_ce_iterator'] = 18059476);
 
-	var _zend_ce_countable = (Module['_zend_ce_countable'] = 18059472);
+	var _zend_ce_countable = (Module['_zend_ce_countable'] = 18059488);
 
 	var _std_object_handlers = (Module['_std_object_handlers'] = 17540624);
 
-	var _zend_empty_string = (Module['_zend_empty_string'] = 18179364);
+	var _zend_empty_string = (Module['_zend_empty_string'] = 18179380);
 
-	var _zend_known_strings = (Module['_zend_known_strings'] = 18179368);
+	var _zend_known_strings = (Module['_zend_known_strings'] = 18179384);
 
 	var _zend_string_init_interned = (Module['_zend_string_init_interned'] =
-		18179436);
+		18179452);
 
-	var _zend_write = (Module['_zend_write'] = 18180516);
+	var _zend_write = (Module['_zend_write'] = 18180532);
 
-	var _zend_error_cb = (Module['_zend_error_cb'] = 18180520);
+	var _zend_error_cb = (Module['_zend_error_cb'] = 18180536);
 
-	var _zend_post_startup_cb = (Module['_zend_post_startup_cb'] = 18180488);
+	var _zend_post_startup_cb = (Module['_zend_post_startup_cb'] = 18180504);
 
 	var ___memory_base = (Module['___memory_base'] = 0);
 
@@ -12155,20 +12172,20 @@ export function init(RuntimeName, PHPLoader) {
 
 	var _stderr = (Module['_stderr'] = 18052144);
 
-	var ___THREW__ = (Module['___THREW__'] = 18531860);
+	var ___THREW__ = (Module['___THREW__'] = 18531876);
 
-	var ___threwValue = (Module['___threwValue'] = 18531864);
+	var ___threwValue = (Module['___threwValue'] = 18531880);
 
 	var _stdout = (Module['_stdout'] = 18052448);
 
-	var _timezone = (Module['_timezone'] = 18518784);
+	var _timezone = (Module['_timezone'] = 18518800);
 
-	var _tzname = (Module['_tzname'] = 18518792);
+	var _tzname = (Module['_tzname'] = 18518808);
 
-	var ___heap_base = 19580528;
+	var ___heap_base = 19580544;
 
 	var __ZNSt3__25ctypeIcE2idE = (Module['__ZNSt3__25ctypeIcE2idE'] =
-		18531940);
+		18531956);
 
 	var __ZTVN10__cxxabiv120__si_class_type_infoE = (Module[
 		'__ZTVN10__cxxabiv120__si_class_type_infoE'

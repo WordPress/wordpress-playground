@@ -1,9 +1,11 @@
 import { logger } from '@php-wasm/logger';
 import {
 	Semaphore,
+	type ProcessOptions,
 	basename,
 	createSpawnHandler,
 	dirname,
+	isShellCommand,
 	joinPaths,
 	phpEventStdinTransfer,
 	splitShellCommand,
@@ -17,7 +19,6 @@ import { popLoadedRuntime } from './load-php-runtime';
 import type { PHPRequestHandler } from './php-request-handler';
 import { PHPResponse, StreamedPHPResponse } from './php-response';
 import type {
-	ChildProcess,
 	MessageListener,
 	PHPEvent,
 	PHPEventListener,
@@ -301,6 +302,9 @@ export class PHP implements Disposable {
 	 * Overrides spawning of a specific binary, e.g. `sendmail`. The override
 	 * applies to any argv[0] whose basename matches `command` and takes
 	 * precedence over the handler installed via setSpawnHandler().
+	 * Both handlers receive the original shell string and an empty argument list for
+	 * shell commands, or the executable and its literal arguments for direct execution.
+	 * Use createSpawnHandler() for a callback that consumes an argument vector.
 	 */
 	setCommandSpawnHandler(command: string, handler: SpawnHandler) {
 		this.#commandSpawnHandlers.set(command, handler);
@@ -315,27 +319,21 @@ export class PHP implements Disposable {
 	 * setSpawnHandler().
 	 */
 	#dispatchSpawn(
-		command: string | string[],
+		command: string,
 		args: string[] = [],
-		options: any = {}
+		options: ProcessOptions = {}
 	) {
-		const commandArray = Array.isArray(command)
-			? command
-			: args.length
-				? [command as string, ...args]
-				: splitShellCommand(command as string);
-		const commandSpawnHandler =
-			commandArray[0] &&
-			this.#commandSpawnHandlers.get(basename(commandArray[0]));
-		if (commandSpawnHandler) {
-			return (commandSpawnHandler as any)(
-				commandArray[0],
-				commandArray.slice(1),
-				options
-			);
+		let handler = this.#spawnHandler;
+		if (this.#commandSpawnHandlers.size) {
+			// Only the lookup needs the executable name. Forward the original shell quoting.
+			const executable = isShellCommand(args, options)
+				? (splitShellCommand(command)[0] ?? command)
+				: command;
+			handler =
+				this.#commandSpawnHandlers.get(basename(executable)) ?? handler;
 		}
-		if (this.#spawnHandler) {
-			return (this.#spawnHandler as any)(command, args, options);
+		if (handler) {
+			return handler(command, args, options);
 		}
 		// Throw the same error the Emscripten runtime used to throw when
 		// no Module["spawnProcess"] was provided. The PHP-side popen() and
@@ -381,11 +379,7 @@ export class PHP implements Disposable {
 		// The runtime never sees user-provided spawn handlers directly –
 		// every spawn flows through the dispatcher so that per-command
 		// handlers cannot be displaced by a setSpawnHandler() call.
-		runtime.spawnProcess = (
-			command: string | string[],
-			args?: string[],
-			options?: any
-		) => this.#dispatchSpawn(command, args, options);
+		runtime.spawnProcess = this.#dispatchSpawn.bind(this);
 		this[__private__dont__use].ccall(
 			'wasm_set_phpini_path',
 			null,
@@ -1754,9 +1748,10 @@ export class PHP implements Disposable {
 		options: { env?: Record<string, string>; cwd?: string } = {}
 	): Promise<StreamedPHPResponse> {
 		const process = this.#dispatchSpawn(argv[0], argv.slice(1), {
+			shell: false,
 			env: options.env,
 			cwd: options.cwd ?? this.cwd(),
-		}) as ChildProcess;
+		});
 
 		const stderrStream = await createInvertedReadableStream<Uint8Array>();
 		process.on('error', (error) => {
