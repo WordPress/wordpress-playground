@@ -53,6 +53,10 @@ Temporary Playgrounds do not report `persistence` because there is no stored lif
 
 Creates a new temporary site and switches to it. Resolves with the new site's slug once it has booted.
 
+Creating a temporary site replaces the current one, which then disappears from `list()` along with its changes. Call [`autosaveTemporarySite()`](#autosavetemporarysiteslug-options) first if you need to keep it. Await each call before starting the next one: calls started at the same time, for example with `Promise.all`, can leave more than one temporary site behind.
+
+If you omit `slug`, the method can return the current temporary site, with its changes, instead of creating a new one. That only happens when the setup parameters match the ones recorded when that site was created: the page's query parameters and URL hash, after the `settings` you pass are applied. To switch back to a temporary site that still exists, call [`setActiveSite(previousSlug)`](#setactivesiteslug-options) instead of calling `createNewTemporarySite()` again.
+
 ```typescript
 createNewTemporarySite(
 	slug?: string,
@@ -241,7 +245,7 @@ WordPress version, language, and multisite are installation settings. Create a f
 
 ### `delete(slug)`
 
-Deletes a stored site and its persisted data. Throws if the site does not exist or is temporary.
+Deletes a stored site and its persisted data. Throws if the site does not exist or is temporary. For a `local-fs` site, this removes the site from Playground but does not delete the files in the local directory.
 
 ```typescript
 delete(siteSlug: string): Promise<void>;
