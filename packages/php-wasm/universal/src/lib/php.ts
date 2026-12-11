@@ -1756,7 +1756,10 @@ export class PHP implements Disposable {
 			});
 		})
 			.then((response) => {
-				response.exitCode.finally(release);
+				// Unlike `exitCode`, `finished` never rejects. Callers still
+				// get the error from `exitCode`, and releasing the semaphore
+				// doesn't cause an unhandled rejection.
+				response.finished.finally(release);
 				return response;
 			})
 			.finally(() => {
