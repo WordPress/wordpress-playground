@@ -197,6 +197,24 @@ preference order. Matching prefers exact locales, then regional language fallbac
 among the downloaded catalogs, and defaults to English if none match. WordPress
 receives `browser` unchanged and resolves its own available translation independently.
 
+#### Progress-caption translations
+
+The website shares its already-loaded Jed locale data with `startPlaygroundWeb`
+through the optional `progressTranslations` option. The client passes the same
+plain data to the boot worker and gives Blueprint compilers a translator scoped
+to that Playground. No additional catalog download is required. Existing embedders
+and CLI callers continue to use English when no translator is supplied.
+
+The translated initial caption is encoded in the iframe's `progress-caption`
+parameter and rendered as text before the remote connects. Subsequent boot,
+download, and Blueprint captions are translated where they originate. Custom
+Blueprint `progress.caption` and resource captions remain caller-provided text.
+
+`i18n:website:extract` scans website, client, remote, Blueprints, and WordPress boot source files
+for translation calls in the `playground-website` domain. Keep source messages
+literal and translate before using `sprintf` to insert filenames, byte counts,
+or other dynamic values. Runtime-generated English strings cannot be extracted.
+
 #### Testing with an AI-generated catalog
 
 You can create or edit a local Jed JSON catalog without uploading it to

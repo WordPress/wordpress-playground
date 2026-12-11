@@ -1,3 +1,4 @@
+import type { ProgressTranslator } from '../progress-translations';
 import type { ProgressTracker } from '@php-wasm/progress';
 import type { UniversalPHP } from '@php-wasm/universal';
 import type {
@@ -121,6 +122,8 @@ export type {
 export type StepProgress = {
 	tracker: ProgressTracker;
 	initialCaption?: string;
+	/** Translator for built-in captions; user-provided captions stay unchanged. */
+	translate?: ProgressTranslator;
 };
 
 export type StepHandler<

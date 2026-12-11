@@ -1,3 +1,4 @@
+import { getProgressTranslations } from '../../i18n';
 import { loadDirectoryHandle } from '../opfs/opfs-directory-handle-storage';
 import {
 	getDirectoryPathForSlug,
@@ -257,6 +258,7 @@ export function bootSiteClient(
 			);
 
 			await startPlaygroundWeb({
+				progressTranslations: getProgressTranslations(),
 				iframe: iframe!,
 				remoteUrl: getRemoteUrl().toString(),
 				scope: site.slug,

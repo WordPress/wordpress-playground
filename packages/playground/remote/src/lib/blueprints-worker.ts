@@ -1,3 +1,4 @@
+import { createProgressTranslator } from '@wp-playground/blueprints';
 import type { EmscriptenDownloadMonitor } from '@php-wasm/progress';
 import {
 	PlaygroundWorkerEndpoint,
@@ -89,7 +90,9 @@ export class PlaygroundWorkerEndpointBlueprints extends PlaygroundWorkerEndpoint
 		blueprint,
 		corsProxyUrl,
 		pathAliases,
+		progressTranslations,
 	}: WorkerBootOptions) {
+		const __ = createProgressTranslator(progressTranslations);
 		if (this.booted) {
 			throw new Error('Playground already booted');
 		}
@@ -116,7 +119,9 @@ export class PlaygroundWorkerEndpointBlueprints extends PlaygroundWorkerEndpoint
 				});
 			};
 
-			reportBootProgress('Creating Playground request handler');
+			reportBootProgress(
+				__('Creating Playground request handler', 'playground-website')
+			);
 			const requestHandler = await this.createRequestHandler({
 				siteUrl,
 				sapiName,
@@ -127,6 +132,7 @@ export class PlaygroundWorkerEndpointBlueprints extends PlaygroundWorkerEndpoint
 				phpVersion: phpVersion!,
 				pathAliases,
 				onProgress: reportBootProgress,
+				translate: __,
 			});
 
 			this.requestedWordPressVersion =
@@ -148,7 +154,9 @@ export class PlaygroundWorkerEndpointBlueprints extends PlaygroundWorkerEndpoint
 				resolvedWordPressInstallMode === 'download-and-install' &&
 				!wordPressZip
 			) {
-				reportBootProgress('Preparing WordPress download');
+				reportBootProgress(
+					__('Preparing WordPress download', 'playground-website')
+				);
 				if (this.requestedWordPressVersion!.startsWith('http')) {
 					wordPressRequest = this.downloadMonitor
 						.monitorFetch(
@@ -236,14 +244,20 @@ export class PlaygroundWorkerEndpointBlueprints extends PlaygroundWorkerEndpoint
 			// PHP-only mode: the caller asked us to skip WordPress boot entirely.
 			// Apply mounts and stop, so the caller gets a usable PHP runtime.
 			if (resolvedWordPressInstallMode === 'do-not-attempt-installing') {
-				reportBootProgress('Creating PHP runtime');
+				reportBootProgress(
+					__('Creating PHP runtime', 'playground-website')
+				);
 				const primaryPhp = await requestHandler.getPrimaryPhp();
 				for (const mount of mounts) {
-					reportBootProgress('Mounting WordPress files');
+					reportBootProgress(
+						__('Mounting WordPress files', 'playground-website')
+					);
 					await endpoint.mountOpfsIntoPhp(primaryPhp, mount);
 				}
 				this.__internal_setRequestHandler(requestHandler);
-				reportBootProgress('PHP runtime ready');
+				reportBootProgress(
+					__('PHP runtime ready', 'playground-website')
+				);
 				this.ready();
 				return;
 			}
@@ -262,12 +276,17 @@ export class PlaygroundWorkerEndpointBlueprints extends PlaygroundWorkerEndpoint
 			this.downloadMonitor.expectAssets({
 				[sqliteDriverModuleDetails.url]: sqliteDriverModuleDetails.size,
 			});
-			reportBootProgress('Preparing SQLite integration download');
+			reportBootProgress(
+				__(
+					'Preparing SQLite integration download',
+					'playground-website'
+				)
+			);
 			const sqliteIntegrationRequest = this.downloadMonitor.monitorFetch(
 				fetch(sqliteDriverModuleDetails.url)
 			);
 
-			reportBootProgress('Booting WordPress');
+			reportBootProgress(__('Booting WordPress', 'playground-website'));
 			await bootWordPress(requestHandler, {
 				siteUrl,
 				phpVersion,
@@ -339,6 +358,7 @@ export class PlaygroundWorkerEndpointBlueprints extends PlaygroundWorkerEndpoint
 					},
 				},
 				onProgress: reportBootProgress,
+				translate: __,
 			});
 
 			try {
@@ -351,13 +371,17 @@ export class PlaygroundWorkerEndpointBlueprints extends PlaygroundWorkerEndpoint
 				logger.error('Could not migrate saved site URLs.', error);
 			}
 
-			reportBootProgress('Finalizing WordPress runtime');
+			reportBootProgress(
+				__('Finalizing WordPress runtime', 'playground-website')
+			);
 			await this.finalizeAfterBoot(
 				requestHandler,
 				withNetworking,
 				knownRemoteAssetPaths
 			);
-			reportBootProgress('WordPress runtime ready');
+			reportBootProgress(
+				__('WordPress runtime ready', 'playground-website')
+			);
 			this.ready();
 		} catch (e) {
 			this.failed(e as Error);

@@ -1,3 +1,8 @@
+import {
+	createProgressTranslator,
+	type ProgressTranslator,
+} from '../progress-translations';
+import { sprintf } from '@wordpress/i18n';
 import type { ProgressTracker } from '@php-wasm/progress';
 import {
 	cloneResponseMonitorProgress,
@@ -283,6 +288,7 @@ export function rewriteGithubProxyUrl(
 export abstract class Resource<T extends File | Directory> {
 	/** Optional progress tracker to monitor progress */
 	protected _progress?: ProgressTracker;
+	protected translate: ProgressTranslator = createProgressTranslator();
 	get progress() {
 		return this._progress;
 	}
@@ -319,6 +325,7 @@ export abstract class Resource<T extends File | Directory> {
 		ref: FileReference | DirectoryReference,
 		{
 			semaphore,
+			translate,
 			progress,
 			corsProxy,
 			streamBundledFile,
@@ -326,6 +333,7 @@ export abstract class Resource<T extends File | Directory> {
 		}: {
 			/** Optional semaphore to limit concurrent downloads */
 			semaphore?: Semaphore;
+			translate?: ProgressTranslator;
 			progress?: ProgressTracker;
 			corsProxy?: string;
 			streamBundledFile?: StreamBundledFile;
@@ -389,6 +397,7 @@ export abstract class Resource<T extends File | Directory> {
 			case 'zip': {
 				// Recursively create the inner resource
 				const innerResource = Resource.create(ref.inner, {
+					translate,
 					semaphore,
 					progress,
 					corsProxy,
@@ -404,6 +413,7 @@ export abstract class Resource<T extends File | Directory> {
 				);
 		}
 
+		resource.translate = translate ?? createProgressTranslator();
 		if (semaphore) {
 			resource = new SemaphoreResource(resource, semaphore);
 		}
@@ -585,7 +595,8 @@ export abstract class FetchResource extends Resource<File> {
 	 * @returns The caption.
 	 */
 	protected get caption() {
-		return `Downloading ${this.name}`;
+		const __ = this.translate;
+		return sprintf(__('Downloading %s', 'playground-website'), this.name);
 	}
 
 	/** @inheritDoc */
@@ -1089,7 +1100,10 @@ export class ZipResource extends Resource<File> {
 
 	/** @inheritDoc */
 	async resolve(): Promise<File> {
-		this.progress?.setCaption(`Creating ZIP: ${this.name}`);
+		const __ = this.translate;
+		this.progress?.setCaption(
+			sprintf(__('Creating ZIP: %s', 'playground-website'), this.name)
+		);
 
 		// Resolve the inner resource first
 		const innerResult = await this.innerResource.resolve();

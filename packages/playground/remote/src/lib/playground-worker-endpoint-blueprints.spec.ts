@@ -1,3 +1,4 @@
+import type * as BlueprintsModule from '@wp-playground/blueprints';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PHP } from '@php-wasm/universal';
 
@@ -236,7 +237,8 @@ describe('PlaygroundWorkerEndpointBlueprints', () => {
 					boot(options: Record<string, unknown>): Promise<void>;
 			  }
 			| undefined;
-		vi.doMock('@wp-playground/blueprints', () => ({
+		vi.doMock('@wp-playground/blueprints', async (importOriginal) => ({
+			...(await importOriginal<typeof BlueprintsModule>()),
 			assertBlueprintV2WordPressVersionCompatibility: assertCompatibility,
 		}));
 		vi.doMock('@wp-playground/wordpress', () => ({
