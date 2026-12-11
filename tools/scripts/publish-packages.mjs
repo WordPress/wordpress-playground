@@ -54,6 +54,18 @@ function listPublishablePackages() {
 			process.exit(1);
 		}
 
+		// Lerna used to include the root license when packing packages.
+		// Preserve a package's own license when preparing the dist directory.
+		const distLicensePath = path.join(directory, 'LICENSE');
+		if (!fs.existsSync(distLicensePath)) {
+			const packageLicensePath = path.join(pkg.location, 'LICENSE');
+			const hasPackageLicense = fs.existsSync(packageLicensePath);
+			fs.copyFileSync(
+				hasPackageLicense ? packageLicensePath : 'LICENSE',
+				distLicensePath
+			);
+		}
+
 		return {
 			name: pkg.name,
 			version: pkg.version,
