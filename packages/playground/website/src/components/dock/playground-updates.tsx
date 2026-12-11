@@ -1,3 +1,5 @@
+import { __ } from '@wordpress/i18n';
+import { getActiveLanguageTag } from '../../lib/i18n';
 import { Icon, arrowUp } from '@wordpress/icons';
 import type { usePlaygroundUpdates } from '../../lib/hooks/use-playground-updates';
 import { PaneLoading } from '../pane-loading';
@@ -11,19 +13,33 @@ export function PlaygroundUpdates({
 	return (
 		<div className={css.updates}>
 			{status === 'loading' && !posts.length ? (
-				<PaneLoading message="Loading Playground updates…" />
+				<PaneLoading
+					message={__(
+						'Loading Playground updates…',
+						'playground-website'
+					)}
+				/>
 			) : (
 				<>
 					{status === 'error' && (
 						<p className={css.notice} role="status">
 							{posts.length
-								? 'Showing saved updates. The latest posts could not be checked.'
-								: 'Updates could not be loaded. You can read them on the Playground blog.'}
+								? __(
+										'Showing saved updates. The latest posts could not be checked.',
+										'playground-website'
+									)
+								: __(
+										'Updates could not be loaded. You can read them on the Playground blog.',
+										'playground-website'
+									)}
 						</p>
 					)}
 					{status === 'ready' && !posts.length && (
 						<p className={css.notice}>
-							No updates have been published yet.
+							{__(
+								'No updates have been published yet.',
+								'playground-website'
+							)}
 						</p>
 					)}
 					<ul className={css.posts}>
@@ -40,7 +56,7 @@ export function PlaygroundUpdates({
 										).toISOString()}
 									>
 										{new Date(post.date).toLocaleDateString(
-											undefined,
+											getActiveLanguageTag(),
 											{
 												year: 'numeric',
 												month: 'long',
@@ -68,7 +84,7 @@ export function PlaygroundUpdates({
 				target="_blank"
 				rel="noopener noreferrer"
 			>
-				All Playground updates
+				{__('All Playground updates', 'playground-website')}
 				<Icon className={css.linkArrow} icon={arrowUp} size={14} />
 			</a>
 		</div>

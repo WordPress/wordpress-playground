@@ -1184,7 +1184,10 @@ export function Dock({
 								iconSize={20}
 								size="compact"
 								variant="tertiary"
-								label="Close updates"
+								label={__(
+									'Close updates',
+									'playground-website'
+								)}
 								disabled={paneCloseBlocked}
 								onClick={() => dispatch(setDockPaneOpen(false))}
 							/>
@@ -1355,8 +1358,11 @@ export function Dock({
 							className={css.dockUpdates}
 							aria-label={
 								updates.hasUnread
-									? 'What’s new — unread updates'
-									: 'What’s new'
+									? __(
+											'What’s new — unread updates',
+											'playground-website'
+										)
+									: getDockTool('updates').ariaLabel
 							}
 							aria-expanded={
 								dockPaneIsOpen && section === 'updates'
@@ -1368,7 +1374,7 @@ export function Dock({
 								openSection('updates');
 							}}
 						>
-							What’s new
+							{getDockTool('updates').label}
 							{updates.hasUnread && (
 								<span
 									className={css.dockUpdatesDot}

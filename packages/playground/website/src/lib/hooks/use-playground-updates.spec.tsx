@@ -163,6 +163,43 @@ describe('Playground updates', () => {
 		).toBe(publishedAt);
 	});
 
+	it('waits until the tab is visible before requesting updates', async () => {
+		const visibility = vi.spyOn(document, 'visibilityState', 'get');
+		visibility.mockReturnValue('hidden');
+		await render(false);
+		expect(fetch).not.toHaveBeenCalled();
+		await act(() => vi.advanceTimersByTimeAsync(60 * 60 * 1000));
+		expect(fetch).not.toHaveBeenCalled();
+		visibility.mockReturnValue('visible');
+		await act(async () =>
+			document.dispatchEvent(new Event('visibilitychange'))
+		);
+		expect(updates.posts[0].id).toBe(post.id);
+	});
+
+	it('keeps posts unread when a request finishes in a hidden tab', async () => {
+		let finish!: (response: Response) => void;
+		vi.mocked(fetch).mockReturnValue(
+			new Promise((resolve) => {
+				finish = resolve;
+			})
+		);
+		await render(true);
+		const visibility = vi.spyOn(document, 'visibilityState', 'get');
+		visibility.mockReturnValue('hidden');
+		await act(async () => finish(new Response(JSON.stringify([post]))));
+		expect(updates.hasUnread).toBe(true);
+		expect(localStorage.getItem('playground-updates-last-seen')).toBeNull();
+		visibility.mockReturnValue('visible');
+		await act(async () =>
+			document.dispatchEvent(new Event('visibilitychange'))
+		);
+		expect(updates.hasUnread).toBe(false);
+		expect(
+			Number(localStorage.getItem('playground-updates-last-seen'))
+		).toBe(publishedAt);
+	});
+
 	it('turns remote HTML into text without mounting its elements', () => {
 		const parsed = parsePlaygroundUpdates([
 			{

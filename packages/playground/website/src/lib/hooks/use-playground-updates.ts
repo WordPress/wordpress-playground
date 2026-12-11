@@ -33,6 +33,13 @@ export function usePlaygroundUpdates(isOpen: boolean) {
 		let disposed = false;
 		let pending: AbortController | undefined;
 
+		/** Checks for updates when a long-running Playground becomes visible. */
+		function refreshWhenVisible() {
+			if (document.visibilityState === 'visible') {
+				void refresh();
+			}
+		}
+
 		/** Refreshes stale posts without competing with an in-flight request. */
 		async function refresh() {
 			if (pending || Date.now() - fetchedAt.current < REFRESH_INTERVAL) {
@@ -79,14 +86,7 @@ export function usePlaygroundUpdates(isOpen: boolean) {
 			}
 		}
 
-		/** Checks for updates when a long-running Playground becomes visible. */
-		function refreshWhenVisible() {
-			if (document.visibilityState === 'visible') {
-				void refresh();
-			}
-		}
-
-		void refresh();
+		refreshWhenVisible();
 		const interval = window.setInterval(
 			refreshWhenVisible,
 			REFRESH_INTERVAL
@@ -117,19 +117,33 @@ export function usePlaygroundUpdates(isOpen: boolean) {
 	}, []);
 
 	useEffect(() => {
-		if (!isOpen || newestDate <= lastSeen) {
-			return;
+		function markVisiblePostsRead() {
+			if (
+				!isOpen ||
+				document.visibilityState !== 'visible' ||
+				newestDate <= lastSeen
+			) {
+				return;
+			}
+			// Compare publication dates, not the visitor's clock or modified dates:
+			// editing an old announcement must not make it unread again. Re-read
+			// storage so an older tab cannot move another tab's marker backwards.
+			const seen = Math.max(newestDate, readLastSeen());
+			setLastSeen(seen);
+			try {
+				localStorage.setItem(LAST_SEEN_KEY, String(seen));
+			} catch {
+				// Keep the in-memory marker when persistent storage is blocked.
+			}
 		}
-		// Compare publication dates, not the visitor's clock or modified dates:
-		// editing an old announcement must not make it unread again. Re-read
-		// storage so an older tab cannot move another tab's marker backwards.
-		const seen = Math.max(newestDate, readLastSeen());
-		setLastSeen(seen);
-		try {
-			localStorage.setItem(LAST_SEEN_KEY, String(seen));
-		} catch {
-			// Keep the in-memory marker when persistent storage is blocked.
-		}
+
+		markVisiblePostsRead();
+		document.addEventListener('visibilitychange', markVisiblePostsRead);
+		return () =>
+			document.removeEventListener(
+				'visibilitychange',
+				markVisiblePostsRead
+			);
 	}, [isOpen, newestDate, lastSeen]);
 
 	return { posts, status, hasUnread: newestDate > lastSeen };

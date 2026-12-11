@@ -299,7 +299,10 @@ const definitions = [
 			return __('What’s new in Playground', 'playground-website');
 		},
 		get description() {
-			return __('From make.wordpress.org/playground', 'playground-website');
+			return __(
+				'From make.wordpress.org/playground',
+				'playground-website'
+			);
 		},
 		layout: 'compact',
 	},

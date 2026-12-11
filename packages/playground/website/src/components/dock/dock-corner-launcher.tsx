@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import type { MouseEventHandler, PointerEventHandler, ReactNode } from 'react';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import css from './style.module.css';
 
 export type DockCornerSide = 'left' | 'right';
@@ -50,7 +50,13 @@ export function DockCornerLauncher({
 				[css.dockCornerDragging]: isDragging,
 			})}
 			aria-label={
-				hasNotification ? `${ariaLabel} — unread updates` : ariaLabel
+				hasNotification
+					? sprintf(
+							/* translators: %s: Label for opening the Playground tools. */
+							__('%s — unread updates', 'playground-website'),
+							ariaLabel
+						)
+					: ariaLabel
 			}
 			title={title}
 			disabled={isFolding}
