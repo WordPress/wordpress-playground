@@ -107,6 +107,17 @@ runtime extension request before Playground boots.
 https://playground.wordpress.net/?php=8.5&php-extension=https://wordpress.github.io/sqlite-database-integration/wp_mysql_parser-wasm-extension/latest/manifest.json
 ```
 
+A PHP extension is native code that runs inside the PHP runtime, so Playground
+asks the visitor for permission before it downloads the manifest. If the visitor
+declines, Playground starts without the extension. A Playground embedded in an
+iframe does not ask and does not load the extension; embedders can pass
+`extensions` to `startPlaygroundWeb()` instead.
+
+Playground loads the extensions published by the
+[SQLite Database Integration](https://wordpress.github.io/sqlite-database-integration/native-extension/)
+and [PHP Toolkit](https://wordpress.github.io/php-toolkit/wp_native_apis-wasm-extension/)
+projects without asking, including inside an iframe.
+
 Use `/latest/manifest.json` for a quick demo. Use a pinned manifest from the
 extension release page when you need a stable URL for tests or documentation.
 
