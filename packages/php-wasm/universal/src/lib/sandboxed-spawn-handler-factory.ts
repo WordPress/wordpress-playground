@@ -120,14 +120,22 @@ export function sandboxedSpawnHandlerFactory(
 					const stdoutPipe = result.stdout.pipeTo(
 						new WritableStream({
 							write(chunk) {
-								processApi.stdout(chunk as any as ArrayBuffer);
+								if (!processApi.exited) {
+									processApi.stdout(
+										chunk as any as ArrayBuffer
+									);
+								}
 							},
 						})
 					);
 					const stderrPipe = result.stderr.pipeTo(
 						new WritableStream({
 							write(chunk) {
-								processApi.stderr(chunk as any as ArrayBuffer);
+								if (!processApi.exited) {
+									processApi.stderr(
+										chunk as any as ArrayBuffer
+									);
+								}
 							},
 						})
 					);
