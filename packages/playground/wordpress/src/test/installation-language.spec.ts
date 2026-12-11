@@ -33,13 +33,20 @@ describe('localized WordPress installation', () => {
 				? Promise.resolve(Response.json({ translations: [] }))
 				: fetch(input, init)
 		);
+		const captions: string[] = [];
 		await bootWordPress(handler, {
 			siteUrl,
+			translate: (message) => `Localized: ${message}`,
+			onProgress: (caption) => captions.push(caption),
 			wordPressZip,
 			sqliteIntegrationPluginZip,
 			preInstallSteps: [{ step: 'setSiteLanguage', language: 'unknown' }],
 			skipWordPressBundleDatabase: true,
 		});
+		expect(captions.length).toBeGreaterThan(0);
+		expect(
+			captions.every((caption) => caption.startsWith('Localized: '))
+		).toBe(true);
 		const php = await handler.getPrimaryPhp();
 		const result = await php.run({
 			code: `<?php

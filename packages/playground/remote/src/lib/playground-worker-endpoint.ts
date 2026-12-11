@@ -1,3 +1,9 @@
+import {
+	createProgressTranslator,
+	type ProgressTranslations,
+	type ProgressTranslator,
+} from '@wp-playground/blueprints';
+import { sprintf } from '@wordpress/i18n';
 import type { WordPressPreInstallStep } from '@wp-playground/wordpress';
 import type { FilesystemOperation } from '@php-wasm/fs-journal';
 import { journalFSEvents, replayFSJournal } from '@php-wasm/fs-journal';
@@ -80,6 +86,8 @@ export interface MountDescriptor {
 }
 
 export type WorkerBootOptions = {
+	/** Jed locale data for captions produced by this runtime. */
+	progressTranslations?: ProgressTranslations;
 	/** Prepare these steps only if WordPress needs a new database. */
 	preInstallSteps?: WordPressPreInstallStep[];
 	wpVersion?: string;
@@ -200,6 +208,7 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 		phpVersion,
 		pathAliases,
 		onProgress,
+		translate,
 	}: {
 		siteUrl: string;
 		sapiName: string;
@@ -210,7 +219,9 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 		phpVersion: AllPHPVersion;
 		pathAliases?: PathAlias[];
 		onProgress?: (caption: string) => void;
+		translate?: ProgressTranslator;
 	}) {
+		const __ = translate ?? createProgressTranslator();
 		const phpIniEntries: Record<string, string> = {
 			'openssl.cafile': '/internal/shared/ca-bundle.crt',
 			'curl.cainfo': '/internal/shared/ca-bundle.crt',
@@ -221,11 +232,15 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 		if (withNetworking) {
 			// @TODO: Is it fine this is only set in this code branch? That
 			//        makes sense and all, but the previous worker always created the transport.
-			onProgress?.('Preparing network transport');
+			onProgress?.(
+				__('Preparing network transport', 'playground-website')
+			);
 			this.networkTransport = new WordPressFetchNetworkTransport({
 				corsProxyUrl,
 			});
-			onProgress?.('Generating networking certificate');
+			onProgress?.(
+				__('Generating networking certificate', 'playground-website')
+			);
 			const CAroot = await generateCertificate({
 				subject: {
 					commonName: 'WordPressPlaygroundCA',
@@ -242,7 +257,9 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 				corsProxyUrl,
 			};
 		} else {
-			onProgress?.('Disabling network transport');
+			onProgress?.(
+				__('Disabling network transport', 'playground-website')
+			);
 			phpIniEntries['allow_url_fopen'] = '0';
 			phpIniEntries['disable_functions'] = (
 				phpIniEntries['disable_functions'] ?? ''
@@ -255,21 +272,28 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 
 		const parsedSiteUrl = new URL(siteUrl);
 		const isLegacyPhp = isLegacyPHPVersion(phpVersion);
-		onProgress?.('Creating PHP request handler');
+		onProgress?.(__('Creating PHP request handler', 'playground-website'));
 		const requestHandler = await bootRequestHandler({
 			siteUrl,
 			phpVersion,
 			createPhpRuntime: async () => {
 				let wasmUrl = '';
 				let wasmTotalSize = 0;
-				onProgress?.('Loading PHP runtime module');
+				onProgress?.(
+					__('Loading PHP runtime module', 'playground-website')
+				);
 				return await loadWebRuntime(phpVersion, {
 					extensions,
 					tcpOverFetch,
 					onPhpLoaderModuleLoaded: (phpLoaderModule) => {
 						wasmUrl = phpLoaderModule.dependencyFilename;
 						wasmTotalSize = phpLoaderModule.dependenciesTotalSize;
-						onProgress?.('Preparing PHP runtime download');
+						onProgress?.(
+							__(
+								'Preparing PHP runtime download',
+								'playground-website'
+							)
+						);
 						this.downloadMonitor.expectAssets({
 							[wasmUrl]: wasmTotalSize,
 						});
@@ -281,8 +305,14 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 						) => {
 							onProgress?.(
 								(await hasCachedResponse(wasmUrl))
-									? 'Loading cached PHP runtime'
-									: 'Downloading PHP runtime'
+									? __(
+											'Loading cached PHP runtime',
+											'playground-website'
+										)
+									: __(
+											'Downloading PHP runtime',
+											'playground-website'
+										)
 							);
 							const response =
 								await this.downloadMonitor.monitorFetch(
@@ -295,17 +325,33 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 											expectedTotal: wasmTotalSize,
 											onResume: (offset) =>
 												onProgress?.(
-													`Resuming PHP runtime download at ${formatBytes(offset)}`
+													sprintf(
+														__(
+															'Resuming PHP runtime download at %s',
+															'playground-website'
+														),
+														formatBytes(offset)
+													)
 												),
 										}
 									)
 								);
-							onProgress?.('Streaming and compiling PHP runtime');
+							onProgress?.(
+								__(
+									'Streaming and compiling PHP runtime',
+									'playground-website'
+								)
+							);
 							const wasm = await WebAssembly.instantiateStreaming(
 								response as Response,
 								imports
 							);
-							onProgress?.('Attaching PHP runtime');
+							onProgress?.(
+								__(
+									'Attaching PHP runtime',
+									'playground-website'
+								)
+							);
 							receiveInstance(wasm.instance, wasm.module);
 							return {} as any;
 						},
@@ -332,8 +378,14 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 
 				onProgress?.(
 					isPrimary
-						? 'Creating primary PHP instance'
-						: 'Creating secondary PHP instance'
+						? __(
+								'Creating primary PHP instance',
+								'playground-website'
+							)
+						: __(
+								'Creating secondary PHP instance',
+								'playground-website'
+							)
 				);
 				if (!isPrimary) {
 					const pathsToShareBetweenPhpInstances = [
@@ -363,7 +415,12 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 					);
 				}
 				if (withNetworking) {
-					onProgress?.('Setting up PHP network transport');
+					onProgress?.(
+						__(
+							'Setting up PHP network transport',
+							'playground-website'
+						)
+					);
 					await this.networkTransport!.setupMessageHandler(php);
 				}
 			},
@@ -419,7 +476,9 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 			},
 		});
 
-		onProgress?.('Connecting primary PHP runtime');
+		onProgress?.(
+			__('Connecting primary PHP runtime', 'playground-website')
+		);
 		const primaryPhp = await requestHandler.getPrimaryPhp();
 		primaryPhp.requestHandler ??= requestHandler;
 		await this.setPrimaryPHP(primaryPhp);

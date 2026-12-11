@@ -227,6 +227,8 @@ export interface BootWordPressOptions {
 	siteUrl: string;
 	/** Called when WordPress boot advances to a new high-level step. */
 	onProgress?: (caption: string) => void;
+	/** Translate built-in progress templates before reporting them. Defaults to English. */
+	translate?: (message: string, domain?: string) => string;
 }
 
 /**
@@ -248,19 +250,24 @@ export async function bootWordPress(
 	requestHandler: PHPRequestHandler,
 	options: BootWordPressOptions
 ) {
+	const __ = options.translate ?? ((message: string) => message);
 	if (isLegacyPHPVersion(options.phpVersion)) {
 		return bootLegacyWordPress(requestHandler, options);
 	}
 
-	options.onProgress?.('Creating PHP runtime');
+	options.onProgress?.(__('Creating PHP runtime', 'playground-website'));
 	const php = await requestHandler.getPrimaryPhp();
 	if (options.hooks?.beforeWordPressFiles) {
-		options.onProgress?.('Mounting WordPress files');
+		options.onProgress?.(
+			__('Mounting WordPress files', 'playground-website')
+		);
 		await options.hooks.beforeWordPressFiles(php);
 	}
 
 	if (options.wordPressZip) {
-		options.onProgress?.('Extracting WordPress files');
+		options.onProgress?.(
+			__('Extracting WordPress files', 'playground-website')
+		);
 		await unzipWordPress(php, await options.wordPressZip, {
 			expectedFileCount: options.wordPressBundleFileCount,
 			skipDatabase: options.skipWordPressBundleDatabase,
@@ -268,7 +275,9 @@ export async function bootWordPress(
 	}
 
 	if (options.constants) {
-		options.onProgress?.('Defining WordPress constants');
+		options.onProgress?.(
+			__('Defining WordPress constants', 'playground-website')
+		);
 		for (const key in options.constants) {
 			php.defineConstant(key, options.constants[key]);
 		}
@@ -293,11 +302,13 @@ export async function bootWordPress(
 	// This is the first PHP script of the boot, so it also pays for PHP
 	// module startup and (on V8) lazy WASM compilation. Say so in the caption
 	// rather than blaming wp-config.php for a multi-second pause on mobile.
-	options.onProgress?.('Starting PHP');
+	options.onProgress?.(__('Starting PHP', 'playground-website'));
 	await ensureWpConfig(php, requestHandler.documentRoot);
 	// Run "before database" hooks to mount/copy more files in
 	if (options.hooks?.beforeDatabaseSetup) {
-		options.onProgress?.('Preparing database files');
+		options.onProgress?.(
+			__('Preparing database files', 'playground-website')
+		);
 		await options.hooks.beforeDatabaseSetup(php);
 	}
 
@@ -306,7 +317,9 @@ export async function bootWordPress(
 	let usesSqlite = false;
 	if (options.sqliteIntegrationPluginZip) {
 		usesSqlite = true;
-		options.onProgress?.('Installing SQLite integration');
+		options.onProgress?.(
+			__('Installing SQLite integration', 'playground-website')
+		);
 		await preloadSqliteIntegration(
 			php,
 			await options.sqliteIntegrationPluginZip,
@@ -325,14 +338,18 @@ export async function bootWordPress(
 		)
 	) {
 		// Check database prerequisites before attempting installation
-		options.onProgress?.('Checking database prerequisites');
+		options.onProgress?.(
+			__('Checking database prerequisites', 'playground-website')
+		);
 		await assertDatabasePrerequisites(requestHandler, {
 			usesSqlite,
 			hasCustomDatabasePath,
 		});
 		// Install WordPress if it's not installed.
 		try {
-			options.onProgress?.('Running WordPress installer');
+			options.onProgress?.(
+				__('Running WordPress installer', 'playground-website')
+			);
 			await installWordPress(php, options.preInstallSteps);
 		} catch (error) {
 			// If installation failed, check if it's a database issue
@@ -345,21 +362,29 @@ export async function bootWordPress(
 		}
 		// Validate the database connection after installation (skip if user provided custom DB path)
 		if (!hasCustomDatabasePath) {
-			options.onProgress?.('Validating database connection');
+			options.onProgress?.(
+				__('Validating database connection', 'playground-website')
+			);
 			await assertValidDatabaseConnection(requestHandler);
 		}
 	} else if ('install-from-existing-files-if-needed' === installationMode) {
 		// Check database prerequisites before attempting installation
-		options.onProgress?.('Checking database prerequisites');
+		options.onProgress?.(
+			__('Checking database prerequisites', 'playground-website')
+		);
 		await assertDatabasePrerequisites(requestHandler, {
 			usesSqlite,
 			hasCustomDatabasePath,
 		});
-		options.onProgress?.('Checking existing WordPress installation');
+		options.onProgress?.(
+			__('Checking existing WordPress installation', 'playground-website')
+		);
 		if (!(await isWordPressInstalled(php))) {
 			// Install WordPress if it's not installed.
 			try {
-				options.onProgress?.('Running WordPress installer');
+				options.onProgress?.(
+					__('Running WordPress installer', 'playground-website')
+				);
 				await installWordPress(php, options.preInstallSteps);
 			} catch (error) {
 				// If installation failed, check if it's a database issue
@@ -373,12 +398,14 @@ export async function bootWordPress(
 		}
 		// Validate the database connection after installation (skip if user provided custom DB path)
 		if (!hasCustomDatabasePath) {
-			options.onProgress?.('Validating database connection');
+			options.onProgress?.(
+				__('Validating database connection', 'playground-website')
+			);
 			await assertValidDatabaseConnection(requestHandler);
 		}
 	}
 
-	options.onProgress?.('WordPress boot complete');
+	options.onProgress?.(__('WordPress boot complete', 'playground-website'));
 	return requestHandler;
 }
 

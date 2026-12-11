@@ -1,3 +1,5 @@
+import { createProgressTranslator } from '../progress-translations';
+import { sprintf } from '@wordpress/i18n';
 import type { StepHandler } from '.';
 import { logger } from '@php-wasm/logger';
 import {
@@ -68,10 +70,11 @@ export interface ImportWordPressFilesStep<ResourceType> {
 export const importWordPressFiles: StepHandler<
 	ImportWordPressFilesStep<File>
 > = async (playground, { wordPressFilesZip, pathInZip = '' }, progress) => {
+	const __ = progress?.translate ?? createProgressTranslator();
 	const documentRoot = await playground.documentRoot;
 
 	// Unzip
-	progress?.tracker.setCaption('Unpacking archive');
+	progress?.tracker.setCaption(__('Unpacking archive', 'playground-website'));
 	const unzipRoot = joinPaths(
 		'/tmp',
 		`import-wordpress-files-${randomFilename()}`
@@ -93,7 +96,11 @@ export const importWordPressFiles: StepHandler<
 				totalUncompressedBytes,
 			}) => {
 				progress.tracker.setCaption(
-					`Extracting ${filesProcessed}/${totalFiles}`
+					sprintf(
+						__('Extracting %1$d/%2$d', 'playground-website'),
+						filesProcessed,
+						totalFiles
+					)
 				);
 				let fraction = filesProcessed / Math.max(totalFiles, 1);
 				if (totalUncompressedBytes > 0) {
@@ -114,7 +121,9 @@ export const importWordPressFiles: StepHandler<
 		importPath =
 			(await findWordPressFilesRoot(playground, importPath)) ||
 			importPath;
-		progress?.tracker.setCaption('Installing WordPress files');
+		progress?.tracker.setCaption(
+			__('Installing WordPress files', 'playground-website')
+		);
 		progress?.tracker.set(30);
 
 		// Read the export manifest if it exists. The manifest contains the
@@ -253,7 +262,9 @@ export const importWordPressFiles: StepHandler<
 		}
 	}
 
-	progress?.tracker.setCaption('Updating WordPress configuration');
+	progress?.tracker.setCaption(
+		__('Updating WordPress configuration', 'playground-website')
+	);
 	progress?.tracker.set(60);
 	// Ensure required constants are defined if wp-config.php doesn't define them.
 	await ensureWpConfig(playground, documentRoot);
@@ -273,7 +284,9 @@ export const importWordPressFiles: StepHandler<
 	});
 
 	// Upgrade the database
-	progress?.tracker.setCaption('Upgrading the WordPress database');
+	progress?.tracker.setCaption(
+		__('Upgrading the WordPress database', 'playground-website')
+	);
 	progress?.tracker.set(75);
 	const upgradePhp = phpVar(
 		joinPaths(documentRoot, 'wp-admin', 'upgrade.php')
@@ -288,11 +301,15 @@ export const importWordPressFiles: StepHandler<
 	// If the site URL changed (host or scope), update stored image and media
 	// URLs to point at this Playground.
 	if (oldSiteUrl && oldSiteUrl !== newSiteUrl) {
-		progress?.tracker.setCaption('Updating site URLs');
+		progress?.tracker.setCaption(
+			__('Updating site URLs', 'playground-website')
+		);
 		progress?.tracker.set(90);
 		await replaceSiteUrl(playground, documentRoot, oldSiteUrl, newSiteUrl);
 	}
-	progress?.tracker.setCaption('WordPress files imported');
+	progress?.tracker.setCaption(
+		__('WordPress files imported', 'playground-website')
+	);
 	progress?.tracker.finish();
 };
 

@@ -108,7 +108,9 @@ export async function bootPlaygroundRemote() {
 	const hasProgressBar = query.has('progressbar');
 	let bar: ProgressBar | undefined;
 	if (hasProgressBar) {
-		bar = new ProgressBar();
+		bar = new ProgressBar({
+			caption: query.get('progress-caption') ?? 'Preparing WordPress',
+		});
 		document.body.prepend(bar.element);
 	}
 	const sw = navigator.serviceWorker;

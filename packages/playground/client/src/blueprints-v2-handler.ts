@@ -1,3 +1,4 @@
+import { createProgressTranslator } from '@wp-playground/blueprints';
 import type { ProgressTracker } from '@php-wasm/progress';
 import { collectPhpLogs, logger } from '@php-wasm/logger';
 import { consumeAPI } from '@php-wasm/universal';
@@ -29,6 +30,7 @@ export class BlueprintsV2Handler {
 		iframe: HTMLIFrameElement,
 		progressTracker: ProgressTracker
 	) {
+		const __ = createProgressTranslator(this.options.progressTranslations);
 		const {
 			onBlueprintValidated,
 			onBlueprintStepCompleted,
@@ -68,6 +70,7 @@ export class BlueprintsV2Handler {
 		});
 		const compiled = await compileBlueprintForExecution(blueprint, {
 			progress: executionProgress,
+			translate: __,
 			onStepCompleted: onBlueprintStepCompleted,
 			onBlueprintValidated,
 			corsProxy,
@@ -95,6 +98,7 @@ export class BlueprintsV2Handler {
 						compiled.declaration,
 						{
 							progress: downloadProgress,
+							translate: __,
 							corsProxy,
 							gitAdditionalHeadersCallback,
 							streamBundledFile: isBlueprintBundle(blueprint)
@@ -109,6 +113,7 @@ export class BlueprintsV2Handler {
 		extensions.push(...(this.options.extensions || []));
 
 		await playground.boot({
+			progressTranslations: this.options.progressTranslations,
 			mounts,
 			sapiName,
 			scope: scope ?? Math.random().toFixed(16),

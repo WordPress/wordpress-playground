@@ -1,3 +1,4 @@
+import { createProgressTranslator } from '../progress-translations';
 import type { StepHandler } from '.';
 import { phpVar } from '@php-wasm/util';
 
@@ -64,7 +65,10 @@ export interface ImportThemeStarterContentStep {
 export const importThemeStarterContent: StepHandler<
 	ImportThemeStarterContentStep
 > = async (playground, { themeSlug = '' }, progress) => {
-	progress?.tracker?.setCaption('Importing theme starter content');
+	const __ = progress?.translate ?? createProgressTranslator();
+	progress?.tracker?.setCaption(
+		__('Importing theme starter content', 'playground-website')
+	);
 
 	const docroot = await playground.documentRoot;
 	await playground.run({

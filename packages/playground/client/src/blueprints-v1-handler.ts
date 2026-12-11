@@ -1,3 +1,8 @@
+import {
+	createProgressTranslator,
+	type ProgressTranslator,
+} from '@wp-playground/blueprints';
+import { sprintf } from '@wordpress/i18n';
 import type { ProgressTracker } from '@php-wasm/progress';
 import {
 	type BlueprintV1,
@@ -27,6 +32,7 @@ export class BlueprintsV1Handler {
 		iframe: HTMLIFrameElement,
 		progressTracker: ProgressTracker
 	) {
+		const __ = createProgressTranslator(this.options.progressTranslations);
 		const {
 			onBlueprintValidated,
 			onBlueprintStepCompleted,
@@ -58,9 +64,13 @@ export class BlueprintsV1Handler {
 			iframe.contentWindow!,
 			iframe.ownerDocument!.defaultView!
 		) as PlaygroundClient;
-		setProgressCaption('Waiting for remote Playground runtime');
+		setProgressCaption(
+			__('Waiting for remote Playground runtime', 'playground-website')
+		);
 		await playground.isConnected();
-		setProgressCaption('Resolving Playground runtime versions');
+		setProgressCaption(
+			__('Resolving Playground runtime versions', 'playground-website')
+		);
 		if (!disableProgressBar) {
 			progressTracker.pipe(playground);
 		}
@@ -101,7 +111,8 @@ export class BlueprintsV1Handler {
 						runtimeDownload.label,
 						runtimeDownload.loaded,
 						runtimeDownload.total,
-						stalledForMs
+						stalledForMs,
+						__
 					)
 				);
 			}, 1000);
@@ -120,11 +131,12 @@ export class BlueprintsV1Handler {
 				typeof total !== 'number' ||
 				total <= 0
 			) {
-				setProgressCaption(getDownloadLabel(fileName));
+				setProgressCaption(getDownloadLabel(fileName, __));
 				return;
 			}
 			runtimeDownload = {
-				label: getDownloadLabel(fileName),
+				label: getDownloadLabel(fileName, __),
+				isPhpRuntime: isPhpRuntimeDownload(fileName),
 				loaded: fileLoaded,
 				total: fileTotal,
 				updatedAt: Date.now(),
@@ -132,7 +144,11 @@ export class BlueprintsV1Handler {
 			if (loaded >= total) {
 				stopRuntimeDownloadHeartbeat();
 				setProgressCaption(
-					getCompletedDownloadCaption(runtimeDownload.label, total)
+					getCompletedDownloadCaption(
+						runtimeDownload.isPhpRuntime,
+						total,
+						__
+					)
 				);
 				return;
 			}
@@ -142,7 +158,8 @@ export class BlueprintsV1Handler {
 					runtimeDownload.label,
 					runtimeDownload.loaded,
 					runtimeDownload.total,
-					0
+					0,
+					__
 				)
 			);
 		});
@@ -179,8 +196,11 @@ export class BlueprintsV1Handler {
 			);
 		}
 		try {
-			setProgressCaption('Booting PHP and WordPress');
+			setProgressCaption(
+				__('Booting PHP and WordPress', 'playground-website')
+			);
 			await playground.boot({
+				progressTranslations: this.options.progressTranslations,
 				mounts,
 				sapiName,
 				scope: scope ?? Math.random().toFixed(16),
@@ -194,14 +214,18 @@ export class BlueprintsV1Handler {
 				sqliteDriverVersion,
 				pathAliases,
 			});
-			setProgressCaption('Waiting for WordPress to be ready');
+			setProgressCaption(
+				__('Waiting for WordPress to be ready', 'playground-website')
+			);
 			await playground.isReady();
 			downloadProgress.finish();
 		} finally {
 			stopRuntimeDownloadHeartbeat();
 		}
 
-		setProgressCaption('Connecting Playground client');
+		setProgressCaption(
+			__('Connecting Playground client', 'playground-website')
+		);
 		collectPhpLogs(logger, playground);
 		onClientConnected?.(playground);
 
@@ -218,17 +242,22 @@ export class BlueprintsV1Handler {
 		}
 
 		try {
-			setProgressCaption('Preparing blueprint steps');
+			setProgressCaption(
+				__('Preparing blueprint steps', 'playground-website')
+			);
 			const reflection = await BlueprintReflection.create(blueprint);
 			if (reflection.getVersion() === 1) {
 				const compiled = await compileBlueprintV1(blueprint, {
 					progress: executionProgress,
+					translate: __,
 					onStepCompleted: onBlueprintStepCompleted,
 					onBlueprintValidated,
 					corsProxy,
 					gitAdditionalHeadersCallback,
 				});
-				setProgressCaption('Running blueprint steps');
+				setProgressCaption(
+					__('Running blueprint steps', 'playground-website')
+				);
 				await runBlueprintV1Steps(compiled, playground);
 			}
 
@@ -337,6 +366,7 @@ type WordPressInstallMode = NonNullable<
 >;
 
 interface RuntimeDownloadProgress {
+	isPhpRuntime: boolean;
 	label: string;
 	loaded: number;
 	total: number;
@@ -351,34 +381,69 @@ function formatRuntimeDownloadCaption(
 	label: string,
 	loaded: number,
 	total: number,
-	stalledForMs: number
+	stalledForMs: number,
+	__: ProgressTranslator
 ): string {
-	const stalledSuffix =
-		stalledForMs >= 5000
-			? ` – stalled ${Math.floor(stalledForMs / 1000)}s, retrying`
-			: '';
-	return `${label} (${formatBytes(loaded)} of ${formatBytes(total)})${stalledSuffix}`;
+	const stalled = stalledForMs >= 5000;
+	return stalled
+		? sprintf(
+				/* translators: 1: Download label, 2: Downloaded size, 3: Total size, 4: Stalled seconds. */
+				__(
+					'%1$s (%2$s of %3$s) – stalled %4$ds, retrying',
+					'playground-website'
+				),
+				label,
+				formatBytes(loaded),
+				formatBytes(total),
+				Math.floor(stalledForMs / 1000)
+			)
+		: sprintf(
+				/* translators: 1: Download label, 2: Downloaded size, 3: Total size. */
+				__('%1$s (%2$s of %3$s)', 'playground-website'),
+				label,
+				formatBytes(loaded),
+				formatBytes(total)
+			);
 }
 
-function getDownloadLabel(fileName?: string): string {
+function getDownloadLabel(
+	fileName: string | undefined,
+	__: ProgressTranslator
+): string {
 	if (!fileName) {
-		return 'Downloading files';
+		return __('Downloading files', 'playground-website');
 	}
-	if (fileName.endsWith('.wasm') || fileName.startsWith('php_')) {
-		return 'Downloading PHP runtime';
+	if (isPhpRuntimeDownload(fileName)) {
+		return __('Downloading PHP runtime', 'playground-website');
 	}
 	if (fileName.includes('wordpress')) {
-		return 'Downloading WordPress';
+		return __('Downloading WordPress', 'playground-website');
 	}
 	if (fileName.includes('sqlite')) {
-		return 'Downloading SQLite integration';
+		return __('Downloading SQLite integration', 'playground-website');
 	}
-	return `Downloading ${fileName}`;
+	return sprintf(__('Downloading %s', 'playground-website'), fileName);
 }
 
-function getCompletedDownloadCaption(label: string, total: number): string {
-	if (label === 'Downloading PHP runtime') {
-		return `Compiling PHP runtime (${formatBytes(total)})`;
-	}
-	return `Preparing downloaded files (${formatBytes(total)})`;
+function getCompletedDownloadCaption(
+	isPhpRuntime: boolean,
+	total: number,
+	__: ProgressTranslator
+): string {
+	return isPhpRuntime
+		? sprintf(
+				__('Compiling PHP runtime (%s)', 'playground-website'),
+				formatBytes(total)
+			)
+		: sprintf(
+				__('Preparing downloaded files (%s)', 'playground-website'),
+				formatBytes(total)
+			);
+}
+
+function isPhpRuntimeDownload(fileName?: string): boolean {
+	return (
+		!!fileName &&
+		(fileName.endsWith('.wasm') || fileName.startsWith('php_'))
+	);
 }

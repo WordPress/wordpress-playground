@@ -75,6 +75,7 @@ async function compileBlueprintV2ForExecution(
 ): Promise<CompiledBlueprintForExecution> {
 	const compiled = await compileBlueprintV2(declaration, {
 		progress: options.progress,
+		translate: options.translate,
 		streamBundledFile: isBlueprintBundle(input)
 			? (...args: [any]) => input.read(...args)
 			: undefined,
