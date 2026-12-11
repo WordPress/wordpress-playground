@@ -58,6 +58,10 @@ Documentation translations follow the same workflow as any other documentation c
 
 दस्तावेज़ के अनुवाद में योगदान करने का तरीका वही है जो दस्तावेज़ में किसी दूसरे बदलाव का है। आप [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) रिपॉज़िटरी फ़ोर्क करके अपने बदलावों के साथ एक पुल रिक्वेस्ट (PR) बना सकते हैं। आप GitHub के वेब इंटरफ़ेस में पेज सीधे संपादित भी कर सकते हैं।
 
+<!-- Before you translate, read your locale's glossary and style guide, if available. The Polyglots handbook lists available resources by locale on [Glossaries and style guides per locale](https://make.wordpress.org/polyglots/handbook/translating/glossaries-and-style-guides-per-locale/). -->
+
+अनुवाद शुरू करने से पहले, अगर उपलब्ध हों तो अपनी भाषा की शब्दावली और शैली गाइड पढ़ें। हिंदी के लिए [हिंदी शब्दावली](https://translate.wordpress.org/locale/hi/default/glossary/) और [हिंदी शैली गाइड](https://hi.wordpress.org/team/handbook/style-guide/) देखें। Polyglots हैंडबुक में भाषाओं के अनुसार उपलब्ध संसाधनों की सूची [Glossaries and style guides per locale](https://make.wordpress.org/polyglots/handbook/translating/glossaries-and-style-guides-per-locale/) पेज पर है।
+
 <div class="callout callout-info">
 
 <!-- For a detailed guide on the contribution workflow (forking, creating PRs, etc.), please see our [documentation contribution guide](/contributing/documentation#how-can-i-contribute). To make changes directly in GitHub, see [Contribute with the GitHub web interface](/contributing/github-ui). -->
