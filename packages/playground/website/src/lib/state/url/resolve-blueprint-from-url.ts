@@ -6,7 +6,7 @@ import type {
 } from '@wp-playground/client';
 import {
 	BlueprintReflection,
-	getPluginShorthandReference,
+	__internalGetPluginShorthandReference as getPluginShorthandReference,
 	resolveRemoteBlueprint,
 } from '@wp-playground/client';
 import { parseBlueprint, isMcpServerEnabled } from './router';
@@ -135,6 +135,7 @@ export async function resolveBlueprintFromURL(
 				steps: [
 					...query
 						.getAll('plugin')
+						.map((plugin) => plugin.trim())
 						.filter(Boolean)
 						.map(createPluginQueryInstallStep),
 					importWxrQueryArg &&

@@ -1182,6 +1182,7 @@ describe('skipped plugin notice', () => {
 			{ resource: 'zip', inner: { url: 'https://github.com/a/b' } },
 			'https://github.com/a/b',
 		],
+		[{ resource: 'vfs', path: '/tmp/plugin.zip' }, '/tmp/plugin.zip'],
 	])('names the plugin from %j', (pluginData, expected) => {
 		const step: any = {
 			step: 'installPlugin',

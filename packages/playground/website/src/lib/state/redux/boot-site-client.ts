@@ -1,3 +1,4 @@
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { loadDirectoryHandle } from '../opfs/opfs-directory-handle-storage';
 import {
 	getDirectoryPathForSlug,
@@ -647,15 +648,32 @@ export function createSkippedPluginsNotice(
 	// Temporary sites run their Blueprint again on reload. Saved sites boot
 	// from their stored files, so reloading them won't retry the install.
 	const reloadRetriesInstall = storage === 'none';
+	const pluginList = skippedPlugins.join(', ');
 	return {
 		status: 'error' as const,
-		title:
-			skippedPlugins.length === 1
-				? 'Couldn’t install a plugin'
-				: 'Couldn’t install some plugins',
-		message: `Skipped: ${skippedPlugins.join(', ')}. Check the plugin name and your connection${
-			reloadRetriesInstall ? ', then reload to try again' : ''
-		}.`,
+		title: _n(
+			'Couldn’t install a plugin',
+			'Couldn’t install some plugins',
+			skippedPlugins.length,
+			'playground-website'
+		),
+		message: reloadRetriesInstall
+			? sprintf(
+					/* translators: %s: Comma-separated list of plugin names. */
+					__(
+						'Skipped: %s. Check the plugin name and your connection, then reload to try again.',
+						'playground-website'
+					),
+					pluginList
+				)
+			: sprintf(
+					/* translators: %s: Comma-separated list of plugin names. */
+					__(
+						'Skipped: %s. Check the plugin name and your connection.',
+						'playground-website'
+					),
+					pluginList
+				),
 	};
 }
 
@@ -681,6 +699,7 @@ export function getSkippedPluginName(
 		| {
 				slug?: string;
 				url?: string;
+				path?: string;
 				inner?: { url?: string };
 		  }
 		| undefined;
@@ -689,7 +708,8 @@ export function getSkippedPluginName(
 		reference?.slug ??
 		reference?.url ??
 		reference?.inner?.url ??
-		'unknown plugin'
+		reference?.path ??
+		__('unknown plugin', 'playground-website')
 	);
 }
 

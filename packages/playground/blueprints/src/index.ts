@@ -19,7 +19,8 @@ export {
 	InvalidBlueprintError,
 	BlueprintStepExecutionError,
 	validateBlueprint,
-	getPluginShorthandReference,
+	// Internal: shared with the Playground website only, not a supported public API.
+	getPluginShorthandReference as __internalGetPluginShorthandReference,
 
 	// BC:
 	compileBlueprintV1 as compileBlueprint,

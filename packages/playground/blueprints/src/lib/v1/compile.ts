@@ -470,6 +470,9 @@ function compileBlueprintJson(
  *
  * @param value A wordpress.org plugin slug, a git repository URL, or a zip file URL.
  * @returns The resource reference to pass as `pluginData` to the `installPlugin` step.
+ *
+ * @internal Exported from the package only as `__internalGetPluginShorthandReference`
+ * for the Playground website. Not part of the supported public API.
  */
 export function getPluginShorthandReference(value: string): FileReference {
 	if (seemsLikeGitRepoUrl(value)) {

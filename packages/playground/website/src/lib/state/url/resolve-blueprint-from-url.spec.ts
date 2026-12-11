@@ -132,9 +132,28 @@ describe('Query API Blueprint', () => {
 		}
 	);
 
-	it('ignores empty ?plugin= values', async () => {
+	it('keeps ?language= first when other overrides prepend steps', async () => {
+		const url = new URL(
+			'https://playground.test/?wp=6.3&language=de_DE&plugin=gutenberg&gutenberg-pr=123'
+		);
+		const { blueprint } = await resolveBlueprintFromURL(url);
+		const { steps } = (await applyQueryOverrides(
+			blueprint,
+			url.searchParams
+		)) as BlueprintV1Declaration;
+
+		// An initial setSiteLanguage step selects the language used during installation.
+		expect(steps![0]).toMatchObject({
+			step: 'setSiteLanguage',
+			language: 'de_DE',
+		});
+	});
+
+	it('ignores empty and whitespace-only ?plugin= values', async () => {
 		const { blueprint } = await resolveBlueprintFromURL(
-			new URL('https://playground.test/?plugin=&plugin=hello-dolly')
+			new URL(
+				'https://playground.test/?plugin=&plugin=%20&plugin=hello-dolly'
+			)
 		);
 		const installs = (blueprint as BlueprintV1Declaration).steps!.filter(
 			(step: any) => step?.step === 'installPlugin'
