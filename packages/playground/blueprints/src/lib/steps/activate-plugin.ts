@@ -111,7 +111,7 @@ export const activatePlugin: StepHandler<ActivatePluginStep> = async (
 			ACTIVATION_LOG: activationLogPath,
 		},
 	});
-	const activatePluginResult = await activationRequest.finally(async () => {
+	const drainActivationLog = async () => {
 		try {
 			/**
 			 * Drain the scratch log immediately so the file is gone whether
@@ -129,7 +129,20 @@ export const activatePlugin: StepHandler<ActivatePluginStep> = async (
 				throw error;
 			}
 		}
-	});
+	};
+	const activatePluginResult = await activationRequest
+		.finally(drainActivationLog)
+		.catch((error) => {
+			/**
+			 * A PHP fatal error during activation makes php.run() reject before
+			 * the failure branch below runs, and the fatal message only reaches
+			 * the scratch log. Add it to the rejection so the error says what failed.
+			 */
+			if (activationLog && error instanceof Error) {
+				error.message += `\n\nPHP error log:\n${activationLog}`;
+			}
+			throw error;
+		});
 	if (activatePluginResult.text) {
 		logger.warn(
 			`Plugin ${pluginPath} activation printed the following bytes: ${activatePluginResult.text}`
