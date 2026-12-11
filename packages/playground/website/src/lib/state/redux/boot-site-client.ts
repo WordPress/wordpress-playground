@@ -1,3 +1,4 @@
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { loadDirectoryHandle } from '../opfs/opfs-directory-handle-storage';
 import {
 	getDirectoryPathForSlug,
@@ -14,6 +15,7 @@ import {
 	type Blueprint,
 	type OnStepCompleted,
 	type GitDirectoryReference,
+	type StepDefinition,
 	BlueprintFilesystemRequiredError,
 	InvalidBlueprintError,
 	isBlueprintBundle,
@@ -26,6 +28,7 @@ import { getRemoteUrl } from '../../config';
 import {
 	setActiveModal,
 	setActiveSiteError,
+	setDockOperationNotice,
 	setGitHubAuthRepoUrl,
 } from './slice-ui';
 import type { PlaygroundDispatch, PlaygroundReduxState } from './store';
@@ -36,6 +39,7 @@ import {
 	selectSiteBySlug,
 	updateSite,
 	updateSiteMetadata,
+	type SiteInfo,
 } from './slice-sites';
 import { extractGitDirectorySource } from './git-directory-sources';
 // @ts-ignore
@@ -243,7 +247,17 @@ export function bootSiteClient(
 		// step this boot runs, so it can be persisted into site metadata and
 		// surfaced as a badge in the Files browser.
 		const gitDirectorySources: Record<string, GitDirectoryReference> = {};
+		// Collects the plugins the Blueprint skipped after failing to install
+		// them, so the user learns about them once the site is ready.
+		const skippedPlugins: string[] = [];
 		const onBlueprintStepCompleted: OnStepCompleted = (result, step) => {
+			const skippedPlugin = getSkippedPluginName(step, result);
+			if (skippedPlugin) {
+				if (!skippedPlugins.includes(skippedPlugin)) {
+					skippedPlugins.push(skippedPlugin);
+				}
+				return;
+			}
 			const extracted = extractGitDirectorySource(step, result);
 			if (!extracted) {
 				return;
@@ -387,6 +401,25 @@ export function bootSiteClient(
 			return;
 		}
 		const connectedPlayground = playground as PlaygroundClient;
+
+		if (skippedPlugins.length > 0) {
+			const notice = createSkippedPluginsNotice(
+				skippedPlugins,
+				site.metadata.storage
+			);
+			dispatch(setDockOperationNotice(notice));
+			// The notice describes this boot. Switching sites or rebooting aborts the
+			// boot, so dismiss the notice then unless another one has replaced it.
+			signal.addEventListener(
+				'abort',
+				() => {
+					if (getState().ui.dockOperationNotice === notice) {
+						dispatch(setDockOperationNotice(undefined));
+					}
+				},
+				{ once: true }
+			);
+		}
 
 		if (Object.keys(gitDirectorySources).length > 0) {
 			try {
@@ -603,6 +636,81 @@ export function bootSiteClient(
 			}
 		}
 	};
+}
+
+/**
+ * Builds the Dock notice that names the plugins a boot skipped.
+ */
+export function createSkippedPluginsNotice(
+	skippedPlugins: string[],
+	storage: SiteInfo['metadata']['storage']
+) {
+	// Temporary sites run their Blueprint again on reload. Saved sites boot
+	// from their stored files, so reloading them won't retry the install.
+	const reloadRetriesInstall = storage === 'none';
+	const pluginList = skippedPlugins.join(', ');
+	return {
+		status: 'error' as const,
+		title: _n(
+			'Couldn’t install a plugin',
+			'Couldn’t install some plugins',
+			skippedPlugins.length,
+			'playground-website'
+		),
+		message: reloadRetriesInstall
+			? sprintf(
+					/* translators: %s: Comma-separated list of plugin names. */
+					__(
+						'Skipped: %s. Check the plugin name and your connection, then reload to try again.',
+						'playground-website'
+					),
+					pluginList
+				)
+			: sprintf(
+					/* translators: %s: Comma-separated list of plugin names. */
+					__(
+						'Skipped: %s. Check the plugin name and your connection.',
+						'playground-website'
+					),
+					pluginList
+				),
+	};
+}
+
+/**
+ * Names the plugin of an installPlugin step that asked to be skipped on failure
+ * and completed without installing anything.
+ *
+ * A plugin that downloads but fails to activate still returns a result, so it
+ * is not reported here: the files are installed and the failure is only logged.
+ */
+export function getSkippedPluginName(
+	step: StepDefinition,
+	result: unknown
+): string | undefined {
+	if (
+		step.step !== 'installPlugin' ||
+		step.options?.onError !== 'skip-plugin' ||
+		result !== undefined
+	) {
+		return undefined;
+	}
+	const reference = step.pluginData as
+		| {
+				slug?: string;
+				url?: string;
+				path?: string;
+				inner?: { url?: string };
+		  }
+		| undefined;
+	return (
+		step.options.humanReadableName ??
+		reference?.slug ??
+		reference?.url ??
+		reference?.inner?.url ??
+		reference?.path ??
+		__('unknown plugin', 'playground-website')
+	);
 }
 
 /**
