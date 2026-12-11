@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import type { MouseEventHandler, PointerEventHandler, ReactNode } from 'react';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import css from './style.module.css';
 
 export type DockCornerSide = 'left' | 'right';
@@ -10,6 +10,7 @@ export type DockCornerLauncherProps = {
 	children: ReactNode;
 	isDragging?: boolean;
 	isFolding?: boolean;
+	hasNotification?: boolean;
 	ariaLabel?: string;
 	title?: string;
 	onClick?: MouseEventHandler<HTMLButtonElement>;
@@ -28,6 +29,7 @@ export function DockCornerLauncher({
 	children,
 	isDragging = false,
 	isFolding = false,
+	hasNotification = false,
 	ariaLabel = __('Show Playground tools', 'playground-website'),
 	title = __(
 		'Drag out or click to show Playground tools',
@@ -47,7 +49,15 @@ export function DockCornerLauncher({
 				[css.dockCornerRight]: side === 'right',
 				[css.dockCornerDragging]: isDragging,
 			})}
-			aria-label={ariaLabel}
+			aria-label={
+				hasNotification
+					? sprintf(
+							/* translators: %s: Label for opening the Playground tools. */
+							__('%s — unread updates', 'playground-website'),
+							ariaLabel
+						)
+					: ariaLabel
+			}
 			title={title}
 			disabled={isFolding}
 			onPointerDown={onPointerDown}
@@ -59,6 +69,9 @@ export function DockCornerLauncher({
 			<span className={css.dockCornerLogo} aria-hidden="true">
 				{children}
 			</span>
+			{hasNotification && (
+				<span className={css.dockItemDot} aria-hidden="true" />
+			)}
 		</button>
 	);
 }

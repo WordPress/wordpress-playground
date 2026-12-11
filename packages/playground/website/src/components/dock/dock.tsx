@@ -13,7 +13,7 @@ import type {
 	PointerEvent as ReactPointerEvent,
 } from 'react';
 import { CSSTransition } from 'react-transition-group';
-import { Icon, Tooltip } from '@wordpress/components';
+import { Button, Icon, Tooltip } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { close, code, pencil, plus } from '@wordpress/icons';
 import type { DockPaneSection } from '../../lib/state/redux/slice-ui';
@@ -37,6 +37,7 @@ import {
 } from '../../lib/state/redux/store';
 import { isSiteSavingDisabled } from '../../lib/state/url/router';
 import { useInlineRename } from '../../lib/hooks/use-inline-rename';
+import { usePlaygroundUpdates } from '../../lib/hooks/use-playground-updates';
 import { buildPlaygroundAnnotationMetadata } from '../../lib/oai-annotations';
 import playgroundLogoUrl from '../../playground-logo.svg';
 import AddressBar from '../address-bar';
@@ -86,6 +87,9 @@ export function Dock({
 	const activeModal = useAppSelector((state) => state.ui.activeModal);
 	const activeSiteError = useAppSelector(selectActiveSiteError);
 	const section = useAppSelector((state) => state.ui.dockPaneSection);
+	const updates = usePlaygroundUpdates(
+		dockPaneIsOpen && section === 'updates' && !activeSiteError
+	);
 	const shareExportOpen = useAppSelector((state) => state.ui.shareExportOpen);
 	const [newPlaygroundHeaderOverride, setNewPlaygroundHeaderOverride] =
 		useState<DockPaneHeaderOverride>();
@@ -1033,12 +1037,16 @@ export function Dock({
 				isActive={dockPaneIsOpen && section === item.section}
 				disabled={paneCloseBlocked}
 				hasNotification={
-					item.section === 'playgrounds' && recentAutosaveNudgeVisible
+					item.section === 'updates'
+						? updates.hasUnread
+						: item.section === 'playgrounds' &&
+							recentAutosaveNudgeVisible
 				}
-				notificationAriaSuffix={__(
-					'recent autosave available',
-					'playground-website'
-				)}
+				notificationAriaSuffix={
+					item.section === 'updates'
+						? __('unread updates', 'playground-website')
+						: __('recent autosave available', 'playground-website')
+				}
 				onClick={(event) => {
 					// Safari needs explicit focus so closing a pane returns to its launcher.
 					event.currentTarget.focus();
@@ -1066,6 +1074,7 @@ export function Dock({
 			{(cornered || isFolding || isMaximizing) && (
 				<DockCornerLauncher
 					side={cornerSide ?? cornerLauncherSideRef.current}
+					hasNotification={updates.hasUnread}
 					isDragging={isMaximizing}
 					isFolding={isFolding}
 					onPointerDown={handleCornerPointerDown}
@@ -1172,6 +1181,20 @@ export function Dock({
 							</button>
 						) : section === 'transfer' ? (
 							toolAction
+						) : section === 'updates' ? (
+							<Button
+								className={css.updatesClose}
+								icon={close}
+								iconSize={20}
+								size="compact"
+								variant="tertiary"
+								label={__(
+									'Close updates',
+									'playground-website'
+								)}
+								disabled={paneCloseBlocked}
+								onClick={() => dispatch(setDockPaneOpen(false))}
+							/>
 						) : undefined
 					}
 					headerOverride={paneHeaderOverride}
@@ -1180,6 +1203,7 @@ export function Dock({
 							Boolean(activeSiteError) ||
 							(!dockPaneIsOpen && paneExitComplete),
 						[css.paneWide]: isWideSection,
+						[css.paneUpdates]: section === 'updates',
 					})}
 					style={paneStyle}
 					isEditor={isEditorSection}
@@ -1202,6 +1226,7 @@ export function Dock({
 					}}
 				>
 					<SiteManager
+						updates={updates}
 						isVisible={paneContentVisible}
 						mobileUi={isMobile}
 						onPaneCloseBlockedChange={onPaneCloseBlockedChange}
@@ -1332,6 +1357,37 @@ export function Dock({
 								/>
 							)}
 						</div>
+						{!isMobile && (
+							<button
+								type="button"
+								className={css.dockUpdates}
+								aria-label={
+									updates.hasUnread
+										? __(
+												'What’s new — unread updates',
+												'playground-website'
+											)
+										: getDockTool('updates').ariaLabel
+								}
+								aria-expanded={
+									dockPaneIsOpen && section === 'updates'
+								}
+								disabled={paneCloseBlocked}
+								onClick={(event) => {
+									// Safari needs explicit focus for the pane's return-focus path.
+									event.currentTarget.focus();
+									openSection('updates');
+								}}
+							>
+								{getDockTool('updates').label}
+								{updates.hasUnread && (
+									<span
+										className={css.dockUpdatesDot}
+										aria-hidden="true"
+									/>
+								)}
+							</button>
+						)}
 						<DockTogglePill
 							isCollapsed={isCollapsed}
 							isFullWidth={isFullWidth}
@@ -1353,6 +1409,7 @@ export function Dock({
 							{DOCK_TOOLS.filter(
 								(item) => item.group === 'main'
 							).map(renderTool)}
+							{isMobile && renderTool(getDockTool('updates'))}
 							<Tooltip
 								text={__(
 									'Developer Tools',
