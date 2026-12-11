@@ -201,6 +201,7 @@ Playground reads this initial step before booting WordPress and preloads core tr
 for installation. The new site uses the translated WordPress default title, “My Site,”
 and WordPress creates its sample post, page, comment, and category in that language.
 The step still runs afterward to download translations for installed plugins and themes.
+A short code such as `es` selects an available WordPress locale. If the requested core translation is unavailable, the Blueprint continues. A new site starts in US English and an existing site keeps its current language.
 Comments and disabled steps before `setSiteLanguage` are ignored.
 
 A language step after another executable step changes the site language at its normal
