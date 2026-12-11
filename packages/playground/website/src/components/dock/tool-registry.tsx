@@ -6,6 +6,7 @@ import {
 	external,
 	grid,
 	list,
+	megaphone,
 	page,
 	plus,
 	wordpress,
@@ -294,6 +295,7 @@ const definitions = [
 		get ariaLabel() {
 			return __('What’s new', 'playground-website');
 		},
+		icon: <Icon icon={megaphone} size={24} />,
 		group: 'hidden',
 		get title() {
 			return __('What’s new in Playground', 'playground-website');

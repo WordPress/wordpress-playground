@@ -1037,12 +1037,16 @@ export function Dock({
 				isActive={dockPaneIsOpen && section === item.section}
 				disabled={paneCloseBlocked}
 				hasNotification={
-					item.section === 'playgrounds' && recentAutosaveNudgeVisible
+					item.section === 'updates'
+						? updates.hasUnread
+						: item.section === 'playgrounds' &&
+							recentAutosaveNudgeVisible
 				}
-				notificationAriaSuffix={__(
-					'recent autosave available',
-					'playground-website'
-				)}
+				notificationAriaSuffix={
+					item.section === 'updates'
+						? __('unread updates', 'playground-website')
+						: __('recent autosave available', 'playground-website')
+				}
 				onClick={(event) => {
 					// Safari needs explicit focus so closing a pane returns to its launcher.
 					event.currentTarget.focus();
@@ -1353,35 +1357,37 @@ export function Dock({
 								/>
 							)}
 						</div>
-						<button
-							type="button"
-							className={css.dockUpdates}
-							aria-label={
-								updates.hasUnread
-									? __(
-											'What’s new — unread updates',
-											'playground-website'
-										)
-									: getDockTool('updates').ariaLabel
-							}
-							aria-expanded={
-								dockPaneIsOpen && section === 'updates'
-							}
-							disabled={paneCloseBlocked}
-							onClick={(event) => {
-								// Safari needs explicit focus for the pane's return-focus path.
-								event.currentTarget.focus();
-								openSection('updates');
-							}}
-						>
-							{getDockTool('updates').label}
-							{updates.hasUnread && (
-								<span
-									className={css.dockUpdatesDot}
-									aria-hidden="true"
-								/>
-							)}
-						</button>
+						{!isMobile && (
+							<button
+								type="button"
+								className={css.dockUpdates}
+								aria-label={
+									updates.hasUnread
+										? __(
+												'What’s new — unread updates',
+												'playground-website'
+											)
+										: getDockTool('updates').ariaLabel
+								}
+								aria-expanded={
+									dockPaneIsOpen && section === 'updates'
+								}
+								disabled={paneCloseBlocked}
+								onClick={(event) => {
+									// Safari needs explicit focus for the pane's return-focus path.
+									event.currentTarget.focus();
+									openSection('updates');
+								}}
+							>
+								{getDockTool('updates').label}
+								{updates.hasUnread && (
+									<span
+										className={css.dockUpdatesDot}
+										aria-hidden="true"
+									/>
+								)}
+							</button>
+						)}
 						<DockTogglePill
 							isCollapsed={isCollapsed}
 							isFullWidth={isFullWidth}
@@ -1403,6 +1409,7 @@ export function Dock({
 							{DOCK_TOOLS.filter(
 								(item) => item.group === 'main'
 							).map(renderTool)}
+							{isMobile && renderTool(getDockTool('updates'))}
 							<Tooltip
 								text={__(
 									'Developer Tools',

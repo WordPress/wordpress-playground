@@ -708,20 +708,6 @@
 	.pane.pane-updates {
 		--pane-inline-padding: 16px;
 	}
-
-	/* Keep the address readable when save status and updates no longer fit
-	   beside it. Controls wrap together without changing their tab order. */
-	.dock-top-row:has(.dock-updates) {
-		flex-wrap: wrap;
-	}
-
-	.dock-top-row:has(.dock-updates) .dock-address {
-		flex-basis: 100%;
-	}
-
-	.dock-top-row:has(.dock-updates) .dock-status {
-		margin-left: auto;
-	}
 }
 
 /* The active Playground's name sits right under the "This Playground" title as
