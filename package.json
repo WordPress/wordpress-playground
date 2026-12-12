@@ -146,7 +146,6 @@
 		"@nx/workspace": "22.5.1",
 		"@playwright/test": "1.61.0",
 		"@rolldown/pluginutils": "1.0.0-beta.53",
-		"@types/ajv": "1.0.0",
 		"@types/file-saver": "^2.0.5",
 		"@types/fs-extra": "11.0.4",
 		"@types/ini": "4.1.0",
