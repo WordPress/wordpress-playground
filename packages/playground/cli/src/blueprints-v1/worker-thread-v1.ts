@@ -53,6 +53,7 @@ interface WorkerBootRequestHandlerOptions {
 	nativeInternalDirPath: string;
 	mountsBeforeWpInstall: Array<Mount>;
 	mountsAfterWpInstall: Array<Mount>;
+	bootedWordPress?: boolean;
 	followSymlinks: boolean;
 	extensions?: PHPExtension[];
 	pathAliases?: PathAlias[];
@@ -166,6 +167,9 @@ export class PlaygroundCliBlueprintV1Worker extends PHPWorker {
 			throw new Error('Playground already booted');
 		}
 		this.bootedRequestHandler = true;
+		if (options.bootedWordPress) {
+			this.bootedWordPress = true;
+		}
 
 		try {
 			const requestHandler = await bootRequestHandler({
@@ -194,14 +198,16 @@ export class PlaygroundCliBlueprintV1Worker extends PHPWorker {
 				pathAliases: options.pathAliases,
 				spawnHandler: () =>
 					sandboxedSpawnHandlerFactory(() => {
-						let effectiveOptions = options;
-						if (!this.bootedWordPress) {
-							// WordPress is not yet booted so skip the post-install mounts.
-							effectiveOptions = {
-								...options,
-								mountsAfterWpInstall: [],
-							};
-						}
+						const effectiveOptions = this.bootedWordPress
+							? {
+									...options,
+									bootedWordPress: true,
+								}
+							: {
+									...options,
+									bootedWordPress: false,
+									mountsAfterWpInstall: [],
+								};
 
 						return createPHPWorker(
 							effectiveOptions,
