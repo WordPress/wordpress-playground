@@ -53,9 +53,9 @@ Veamos algunas cosas geniales que puedes hacer con Blueprints.
 
 <!-- ## The `meta` object -->
 
-El objeto opcional `meta` proporciona información descriptiva sobre tu Blueprint. Aunque no afecta cómo se ejecuta el Blueprint, esta información es crucial para propósitos de visualización en galerías, selectores de Blueprint y herramientas integradas como [WordPress Studio](https://developer.wordpress.com/studio/) y [Galería de Blueprints](https://wordpress.github.io/blueprints/).
+El objeto opcional `meta` proporciona información descriptiva sobre tu Blueprint. Aunque no afecta cómo se ejecuta el Blueprint, esta información es crucial para propósitos de visualización en galerías, selectores de Blueprint y herramientas integradas como [WordPress Studio](https://wordpress.studio/) y [Galería de Blueprints](https://wordpress.github.io/blueprints/).
 
-<!-- The optional `meta` object provides descriptive information about your Blueprint. While it doesn't affect how the Blueprint executes, this information is crucial for display purposes in galleries, Blueprint selectors, and integrated tools like [WordPress Studio](https://developer.wordpress.com/studio/) and [Blueprints Gallery](https://wordpress.github.io/blueprints/). -->
+<!-- The optional `meta` object provides descriptive information about your Blueprint. While it doesn't affect how the Blueprint executes, this information is crucial for display purposes in galleries, Blueprint selectors, and integrated tools like [WordPress Studio](https://wordpress.studio/) and [Blueprints Gallery](https://wordpress.github.io/blueprints/). -->
 
 ### Propiedades
 
