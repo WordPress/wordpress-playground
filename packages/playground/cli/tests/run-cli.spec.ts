@@ -1903,39 +1903,35 @@ describe('other run-cli behaviors', () => {
 			expect(response.status).toBe(500);
 		});
 
-		test(
-			'disposes spawned workers when boot fails on the non-debug path',
-			async () => {
-				// Regression: a boot failure now rejects instead of calling
-				// process.exit(), so the non-debug catch must still run
-				// disposeCLI() to terminate spawned workers — otherwise they keep
-				// a library caller's event loop alive. An invalid Blueprint step
-				// fails boot after the worker has spawned.
-				const terminateSpy = vi.spyOn(Worker.prototype, 'terminate');
-				try {
-					await expect(
-						runCLI({
-							command: 'server',
-							wordpressInstallMode: 'do-not-attempt-installing',
-							skipSqliteSetup: true,
-							verbosity: 'normal',
-							workers: 1,
-							blueprint: {
-								steps: [
-									{
-										step: 'thisStepDoesNotExistForTesting',
-									} as any,
-								],
-							},
-						} as RunCLIArgs & { command: 'server' })
-					).rejects.toThrow();
-					expect(terminateSpy).toHaveBeenCalled();
-				} finally {
-					terminateSpy.mockRestore();
-				}
-			},
-			60_000 /* full boot before the failing step; allow Windows headroom */
-		);
+		test('disposes spawned workers when boot fails on the non-debug path', async () => {
+			// Regression: a boot failure now rejects instead of calling
+			// process.exit(), so the non-debug catch must still run
+			// disposeCLI() to terminate spawned workers — otherwise they keep
+			// a library caller's event loop alive. An invalid Blueprint step
+			// fails boot after the worker has spawned.
+			const terminateSpy = vi.spyOn(Worker.prototype, 'terminate');
+			try {
+				await expect(
+					runCLI({
+						command: 'server',
+						wordpressInstallMode: 'do-not-attempt-installing',
+						skipSqliteSetup: true,
+						verbosity: 'normal',
+						workers: 1,
+						blueprint: {
+							steps: [
+								{
+									step: 'thisStepDoesNotExistForTesting',
+								} as any,
+							],
+						},
+					} as RunCLIArgs & { command: 'server' })
+				).rejects.toThrow();
+				expect(terminateSpy).toHaveBeenCalled();
+			} finally {
+				terminateSpy.mockRestore();
+			}
+		}, 60_000 /* full boot before the failing step; allow Windows headroom */);
 	});
 
 	describe('streaming responses', () => {
@@ -2401,6 +2397,83 @@ describe('other run-cli behaviors', () => {
 				rmSync(tmpDir, { recursive: true });
 			}
 		});
+	});
+
+	describe('spawned PHP child processes', () => {
+		// Regression test for #4841: child PHP workers spawned via proc_open()
+		// (and nested grandchildren) must receive the parent's post-install
+		// mounts once WordPress has booted, in both Blueprints v1 and v2.
+		test.each([1, 2] as const)(
+			'should expose post-install mounts (Blueprints v%i)',
+			async (blueprintVersion) => {
+				const hostTmpDir = await mkdtemp(
+					path.join(tmpdir(), 'playground-test-spawn-mount-')
+				);
+				const hostPluginDir = path.join(hostTmpDir, 'spawn-mount-test');
+				mkdirSync(hostPluginDir);
+				writeFileSync(
+					path.join(hostPluginDir, 'marker.txt'),
+					'mounted-in-child'
+				);
+
+				try {
+					await using cliServer = await runCLI({
+						command: 'server',
+						workers: 1,
+						wordpressInstallMode: 'do-not-attempt-installing',
+						skipSqliteSetup: true,
+						blueprint:
+							blueprintVersion === 2 ? { version: 2 } : undefined,
+						mount: [
+							{
+								hostPath: hostPluginDir,
+								vfsPath:
+									'/wordpress/wp-content/plugins/spawn-mount-test',
+							},
+						],
+					});
+
+					const response = await cliServer.playground.run({
+						code: `<?php
+							$markerPath = '/wordpress/wp-content/plugins/spawn-mount-test/marker.txt';
+							$grandchildCode = 'echo is_file(' . var_export($markerPath, true) . ') ? file_get_contents(' . var_export($markerPath, true) . ') : "missing";';
+							$childCode = '
+								$marker = is_file(' . var_export($markerPath, true) . ') ? file_get_contents(' . var_export($markerPath, true) . ') : "missing";
+								$p = proc_open(["php", "-r", ' . var_export($grandchildCode, true) . '], [1 => ["pipe", "w"], 2 => ["pipe", "w"]], $pipes);
+								$grandchild = stream_get_contents($pipes[1]);
+								fclose($pipes[1]);
+								fclose($pipes[2]);
+								proc_close($p);
+								echo "child:" . $marker . "|grandchild:" . $grandchild;
+							';
+							$process = proc_open(
+								['php', '-r', $childCode],
+								[1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+								$pipes
+							);
+							$stdout = stream_get_contents($pipes[1]);
+							$stderr = stream_get_contents($pipes[2]);
+							fclose($pipes[1]);
+							fclose($pipes[2]);
+							$exitCode = proc_close($process);
+							echo json_encode([
+								'exitCode' => $exitCode,
+								'stdout' => $stdout,
+								'stderr' => $stderr,
+							]);
+						`,
+					});
+
+					expect(JSON.parse(response.text)).toEqual({
+						exitCode: 0,
+						stdout: 'child:mounted-in-child|grandchild:mounted-in-child',
+						stderr: '',
+					});
+				} finally {
+					rmSync(hostTmpDir, { recursive: true, force: true });
+				}
+			}
+		);
 	});
 
 	describe('return types', () => {
