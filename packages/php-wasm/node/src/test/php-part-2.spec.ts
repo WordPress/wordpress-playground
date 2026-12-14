@@ -1071,6 +1071,25 @@ phpLoaderOptions.forEach((options) => {
 				);
 			});
 
+			it('should report a nonexistent cwd only through the exit code', async () => {
+				const onUnhandledRejection = vi.fn();
+				process.on('unhandledRejection', onUnhandledRejection);
+				try {
+					const response = await php.cli(
+						['php', '-r', 'echo "Hello";'],
+						{ cwd: '/does-not-exist' }
+					);
+					await expect(response.exitCode).rejects.toThrow(
+						'Could not change the PHP working directory to "/does-not-exist"'
+					);
+					// Node.js reports unhandled rejections after the microtask queue drains.
+					await new Promise((resolve) => setTimeout(resolve));
+					expect(onUnhandledRejection).not.toHaveBeenCalled();
+				} finally {
+					process.off('unhandledRejection', onUnhandledRejection);
+				}
+			});
+
 			it('should support multiple calls to php.cli() and php.runStream() when runtime rotation is enabled', async () => {
 				php.enableRuntimeRotation({
 					maxRequests: 1,

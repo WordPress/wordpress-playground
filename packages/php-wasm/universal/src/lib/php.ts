@@ -16,6 +16,7 @@ import type { PHPRuntimeId } from './load-php-runtime';
 import { popLoadedRuntime } from './load-php-runtime';
 import type { PHPRequestHandler } from './php-request-handler';
 import { PHPResponse, StreamedPHPResponse } from './php-response';
+import { ErrnoError, getEmscriptenFsError } from './rethrow-file-system-error';
 import type {
 	ChildProcess,
 	MessageListener,
@@ -1713,6 +1714,28 @@ export class PHP implements Disposable {
 		}
 
 		return await this.#executeWithErrorHandling(() => {
+			if (options.cwd !== undefined) {
+				try {
+					this.chdir(options.cwd);
+				} catch (error) {
+					const errno =
+						typeof error === 'object' &&
+						error !== null &&
+						'errno' in error &&
+						typeof error.errno === 'number'
+							? error.errno
+							: undefined;
+					const fileSystemError = getEmscriptenFsError(error);
+					if (fileSystemError !== undefined && errno !== undefined) {
+						throw new ErrnoError(
+							errno,
+							`Could not change the PHP working directory to "${options.cwd}": ${fileSystemError}`,
+							{ cause: error }
+						);
+					}
+					throw error;
+				}
+			}
 			const env = options.env || {};
 			for (const [key, value] of Object.entries(env)) {
 				this.#setEnv(key, value);
@@ -1733,7 +1756,10 @@ export class PHP implements Disposable {
 			});
 		})
 			.then((response) => {
-				response.exitCode.finally(release);
+				// Unlike `exitCode`, `finished` never rejects. Callers still
+				// get the error from `exitCode`, and releasing the semaphore
+				// doesn't cause an unhandled rejection.
+				response.finished.finally(release);
 				return response;
 			})
 			.finally(() => {
