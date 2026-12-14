@@ -1,0 +1,381 @@
+---
+title: प्लेग्राउंड CLI चा प्रोग्रामॅटिक वापर
+slug: /guides/programmatic-playground-cli
+description: ऑटोमेशन आणि चाचणीसाठी JavaScript/TypeScript मधून वर्डप्रेस प्लेग्राउंड प्रोग्रामॅटिकरीत्या नियंत्रित करण्यासाठी runCLI फंक्शन कसे वापरायचे ते शिका.
+---
+
+# प्लेग्राउंड CLI चा प्रोग्रामॅटिक वापर
+
+<!--
+# Programmatic Usage of Playground CLI
+-->
+
+`runCLI` फंक्शन वापरून तुम्ही तुमच्या JavaScript/TypeScript कोडमधूनही प्लेग्राउंड CLI प्रोग्रामॅटिकरीत्या नियंत्रित करू शकता. यामुळे CLI ची सर्व कार्यक्षमता थेट तुमच्या कोडमध्ये उपलब्ध होते, जी एंड-टू-एंड चाचण्या स्वयंचलित करण्यासाठी उपयुक्त आहे. तुम्ही `runCLI` ला देता ते पर्याय थेट [CLI फ्लॅग्स](/developers/local-development/wp-playground-cli#command-and-arguments) शी जुळतात.
+
+<!--
+The Playground CLI can also be controlled programmatically from your JavaScript/TypeScript code using the `runCLI` function. This gives you direct access to all CLI functionalities within your code, which is useful for automating end-to-end tests. The options you pass to `runCLI` map directly to the [CLI flags](/developers/local-development/wp-playground-cli#command-and-arguments).
+-->
+
+<iframe width="800" src="https://www.youtube.com/embed/rmNf3CfXbtA?si=cduqQYbBWc6zAPVj" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="Running WordPress Directly from the JavaScript Code with runCLI"></iframe>
+
+## विशिष्ट आवृत्तीसह वर्डप्रेस इन्स्टन्स चालवणे {#running-a-wordpress-instance-with-a-specific-version}
+
+<!--
+## Running a WordPress instance with a specific version
+-->
+
+`runCLI` फंक्शन वापरताना तुम्ही PHP आणि वर्डप्रेस आवृत्त्यांसारखे पर्याय निर्दिष्ट करू शकता. खालील उदाहरणात आम्ही PHP 8.3, वर्डप्रेसची नवीनतम आवृत्ती आणि आपोआप लॉग इन होण्याची मागणी करतो. सर्व समर्थित आर्ग्युमेंट्स `RunCLIArgs` टाइपमध्ये परिभाषित केलेली आहेत.
+
+<!--
+Using the `runCLI` function, you can specify options like the PHP and WordPress versions. In the example below, we request PHP 8.3, the latest version of WordPress, and to be automatically logged in. All supported arguments are defined in the `RunCLIArgs` type.
+-->
+
+```TypeScript
+import { runCLI } from "@wp-playground/cli";
+
+const cliServer = await runCLI({
+  command: 'server',
+  php: '8.3',
+  wp: 'latest',
+  login: true,
+});
+```
+
+वरील कोड तुमच्या पसंतीच्या TypeScript रनटाइमने चालवा, उदा. `tsx`:
+
+<!--
+Run the code above using your preferred TypeScript runtime, e.g. `tsx`:
+-->
+
+```sh
+npx tsx my-script.ts
+```
+
+## Blueprint सेट करणे {#setting-a-blueprint}
+
+<!--
+## Setting a blueprint
+-->
+
+तुम्ही Blueprint दोन प्रकारे देऊ शकता: `blueprint` प्रॉपर्टीला थेट ऑब्जेक्ट लिटरल म्हणून, किंवा बाह्य `.json` फाइलचा पाथ असलेली स्ट्रिंग म्हणून. स्ट्रिंगचा प्रकार रनटाइमला चालतो, पण एक्सपोर्ट केलेल्या `RunCLIArgs` टाइपमध्ये त्याचा समावेश नाही, त्यामुळे TypeScript त्यासाठी टाइप एरर दाखवते.
+
+<!--
+You can provide a blueprint in two ways: either as an object literal directly passed to the `blueprint` property, or as a string containing the path to an external `.json` file. The string form works at runtime, but the exported `RunCLIArgs` type does not include it, so TypeScript reports a type error for it.
+-->
+
+```TypeScript
+import { runCLI } from "@wp-playground/cli";
+import type { RunCLIServer } from "@wp-playground/cli";
+
+const cliServer: RunCLIServer = await runCLI({
+  command: 'server',
+  wp: 'latest',
+  blueprint: {
+    steps: [
+        {
+          "step": "setSiteOptions",
+          "options": {
+              "blogname": "Blueprint Title",
+              "blogdescription": "A great blog description"
+          }
+        }
+    ],
+  },
+});
+```
+
+तुमचा Blueprint ऑब्जेक्ट परिभाषित करताना संपूर्ण टाइप-सेफ्टी मिळवण्यासाठी, तुम्ही `@wp-playground/blueprints` पॅकेजमधून `BlueprintDeclaration` टाइप इम्पोर्ट करून वापरू शकता:
+
+<!--
+For full type-safety when defining your blueprint object, you can import and use the `BlueprintDeclaration` type from the `@wp-playground/blueprints` package:
+-->
+
+```TypeScript
+import type { BlueprintDeclaration } from '@wp-playground/blueprints';
+
+const myBlueprint: BlueprintDeclaration = {
+  landingPage: "/wp-admin/",
+  steps: [
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "wordpress.org/themes",
+        "slug": "twentytwentyone"
+      },
+      "options": {
+        "activate": true
+      }
+    }
+  ]
+};
+```
+
+## प्लगइन प्रोग्रामॅटिकरीत्या माउंट करणे {#mounting-a-plugin-programmatically}
+
+<!--
+## Mounting a plugin programmatically
+-->
+
+`runCLI` वापरून तुम्ही स्थानिक डिरेक्टरीज प्रोग्रामॅटिकरीत्या माउंट करू शकता. `mount` आणि `mount-before-install` हे पर्याय उपलब्ध आहेत. `hostPath` प्रॉपर्टीमध्ये तुमच्या स्थानिक मशीनवरील डिरेक्टरीचा पाथ अपेक्षित आहे. रिलेटिव्ह पाथ सध्याच्या वर्किंग डिरेक्टरीपासून, म्हणजे तुम्ही ज्या डिरेक्टरीमधून स्क्रिप्ट चालवता तिथून, शोधला जातो.
+
+<!--
+You can mount local directories programmatically using `runCLI`. The options `mount` and `mount-before-install` are available. The `hostPath` property expects a path to a directory on your local machine. A relative path is resolved from the current working directory, the directory you run the script from.
+-->
+
+```TypeScript
+import { runCLI } from "@wp-playground/cli";
+
+const cliServer = await runCLI({
+  command: 'server',
+  login: true,
+  'mount-before-install': [
+    {
+      hostPath: './[my-plugin-local-path]',
+      vfsPath: '/wordpress/wp-content/plugins/my-plugin',
+    },
+  ],
+});
+```
+
+## माउंट्स आणि Blueprints एकत्र वापरणे {#combining-mounts-with-blueprints}
+
+<!--
+## Combining mounts with blueprints
+-->
+
+प्रोजेक्टचे भाग माउंट करणे आणि Blueprints तुम्ही एकत्र वापरू शकता, उदाहरणार्थ:
+
+<!--
+You can combine mounting parts of the project with blueprints, for example:
+-->
+
+```TypeScript
+import { runCLI } from "@wp-playground/cli";
+import type { RunCLIServer } from "@wp-playground/cli";
+
+const cliServer: RunCLIServer = await runCLI({
+    command: 'server',
+    php: '8.3',
+    wp: 'latest',
+    login: true,
+    mount: [
+        {
+            "hostPath": "./plugin/",
+            "vfsPath": "/wordpress/wp-content/plugins/playwright-test"
+        }
+    ],
+    blueprint: {
+        steps: [
+            {
+                "step": "activatePlugin",
+                "pluginPath": "/wordpress/wp-content/plugins/playwright-test/plugin-playwright.php"
+            }
+        ]
+    }
+});
+```
+
+## स्वयंचलित चाचणी {#automated-testing}
+
+<!--
+## Automated testing
+-->
+
+### Vitest सह इंटिग्रेशन चाचणी {#integration-testing-with-vitest}
+
+<!--
+### Integration testing with Vitest
+-->
+
+स्वयंचलित चाचणीसाठी प्रोग्रामॅटिक API उत्तम आहे. Vitest वापरून केलेले हे एक संपूर्ण उदाहरण:
+
+<!--
+The programmatic API is excellent for automated testing. Here's a complete example using Vitest:
+-->
+
+```TypeScript
+import { describe, test, expect } from 'vitest';
+import { runCLI } from "@wp-playground/cli";
+
+describe('My Plugin Tests', () => {
+  test('plugin activates successfully', async () => {
+    const cliServer = await runCLI({
+      command: 'server',
+      mount: [
+        {
+          hostPath: './my-plugin',
+          vfsPath: '/wordpress/wp-content/plugins/my-plugin'
+        }
+      ],
+      blueprint: {
+        steps: [
+          {
+            step: 'activatePlugin',
+            pluginPath: '/wordpress/wp-content/plugins/my-plugin/plugin.php'
+          }
+        ]
+      }
+    });
+
+    try {
+      const homeUrl = new URL('/', cliServer.serverUrl);
+      const response = await fetch(homeUrl);
+
+      expect(response.status).toBe(200);
+      const html = await response.text();
+      expect(html).toContain('My Plugin');
+    } finally {
+      // RunCLIServer exposes Symbol.asyncDispose as its public async cleanup API.
+      await cliServer[Symbol.asyncDispose]();
+    }
+  }, 30_000);
+
+  test('plugin settings page loads', async () => {
+    const cliServer = await runCLI({
+      command: 'server',
+      login: true, // Auto-login as admin
+      internalCookieStore: true, // Preserve login cookies across Node.js fetch requests.
+      mount: [
+        {
+          hostPath: './my-plugin',
+          vfsPath: '/wordpress/wp-content/plugins/my-plugin'
+        }
+      ],
+      blueprint: {
+        steps: [
+          {
+            step: 'activatePlugin',
+            pluginPath: '/wordpress/wp-content/plugins/my-plugin/plugin.php'
+          }
+        ]
+      }
+    });
+
+    try {
+      const settingsUrl = new URL(
+        '/wp-admin/options-general.php?page=my-plugin',
+        cliServer.serverUrl
+      );
+      const response = await fetch(settingsUrl);
+
+      expect(response.status).toBe(200);
+      expect(response.url).toBe(settingsUrl.href);
+      const html = await response.text();
+      expect(html).toContain('My Plugin');
+    } finally {
+      await cliServer[Symbol.asyncDispose]();
+    }
+  }, 30_000);
+});
+```
+
+### वेगवेगळ्या वर्डप्रेस/PHP आवृत्त्यांसह चाचणी {#testing-with-different-wordpressphp-versions}
+
+<!--
+### Testing with different WordPress/PHP versions
+-->
+
+```TypeScript
+import { test, expect } from 'vitest';
+import { runCLI } from "@wp-playground/cli";
+
+test('plugin works with WordPress 6.4 and PHP 8.3', async () => {
+  const cliServer = await runCLI({
+    command: 'server',
+    php: '8.3',
+    wp: '6.4',
+    mount: [
+      {
+        hostPath: './my-plugin',
+        vfsPath: '/wordpress/wp-content/plugins/my-plugin'
+      }
+    ],
+    blueprint: {
+      steps: [
+        {
+          step: 'activatePlugin',
+          pluginPath: '/wordpress/wp-content/plugins/my-plugin/plugin.php'
+        }
+      ]
+    }
+  });
+
+  try {
+    const homeUrl = new URL('/', cliServer.serverUrl);
+    const response = await fetch(homeUrl);
+
+    expect(response.status).toBe(200);
+  } finally {
+    await cliServer[Symbol.asyncDispose]();
+  }
+}, 30_000);
+```
+
+## प्रगत कॉन्फिगरेशन {#advanced-configuration}
+
+<!--
+## Advanced configuration
+-->
+
+### वर्डप्रेस आणि SQLite सेटअप वगळा {#skip-wordpress-and-sqlite-setup}
+
+<!--
+### Skip WordPress and SQLite setup
+-->
+
+तुम्हाला फक्त वर्डप्रेसशिवाय PHP कोडची चाचणी करायची असेल, तेव्हा अधिक जलद चाचणीसाठी तुम्ही सेटअप वगळू शकता:
+
+<!--
+When you only need to test PHP code without WordPress, you can skip the setup for faster testing:
+-->
+
+```TypeScript
+import { runCLI } from "@wp-playground/cli";
+
+const cliServer = await runCLI({
+    command: 'server',
+    php: '8.3',
+    wordpressInstallMode: 'do-not-attempt-installing',
+    skipSqliteSetup: true,
+});
+
+try {
+  // Test PHP version
+  await cliServer.playground.writeFile(
+    '/wordpress/version.php',
+    '<?php echo phpversion(); ?>'
+  );
+
+  const versionUrl = new URL('/version.php', cliServer.serverUrl);
+  const response = await fetch(versionUrl);
+  const version = await response.text();
+  console.log('PHP Version:', version); // Outputs: 8.3.x
+} finally {
+  await cliServer[Symbol.asyncDispose]();
+}
+```
+
+### एरर हाताळणी {#error-handling}
+
+<!--
+### Error handling
+-->
+
+```TypeScript
+import { runCLI } from "@wp-playground/cli";
+
+try {
+  const cliServer = await runCLI({
+    command: 'server',
+    verbosity: 'debug', // If boot fails, the thrown error includes the PHP error log.
+  });
+
+  try {
+    // Your test code here
+  } finally {
+    await cliServer[Symbol.asyncDispose]();
+  }
+} catch (error) {
+  console.error('Server failed to start:', error);
+}
+```
