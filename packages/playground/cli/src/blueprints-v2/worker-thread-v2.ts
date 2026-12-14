@@ -53,7 +53,7 @@ interface WorkerBootRequestHandlerOptions {
 	nativeInternalDirPath: string;
 	mountsBeforeWpInstall: Array<Mount>;
 	mountsAfterWpInstall: Array<Mount>;
-	bootedWordPress?: boolean;
+	mountedAfterWordPressInstall?: boolean;
 	followSymlinks: boolean;
 	extensions?: PHPExtension[];
 	pathAliases?: PathAlias[];
@@ -89,6 +89,7 @@ function getNetworkingPhpIniEntries(networking: boolean) {
 export class PlaygroundCliBlueprintV2Worker extends PHPWorker {
 	bootedRequestHandler = false;
 	bootedWordPress = false;
+	mountedAfterWordPressInstall = false;
 	fileLockManager: FileLockManager | undefined;
 
 	constructor(monitor: EmscriptenDownloadMonitor) {
@@ -172,8 +173,8 @@ export class PlaygroundCliBlueprintV2Worker extends PHPWorker {
 			throw new Error('Playground already booted');
 		}
 		this.bootedRequestHandler = true;
-		if (options.bootedWordPress) {
-			this.bootedWordPress = true;
+		if (options.mountedAfterWordPressInstall) {
+			this.mountedAfterWordPressInstall = true;
 		}
 
 		try {
@@ -201,7 +202,7 @@ export class PlaygroundCliBlueprintV2Worker extends PHPWorker {
 					// following WordPress install. But if we start creating
 					// request-handling workers on-demand, we will to apply post-install
 					// mounts here.
-					if (this.bootedWordPress) {
+					if (this.mountedAfterWordPressInstall) {
 						await mountResources(php, options.mountsAfterWpInstall);
 					}
 				},
@@ -210,14 +211,15 @@ export class PlaygroundCliBlueprintV2Worker extends PHPWorker {
 				pathAliases: options.pathAliases,
 				spawnHandler: () =>
 					sandboxedSpawnHandlerFactory(() => {
-						const effectiveOptions = this.bootedWordPress
+						const effectiveOptions = this
+							.mountedAfterWordPressInstall
 							? {
 									...options,
-									bootedWordPress: true,
+									mountedAfterWordPressInstall: true,
 								}
 							: {
 									...options,
-									bootedWordPress: false,
+									mountedAfterWordPressInstall: false,
 									mountsAfterWpInstall: [],
 								};
 
@@ -240,11 +242,10 @@ export class PlaygroundCliBlueprintV2Worker extends PHPWorker {
 	}
 
 	async mountAfterWordPressInstall(mounts: Array<Mount>) {
-		// Make sure workers not involved in the WordPress install
-		// process know whether WordPress booted so they can
-		// apply post-install mounts when spawning new PHP workers.
-		this.bootedWordPress = true;
 		await mountResources(this.__internal_getPHP()!, mounts);
+		// Track post-install mount readiness only after mounts succeed so
+		// spawned PHP workers do not see post-install mounts before this worker.
+		this.mountedAfterWordPressInstall = true;
 	}
 
 	// Provide a named disposal method that can be invoked via comlink.

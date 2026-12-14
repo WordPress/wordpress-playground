@@ -2474,6 +2474,127 @@ describe('other run-cli behaviors', () => {
 				}
 			}
 		);
+
+		test.each([1, 2] as const)(
+			'should not expose post-install mounts during WordPress installation (Blueprints v%i)',
+			async (blueprintVersion) => {
+				const hostTmpDir = await mkdtemp(
+					path.join(tmpdir(), 'playground-test-install-spawn-mount-')
+				);
+				const hostMuPluginsDir = path.join(hostTmpDir, 'mu-plugins');
+				const hostPluginDir = path.join(hostTmpDir, 'spawn-mount-test');
+				const probeResultHostPath = path.join(
+					hostMuPluginsDir,
+					'install-probe-result.json'
+				);
+				mkdirSync(hostMuPluginsDir);
+				mkdirSync(hostPluginDir);
+				writeFileSync(
+					path.join(hostPluginDir, 'marker.txt'),
+					'mounted-in-child'
+				);
+				writeFileSync(
+					path.join(
+						hostMuPluginsDir,
+						'install-phase-spawn-probe.php'
+					),
+					`<?php
+if ( defined( 'WP_INSTALLING' ) && WP_INSTALLING && ! is_file( '/wordpress/wp-content/mu-plugins/install-probe-result.json' ) ) {
+	$markerPath = '/wordpress/wp-content/plugins/spawn-mount-test/marker.txt';
+	$parent = is_file( $markerPath ) ? file_get_contents( $markerPath ) : 'missing';
+	$childCode = 'echo is_file(' . var_export( $markerPath, true ) . ') ? file_get_contents(' . var_export( $markerPath, true ) . ') : "missing";';
+	$process = proc_open(
+		[ 'php', '-r', $childCode ],
+		[ 1 => [ 'pipe', 'w' ], 2 => [ 'pipe', 'w' ] ],
+		$pipes
+	);
+	$stdout = stream_get_contents( $pipes[1] );
+	$stderr = stream_get_contents( $pipes[2] );
+	fclose( $pipes[1] );
+	fclose( $pipes[2] );
+	$exitCode = proc_close( $process );
+	file_put_contents(
+		'/wordpress/wp-content/mu-plugins/install-probe-result.json',
+		json_encode( [
+			'wpInstalling' => true,
+			'parent'       => $parent,
+			'child'        => $stdout,
+			'exitCode'     => $exitCode,
+			'stderr'       => $stderr,
+		] )
+	);
+}
+`
+				);
+
+				try {
+					await using cliServer = await runCLI({
+						command: 'server',
+						workers: 1,
+						blueprint:
+							blueprintVersion === 2 ? { version: 2 } : undefined,
+						'mount-before-install': [
+							{
+								hostPath: hostMuPluginsDir,
+								vfsPath: '/wordpress/wp-content/mu-plugins',
+							},
+						],
+						mount: [
+							{
+								hostPath: hostPluginDir,
+								vfsPath:
+									'/wordpress/wp-content/plugins/spawn-mount-test',
+							},
+						],
+					});
+
+					expect(existsSync(probeResultHostPath)).toBe(true);
+					expect(
+						JSON.parse(await readFile(probeResultHostPath, 'utf8'))
+					).toEqual({
+						wpInstalling: true,
+						parent: 'missing',
+						child: 'missing',
+						exitCode: 0,
+						stderr: '',
+					});
+
+					const postInstallResponse = await cliServer.playground.run({
+						code: `<?php
+							$markerPath = '/wordpress/wp-content/plugins/spawn-mount-test/marker.txt';
+							$parent = is_file($markerPath) ? file_get_contents($markerPath) : 'missing';
+							$childCode = 'echo is_file(' . var_export($markerPath, true) . ') ? file_get_contents(' . var_export($markerPath, true) . ') : "missing";';
+							$process = proc_open(
+								['php', '-r', $childCode],
+								[1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+								$pipes
+							);
+							$stdout = stream_get_contents($pipes[1]);
+							$stderr = stream_get_contents($pipes[2]);
+							fclose($pipes[1]);
+							fclose($pipes[2]);
+							$exitCode = proc_close($process);
+							echo json_encode([
+								'parent' => $parent,
+								'child' => $stdout,
+								'exitCode' => $exitCode,
+								'stderr' => $stderr,
+							]);
+						`,
+					});
+
+					expect(JSON.parse(postInstallResponse.text)).toEqual({
+						parent: 'mounted-in-child',
+						child: 'mounted-in-child',
+						exitCode: 0,
+						stderr: '',
+					});
+				} finally {
+					rmSync(hostTmpDir, { recursive: true, force: true });
+				}
+			},
+			120000
+		);
 	});
 
 	describe('return types', () => {
