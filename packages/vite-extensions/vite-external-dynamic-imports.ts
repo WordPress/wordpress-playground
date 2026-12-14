@@ -65,7 +65,3 @@ export function viteExternalDynamicImports(
 		},
 	};
 }
-
-// Backwards compatibility alias
-export const vitePreserveLoadersImports = viteExternalDynamicImports;
-export type PreserveLoadersRule = ExternalDynamicImportRule;
