@@ -24,7 +24,7 @@ Watch this quick overview:
 
 <iframe width="800" src="https://www.youtube.com/embed/8_rH2k-OQ8E" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 
-## याला कार सिम्युलेटरसारखे समजा
+## याला कार सिम्युलेटरसारखे समजा {#think-of-it-like-a-car-simulator}
 
 <!--
 ## Think of It Like a Car Simulator
@@ -44,7 +44,7 @@ WordPress Playground works the same way. It gives you a complete WordPress site 
 
 ![वर्डप्रेस प्लेग्राउंडचे लँडिंग पेज](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/guides/wordpress-playground-landing-page.webp)
 
-## प्लेग्राउंडमध्ये तुम्ही काय करू शकता?
+## प्लेग्राउंडमध्ये तुम्ही काय करू शकता? {#what-can-you-do-with-playground}
 
 <!--
 ## What Can You Do with Playground?
@@ -74,7 +74,7 @@ By default, WordPress Playground loads a landing page that introduces Playground
 
 ![Blueprint गॅलरीमध्ये सर्वात आधी Vanilla WordPress दाखवणारे New Playground पॅनेल](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/dock-new-playground.webp)
 
-## तुम्ही वर्डप्रेस शिकत असाल तर
+## तुम्ही वर्डप्रेस शिकत असाल तर {#if-youre-learning-wordpress}
 
 <!--
 ## If You're Learning WordPress
@@ -86,7 +86,7 @@ By default, WordPress Playground loads a landing page that introduces Playground
 Are you new to WordPress or trying to understand features like the Site Editor or the new features of the latest WordPress Release? Playground is your perfect practice space.
 -->
 
-### पेजेस कशी तयार केली जातात ते पाहा
+### पेजेस कशी तयार केली जातात ते पाहा {#explore-how-pages-are-built}
 
 <!--
 ### Explore How Pages Are Built
@@ -114,7 +114,7 @@ Want to understand how a page layout was created? Open the **List View** (the th
 You can inspect columns, headings, images, and buttons — and see exactly how they're arranged. This is a powerful way to learn by example.
 -->
 
-#### Blueprint लायब्ररी पाहा
+#### Blueprint लायब्ररी पाहा {#explore-the-blueprint-library}
 
 <!--
 #### Explore the Blueprint Library
@@ -128,7 +128,7 @@ Open **New** in the Dock to browse the Blueprint gallery. The gallery has exampl
 
 ![New Playground पॅनेलमधील Blueprint गॅलरी](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/dock-new-playground.webp)
 
-### नवीन वैशिष्ट्ये सुरक्षितपणे आजमावा
+### नवीन वैशिष्ट्ये सुरक्षितपणे आजमावा {#try-new-features-safely}
 
 <!--
 ### Try New Features Safely
@@ -142,7 +142,7 @@ When the WordPress team releases new features, you can test them in Playground b
 
 ![Site Settings पॅनेल](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/dock-site-settings.webp)
 
-## तुमच्याकडे वर्डप्रेस साइट असेल तर
+## तुमच्याकडे वर्डप्रेस साइट असेल तर {#if-you-own-a-wordpress-site}
 
 <!--
 ## If You Own a WordPress Site
@@ -154,7 +154,7 @@ When the WordPress team releases new features, you can test them in Playground b
 Running a live website means every change risks breaking something. Playground lets you test before you commit.
 -->
 
-### इंस्टॉल करण्यापूर्वी प्लगइन्स तपासा
+### इंस्टॉल करण्यापूर्वी प्लगइन्स तपासा {#test-plugins-before-installing}
 
 <!--
 ### Test Plugins Before Installing
@@ -182,7 +182,7 @@ Your real site stays untouched while you evaluate whether the plugin fits your n
 
 ![प्लगइन्स इंस्टॉल करणे](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/guides/installing-plugins.webp)
 
-### थीममधील बदल आधी पाहा
+### थीममधील बदल आधी पाहा {#preview-theme-changes}
 
 <!--
 ### Preview Theme Changes
@@ -194,7 +194,7 @@ Your real site stays untouched while you evaluate whether the plugin fits your n
 Thinking about switching themes? Test your new theme in Playground to see how it handles your content — without disrupting your visitors.
 -->
 
-### पर्यायांची शेजारी-शेजारी तुलना करा
+### पर्यायांची शेजारी-शेजारी तुलना करा {#compare-options-side-by-side}
 
 <!--
 ### Compare Options Side by Side
@@ -220,7 +220,7 @@ Every Playground runs independently in your browser. Nothing syncs to any extern
 
 </div>
 
-## तुम्ही रोज वर्डप्रेस वापरत असाल तर
+## तुम्ही रोज वर्डप्रेस वापरत असाल तर {#if-you-use-wordpress-daily}
 
 <!--
 ## If You Use WordPress Daily
@@ -232,7 +232,7 @@ Every Playground runs independently in your browser. Nothing syncs to any extern
 Even experienced WordPress users benefit from a safe testing environment.
 -->
 
-### डिझाइनचे प्रयोग करा
+### डिझाइनचे प्रयोग करा {#make-design-experiments}
 
 <!--
 ### Make Design Experiments
@@ -260,7 +260,7 @@ start another Playground. The experiment may remain as a recent autosave until
 newer autosaves replace it.
 -->
 
-## होय, तुम्ही तुमचे काम सेव्ह करू शकता
+## होय, तुम्ही तुमचे काम सेव्ह करू शकता {#yes-you-can-save-your-work}
 
 <!--
 ## Yes, You Can Save Your Work
@@ -272,7 +272,7 @@ newer autosaves replace it.
 **Playground doesn't have to be temporary.** You can save your progress and return to it later.
 -->
 
-### तुमच्या ब्राउझरमध्ये सेव्ह करा
+### तुमच्या ब्राउझरमध्ये सेव्ह करा {#save-to-your-browser}
 
 <!--
 ### Save to Your Browser
@@ -294,7 +294,7 @@ To keep an autosave permanently, click the **Autosaved** status in the Dock, cho
 
 ![ब्राउझर स्टोरेज निवडलेले Store permanently पॅनेल](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/store-permanently-browser.webp)
 
-### ZIP फाइल म्हणून डाउनलोड करा
+### ZIP फाइल म्हणून डाउनलोड करा {#download-as-a-zip-file}
 
 <!--
 ### Download as a ZIP File
@@ -322,7 +322,7 @@ Browser storage belongs to your browser profile and can be cleared or evicted. E
 
 </div>
 
-## पुढील पायऱ्या
+## पुढील पायऱ्या {#next-steps}
 
 <!--
 ## Next Steps
