@@ -21,7 +21,7 @@ This guide assumes your plugin or theme has PHPUnit installed via Composer (`com
 
 </div>
 
-## चाचण्या चालवणे
+## चाचण्या चालवणे {#running-tests}
 
 <!--
 ## Running tests
@@ -75,7 +75,7 @@ npx @wp-playground/cli@latest php \
   -c /wordpress/wp-content/plugins/MY_PLUGIN/phpunit.xml.dist
 ```
 
-## PHP आणि वर्डप्रेस आवृत्त्या निवडणे
+## PHP आणि वर्डप्रेस आवृत्त्या निवडणे {#choosing-php-and-wordpress-versions}
 
 <!--
 ## Choosing PHP and WordPress versions
@@ -103,7 +103,7 @@ npx @wp-playground/cli@latest php \
 Supported PHP versions range from 7.4 to 8.5. For WordPress, you can use a specific version number, `latest`, `nightly`, or `beta`.
 -->
 
-## पुढील पायऱ्या
+## पुढील पायऱ्या {#next-steps}
 
 <!--
 ## Next steps
