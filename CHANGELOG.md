@@ -4,6 +4,90 @@ All notable changes to this project are documented in this file by a CI job
 that runs on every NPM release. The file follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 format.
 
+## [v3.1.69] (2026-12-14) 
+
+### Documentation
+
+- Docs\: Fill missing English titles and localize page descriptions\. ([#4834](https://github.com/WordPress/wordpress-playground/pull/4834))
+- Document isomorphic packages\. ([#3606](https://github.com/WordPress/wordpress-playground/pull/3606))
+- \[Docs\] Fix three details on the Building PHP extensions page\. ([#4881](https://github.com/WordPress/wordpress-playground/pull/4881))
+- \[Docs\] Point translators to their locale\'s glossary and style guide\. ([#4919](https://github.com/WordPress/wordpress-playground/pull/4919))
+- \[Docs\] Update the code samples on the Architecture pages\. ([#4870](https://github.com/WordPress/wordpress-playground/pull/4870))
+- \[i18n\] Add Bengali translation for main\/guides\/agent\-skill\-wp\-playground\.md\. ([#4912](https://github.com/WordPress/wordpress-playground/pull/4912))
+- \[i18n\] Add Bengali translation for main\/guides\/import\-content\-with\-blueprints\.md\. ([#4914](https://github.com/WordPress/wordpress-playground/pull/4914))
+- \[i18n\] Add Bengali translation for main\/guides\/php\-frameworks\.md\. ([#4815](https://github.com/WordPress/wordpress-playground/pull/4815))
+- \[i18n\] Add Bengali translation for main\/guides\/programmatic\-playground\-cli\.md\. ([#4913](https://github.com/WordPress/wordpress-playground/pull/4913))
+- \[i18n\] Add Marathi translation for the APIs overview page\. ([#4892](https://github.com/WordPress/wordpress-playground/pull/4892))
+- \[i18n\] Add Marathi translation for the About WordPress Playground page\. ([#4885](https://github.com/WordPress/wordpress-playground/pull/4885))
+- \[i18n\] Add Marathi translation for the Architecture page\. ([#4893](https://github.com/WordPress/wordpress-playground/pull/4893))
+- \[i18n\] Add Marathi translation for the Build page\. ([#4886](https://github.com/WordPress/wordpress-playground/pull/4886))
+- \[i18n\] Add Marathi translation for the Code contributions page\. ([#4898](https://github.com/WordPress/wordpress-playground/pull/4898))
+- \[i18n\] Add Marathi translation for the Coding principles page\. ([#4899](https://github.com/WordPress/wordpress-playground/pull/4899))
+- \[i18n\] Add Marathi translation for the Contribute with the GitHub web interface page\. ([#4903](https://github.com/WordPress/wordpress-playground/pull/4903))
+- \[i18n\] Add Marathi translation for the Contributing to WordPress Playground project page\. ([#4897](https://github.com/WordPress/wordpress-playground/pull/4897))
+- \[i18n\] Add Marathi translation for the Contributions to translations page\. ([#4905](https://github.com/WordPress/wordpress-playground/pull/4905))
+- \[i18n\] Add Marathi translation for the Contributor Day Table Leadership Guide page\. ([#4901](https://github.com/WordPress/wordpress-playground/pull/4901))
+- \[i18n\] Add Marathi translation for the Debugging with Xdebug in WordPress Playground page\. ([#4891](https://github.com/WordPress/wordpress-playground/pull/4891))
+- \[i18n\] Add Marathi translation for the Documentation contributions page\. ([#4902](https://github.com/WordPress/wordpress-playground/pull/4902))
+- \[i18n\] Add Marathi translation for the Launch page\. ([#4887](https://github.com/WordPress/wordpress-playground/pull/4887))
+- \[i18n\] Add Marathi translation for the Limitations page\. ([#4894](https://github.com/WordPress/wordpress-playground/pull/4894))
+- \[i18n\] Add Marathi translation for the Local Development page\. ([#4890](https://github.com/WordPress/wordpress-playground/pull/4890))
+- \[i18n\] Add Marathi translation for the Quick Start Guide for Developers page\. ([#4889](https://github.com/WordPress/wordpress-playground/pull/4889))
+- \[i18n\] Add Marathi translation for the Releasing packages page\. ([#4904](https://github.com/WordPress/wordpress-playground/pull/4904))
+- \[i18n\] Add Marathi translation for the Test page\. ([#4888](https://github.com/WordPress/wordpress-playground/pull/4888))
+- \[i18n\] Add Marathi translation for the Troubleshooting page\. ([#4896](https://github.com/WordPress/wordpress-playground/pull/4896))
+- \[i18n\] Add Marathi translation for the WordCamp Contributor Day page\. ([#4900](https://github.com/WordPress/wordpress-playground/pull/4900))
+- \[i18n\] Add Marathi translation for the WordPress Playground Developers documentation page\. ([#4895](https://github.com/WordPress/wordpress-playground/pull/4895))
+- \[i18n\] Add Marathi translations for Resources and 8 Developers pages\. ([#4907](https://github.com/WordPress/wordpress-playground/pull/4907))
+- \[i18n\] Translate the Architecture Bundling WordPress for the browser page into Hindi\. ([#4879](https://github.com/WordPress/wordpress-playground/pull/4879))
+- \[i18n\] Translate the Architecture Host your own Playground page into Hindi\. ([#4880](https://github.com/WordPress/wordpress-playground/pull/4880))
+- \[i18n\] Translate the Architecture How does it work page into Hindi\. ([#4878](https://github.com/WordPress/wordpress-playground/pull/4878))
+- \[i18n\] Translate the Architecture Scopes page into Hindi\. ([#4860](https://github.com/WordPress/wordpress-playground/pull/4860))
+- \[i18n\] Translate the Architecture WordPress support page into Hindi\. ([#4877](https://github.com/WordPress/wordpress-playground/pull/4877))
+- \[i18n\] Translate the PHP extension dependencies page into Hindi\. ([#4873](https://github.com/WordPress/wordpress-playground/pull/4873))
+
+### PHP WebAssembly
+
+- Export the active Playground site as a ZIP through MCP and WebMCP\. ([#4884](https://github.com/WordPress/wordpress-playground/pull/4884))
+- \[php\-wasm\] Decide PHP\.cli\(\) runtime rotation after acquiring the semaphore\. ([#4752](https://github.com/WordPress/wordpress-playground/pull/4752))
+
+#### Website
+
+- chore\: Delete unused website\-extras vite\.oauth\.ts and cli LoadBalancer\. ([#4882](https://github.com/WordPress/wordpress-playground/pull/4882))
+
+### Website
+
+- Diagnose saved Playground loading and avoid waiting on busy autosave cleanup\. ([#4910](https://github.com/WordPress/wordpress-playground/pull/4910))
+- Infer the Blueprint editor discriminator from required constants\. ([#4883](https://github.com/WordPress/wordpress-playground/pull/4883))
+- Show Playground updates in the dock\. ([#4311](https://github.com/WordPress/wordpress-playground/pull/4311))
+- Stop saving the network transport flag with the site\. ([#4801](https://github.com/WordPress/wordpress-playground/pull/4801))
+
+#### Blueprints
+
+- \[i18n\] Keep Playground running when translations are unavailable\. ([#4865](https://github.com/WordPress/wordpress-playground/pull/4865))
+- \[i18n\] Translate the Using Blueprints page into Hindi\. ([#4768](https://github.com/WordPress/wordpress-playground/pull/4768))
+
+### Internal
+
+- chore\(deps\)\: Remove 11 orphaned root dependencies\. ([#4875](https://github.com/WordPress/wordpress-playground/pull/4875))
+- chore\(personal\-wp\)\: Remove unused leftover website fork code\. ([#4876](https://github.com/WordPress/wordpress-playground/pull/4876))
+
+### Bug Fixes
+
+- Fixes a typo on the Contributor Badge page\: \"bellow\" → \"below\"\. ([#4827](https://github.com/WordPress/wordpress-playground/pull/4827))
+
+### Various
+
+- Update ws to 8\.23\.2\. ([#4924](https://github.com/WordPress/wordpress-playground/pull/4924))
+- \[CI\] Publish NPM packages in dependency order\. ([#4351](https://github.com/WordPress/wordpress-playground/pull/4351))
+
+### Contributors
+
+The following contributors merged PRs in this release:
+
+@adamziel @akirk @daledupreez @ekamran @fellyph @MakarandMane @manishsongirkar @maulikpaddhariya @mayankmajeji @mho22 @shamiulbishal @yusufhay
+
+
 ## [v3.1.68] (2026-12-07) 
 
 ### Blueprints
