@@ -29,6 +29,8 @@ Follow the preview steps in the [Playground website README](https://github.com/W
 
 Documentation translations follow the same workflow as any other documentation change. You can either fork the [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) repository and create a pull request (PR) with your changes or edit pages directly using the GitHub UI.
 
+Before you translate, read your locale's glossary and style guide, if available. The Polyglots handbook lists available resources by locale on [Glossaries and style guides per locale](https://make.wordpress.org/polyglots/handbook/translating/glossaries-and-style-guides-per-locale/).
+
 <div class="callout callout-info">
 
 For a detailed guide on the contribution workflow (forking, creating PRs, etc.), please see our [documentation contribution guide](/contributing/documentation#how-can-i-contribute). To make changes directly in GitHub, see [Contribute with the GitHub web interface](/contributing/github-ui).
