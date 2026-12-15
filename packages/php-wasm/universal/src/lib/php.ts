@@ -1782,7 +1782,12 @@ export class PHP implements Disposable {
 		})
 			.then(
 				(response) => {
-					response.finished.finally(release);
+					response.finished.finally(() => {
+						release();
+						this.dispatchEvent({
+							type: 'request.end',
+						});
+					});
 					return response;
 				},
 				(error) => {

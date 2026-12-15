@@ -58,17 +58,6 @@ class Playground_SQLite_Integration_Loader {
         ${loadBody}
     }
 }
-/**
- * The Query Monitor plugin short-circuits in the CLI SAPI. The constant disables
- * that CLI detection for a consumer that still passes \`sapiName: 'cli'\`.
- *
- * @deprecated PHP reports \`wasm\` for requests and \`cli\` for \`php.cli()\`.
- * Delete this constant together with the \`sapiName\` option.
- *
- * @see https://github.com/WordPress/sqlite-database-integration/pull/212
- * @see https://github.com/WordPress/sqlite-database-integration/pull/215
- */
-define('QM_TESTS', true);
 $wpdb = $GLOBALS['wpdb'] = new Playground_SQLite_Integration_Loader();
 
 /**

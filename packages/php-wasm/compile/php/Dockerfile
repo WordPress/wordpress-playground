@@ -84,7 +84,7 @@ RUN if [ "$WITH_OPCACHE" = "yes" ]; \
 		else \
 			/root/replace.sh 's/have_shm_mmap_anon=no/have_shm_mmap_anon=yes/g' /root/php-src/ext/opcache/config.m4; \
 			# PHP < 8.1 defines HAVE_SHM_MMAP_ANON only when its fork() test program passes, which it cannot do in Emscripten.
-			if [[ "${PHP_VERSION:0:1}" -lt "8" || "${PHP_VERSION:2:1}" -eq "0" ]]; then \
+			if [[ "${PHP_VERSION:0:1}" -lt "8" || ("${PHP_VERSION:0:1}" -eq "8" && "${PHP_VERSION:2:1}" -eq "0") ]]; then \
 				/root/replace.sh 's/AC_MSG_CHECKING\(for mmap\(\) using MAP_ANON shared memory support\)/AC_DEFINE(HAVE_SHM_MMAP_ANON, 1, [Define if you have mmap(MAP_ANON) SHM support])\n  AC_MSG_CHECKING(for mmap() using MAP_ANON shared memory support)/g' /root/php-src/ext/opcache/config.m4; \
 			fi; \
 			# PHP bug: PHP_NEW_EXTENSION do not read $ext_shared from the config.m4 file.

@@ -1305,6 +1305,34 @@ describe('createDirectoryHandleMountHandler', () => {
 		}
 	});
 
+	it('saves the changes of a php.cli() session without another PHP call', async () => {
+		const php = new PHP(await loadNodeRuntime('8.4'));
+		const flushed = deferred<void>();
+		const root = new MemoryDirectoryHandle('root', () => {
+			flushed.resolve();
+		});
+		try {
+			await php.mount(
+				'/site',
+				createDirectoryHandleMountHandler(
+					root as unknown as FileSystemDirectoryHandle,
+					{ initialSync: {} }
+				)
+			);
+			const response = await php.cli([
+				'php',
+				'-r',
+				`file_put_contents('/site/cli.txt', 'cli');`,
+			]);
+			await response.exitCode;
+
+			await flushed.promise;
+			expect(decode(root.files.get('cli.txt')!.bytes)).toBe('cli');
+		} finally {
+			php.exit();
+		}
+	});
+
 	it('unmounts past a flush that waits for a semaphore the caller holds', async () => {
 		const php = new PHP(await loadNodeRuntime('8.4'));
 		const root = new MemoryDirectoryHandle('root');
