@@ -1,18 +1,15 @@
 import { Notice, __experimentalText as Text } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import {
-	answerPHPExtensionApproval,
-	usePendingPHPExtensionApproval,
-} from '../../lib/php-extension-approval';
+import { answerPHPExtensionApproval } from '../../lib/php-extension-approval';
 import { Modal } from '../modal';
 import ModalButtons from '../modal/modal-buttons';
 import css from '../modal/style.module.css';
 
-export function PHPExtensionApprovalModal() {
-	const request = usePendingPHPExtensionApproval();
-	if (!request) {
-		return null;
-	}
+export function PHPExtensionApprovalModal({
+	manifestUrls,
+}: {
+	manifestUrls: string[];
+}) {
 	const deny = () => answerPHPExtensionApproval(false);
 	return (
 		<Modal
@@ -33,7 +30,7 @@ export function PHPExtensionApprovalModal() {
 					)}
 				</Text>
 				<ul style={{ maxHeight: '12rem', overflowY: 'auto' }}>
-					{request.manifestUrls.map((manifestUrl) => (
+					{manifestUrls.map((manifestUrl) => (
 						<li key={manifestUrl}>
 							<Text style={{ wordBreak: 'break-all' }}>
 								{manifestUrl}
