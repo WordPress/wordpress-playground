@@ -1,6 +1,6 @@
 ---
 title: ब्राउज़र टैब WordPress Playground को कैसे शुरू करता है
-description: WordPress Playground का बूट क्रम समझें: ब्राउज़र टैब वर्कर कैसे शुरू करता है और PHP के रिस्पॉन्स को iframe में कैसे रेंडर करता है।
+description: "WordPress Playground का बूट क्रम समझें: ब्राउज़र टैब वर्कर कैसे शुरू करता है और PHP के रिस्पॉन्स को iframe में कैसे रेंडर करता है।"
 slug: /developers/architecture/browser-tab-orchestrates-execution
 ---
 
