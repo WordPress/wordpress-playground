@@ -105,6 +105,10 @@ const php = new PHP(
 Without a decorator, the connection fails and PHP runs the request without a
 debugging session.
 
+Xdebug runs in `debug,develop` mode. The DBGp client can evaluate PHP code and
+read every file that PHP can read. Load `xdebug` only for a debugging session,
+and connect the `WebSocket` only to a debugger that you trust.
+
 ## Usage with bundlers
 
 If you use `@php-wasm/web` with a bundler such as Vite, you may see the following errors:
