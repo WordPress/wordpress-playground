@@ -13,7 +13,6 @@ import { getRemoteUrl } from './config';
 import type { PHPExtensionManifestRequest } from './state/url/php-extension-query';
 
 interface PHPExtensionApprovalRequest {
-	siteName: string;
 	manifestUrls: string[];
 	sharesStorageWithOtherPlaygrounds: boolean;
 }
@@ -38,10 +37,18 @@ const listeners = new Set<() => void>();
 
 export async function approvePHPExtensions(
 	extensions: PHPExtensionManifestRequest[],
-	{ siteName, signal }: { siteName: string; signal: AbortSignal }
+	signal: AbortSignal
 ): Promise<PHPExtensionManifestRequest[]> {
 	const trustedExtensions = extensions.filter(hasTrustedManifestUrl);
-	const needsApproval = trustedExtensions.length < extensions.length;
+	const untrustedManifestUrls = new Set(
+		extensions
+			.filter((extension) => !trustedExtensions.includes(extension))
+			.map((extension) => extension.source.manifestUrl)
+	);
+	const needsApproval = untrustedManifestUrls.size > 0;
+	// A tab boots one site at a time. A request that is still open belongs to
+	// a boot that was replaced, so it is denied.
+	answerPHPExtensionApproval(false);
 	if (!needsApproval) {
 		return extensions;
 	}
@@ -62,10 +69,7 @@ export async function approvePHPExtensions(
 		getRemoteUrl().origin === window.location.origin;
 	const approved = await confirmPHPExtensions(
 		{
-			siteName,
-			manifestUrls: extensions
-				.filter((extension) => !hasTrustedManifestUrl(extension))
-				.map((extension) => extension.source.manifestUrl),
+			manifestUrls: [...untrustedManifestUrls],
 			sharesStorageWithOtherPlaygrounds,
 		},
 		signal
@@ -106,9 +110,6 @@ function confirmPHPExtensions(
 	request: PHPExtensionApprovalRequest,
 	signal: AbortSignal
 ): Promise<boolean> {
-	// A tab boots one site at a time. A request that is still open belongs to
-	// a boot that was replaced, so it is denied.
-	answerPHPExtensionApproval(false);
 	if (signal.aborted) {
 		return Promise.resolve(false);
 	}

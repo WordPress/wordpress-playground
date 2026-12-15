@@ -37,23 +37,22 @@ describe('approvePHPExtensions', () => {
 	});
 
 	it('does not ask when the link requests no extension', async () => {
-		const approved = await approvePHPExtensions([], {
-			siteName: 'Foo',
-			signal: new AbortController().signal,
-		});
+		const approved = await approvePHPExtensions(
+			[],
+			new AbortController().signal
+		);
 
 		expect(approved).toEqual([]);
 		expect(getPendingPHPExtensionApproval()).toBeUndefined();
 	});
 
 	it('returns the extensions only after the user allows them', async () => {
-		const approval = approvePHPExtensions(extensions, {
-			siteName: 'Foo',
-			signal: new AbortController().signal,
-		});
+		const approval = approvePHPExtensions(
+			extensions,
+			new AbortController().signal
+		);
 
 		expect(getPendingPHPExtensionApproval()).toEqual({
-			siteName: 'Foo',
 			manifestUrls: ['https://foo.test/bar/manifest.json'],
 			sharesStorageWithOtherPlaygrounds: true,
 		});
@@ -64,10 +63,10 @@ describe('approvePHPExtensions', () => {
 	});
 
 	it('returns no extension when the user denies them', async () => {
-		const approval = approvePHPExtensions(extensions, {
-			siteName: 'Foo',
-			signal: new AbortController().signal,
-		});
+		const approval = approvePHPExtensions(
+			extensions,
+			new AbortController().signal
+		);
 		answerPHPExtensionApproval(false);
 
 		expect(await approval).toEqual([]);
@@ -75,10 +74,7 @@ describe('approvePHPExtensions', () => {
 
 	it('denies and closes the request when the boot is aborted', async () => {
 		const controller = new AbortController();
-		const approval = approvePHPExtensions(extensions, {
-			siteName: 'Foo',
-			signal: controller.signal,
-		});
+		const approval = approvePHPExtensions(extensions, controller.signal);
 		controller.abort();
 
 		expect(await approval).toEqual([]);
@@ -86,19 +82,43 @@ describe('approvePHPExtensions', () => {
 	});
 
 	it('denies an open request when another boot asks', async () => {
-		const first = approvePHPExtensions(extensions, {
-			siteName: 'Foo',
-			signal: new AbortController().signal,
-		});
-		const second = approvePHPExtensions(extensions, {
-			siteName: 'Bar',
-			signal: new AbortController().signal,
-		});
+		const first = approvePHPExtensions(
+			extensions,
+			new AbortController().signal
+		);
+		const otherExtensions = [
+			{
+				source: {
+					format: 'manifest' as const,
+					manifestUrl: 'https://baz.test/qux/manifest.json',
+				},
+			},
+		];
+		const second = approvePHPExtensions(
+			otherExtensions,
+			new AbortController().signal
+		);
 
 		expect(await first).toEqual([]);
-		expect(getPendingPHPExtensionApproval()?.siteName).toBe('Bar');
+		expect(getPendingPHPExtensionApproval()?.manifestUrls).toEqual([
+			'https://baz.test/qux/manifest.json',
+		]);
 		answerPHPExtensionApproval(true);
-		expect(await second).toEqual(extensions);
+		expect(await second).toEqual(otherExtensions);
+	});
+
+	it('denies an open request when a boot that needs no approval starts', async () => {
+		const first = approvePHPExtensions(
+			extensions,
+			new AbortController().signal
+		);
+		await approvePHPExtensions(
+			trustedExtensions,
+			new AbortController().signal
+		);
+
+		expect(await first).toEqual([]);
+		expect(getPendingPHPExtensionApproval()).toBeUndefined();
 	});
 
 	it('keeps only the trusted extensions inside an iframe, without asking', async () => {
@@ -106,7 +126,7 @@ describe('approvePHPExtensions', () => {
 
 		const approved = await approvePHPExtensions(
 			[...extensions, ...trustedExtensions],
-			{ siteName: 'Foo', signal: new AbortController().signal }
+			new AbortController().signal
 		);
 
 		expect(approved).toEqual(trustedExtensions);
@@ -114,10 +134,10 @@ describe('approvePHPExtensions', () => {
 	});
 
 	it('loads trusted extensions without asking', async () => {
-		const approved = await approvePHPExtensions(trustedExtensions, {
-			siteName: 'Foo',
-			signal: new AbortController().signal,
-		});
+		const approved = await approvePHPExtensions(
+			trustedExtensions,
+			new AbortController().signal
+		);
 
 		expect(approved).toEqual(trustedExtensions);
 		expect(getPendingPHPExtensionApproval()).toBeUndefined();
@@ -126,7 +146,7 @@ describe('approvePHPExtensions', () => {
 	it('asks only about the extensions it does not trust', async () => {
 		const approval = approvePHPExtensions(
 			[...extensions, ...trustedExtensions],
-			{ siteName: 'Foo', signal: new AbortController().signal }
+			new AbortController().signal
 		);
 
 		expect(getPendingPHPExtensionApproval()?.manifestUrls).toEqual([
@@ -146,7 +166,7 @@ describe('approvePHPExtensions', () => {
 	])('asks about %s', async (manifestUrl) => {
 		const approval = approvePHPExtensions(
 			[{ source: { format: 'manifest', manifestUrl } }],
-			{ siteName: 'Foo', signal: new AbortController().signal }
+			new AbortController().signal
 		);
 
 		expect(getPendingPHPExtensionApproval()).toBeDefined();

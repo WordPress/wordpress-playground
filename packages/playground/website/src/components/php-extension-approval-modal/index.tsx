@@ -1,4 +1,5 @@
 import { Notice, __experimentalText as Text } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 import {
 	answerPHPExtensionApproval,
 	usePendingPHPExtensionApproval,
@@ -14,7 +15,10 @@ export function PHPExtensionApprovalModal() {
 	}
 	const deny = () => answerPHPExtensionApproval(false);
 	return (
-		<Modal title="Load PHP extensions?" onRequestClose={deny}>
+		<Modal
+			title={__('Load PHP extensions?', 'playground-website')}
+			onRequestClose={deny}
+		>
 			<form
 				className={css.modalForm}
 				onSubmit={(e) => {
@@ -23,10 +27,12 @@ export function PHPExtensionApprovalModal() {
 				}}
 			>
 				<Text>
-					This link asks <b>{request.siteName}</b> to load PHP
-					extensions that the Playground team did not review:
+					{__(
+						'This link asks Playground to load PHP extensions that the Playground team did not review:',
+						'playground-website'
+					)}
 				</Text>
-				<ul>
+				<ul style={{ maxHeight: '12rem', overflowY: 'auto' }}>
 					{request.manifestUrls.map((manifestUrl) => (
 						<li key={manifestUrl}>
 							<Text style={{ wordBreak: 'break-all' }}>
@@ -37,15 +43,19 @@ export function PHPExtensionApprovalModal() {
 				</ul>
 				<Notice status="warning" isDismissible={false}>
 					{request.sharesStorageWithOtherPlaygrounds
-						? 'A PHP extension can read and change this Playground, ' +
-							'every other Playground saved in this browser, and ' +
-							'any local directory you connected. Load it only if ' +
-							'you trust its author.'
-						: 'A PHP extension can read and change everything in ' +
-							'this Playground. Load it only if you trust its ' +
-							'author.'}
+						? __(
+								'A PHP extension can read and change this Playground, every other Playground saved in this browser, and any local directory you connected. Load it only if you trust its author.',
+								'playground-website'
+							)
+						: __(
+								'A PHP extension can read and change everything in this Playground. Load it only if you trust its author.',
+								'playground-website'
+							)}
 				</Notice>
-				<ModalButtons submitText="Load extensions" onCancel={deny} />
+				<ModalButtons
+					submitText={__('Load extensions', 'playground-website')}
+					onCancel={deny}
+				/>
 			</form>
 		</Modal>
 	);

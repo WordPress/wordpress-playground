@@ -56,6 +56,16 @@ function phpExtensionManifestUrlToExtension(
 		);
 	}
 
+	const hasCredentials =
+		resolvedManifestUrl.username !== '' ||
+		resolvedManifestUrl.password !== '';
+	if (hasCredentials) {
+		throw new Error(
+			'Invalid php-extension query parameter: manifest URL must not ' +
+				'contain a username or a password.'
+		);
+	}
+
 	return {
 		source: {
 			format: 'manifest',

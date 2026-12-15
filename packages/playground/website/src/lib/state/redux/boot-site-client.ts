@@ -257,7 +257,7 @@ export function bootSiteClient(
 					site.originalUrlParams?.searchParams?.['php-extension'],
 					document.location.href
 				),
-				{ siteName: site.metadata.name, signal }
+				signal
 			);
 			if (signal.aborted) {
 				return;
