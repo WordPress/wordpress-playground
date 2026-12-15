@@ -13,7 +13,7 @@ const distTag = process.argv
 	?.slice('--dist-tag='.length);
 const maxPublishAttempts = 3;
 const publishRetryDelayMs = 15_000;
-const maxRegistryChecks = 10;
+const maxRegistryChecks = 30;
 const registryCheckDelayMs = 5_000;
 
 const packages = sortByWorkspaceDependencies(listPublishablePackages());
