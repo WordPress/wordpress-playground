@@ -8,21 +8,38 @@ import { setTimeout as sleep } from 'node:timers/promises';
 // first package that cannot be published. A package only reaches npm
 // after every workspace dependency it pins is confirmed on the registry,
 // so a partial release never leaves npm with unsatisfiable dependencies.
+//
+// npm lists a version one to three minutes after the publish. Packages
+// that do not depend on each other are published together and confirmed
+// together, so the release waits once per dependency level, not once
+// per package. npm may list the packages of a level one at a time, so
+// the wait fails only when npm lists no new package for
+// registryStallTimeoutMs.
 const distTag = process.argv
 	.find((argument) => argument.startsWith('--dist-tag='))
 	?.slice('--dist-tag='.length);
 const maxPublishAttempts = 3;
-const publishRetryDelayMs = 15_000;
-const maxRegistryChecks = 10;
 const registryCheckDelayMs = 5_000;
+const registryStallTimeoutMs = 600_000;
 
-const packages = sortByWorkspaceDependencies(listPublishablePackages());
+const levels = groupByDependencyLevel(listPublishablePackages());
 
-for (const pkg of packages) {
-	await publishPackage(pkg);
+for (const level of levels) {
+	for (const pkg of level) {
+		await publishPackage(pkg);
+	}
+	const unlisted = await waitUntilOnRegistry(level);
+	if (unlisted.length > 0) {
+		const names = unlisted.map((pkg) => `${pkg.name}@${pkg.version}`);
+		console.error(
+			`The registry did not list these published packages: ` +
+				`${names.join(', ')}.`
+		);
+		process.exit(1);
+	}
 }
 
-console.log(`All ${packages.length} packages are on the registry.`);
+console.log(`All ${levels.flat().length} packages are on the registry.`);
 
 function listPublishablePackages() {
 	const result = spawnSync('npx', ['lerna', 'list', '--json'], {
@@ -87,10 +104,10 @@ function getPublishDirectory(pkg) {
 	return path.resolve(pkg.location, directory);
 }
 
-function sortByWorkspaceDependencies(packages) {
+function groupByDependencyLevel(packages) {
 	const workspaceNames = new Set(packages.map((pkg) => pkg.name));
 	const remaining = new Map(packages.map((pkg) => [pkg.name, pkg]));
-	const ordered = [];
+	const levels = [];
 
 	while (remaining.size > 0) {
 		const ready = [...remaining.values()].filter((pkg) =>
@@ -104,13 +121,13 @@ function sortByWorkspaceDependencies(packages) {
 			);
 			process.exit(1);
 		}
+		levels.push(ready);
 		for (const pkg of ready) {
-			ordered.push(pkg);
 			remaining.delete(pkg.name);
 		}
 	}
 
-	return ordered;
+	return levels;
 }
 
 function getWorkspaceDependencies(pkg, workspaceNames) {
@@ -134,6 +151,8 @@ async function publishPackage(pkg) {
 		// A publish can succeed on the registry while npm reports a
 		// failure, so recheck before every attempt: a retry against an
 		// already published version fails with EPUBLISHCONFLICT forever.
+		// The registry lists that version minutes later, so a failed
+		// attempt waits for the listing before the recheck.
 		if (isOnRegistry(pkg)) {
 			console.log(
 				`Skipping ${pkg.name}@${pkg.version}: already published.`
@@ -150,11 +169,10 @@ async function publishPackage(pkg) {
 			stdio: 'inherit',
 		});
 		if (result.status === 0) {
-			await waitUntilOnRegistry(pkg);
 			return;
 		}
 		if (attempt < maxPublishAttempts) {
-			await sleep(publishRetryDelayMs * attempt);
+			await waitUntilOnRegistry([pkg]);
 		}
 	}
 
@@ -166,19 +184,27 @@ async function publishPackage(pkg) {
 	process.exit(1);
 }
 
-async function waitUntilOnRegistry(pkg) {
-	for (let check = 1; check <= maxRegistryChecks; check++) {
-		if (isOnRegistry(pkg)) {
-			return;
+async function waitUntilOnRegistry(packages) {
+	let unlisted = packages;
+	let lastListingAt = Date.now();
+	while (true) {
+		const stillUnlisted = unlisted.filter((pkg) => !isOnRegistry(pkg));
+		if (stillUnlisted.length < unlisted.length) {
+			lastListingAt = Date.now();
+			console.log(
+				`The registry lists ` +
+					`${packages.length - stillUnlisted.length} of ` +
+					`${packages.length} packages.`
+			);
+		}
+		unlisted = stillUnlisted;
+
+		const isStalled = Date.now() - lastListingAt >= registryStallTimeoutMs;
+		if (unlisted.length === 0 || isStalled) {
+			return unlisted;
 		}
 		await sleep(registryCheckDelayMs);
 	}
-
-	console.error(
-		`${pkg.name}@${pkg.version} was published but the registry did ` +
-			`not confirm it after ${maxRegistryChecks} checks.`
-	);
-	process.exit(1);
 }
 
 function isOnRegistry(pkg) {

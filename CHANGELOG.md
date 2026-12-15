@@ -4,6 +4,50 @@ All notable changes to this project are documented in this file by a CI job
 that runs on every NPM release. The file follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 format.
 
+## [v3.1.70] (2026-12-15) 
+
+### Documentation
+
+- Update WordPress Studio links to wordpress\.studio\. ([#4942](https://github.com/WordPress/wordpress-playground/pull/4942))
+- \[i18n\] Add Marathi translation for the Compiling PHP to WebAssembly page\. ([#4931](https://github.com/WordPress/wordpress-playground/pull/4931))
+- \[i18n\] Add Marathi translation for the Loading PHP extensions page\. ([#4928](https://github.com/WordPress/wordpress-playground/pull/4928))
+- \[i18n\] Add Marathi translation for the PHP extension dependencies page\. ([#4929](https://github.com/WordPress/wordpress-playground/pull/4929))
+- \[i18n\] Add Marathi translation for the Playground for Everyone guide\. ([#4946](https://github.com/WordPress/wordpress-playground/pull/4946))
+- \[i18n\] Add Marathi translation for the Programmatic Playground CLI guide\. ([#4947](https://github.com/WordPress/wordpress-playground/pull/4947))
+- \[i18n\] Add Marathi translation for the Self\-hosting WordPress Playground page\. ([#4936](https://github.com/WordPress/wordpress-playground/pull/4936))
+- \[i18n\] Add Marathi translation for the WordPress native iOS app guide\. ([#4949](https://github.com/WordPress/wordpress-playground/pull/4949))
+- \[i18n\] Add Marathi translation for the demo content guide\. ([#4948](https://github.com/WordPress/wordpress-playground/pull/4948))
+- \[i18n\] Add Marathi translations for Blueprints intro\, Using Blueprints\, Data format and Resources pages\. ([#4938](https://github.com/WordPress/wordpress-playground/pull/4938))
+- \[i18n\] Add Marathi translations for four WordPress and communication architecture pages\. ([#4935](https://github.com/WordPress/wordpress-playground/pull/4935))
+- \[i18n\] Add Marathi translations for the API consistency\, Examples and Troubleshoot and debug Blueprint pages\. ([#4940](https://github.com/WordPress/wordpress-playground/pull/4940))
+- \[i18n\] Add Marathi translations for the Blueprint steps\, Shorthands and Bundles pages\. ([#4939](https://github.com/WordPress/wordpress-playground/pull/4939))
+- \[i18n\] Add Marathi translations for the Blueprints 101 tutorial pages\. ([#4941](https://github.com/WordPress/wordpress-playground/pull/4941))
+- \[i18n\] Add Marathi translations for the Mount data and Building PHP extensions pages\. ([#4927](https://github.com/WordPress/wordpress-playground/pull/4927))
+- \[i18n\] Add Marathi translations for the PHPUnit testing guide\. ([#4945](https://github.com/WordPress/wordpress-playground/pull/4945))
+- \[i18n\] Add Marathi translations for the PHP\.wasm packages and Asyncify and JSPI pages\. ([#4932](https://github.com/WordPress/wordpress-playground/pull/4932))
+- \[i18n\] Add Marathi translations for the first 5 JavaScript API pages\. ([#4926](https://github.com/WordPress/wordpress-playground/pull/4926))
+- \[i18n\] Add Marathi translations for the web worker\, service worker and scopes pages\. ([#4934](https://github.com/WordPress/wordpress-playground/pull/4934))
+- \[i18n\] Add Marathi translations for three WebAssembly PHP architecture pages\. ([#4930](https://github.com/WordPress/wordpress-playground/pull/4930))
+- \[i18n\] Add Marathi translations for three browser architecture pages\. ([#4933](https://github.com/WordPress/wordpress-playground/pull/4933))
+- \[i18n\] Add Spanish translation for about\/index\.md\. ([#4923](https://github.com/WordPress/wordpress-playground/pull/4923))
+- \[i18n\] Add Spanish translation for about\/launch\.md\. ([#4922](https://github.com/WordPress/wordpress-playground/pull/4922))
+- \[i18n\] Add Spanish translation for about\/test\.md\. ([#4921](https://github.com/WordPress/wordpress-playground/pull/4921))
+
+### PHP WebAssembly
+
+- \[php\-wasm\] Release the PHP\.cli\(\) semaphore when the call fails\. ([#4915](https://github.com/WordPress/wordpress-playground/pull/4915))
+
+### Various
+
+- \[CI\] Wait longer for npm to confirm a published package\. ([#4956](https://github.com/WordPress/wordpress-playground/pull/4956))
+
+### Contributors
+
+The following contributors merged PRs in this release:
+
+@FranzMF @MakarandMane @mho22 @ndiego @PrathameshBhagat365
+
+
 ## [v3.1.69] (2026-12-14) 
 
 ### Documentation
