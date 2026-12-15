@@ -4,6 +4,37 @@ All notable changes to this project are documented in this file by a CI job
 that runs on every NPM release. The file follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 format.
 
+## [v3.1.71] (2026-12-15) 
+
+### Documentation
+
+- \[Docs\] Update Docusaurus to 3\.10\.2 and remove unused documentation dependencies\. ([#4957](https://github.com/WordPress/wordpress-playground/pull/4957))
+- \[i18n\] Add Bengali translation for blueprints\/08\-examples\.md\. ([#4958](https://github.com/WordPress/wordpress-playground/pull/4958))
+- \[i18n\] Add Bengali translation for blueprints\/09\-troubleshoot\-and\-debug\-blueprints\.md\. ([#4960](https://github.com/WordPress/wordpress-playground/pull/4960))
+- \[i18n\] Add Bengali translation for developers\/23\-architecture\/19\-universal\-packages\.md\. ([#4953](https://github.com/WordPress/wordpress-playground/pull/4953))
+- \[i18n\] Add Bengali translation for main\/guides\/github\-action\-pr\-preview\.md\. ([#4955](https://github.com/WordPress/wordpress-playground/pull/4955))
+- \[i18n\] Add Marathi translation for the Blueprints index page\. ([#4961](https://github.com/WordPress/wordpress-playground/pull/4961))
+- \[i18n\] Translate the Architecture Browser tab page into Hindi\. ([#4937](https://github.com/WordPress/wordpress-playground/pull/4937))
+
+### Experiments
+
+
+#### Blueprints
+
+- Remove unused internal helpers\, types\, and Vite aliases\. ([#4950](https://github.com/WordPress/wordpress-playground/pull/4950))
+
+### Various
+
+- \[CI\] Confirm published packages once per dependency level\. ([#4959](https://github.com/WordPress/wordpress-playground/pull/4959))
+- chore\(deps\)\: Remove the deprecated \@types\/ajv stub\. ([#4943](https://github.com/WordPress/wordpress-playground/pull/4943))
+
+### Contributors
+
+The following contributors merged PRs in this release:
+
+@felipe1fan @fellyph @MakarandMane @mayankmajeji @mho22 @shamiulbishal
+
+
 ## [v3.1.70] (2026-12-15) 
 
 ### Documentation
