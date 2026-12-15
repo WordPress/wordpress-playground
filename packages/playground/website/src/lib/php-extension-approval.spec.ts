@@ -7,10 +7,6 @@ import {
 	getPendingPHPExtensionApproval,
 } from './php-extension-approval';
 
-vi.mock('./config', () => ({
-	getRemoteUrl: () => new URL('/remote.html', window.location.origin),
-}));
-
 const extensions = [
 	{
 		source: {
@@ -54,7 +50,6 @@ describe('approvePHPExtensions', () => {
 
 		expect(getPendingPHPExtensionApproval()).toEqual({
 			manifestUrls: ['https://foo.test/bar/manifest.json'],
-			sharesStorageWithOtherPlaygrounds: true,
 		});
 		answerPHPExtensionApproval(true);
 

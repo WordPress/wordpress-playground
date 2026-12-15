@@ -115,7 +115,7 @@ iframe does not ask and does not load the extension; embedders can pass
 
 Playground loads the extensions published by the
 [SQLite Database Integration](https://wordpress.github.io/sqlite-database-integration/native-extension/)
-and [PHP Toolkit](https://wordpress.github.io/php-toolkit/wp_native_apis-wasm-extension/)
+and [PHP Toolkit](https://github.com/WordPress/php-toolkit/tree/gh-pages/wp_native_apis-wasm-extension)
 projects without asking, including inside an iframe.
 
 Use `/latest/manifest.json` for a quick demo. Use a pinned manifest from the

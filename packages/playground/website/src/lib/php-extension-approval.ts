@@ -9,12 +9,10 @@
  */
 import { useSyncExternalStore } from 'react';
 import { logger } from '@php-wasm/logger';
-import { getRemoteUrl } from './config';
 import type { PHPExtensionManifestRequest } from './state/url/php-extension-query';
 
 interface PHPExtensionApprovalRequest {
 	manifestUrls: string[];
-	sharesStorageWithOtherPlaygrounds: boolean;
 }
 
 /**
@@ -62,16 +60,8 @@ export async function approvePHPExtensions(
 		);
 		return trustedExtensions;
 	}
-	// Browser storage is partitioned by origin. While the PHP runtime shares
-	// the app origin, an extension can reach every Playground saved there. A
-	// runtime served from a per-site origin reaches only that site.
-	const sharesStorageWithOtherPlaygrounds =
-		getRemoteUrl().origin === window.location.origin;
 	const approved = await confirmPHPExtensions(
-		{
-			manifestUrls: [...untrustedManifestUrls],
-			sharesStorageWithOtherPlaygrounds,
-		},
+		{ manifestUrls: [...untrustedManifestUrls] },
 		signal
 	);
 	return approved ? extensions : trustedExtensions;

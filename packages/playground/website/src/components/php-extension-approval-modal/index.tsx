@@ -42,15 +42,10 @@ export function PHPExtensionApprovalModal() {
 					))}
 				</ul>
 				<Notice status="warning" isDismissible={false}>
-					{request.sharesStorageWithOtherPlaygrounds
-						? __(
-								'A PHP extension can read and change this Playground, every other Playground saved in this browser, and any local directory you connected. Load it only if you trust its author.',
-								'playground-website'
-							)
-						: __(
-								'A PHP extension can read and change everything in this Playground. Load it only if you trust its author.',
-								'playground-website'
-							)}
+					{__(
+						'A PHP extension can read and change this Playground, every other Playground saved in this browser, and any local directory you connected. Load it only if you trust its author.',
+						'playground-website'
+					)}
 				</Notice>
 				<ModalButtons
 					submitText={__('Load extensions', 'playground-website')}

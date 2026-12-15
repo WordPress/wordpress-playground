@@ -51,7 +51,10 @@ import {
 } from './error-utils';
 import { PHPMYADMIN_PATH_ALIAS } from '@wp-playground/tools';
 import { phpExtensionQueryArgsToExtensionsArray } from '../url/php-extension-query';
-import { approvePHPExtensions } from '../../php-extension-approval';
+import {
+	answerPHPExtensionApproval,
+	approvePHPExtensions,
+} from '../../php-extension-approval';
 import type { PHPSendmailSpawnedEvent } from '@php-wasm/util';
 import PostalMime from 'postal-mime';
 import { runSiteFirstBootInitializer } from './site-first-boot-initializer';
@@ -78,6 +81,9 @@ export function bootSiteClient(
 		if (signal.aborted) {
 			return;
 		}
+		// A tab boots one site at a time. An approval request that is still
+		// open belongs to a boot that this one replaces, so it is denied.
+		answerPHPExtensionApproval(false);
 		let site = selectSiteBySlug(getState(), siteSlug);
 		if (!site) {
 			dispatch(

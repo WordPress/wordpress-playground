@@ -155,6 +155,33 @@ describe('bootSiteClient', () => {
 		expect(startPlaygroundWeb).not.toHaveBeenCalled();
 	});
 
+	it('denies an open PHP extension approval when a replacement boot ends early', async () => {
+		const site: SiteInfo = {
+			...createSite('foo', { loadedFromStorage: true }),
+			originalUrlParams: {
+				searchParams: {
+					'php-extension': ['https://foo.test/bar/manifest.json'],
+				},
+			},
+		};
+		const state = createState(site);
+		const dispatch = createDispatch(state);
+		const iframe = document.createElement('iframe');
+
+		const boot = bootSiteClient('foo', iframe, {
+			signal: new AbortController().signal,
+		})(dispatch, () => state);
+		await vi.waitFor(() =>
+			expect(getPendingPHPExtensionApproval()).toBeDefined()
+		);
+		await bootSiteClient('bar', iframe, {
+			signal: new AbortController().signal,
+		})(dispatch, () => state);
+
+		expect(getPendingPHPExtensionApproval()).toBeUndefined();
+		await boot;
+	});
+
 	it('finishes pending OPFS resets before booting the site', async () => {
 		const site = createSite('autosaved', {
 			loadedFromStorage: true,
