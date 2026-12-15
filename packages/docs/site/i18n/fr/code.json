@@ -336,34 +336,6 @@
 		"message": "Rechercher des docs",
 		"description": "The placeholder of the input of the DocSearch pop-up modal"
 	},
-	"theme.IdealImageMessage.loading": {
-		"message": "Chargement ...",
-		"description": "When the full-scale image is loading"
-	},
-	"theme.IdealImageMessage.load": {
-		"message": "Cliquez pour charger{sizeMessage}",
-		"description": "To prompt users to load the full image. sizeMessage is a parenthesized size figure."
-	},
-	"theme.IdealImageMessage.offline": {
-		"message": "Votre navigateur est hors ligne. Image non chargée",
-		"description": "When the user is viewing an offline document"
-	},
-	"theme.IdealImageMessage.404error": {
-		"message": "404. Image introuvable",
-		"description": "When the image is not found"
-	},
-	"theme.IdealImageMessage.error": {
-		"message": "Erreur. Cliquez pour recharger",
-		"description": "When the image fails to load for unknown error"
-	},
-	"theme.Playground.result": {
-		"message": "Résultat",
-		"description": "The result label of the live codeblocks"
-	},
-	"theme.Playground.liveEditor": {
-		"message": "Éditeur en direct",
-		"description": "The live editor label of the live codeblocks"
-	},
 	"theme.ErrorPageContent.tryAgain": {
 		"message": "Réessayer",
 		"description": "The label of the button to try again rendering when the React error boundary captures an error"
