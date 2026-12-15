@@ -1,6 +1,7 @@
 ---
 title: Desenvolvimento Local
 slug: /developers/local-development
+description: Compare as opções de desenvolvimento local do WordPress Playground. Crie sites pelo terminal, no VS Code ou com Node.js.
 ---
 
 <!-- ## Local WordPress Development with Playground -->
@@ -22,8 +23,8 @@ O Playground também fornece ferramentas para desenvolvimento local do WordPress
 <!-- -   **[@wp-playground/cli](/developers/local-development/wp-playground-cli):** A command-line tool to quickly launch a WordPress site from your terminal. -->
 <!-- -   **[Visual Studio Code Extension](/developers/local-development/vscode-extension):** Integrates WordPress development directly into VS Code for a seamless experience within the popular editor. -->
 
--   **[@wp-playground/cli](/developers/local-development/wp-playground-cli):** Uma ferramenta de linha de comando para lançar rapidamente um site WordPress do seu terminal.
--   **[Extensão do Visual Studio Code](/developers/local-development/vscode-extension):** Integra o desenvolvimento WordPress diretamente no VS Code para uma experiência perfeita dentro do editor popular.
+- **[@wp-playground/cli](/developers/local-development/wp-playground-cli):** Uma ferramenta de linha de comando para lançar rapidamente um site WordPress do seu terminal.
+- **[Extensão do Visual Studio Code](/developers/local-development/vscode-extension):** Integra o desenvolvimento WordPress diretamente no VS Code para uma experiência perfeita dentro do editor popular.
 
 <!-- For those needing more control, Playground offers tools for Node.js: -->
 
@@ -31,4 +32,4 @@ Para aqueles que precisam de mais controle, o Playground oferece ferramentas par
 
 <!-- -   **[WordPress Playground in Node.js](/developers/local-development/php-wasm-node):** For low-level control over the WebAssembly PHP build, explore the [`@php-wasm/node` package](https://npmjs.org/@php-wasm/node), which includes the PHP WebAssembly runtime. -->
 
--   **[WordPress Playground no Node.js](/developers/local-development/php-wasm-node):** Para controle de baixo nível sobre a compilação WebAssembly do PHP, explore o pacote [`@php-wasm/node`](https://npmjs.org/@php-wasm/node), que inclui o runtime WebAssembly do PHP.
+- **[WordPress Playground no Node.js](/developers/local-development/php-wasm-node):** Para controle de baixo nível sobre a compilação WebAssembly do PHP, explore o pacote [`@php-wasm/node`](https://npmjs.org/@php-wasm/node), que inclui o runtime WebAssembly do PHP.

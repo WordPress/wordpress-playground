@@ -195,6 +195,11 @@ function activate( $root, $backups, $release, $retention, $app_origin, $wordpres
 			$sources[ $path ] = $file->getPathname();
 		}
 	}
+	// Publish the current release's source template at the importer's stable URL.
+	$pot_path = 'languages/playground-website.pot';
+	if ( is_file( "$public/$pot_path" ) ) {
+		$sources[ $pot_path ] = "$public/$pot_path";
+	}
 	write_file( "$private/root-sw.js", 'import ' . json_encode( "/releases/$release/sw.js", JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR ) . ";\n" );
 	$sources['sw.js'] = "$private/root-sw.js";
 	$next = array(

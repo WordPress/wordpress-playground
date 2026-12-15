@@ -89,3 +89,8 @@ default.profraw
 
 # Git worktrees – a convenient, non-agent-specific place for worktrees
 .worktrees
+
+# Downloaded website translation catalogs
+/packages/playground/website/public/assets/translations/
+/packages/playground/website/languages/*.po
+/packages/playground/website/public/languages/playground-website.pot

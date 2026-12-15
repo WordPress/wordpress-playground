@@ -726,6 +726,7 @@ export async function bootPlaygroundRemote() {
 		phpRemoteApi,
 		phpWorkerApi
 	);
+	setupBrowserRefreshShortcut(() => reloadWordPressFrame(phpRemoteApi));
 
 	/*
 	 * An assertion to make sure Playground Client is compatible
@@ -897,6 +898,54 @@ async function captureSiteThumbnailFromWordPress({
 
 function getOrigin(url: string) {
 	return new URL(url, 'https://example.com').origin;
+}
+
+function setupBrowserRefreshShortcut(reload: () => Promise<void>) {
+	window.addEventListener(
+		'keydown',
+		(event) => {
+			if (!isBrowserRefreshShortcut(event)) {
+				return;
+			}
+
+			event.preventDefault();
+			event.stopPropagation();
+			void reload().catch((error) => logger.error(error));
+		},
+		true
+	);
+}
+
+async function reloadWordPressFrame(playground: PHPRemoteApi) {
+	const url = new URL(
+		await playground.getCurrentURL(),
+		'https://example.com'
+	);
+	// A fragment-only change does not reload the document, so drop it.
+	url.hash = '';
+	await playground.goTo(url.pathname + url.search);
+}
+
+function isBrowserRefreshShortcut(
+	event: Pick<
+		KeyboardEvent,
+		| 'altKey'
+		| 'ctrlKey'
+		| 'defaultPrevented'
+		| 'isComposing'
+		| 'key'
+		| 'metaKey'
+		| 'repeat'
+	>
+): boolean {
+	return (
+		!event.defaultPrevented &&
+		!event.altKey &&
+		!event.isComposing &&
+		!event.repeat &&
+		event.key.toLowerCase() === 'r' &&
+		(event.metaKey || event.ctrlKey)
+	);
 }
 
 /**

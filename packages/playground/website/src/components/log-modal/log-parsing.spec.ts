@@ -100,3 +100,16 @@ describe('parseLogs', () => {
 		expect(parseLogs([record])[0].raw).toBe(record);
 	});
 });
+
+// Application diagnostics are produced independently of PHP debug.log records.
+it('includes host diagnostic severity when requested', () => {
+	const records = [
+		'[20-Jul-2026 14:59:46 UTC] JavaScript warn: Saved Playgrounds: read pending',
+		'[20-Jul-2026 14:59:46 UTC] JavaScript info: Saved Playgrounds: listing ended',
+	];
+	expect(parseLogs(records)).toEqual([]);
+	expect(parseLogs(records, true).map((entry) => entry.tier)).toEqual([
+		'warning',
+		'info',
+	]);
+});

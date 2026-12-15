@@ -1,4 +1,5 @@
 ---
+title: WebAssembly PHP
 slug: /developers/architecture/wasm-php-overview
 ---
 

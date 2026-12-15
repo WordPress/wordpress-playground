@@ -1,4 +1,5 @@
 ---
+title: PHP फ़ाइल सिस्टम
 slug: /developers/architecture/wasm-php-filesystem
 ---
 

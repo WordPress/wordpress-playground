@@ -1,3 +1,4 @@
+import type { WordPressPreInstallStep } from '@wp-playground/wordpress';
 import type { ReadableFilesystemBackend } from '@wp-playground/storage';
 import type {
 	BlueprintV1,
@@ -23,6 +24,8 @@ export type BlueprintDeclaration =
 export type Blueprint = BlueprintV1 | BlueprintV2;
 
 export interface RuntimeConfiguration {
+	/** Steps inferred from the Blueprint to prepare a fresh WordPress installation. */
+	preInstallSteps?: WordPressPreInstallStep[];
 	phpVersion: AllPHPVersion;
 	wpVersion: string;
 	intl: boolean;

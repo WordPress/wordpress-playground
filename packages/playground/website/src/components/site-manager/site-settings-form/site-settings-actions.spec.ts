@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SiteFormData } from './unconnected-site-settings-form';
-import { getFreshPlaygroundReason } from './site-settings-actions';
+import { getSettingsRequiringFreshPlayground } from './site-settings-actions';
 
 const defaults: SiteFormData = {
 	phpVersion: '8.3',
@@ -10,10 +10,10 @@ const defaults: SiteFormData = {
 	multisite: false,
 };
 
-describe('getFreshPlaygroundReason', () => {
+describe('getSettingsRequiringFreshPlayground', () => {
 	it('allows PHP and networking changes on the current Playground', () => {
 		expect(
-			getFreshPlaygroundReason(
+			getSettingsRequiringFreshPlayground(
 				{
 					...defaults,
 					phpVersion: '8.4',
@@ -21,21 +21,21 @@ describe('getFreshPlaygroundReason', () => {
 				},
 				defaults
 			)
-		).toBeUndefined();
+		).toEqual([]);
 	});
 
 	it('requires a fresh Playground for a WordPress version change', () => {
 		expect(
-			getFreshPlaygroundReason(
+			getSettingsRequiringFreshPlayground(
 				{ ...defaults, wpVersion: '6.7' },
 				defaults
 			)
-		).toBe('Changing WordPress version requires a fresh Playground.');
+		).toEqual(['WordPress version']);
 	});
 
 	it('names every setting that prevents applying to the current Playground', () => {
 		expect(
-			getFreshPlaygroundReason(
+			getSettingsRequiringFreshPlayground(
 				{
 					...defaults,
 					wpVersion: '6.7',
@@ -44,8 +44,6 @@ describe('getFreshPlaygroundReason', () => {
 				},
 				defaults
 			)
-		).toBe(
-			'Changing WordPress version, language, and multisite requires a fresh Playground.'
-		);
+		).toEqual(['WordPress version', 'Language', 'Multisite']);
 	});
 });

@@ -1,6 +1,7 @@
 ---
 title: wp-now
 slug: /developers/local-development/wp-now
+description: Veja como usar o wp-now para testar plugins e temas localmente e descubra o Playground CLI, que substituiu o pacote npm.
 ---
 
 <div class="callout callout-warning">

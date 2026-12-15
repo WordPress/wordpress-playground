@@ -25,9 +25,14 @@ export type {
 	PhpIniOptions,
 	PHPInstanceCreatedHook,
 	WordPressInstallMode,
+	WordPressPreInstallStep,
 } from './boot';
 export { defineWpConfigConstants, ensureWpConfig } from './wp-config';
 export { getLoadedWordPressVersion } from './version-detect';
+export {
+	getWordPressTranslationUrl,
+	installWordPressCoreTranslation,
+} from './installation-language';
 export { getWordPressStableVersions } from './wordpress-releases';
 export { isValidWordPressVersion } from './is-valid-wordpress-version';
 export { PLAYGROUND_MANAGED_DB_PHP_MARKER } from './legacy-wp/legacy-fixes';
@@ -500,7 +505,7 @@ function buildModernSqlitePreload(
 export async function unzipWordPress(
 	php: PHP,
 	wpZip: File,
-	options: { expectedFileCount?: number } = {}
+	options: { expectedFileCount?: number; skipDatabase?: boolean } = {}
 ) {
 	php.mkdir('/tmp/unzipped-wordpress');
 
@@ -569,6 +574,15 @@ export async function unzipWordPress(
 			) {
 				wpPath = joinPaths(wpPath, firstDir);
 			}
+		}
+	}
+
+	// Drop the factory database only from the temporary bundle extraction. A database
+	// already mounted in the document root must survive localized installation.
+	if (options.skipDatabase) {
+		const databaseDirectory = joinPaths(wpPath, 'wp-content/database');
+		if (php.isDir(databaseDirectory)) {
+			php.rmdir(databaseDirectory, { recursive: true });
 		}
 	}
 

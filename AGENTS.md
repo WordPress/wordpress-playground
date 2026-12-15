@@ -66,6 +66,10 @@ npm run typecheck                        # Type check all packages
 npm run format                           # Format code with Prettier
 npm run format:uncommitted               # Format only uncommitted files
 
+# Website i18n
+npm run i18n:website:extract             # Generate the ignored public POT template
+npm run i18n:website:download            # Download runtime JSON from translate.wordpress.org
+
 # PHP Recompilation (see compile-php-wasm skill for details)
 npm run recompile:php:web                # Recompile all PHP versions for web
 npm run recompile:php:node               # Recompile all PHP versions for Node.js
@@ -212,6 +216,11 @@ Personal WP build. Shared remote and public popup documents do not opt in based
 on their hostname or URL parameters. Keep these app-specific policies in Personal WP.
 Deployment checks run once per Personal WP document; stale runtimes drain requests and flush
 OPFS before shutting down. Keep shared-runtime behavior behind the explicit opt-in.
+
+The website Sites API exports the running site with the Dock’s portable ZIP builder.
+Local MCP transfers the archive through a single-use, write-only loopback route and
+returns a private file path. WebMCP requests a browser download. Keep archive bytes
+out of tool results and bind each export to the site selected when the call starts.
 
 ### Blueprint System
 
@@ -453,6 +462,16 @@ Located in `packages/nx-extensions/src/executors/`:
 - `package-json`: Generates package.json with correct exports
 - `assert-built-esm-and-cjs`: Verifies dual-format build
 - `package-for-self-hosting`: Creates distributable archives
+
+### Website Translation Assets
+
+Website builds generate the ignored `website/public/languages/playground-website.pot`
+through `i18n-extract`. Deployment publishes it at the stable
+`/languages/playground-website.pot` URL through the installer's root-file inventory,
+so activation and rollback keep it aligned with the active release. Translation JSON
+catalogs and their locale manifest are also generated and ignored. Deployment downloads
+languages at least 90% translated before building; local `i18n-download --locale=<locale>`
+bypasses that threshold for the selected language.
 
 ### Reprint Client Asset
 

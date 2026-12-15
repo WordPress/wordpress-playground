@@ -102,7 +102,7 @@ You can also browse the repository directly:
 3. अगर GitHub आपसे रिपॉज़िटरी फ़ोर्क करने को कहे, तो उसके निर्देशों का पालन करें। इससे आपके GitHub अकाउंट में रिपॉज़िटरी की एक कॉपी बन जाती है।
 4. एडिटर में अपने बदलाव करें।
 
-<!-- ![Editing a documentation file in GitHub](/img/contributing/editing-translations.webp) -->
+<!-- ![Editing a documentation file in GitHub](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/editing-translations.webp) -->
 
 ![GitHub में दस्तावेज़ की फ़ाइल संपादित करना](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/editing-translations.webp)
 
@@ -132,7 +132,7 @@ GitHub का वेब एडिटर छोटे और एक ही बा
    अगर आप दूसरी फ़ाइल संपादित करने में सहज हैं, तो आप इस पेज को
    [`packages/docs/site/sidebars.js`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/docs/site/sidebars.js) में भी जोड़ सकते हैं।
 
-<!-- ![Creating a new documentation file in GitHub](/img/contributing/adding-file-github-ui.webp) -->
+<!-- ![Creating a new documentation file in GitHub](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/adding-file-github-ui.webp) -->
 
 ![GitHub में दस्तावेज़ की नई फ़ाइल बनाना](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/adding-file-github-ui.webp)
 
@@ -166,15 +166,15 @@ Keep the original English content in a comment above the translation so reviewer
 
 <!--
 Before submitting, use the **Preview** tab in GitHub to check basic Markdown formatting. This is not
-a full Docusaurus preview, so also review links and images carefully. Site-relative paths such as
-`/img/contributing/example.webp` may not behave the same way in GitHub's Markdown preview.
+a full Docusaurus preview, so also review links and images carefully. For screenshots, use the raw
+GitHub URL of the committed image so it also loads in the WordPress.org handbook.
 -->
 
 सबमिट करने से पहले, Markdown की बुनियादी फ़ॉर्मैटिंग जाँचने के लिए GitHub में **Preview** टैब का उपयोग करें। यह Docusaurus का पूरा
-पूर्वावलोकन नहीं है, इसलिए लिंक और चित्रों को भी ध्यान से जाँचें। `/img/contributing/example.webp` जैसे साइट-रिलेटिव पाथ
-GitHub के Markdown पूर्वावलोकन में शायद उसी तरह काम न करें।
+पूर्वावलोकन नहीं है, इसलिए लिंक और चित्रों को भी ध्यान से जाँचें। स्क्रीनशॉट के लिए कमिट किए गए चित्र का raw GitHub URL
+उपयोग करें, ताकि वह WordPress.org हैंडबुक में भी लोड हो।
 
-<!-- ![Editing content in the GitHub web editor](/img/contributing/editor-github-ui.webp) -->
+<!-- ![Editing content in the GitHub web editor](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/editor-github-ui.webp) -->
 
 ![GitHub वेब एडिटर में सामग्री संपादित करना](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/editor-github-ui.webp)
 

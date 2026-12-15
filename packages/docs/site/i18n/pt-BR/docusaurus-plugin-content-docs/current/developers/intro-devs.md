@@ -2,6 +2,7 @@
 title: Documentação para Desenvolvedores do WordPress Playground
 slug: /developers/
 id: intro
+description: Explore os guias do WordPress Playground para criar aplicativos, executar sites localmente e usar as APIs em JavaScript.
 ---
 
 <!-- # Developers Docs -->

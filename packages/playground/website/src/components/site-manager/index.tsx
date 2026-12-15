@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import { forwardRef, useCallback, useEffect, useState } from 'react';
+import { __ } from '@wordpress/i18n';
 import { setDockPaneOpen } from '../../lib/state/redux/slice-ui';
 import {
 	useActiveSite,
@@ -7,6 +8,8 @@ import {
 	useAppSelector,
 } from '../../lib/state/redux/store';
 import type { DockPaneHeaderOverride } from '../dock/dock-pane';
+import { PlaygroundUpdates } from '../dock/playground-updates';
+import type { usePlaygroundUpdates } from '../../lib/hooks/use-playground-updates';
 import { SavedPlaygroundsPanel } from '../saved-playgrounds-panel';
 import { SaveSiteModal } from '../save-site-modal';
 import { SiteInfoPanel } from './site-info-panel';
@@ -19,6 +22,7 @@ export type SiteManagerProps = {
 	className?: string;
 	isVisible: boolean;
 	mobileUi: boolean;
+	updates: Pick<ReturnType<typeof usePlaygroundUpdates>, 'posts' | 'status'>;
 	onPaneCloseBlockedChange: (isBlocked: boolean) => void;
 	onToolBackChange?: SiteToolPanelProps['onBackChange'];
 	onNewPlaygroundHeaderChange: (
@@ -33,6 +37,7 @@ export const SiteManager = forwardRef<HTMLDivElement, SiteManagerProps>(
 			className,
 			isVisible,
 			mobileUi,
+			updates,
 			onPaneCloseBlockedChange,
 			onNewPlaygroundHeaderChange,
 			onToolBackChange,
@@ -80,7 +85,9 @@ export const SiteManager = forwardRef<HTMLDivElement, SiteManagerProps>(
 		}, [activeSection]);
 
 		let activePanel: JSX.Element | null = null;
-		if (activeSection === 'save') {
+		if (activeSection === 'updates') {
+			activePanel = <PlaygroundUpdates {...updates} />;
+		} else if (activeSection === 'save') {
 			activePanel =
 				isVisible && activeSite ? (
 					<SaveSiteModal
@@ -92,7 +99,10 @@ export const SiteManager = forwardRef<HTMLDivElement, SiteManagerProps>(
 		} else if (selectedSiteTab && !activeSite && isVisible) {
 			activePanel = (
 				<div className={css.emptyPanel}>
-					Start or select a Playground before opening this tool.
+					{__(
+						'Start or select a Playground before opening this tool.',
+						'playground-website'
+					)}
 				</div>
 			);
 		}

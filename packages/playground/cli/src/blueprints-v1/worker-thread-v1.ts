@@ -1,3 +1,4 @@
+import type { WordPressPreInstallStep } from '@wp-playground/wordpress';
 import type { FileLockManager } from '@php-wasm/universal';
 import { loadNodeRuntime, type PHPExtension } from '@php-wasm/node';
 import { EmscriptenDownloadMonitor } from '@php-wasm/progress';
@@ -26,6 +27,7 @@ import { spawnWorkerThread } from '../run-cli';
 import type { Mount } from '@php-wasm/cli-util';
 
 export type WorkerBootWordPressOptions = {
+	preInstallSteps?: WordPressPreInstallStep[];
 	siteUrl: string;
 	phpVersion?: string;
 	wpVersion?: string;
@@ -106,6 +108,7 @@ export class PlaygroundCliBlueprintV1Worker extends PHPWorker {
 			siteUrl,
 			phpVersion,
 			wordpressInstallMode,
+			preInstallSteps,
 			wordPressZip,
 			sqliteIntegrationPluginZip,
 			dataSqlPath,
@@ -117,6 +120,7 @@ export class PlaygroundCliBlueprintV1Worker extends PHPWorker {
 				siteUrl,
 				phpVersion,
 				wordpressInstallMode,
+				preInstallSteps,
 				wordPressZip:
 					wordPressZip !== undefined
 						? new File([wordPressZip], 'wordpress.zip')

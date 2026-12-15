@@ -143,11 +143,6 @@ export const OPFSSitesLoaded = (sites: SiteInfo[]) => {
 	};
 };
 
-// New selector for loading state
-export const getSitesLoadingState = (state: {
-	sites: ReturnType<typeof sitesSlice.reducer>;
-}) => state.sites.opfsSitesLoadingState;
-
 export function deriveSlugFromSiteName(name: string) {
 	return name.toLowerCase().replaceAll(' ', '-');
 }
@@ -632,27 +627,6 @@ export const selectTemporarySite = createSelector(
 	(sites: SiteInfo[]) => {
 		return sites.find((site) => site.metadata.storage === 'none');
 	}
-);
-
-export const selectTemporarySites = createSelector(
-	[selectAllSites],
-	(sites: SiteInfo[]) => {
-		return sites.filter((site) => site.metadata.storage === 'none');
-	}
-);
-
-export const selectSitesLoaded = createSelector(
-	[
-		(state: { sites: ReturnType<typeof sitesSlice.reducer> }) =>
-			state.sites.opfsSitesLoadingState,
-		(state: { sites: ReturnType<typeof sitesSlice.reducer> }) =>
-			state.sites.firstTemporarySiteCreated,
-		(state) => selectActiveSite(state),
-	],
-	(opfsSitesLoadingState, firstTemporarySiteCreated, activeSite) =>
-		['loaded', 'error'].includes(opfsSitesLoadingState) &&
-		((activeSite && activeSite.metadata.storage !== 'none') ||
-			firstTemporarySiteCreated)
 );
 
 export default sitesSlice.reducer;

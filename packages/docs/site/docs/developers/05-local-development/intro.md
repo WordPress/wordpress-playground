@@ -1,5 +1,6 @@
 ---
 title: Local Development
+description: Use WordPress Playground for local development. Run a site with the CLI, develop in VS Code, or use PHP.wasm in Node.js.
 slug: /developers/local-development
 ---
 

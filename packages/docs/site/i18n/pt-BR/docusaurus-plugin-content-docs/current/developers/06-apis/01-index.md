@@ -1,6 +1,7 @@
 ---
 title: Visão geral das APIs
 slug: /developers/apis/
+description: Compare as APIs do WordPress Playground para iniciar sites com URLs e Blueprints e controlar o WordPress via JavaScript.
 ---
 
 <!-- ## WordPress Playground APIs overview -->

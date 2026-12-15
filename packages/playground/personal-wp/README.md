@@ -302,7 +302,10 @@ personal-wp/
 
 ## Tracking
 
-Personal Playground uses Google Analytics to understand usage patterns. No personal information is tracked or stored.
+Personal WP sends usage events to a configurable endpoint when
+`PERSONAL_WP_USAGE_STATS_ENDPOINT` is set. Events are sent only on the host configured
+by `PERSONAL_WP_USAGE_STATS_HOST`, which defaults to `my.wordpress.net`. Requests omit
+credentials. Personal WP does not use Google Analytics.
 
 ## Related Packages
 

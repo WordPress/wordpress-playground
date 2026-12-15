@@ -1,6 +1,7 @@
 ---
 title: Test
 slug: /about/test
+description: Teste plugins e temas com várias versões do PHP e do WordPress no Playground e visualize pull requests no seu navegador.
 ---
 
 <!--

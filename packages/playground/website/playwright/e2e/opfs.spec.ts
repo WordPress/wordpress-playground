@@ -50,7 +50,7 @@ async function dropZipFile(
 		{ name, base64: zipBuffer.toString('base64') }
 	);
 	await expect(
-		page.getByRole('button', { name: /Drop a Playground ZIP here/ })
+		page.getByRole('button', { name: /Drop a Playground \.zip here/ })
 	).toBeVisible();
 	const pane = page.getByRole('dialog', { name: 'New Playground pane' });
 	const paneText = await pane.innerText();
@@ -963,7 +963,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 			.click();
@@ -1052,7 +1052,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
-				name: 'Vanilla WordPress - New Playground',
+				name: 'Vanilla WordPress — New Playground',
 				exact: true,
 			})
 			.click();
@@ -1458,7 +1458,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		const marker = 'TEMPORARY_ZIP_IMPORT_MARKER';
@@ -1571,7 +1571,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		const marker = 'PAGE_DROP_ZIP_IMPORT_MARKER';
@@ -1602,7 +1602,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 		await website.goto(getTemporaryPlaygroundUrl());
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 		await dropZipFile(
 			website.page,
@@ -1632,7 +1632,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 		expect(sourceSite?.slug).toBeTruthy();
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		const zipBuffer = await createPluginThemeExportZip();
@@ -1785,7 +1785,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 		// Open the New pane where ZIP imports start.
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		// Create a test ZIP with imported content marker
@@ -1891,7 +1891,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 		// Open the New pane where ZIP imports start.
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		// Create a test ZIP
@@ -1977,7 +1977,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		const importedMarker = 'ZIP_IMPORT_PERSISTED_MARKER';
@@ -2042,14 +2042,16 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 			`This test relies on OPFS which isn't available in Playwright's flavor of ${browserName}.`
 		);
 
-		await website.goto(getTemporaryPlaygroundUrl());
+		// Legacy exports omitted Twenty Twenty-Five. Use a release that bundles it;
+		// newer themes were never part of that historical omission list.
+		await website.goto(`${getTemporaryPlaygroundUrl()}&wp=6.8`);
 		const sourceSite = await getActivePlaygroundSite(website.page);
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
 
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 
 		const legacyMarker = 'LEGACY_ZIP_IMPORT_MARKER';
@@ -2215,7 +2217,7 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 		const acceptImportDialog = async (dialog: {
 			accept(): Promise<void>;
@@ -2262,7 +2264,8 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 				{
 					step: 'runPHP',
 					code: `<?php
-					$functions_path = '/wordpress/wp-content/themes/twentytwentyfive/functions.php';
+					require '/wordpress/wp-load.php';
+					$functions_path = get_stylesheet_directory() . '/functions.php';
 					$customization = <<<'PHP'
 add_action('wp_head', function() {
 	echo '<style>
@@ -2272,14 +2275,10 @@ body { background-color: ${purpleBackground} !important; }
 PHP;
 					file_put_contents(
 						$functions_path,
-						"\n$customization\n",
+						(file_exists($functions_path) ? "" : "<?php\n") . "\n$customization\n",
 						FILE_APPEND
 					);
 				`,
-				},
-				{
-					step: 'activateTheme',
-					themeFolderName: 'twentytwentyfive',
 				},
 			],
 		};
@@ -2293,6 +2292,16 @@ PHP;
 		const sourceSite = await getActivePlaygroundSite(website.page);
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
+		const themeFunctionsPath = await website.page.evaluate(async () => {
+			const playground = (window as any).playgroundSites.getClient();
+			const result = await playground.run({
+				code: `<?php
+				require '/wordpress/wp-load.php';
+				echo 'wp-content/themes/' . get_stylesheet() . '/functions.php';
+			`,
+			});
+			return result.text;
+		});
 
 		await website.openDockPane('Export');
 		const downloadPromise = website.page.waitForEvent('download');
@@ -2307,7 +2316,7 @@ PHP;
 
 		await website.openDockPane('New Playground');
 		await website.page
-			.getByRole('tab', { name: 'Import zip', exact: true })
+			.getByRole('tab', { name: 'Import .zip', exact: true })
 			.click();
 		let importDialogAccepted = false;
 		const acceptImportDialog = async (dialog: {
@@ -2332,19 +2341,22 @@ PHP;
 		const importedSiteSlug = importedSite.slug;
 		await expect
 			.poll(() =>
-				website.page.evaluate(async (background) => {
-					const sitesAPI = (window as any).playgroundSites;
-					const playground = sitesAPI?.getClient();
-					if (!playground) {
-						return false;
-					}
-					const documentRoot = await playground.documentRoot;
-					return (
-						await playground.readFileAsText(
-							`${documentRoot}/wp-content/themes/twentytwentyfive/functions.php`
-						)
-					).includes(background);
-				}, purpleBackground)
+				website.page.evaluate(
+					async ({ background, themeFunctionsPath }) => {
+						const sitesAPI = (window as any).playgroundSites;
+						const playground = sitesAPI?.getClient();
+						if (!playground) {
+							return false;
+						}
+						const documentRoot = await playground.documentRoot;
+						return (
+							await playground.readFileAsText(
+								`${documentRoot}/${themeFunctionsPath}`
+							)
+						).includes(background);
+					},
+					{ background: purpleBackground, themeFunctionsPath }
+				)
 			)
 			.toBe(true);
 		await expect
@@ -2400,7 +2412,7 @@ PHP;
 			// The modal should appear early, even before WordPress fully loads
 			await expect(
 				website.page.getByRole('dialog', {
-					name: 'This is a dialog window which overlays the main content of the page. It offers the user a choice between using an Unsaved Playground and a persistent Playground that is saved to browser storage.',
+					name: 'This is a dialog window which overlays the main content of the page. It offers the user a choice between using an unsaved Playground and a persistent Playground that is saved to browser storage.',
 				})
 			).toBeVisible({ timeout: 30000 });
 		});
@@ -2424,14 +2436,14 @@ PHP;
 
 			// Wait for modal
 			const dialog = website.page.getByRole('dialog', {
-				name: 'This is a dialog window which overlays the main content of the page. It offers the user a choice between using an Unsaved Playground and a persistent Playground that is saved to browser storage.',
+				name: 'This is a dialog window which overlays the main content of the page. It offers the user a choice between using an unsaved Playground and a persistent Playground that is saved to browser storage.',
 			});
 			await expect(dialog).toBeVisible({ timeout: 30000 });
 
 			// Click dismiss button
 			await dialog
 				.getByRole('button', {
-					name: 'Keep using an Unsaved Playground',
+					name: 'Keep using an unsaved Playground',
 				})
 				.click();
 

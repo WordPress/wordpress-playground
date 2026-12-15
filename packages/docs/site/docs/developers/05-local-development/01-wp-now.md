@@ -1,5 +1,6 @@
 ---
 title: wp-now
+description: Migrate from wp-now to WordPress Playground CLI with equivalent start commands for PHP versions, Blueprints, and resets.
 slug: /developers/local-development/wp-now
 orphan: true
 ---

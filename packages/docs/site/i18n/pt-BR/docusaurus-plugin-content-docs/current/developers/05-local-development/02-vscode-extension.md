@@ -1,5 +1,6 @@
 ---
 slug: /developers/local-development/vscode-extension
+description: Instale a extensão do WordPress Playground para VS Code e teste plugins e temas localmente sem instalar Apache ou MySQL.
 ---
 
 <!-- # VS Code extension -->

@@ -1,4 +1,5 @@
 ---
+title: WordPress Playground limitations
 slug: /developers/limitations
 description: Learn about the current limitations of WordPress Playground, including browser-specific behaviors, browser persistence and recovery constraints, iframe quirks, and WP-CLI support.
 ---

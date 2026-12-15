@@ -126,6 +126,7 @@ There's a set of redirections in place to make it easier the access to some of t
 - [Running WordPress directly from the JavaScript code with runCLI (2025)](https://wordpress.tv/2025/10/22/running-wordpress-directly-from-the-javascript-code-with-runcli/) by Fellyph Cintra
 - [WordPress Playground Block code editor theme support (2024)](https://wordpress.tv/2024/10/05/wordpress-playground-block-code-editor-theme-support/) by Jonathan Bossenger
 - [Submitting an enhancement to the WordPress Playground Block (2024)](https://wordpress.tv/2024/09/06/submitting-an-enhancement-to-the-wordpress-playground-block/) by Jonathan Bossenger
+- [Why would a WordPress user need to run a local site? (2024)](https://wordpress.tv/2024/08/21/why-would-a-wordpress-user-need-to-run-a-local-site/) by Wes Theron
 - [Testing WP Playground in VS Code (2024)](https://wordpress.tv/2024/04/25/testing-wp-playground-in-vs-code/) by Jonathan Bossenger
 - [Testing WP Playground with wp-now (2024)](https://wordpress.tv/2024/04/04/testing-wp-playground-with-wp-now/) by Jonathan Bossenger
 - [How to start using WordPress Playground (2023)](https://wordpress.tv/2023/06/26/how-to-start-using-wordpress-playground/) by Adam Zielinski
@@ -135,6 +136,7 @@ There's a set of redirections in place to make it easier the access to some of t
 
 ### WordCamp talks
 
+- [Desenvolvimento agêntico com WordPress Playground (in Portuguese) (2026)](https://wordpress.tv/2026/11/30/desenvolvimento-agentico-com-wordpress-playground/) by Fellyph Cintra
 - [Discover How WordPress Playground is Transforming the WordPress Ecosystem (2026)](https://wordpress.tv/2026/07/24/discover-how-wordpress-playground-is-transforming-the-wordpress-ecosystem/) by Berislav Grgicak
 - [What’s new in WordPress Playground? (2026)](https://wordpress.tv/2026/06/05/whats-new-in-wordpress-playground/) by Fellyph Cintra
 - [Revolucionando WordPress: Innovaciones de IA que transforman tu trabajo diario (in Spanish) (2026)](https://wordpress.tv/2026/05/25/revolucionando-wordpress-innovaciones-de-ia-que-transforman-tu-trabajo-diario/) by Evan Tobiessen
@@ -192,6 +194,7 @@ There's a set of redirections in place to make it easier the access to some of t
 - [runCLI এর মাধ্যমে সরাসরি জাভাস্ক্রিপ্ট কোড থেকে ওয়ার্ডপ্রেস চালানো (২০২৫)](https://wordpress.tv/2025/10/22/running-wordpress-directly-from-the-javascript-code-with-runcli/) - ফেলিপ সিন্ট্রা
 - [ওয়ার্ডপ্রেস প্লেগ্রাউন্ড ব্লক কোড এডিটর থিম সাপোর্ট (২০২৪)](https://wordpress.tv/2024/10/05/wordpress-playground-block-code-editor-theme-support/) - জোনাথন বসেনজার
 - [ওয়ার্ডপ্রেস প্লেগ্রাউন্ড ব্লকে একটি উন্নতি জমা দেওয়া (২০২৪)](https://wordpress.tv/2024/09/06/submitting-an-enhancement-to-the-wordpress-playground-block/) - জোনাথন বসেনজার
+- [একজন ওয়ার্ডপ্রেস ব্যবহারকারীর লোকাল সাইট চালানোর প্রয়োজন কেন? (ইংরেজি ভাষায়) (২০২৪)](https://wordpress.tv/2024/08/21/why-would-a-wordpress-user-need-to-run-a-local-site/) - ওয়েস থেরন
 - [VS Code-এ ওয়ার্ডপ্রেস প্লেগ্রাউন্ড পরীক্ষা করা (২০২৪)](https://wordpress.tv/2024/04/25/testing-wp-playground-in-vs-code/) - জোনাথন বসেনজার
 - [wp-now দিয়ে ওয়ার্ডপ্রেস প্লেগ্রাউন্ড পরীক্ষা করা (২০২৪)](https://wordpress.tv/2024/04/04/testing-wp-playground-with-wp-now/) - জোনাথন বসেনজার
 - [ওয়ার্ডপ্রেস প্লেগ্রাউন্ড ব্যবহার শুরু করার উপায় (২০২৩)](https://wordpress.tv/2023/06/26/how-to-start-using-wordpress-playground/) - অ্যাডাম জেলিনস্কি
@@ -201,6 +204,7 @@ There's a set of redirections in place to make it easier the access to some of t
 
 ### ওয়ার্ডক্যাম্পের আলোচনা {#wordcamp-talks}
 
+- [ওয়ার্ডপ্রেস প্লেগ্রাউন্ডে AI এজেন্ট দিয়ে ডেভেলপমেন্ট (পর্তুগিজ ভাষায়) (২০২৬)](https://wordpress.tv/2026/11/30/desenvolvimento-agentico-com-wordpress-playground/) - ফেলিপ সিন্ট্রা
 - [ওয়ার্ডপ্রেস প্লেগ্রাউন্ড কীভাবে ওয়ার্ডপ্রেস ইকোসিস্টেম বদলে দিচ্ছে (২০২৬)](https://wordpress.tv/2026/07/24/discover-how-wordpress-playground-is-transforming-the-wordpress-ecosystem/) - বেরিস্লাভ গ্রগিক্যাক
 - [ওয়ার্ডপ্রেস প্লেগ্রাউন্ডে নতুন কী? (২০২৬)](https://wordpress.tv/2026/06/05/whats-new-in-wordpress-playground/) - ফেলিপ সিন্ট্রা
 - [ওয়ার্ডপ্রেসে বিপ্লব: দৈনন্দিন কাজ বদলে দিচ্ছে এমন AI উদ্ভাবন (স্প্যানিশ ভাষায়) (২০২৬)](https://wordpress.tv/2026/05/25/revolucionando-wordpress-innovaciones-de-ia-que-transforman-tu-trabajo-diario/) - এভান টোবিসেন

@@ -1,4 +1,6 @@
 ---
+title: The PHP virtual filesystem
+description: Use JavaScript to create folders, read and write files in PHP’s virtual filesystem, and mount local folders via Node.js.
 slug: /developers/architecture/wasm-php-filesystem
 ---
 

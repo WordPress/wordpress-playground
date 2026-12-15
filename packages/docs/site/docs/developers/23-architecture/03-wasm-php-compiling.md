@@ -1,20 +1,22 @@
 ---
+title: Compiling PHP to WebAssembly
+description: Compile PHP to WebAssembly with Docker and Emscripten. Set a PHP version and compile the runtime for the web or Node.js.
 slug: /developers/architecture/wasm-php-compiling
 ---
 
 # Compiling PHP
 
-The build pipeline lives in a [`Dockerfile`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/Dockerfile). It was originally forked from [seanmorris/php-wasm](https://github.com/seanmorris/php-wasm)
+The build pipeline lives in a [`Dockerfile`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/Dockerfile). It was originally forked from [seanmorris/php-wasm](https://github.com/seanmorris/php-wasm).
 
 In broad strokes, that `Dockerfile`:
 
-- Installs all the necessary linux packages (like `build-essential`)
+- Installs all the necessary Linux packages (like `build-essential`)
 - Downloads PHP and the required libraries, e.g. `sqlite3`.
 - Applies a few patches.
 - Compiles everything using [Emscripten](https://emscripten.org/), a drop-in replacement for the C compiler.
 - Compiles `php_wasm.c` – a convenient API for JavaScript.
 - Outputs a `php.wasm` file and one or more JavaScript loaders, depending on the configuration.
-- Transforms the Emscripten's default `php.js` output into an ESM module with additional features.
+- Transforms Emscripten's default `php.js` output into an ESM module with additional features.
 
 To find out more about each step, refer directly to the [Dockerfile](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/Dockerfile).
 
@@ -110,11 +112,11 @@ for the runtime API.
 
 ## C API exposed to JavaScript
 
-The C API exposed to JavaScript lives in the [`php_wasm.c`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/php_wasm.c) file. The most important functions are:
+The C API exposed to JavaScript lives in the [`php_wasm.c`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/php_wasm.c) file. The `PHP` class in `@php-wasm/universal` calls these functions for you. The most important ones are:
 
-- `void phpwasm_init()` – It creates a new PHP context and must be called before running any PHP code.
-- `int phpwasm_run(char *code)` – Runs a PHP script and writes the output to /tmp/stdout and /tmp/stderr. Returns the exit code.
-- `void phpwasm_refresh()` – Destroy the current PHP context and starts a new one. Call it after running one PHP script and before running another.
+- `int php_wasm_init()` – Starts the PHP SAPI. It must be called before any other function. The `PHP` class calls it once, before the first request.
+- `void wasm_set_path_translated(char *path_translated)` – Sets the PHP script to run during the next request. Other `wasm_set_*` and `wasm_add_*` functions set the rest of the request, such as the method, body, cookies, and `$_SERVER` entries.
+- `int wasm_sapi_handle_request()` – Runs the script set with `wasm_set_path_translated()` as one request and returns the exit code. It starts and cleans up the request itself, so it can be called again for the next request.
 
 Refer to the inline documentation in [`php_wasm.c`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/php_wasm.c) to learn more.
 

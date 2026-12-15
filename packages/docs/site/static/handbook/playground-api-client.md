@@ -1,4 +1,6 @@
 ---
+title: Playground API client
+description: Use the WordPress Playground API client to run PHP, send HTTP requests, manage files, and share one runtime across tabs.
 slug: /developers/apis/javascript-api/playground-api-client
 ---
 
@@ -11,7 +13,7 @@ The `PlaygroundClient` object implements the `UniversalPHP` interface. All the m
 Broadly speaking, you can use the client to perform three types of operations:
 
 - Running PHP code
-- Customizing `PHP.ini`
+- Customizing `php.ini`
 - Managing files and directories
 
 ## SharedWorker runtime
@@ -151,7 +153,7 @@ const result = await client.request({
 
 The `request()` method cannot be used in conjunction with `cli()`.
 
-## Customizing `PHP.ini`
+## Customizing `php.ini`
 
 The API client also allows you to change the `php.ini` file:
 
@@ -234,8 +236,9 @@ In Node.js, you also have access to the `cli()` method that runs PHP in a CLI mo
 
 ```ts
 // Run PHP in a CLI mode
-client.cli(['-r', 'echo "Hello, world!";']);
+const response = await client.cli(['php', '-r', 'echo "Hello, world!";']);
+console.log(await response.stdoutText);
 // Outputs "Hello, world!"
 ```
 
-Once `cli()` method finishes running, the PHP instance is no longer usable and should be discarded. This is because PHP internally cleans up all the resources and calls `exit()`.
+Once the `cli()` method finishes running, the PHP instance is no longer usable and should be discarded. This is because PHP internally cleans up all the resources and calls `exit()`.

@@ -1,5 +1,6 @@
 ---
 title: Escopos
+description: Veja como o WordPress Playground usa escopos de URL para encaminhar cada requisição HTTP à sessão de PHP da aba correta.
 ---
 
 <!-- # Scopes -->
@@ -31,8 +32,8 @@ Os escopos permitem que cada aba do navegador:
 -   Ignore any `BroadcastChannel` messages with a different id
 -->
 
--   Marque as requisições HTTP que envia com um id único da aba
--   Ignore qualquer mensagem do `BroadcastChannel` com um id diferente
+- Marque as requisições HTTP que envia com um id único da aba
+- Ignore qualquer mensagem do `BroadcastChannel` com um id diferente
 
 <!-- Technically, a scope is a string included in the `PHPRequestHandler.absoluteUrl`. For example: -->
 
@@ -43,8 +44,8 @@ Tecnicamente, um escopo é uma string incluída no `PHPRequestHandler.absoluteUr
 -   In an **scoped app**, `/index.php` would be available at `http://localhost:8778/scope:96253/wp-login.php`
 -->
 
--   Em uma **aplicação sem escopo**, `/index.php` ficaria disponível em `http://localhost:8778/wp-login.php`
--   Em uma **aplicação com escopo**, `/index.php` ficaria disponível em `http://localhost:8778/scope:96253/wp-login.php`
+- Em uma **aplicação sem escopo**, `/index.php` ficaria disponível em `http://localhost:8778/wp-login.php`
+- Em uma **aplicação com escopo**, `/index.php` ficaria disponível em `http://localhost:8778/scope:96253/wp-login.php`
 
 <!--
 The service worker is aware of this concept and will attach the `/scope:` found in the request URL to the related `BroadcastChannel` communication.

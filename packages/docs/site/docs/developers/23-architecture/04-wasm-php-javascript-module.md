@@ -1,5 +1,6 @@
 ---
 title: PHP.js JavaScript module
+description: See how php.js loads WebAssembly, initializes the PHP runtime, and exposes it to JavaScript in web browsers and Node.js.
 ---
 
 ### PHP.js JavaScript module
@@ -23,9 +24,7 @@ The generated JavaScript module is not meant for direct use. Instead, it can be 
 
 ```js
 // In Node.js:
-const php = new PHP(
-	await loadNodeRuntime('8.0', { emscriptenOptions: { processId: 1 } })
-);
+const php = new PHP(await loadNodeRuntime('8.0', { emscriptenOptions: { processId: 1 } }));
 ```
 
 ```js

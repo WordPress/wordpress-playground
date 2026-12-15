@@ -256,20 +256,6 @@ function applyQueryOverridesToDeclaration(
 		blueprint.preferredVersions!.php ||
 		getDefaultPhpVersionForWordPress(blueprint.preferredVersions!.wp);
 
-	// Language
-	if (query.get('language')) {
-		if (
-			!blueprint?.steps?.find(
-				(step) => step && (step as any).step === 'setSiteLanguage'
-			)
-		) {
-			blueprint.steps?.push({
-				step: 'setSiteLanguage',
-				language: query.get('language')!,
-			});
-		}
-	}
-
 	// Multisite
 	if (query.get('multisite') === 'yes') {
 		if (
@@ -345,6 +331,21 @@ function applyQueryOverridesToDeclaration(
 				},
 			}
 		);
+	}
+
+	// Apply language last so other overrides cannot precede its pre-install preparation.
+	if (query.get('language')) {
+		if (
+			!blueprint?.steps?.find(
+				(step) => step && (step as any).step === 'setSiteLanguage'
+			)
+		) {
+			// An initial language step also selects the language used during installation.
+			blueprint.steps?.unshift({
+				step: 'setSiteLanguage',
+				language: query.get('language')!,
+			});
+		}
 	}
 
 	return blueprint;

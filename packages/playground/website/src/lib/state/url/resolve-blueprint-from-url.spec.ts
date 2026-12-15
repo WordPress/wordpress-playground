@@ -6,6 +6,7 @@ import type {
 	BlueprintV1Declaration,
 	BlueprintV2Declaration,
 } from '@wp-playground/client';
+import { resolveRuntimeConfiguration } from '@wp-playground/blueprints';
 import { InMemoryFilesystem } from '@wp-playground/storage';
 import { applyQueryOverrides } from './resolve-blueprint-from-url';
 
@@ -72,6 +73,22 @@ describe('applyQueryOverrides', () => {
 			expect(await (await overridden.read('foo.txt')).text()).toBe('bar');
 		});
 	});
+
+	// Contract: URL language reaches fresh installation even when other overrides prepend steps.
+	// Preview and compatibility overrides independently mutate the compiled step sequence.
+	it.each(['gutenberg-pr=123', 'wp=6.3', 'wp=6.3&gutenberg-pr=123'])(
+		'infers pre-install language with %j',
+		async (overrides) => {
+			const overridden = await applyQueryOverrides(
+				{ steps: [] },
+				new URLSearchParams(`${overrides}&language=de_DE`)
+			);
+			const configuration = await resolveRuntimeConfiguration(overridden);
+			expect(configuration.preInstallSteps).toEqual([
+				{ step: 'setSiteLanguage', language: 'de_DE' },
+			]);
+		}
+	);
 
 	it('applies networking to a PHP-only Blueprint v1', async () => {
 		const overridden = await applyQueryOverrides(

@@ -53,9 +53,9 @@ Veamos algunas cosas geniales que puedes hacer con Blueprints.
 
 <!-- ## The `meta` object -->
 
-El objeto opcional `meta` proporciona información descriptiva sobre tu Blueprint. Aunque no afecta cómo se ejecuta el Blueprint, esta información es crucial para propósitos de visualización en galerías, selectores de Blueprint y herramientas integradas como [WordPress Studio](https://developer.wordpress.com/studio/) y [Galería de Blueprints](https://wordpress.github.io/blueprints/).
+El objeto opcional `meta` proporciona información descriptiva sobre tu Blueprint. Aunque no afecta cómo se ejecuta el Blueprint, esta información es crucial para propósitos de visualización en galerías, selectores de Blueprint y herramientas integradas como [WordPress Studio](https://wordpress.studio/) y [Galería de Blueprints](https://wordpress.github.io/blueprints/).
 
-<!-- The optional `meta` object provides descriptive information about your Blueprint. While it doesn't affect how the Blueprint executes, this information is crucial for display purposes in galleries, Blueprint selectors, and integrated tools like [WordPress Studio](https://developer.wordpress.com/studio/) and [Blueprints Gallery](https://wordpress.github.io/blueprints/). -->
+<!-- The optional `meta` object provides descriptive information about your Blueprint. While it doesn't affect how the Blueprint executes, this information is crucial for display purposes in galleries, Blueprint selectors, and integrated tools like [WordPress Studio](https://wordpress.studio/) and [Blueprints Gallery](https://wordpress.github.io/blueprints/). -->
 
 ### Propiedades
 
@@ -396,13 +396,13 @@ Este bundle de Blueprint sería un archivo zip que contiene los siguientes archi
 <!-- This Blueprint bundle would be zip file containing the following files: -->
 
 - `/blueprint.json` - La declaración del blueprint descrita anteriormente
-      <!-- - `/blueprint.json` - The blueprint declaration outlined above -->
+  <!-- - `/blueprint.json` - The blueprint declaration outlined above -->
 - `/my-theme.zip` - Un paquete de tema
-      <!-- - `/my-theme.zip` - A theme package -->
+  <!-- - `/my-theme.zip` - A theme package -->
 - `/my-plugin.zip` - Un paquete de plugin
-      <!-- - `/my-plugin.zip` - A plugin package -->
+  <!-- - `/my-plugin.zip` - A plugin package -->
 - `/assets/custom-page.html` - Un archivo HTML personalizado
-      <!-- - `/assets/custom-page.html` - A custom HTML file -->
+  <!-- - `/assets/custom-page.html` - A custom HTML file -->
 
 Puedes usar este bundle de Blueprint:
 

@@ -18,6 +18,7 @@ export interface PlaygroundBridgeConfig {
 	getClient(): PlaygroundClient | undefined;
 	rename(newName: string): Promise<void>;
 	saveInBrowser(): Promise<{ slug: string; storage: string }>;
+	exportZip?(expectedSiteSlug: string): Promise<File>;
 	onConnect?: () => void;
 }
 
@@ -70,7 +71,8 @@ export function startMcpBridge(
 			config.onConnect?.();
 		});
 
-		ws.addEventListener('message', async (event) => {
+		const socket = ws;
+		socket.addEventListener('message', async (event) => {
 			let message;
 			try {
 				message = JSON.parse(event.data as string);
@@ -90,14 +92,16 @@ export function startMcpBridge(
 					siteSlug,
 					port
 				);
-				if (ws?.readyState === WebSocket.OPEN) {
-					ws.send(JSON.stringify({ id, type: 'response', value }));
+				if (socket.readyState === WebSocket.OPEN) {
+					socket.send(
+						JSON.stringify({ id, type: 'response', value })
+					);
 				}
 			} catch (error) {
 				const errorMsg =
 					error instanceof Error ? error.message : String(error);
-				if (ws?.readyState === WebSocket.OPEN) {
-					ws.send(
+				if (socket.readyState === WebSocket.OPEN) {
+					socket.send(
 						JSON.stringify({
 							id,
 							type: 'response',
@@ -173,6 +177,31 @@ async function handleCommand(
 		const [newName] = args as [string];
 		await config.rename(newName);
 		return true;
+	}
+
+	if (method === 'exportZip') {
+		if (!config.exportZip) {
+			throw new Error(
+				'This Playground does not support live ZIP export.'
+			);
+		}
+		const file = await config.exportZip(siteSlug);
+		const response = await fetch(
+			`http://127.0.0.1:${port}/exports/${encodeURIComponent(String(args[0]))}`,
+			{
+				method: 'POST',
+				body: file,
+				credentials: 'omit',
+				redirect: 'error',
+				referrerPolicy: 'no-referrer',
+			}
+		);
+		if (!response.ok) {
+			throw new Error(
+				`The local MCP server could not receive the ZIP (HTTP ${response.status}).`
+			);
+		}
+		return file.size;
 	}
 
 	if (method === '__save_site') {

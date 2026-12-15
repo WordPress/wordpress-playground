@@ -1,3 +1,4 @@
+import { logger } from '@php-wasm/logger';
 import { BlobReader, TextWriter, ZipReader } from '@zip.js/zip.js';
 import type { SiteMetadata } from '../redux/slice-sites';
 import type { opfsSiteStorage as exportedOpfsSiteStorage } from './opfs-site-storage';
@@ -10,6 +11,7 @@ describe('opfsSiteStorage', () => {
 
 	beforeEach(async () => {
 		vi.resetModules();
+		vi.doMock('@php-wasm/logger', () => ({ logger }));
 		loadPersistedBlueprintBundle = vi.fn();
 		loadPersistedBlueprintBundleFromPath = vi.fn();
 		const activeWorkerWrites = new Set<string>();
@@ -82,6 +84,162 @@ describe('opfsSiteStorage', () => {
 		vi.unstubAllGlobals();
 	});
 
+	// Contract: one corrupt record must not hide valid sites or its own directory.
+	// The independent parser can reject while directory enumeration succeeds.
+	it('reports unreadable directories and continues loading valid sites', async () => {
+		const root = await getSitesRoot(opfsRoot);
+		const broken = await root.getDirectoryHandle('site-broken', {
+			create: true,
+		});
+		broken.setFile('wp-runtime.json', '{');
+		await writeSiteMetadata(root, 'site-valid', 'valid');
+		const report = vi.fn();
+		const sites = await storage.list(report);
+		expect(sites.map((site) => site.slug)).toEqual(['valid']);
+		expect(report).toHaveBeenLastCalledWith({
+			processed: 2,
+			total: 2,
+			failures: [{ directory: 'site-broken', error: 'SyntaxError' }],
+		});
+	});
+
+	// Contract: a pending read is reported and cannot block other directories forever.
+	// Browser file reads settle independently of iteration and the loading timer.
+	it.each([false, true])(
+		'bounds pending metadata reads with Web Locks available: %s',
+		async (withLocks) => {
+			const root = await getSitesRoot(opfsRoot);
+			const stuck = await writeSiteMetadata(root, 'site-stuck', 'stuck');
+			if (withLocks) {
+				Object.defineProperty(navigator, 'locks', {
+					configurable: true,
+					value: {
+						request: vi.fn(async (_name, _options, callback) =>
+							callback({})
+						),
+					},
+				});
+			}
+			const read = vi
+				.spyOn(stuck, 'getFileHandle')
+				.mockImplementation(() => new Promise(() => {}));
+			await writeSiteMetadata(root, 'site-valid', 'valid');
+			const warning = vi.spyOn(logger, 'warn');
+			const report = vi.fn();
+			vi.useFakeTimers();
+			try {
+				const listing = storage.list(report);
+				await vi.advanceTimersByTimeAsync(5000);
+				expect(warning).toHaveBeenCalledWith(
+					expect.stringContaining('pending for')
+				);
+				await vi.advanceTimersByTimeAsync(5000);
+				expect((await listing).map((site) => site.slug)).toEqual([
+					'valid',
+				]);
+				expect(report).toHaveBeenLastCalledWith({
+					processed: 2,
+					total: 2,
+					failures: [
+						{ directory: 'site-stuck', error: 'TimeoutError' },
+					],
+				});
+				// The subsequent name-allocation scan must not wait on the same failed record.
+				expect(
+					(await storage.listMetadata()).map((site) => site.slug)
+				).toEqual(['valid']);
+				expect(read).toHaveBeenCalledTimes(1);
+				expect(vi.getTimerCount()).toBe(0);
+				// An explicit retry can recover the directory once browser storage responds.
+				read.mockRestore();
+				expect((await storage.list()).map((site) => site.slug)).toEqual(
+					['stuck', 'valid']
+				);
+			} finally {
+				vi.useRealTimers();
+				warning.mockRestore();
+			}
+		}
+	);
+
+	// Directory enumeration already provides handles; reopening can stall independently.
+	it('loads enumerated handles without reopening site directories', async () => {
+		const root = await getSitesRoot(opfsRoot);
+		await writeSiteMetadata(root, 'site-valid', 'valid');
+		const reopen = vi
+			.spyOn(root, 'getDirectoryHandle')
+			.mockImplementation(() => new Promise(() => {}));
+		expect((await storage.list()).map((site) => site.slug)).toEqual([
+			'valid',
+		]);
+		expect(reopen).not.toHaveBeenCalled();
+	});
+
+	// A Blueprint backend can fail independently of readable site metadata.
+	// Never classify a bundle-backed site as healthy when its only Blueprint is unavailable.
+	it.each(['failure', 'timeout'])(
+		'reports Blueprint backend %s and permits retry',
+		async (failure) => {
+			const root = await getSitesRoot(opfsRoot);
+			await writeSiteMetadata(root, 'site-bundle', 'bundle', {
+				originalBlueprintSource: { type: 'opfs-site' },
+				originalBlueprint: undefined,
+			});
+			await writeSiteMetadata(root, 'site-valid', 'valid');
+			if (failure === 'timeout') {
+				loadPersistedBlueprintBundle.mockImplementation(
+					() => new Promise(() => {})
+				);
+			} else {
+				loadPersistedBlueprintBundle.mockRejectedValue(
+					new Error('Storage unavailable')
+				);
+			}
+			const report = vi.fn();
+			vi.useFakeTimers();
+			try {
+				const listing = storage.list(report);
+				await vi.advanceTimersByTimeAsync(10000);
+				expect((await listing).map((site) => site.slug)).toEqual([
+					'valid',
+				]);
+				expect(report).toHaveBeenLastCalledWith({
+					processed: 2,
+					total: 2,
+					failures: [
+						{
+							directory: 'site-bundle',
+							error:
+								failure === 'timeout'
+									? 'TimeoutError'
+									: 'Error',
+						},
+					],
+				});
+				// Metadata still participates in slug allocation even when bundle loading fails.
+				expect(
+					(await storage.listMetadata()).map((site) => site.slug)
+				).toEqual(['bundle', 'valid']);
+				const bundle = {
+					read: vi.fn(),
+					listFiles: vi.fn(),
+					isDir: vi.fn(),
+				};
+				loadPersistedBlueprintBundle.mockResolvedValue(bundle);
+				const recovered = await storage.list(report);
+				expect(recovered[0].metadata.originalBlueprint).toBe(bundle);
+				expect(report).toHaveBeenLastCalledWith({
+					processed: 2,
+					total: 2,
+					failures: [],
+				});
+				expect(vi.getTimerCount()).toBe(0);
+			} finally {
+				vi.useRealTimers();
+			}
+		}
+	);
+
 	describe('abandoned autosaves', () => {
 		const oldPendingAutosave: Partial<SiteMetadata> = {
 			persistence: 'autosave',
@@ -111,6 +269,31 @@ describe('opfsSiteStorage', () => {
 					}),
 				},
 			});
+		});
+
+		// Contract: optional cleanup never waits for a busy metadata transaction.
+		// Another tab can hold this lock independently of the initial-sync lock.
+		it('leaves a site intact when another tab holds its metadata lock', async () => {
+			const root = await getSitesRoot(opfsRoot);
+			await writeSiteMetadata(
+				root,
+				'site-busy',
+				'busy',
+				oldPendingAutosave
+			);
+			const request = navigator.locks.request as ReturnType<typeof vi.fn>;
+			const original = request.getMockImplementation()!;
+			request.mockImplementation((name, options, callback) => {
+				if (name === 'wordpress-playground:site-metadata:busy') {
+					expect(options).toEqual({ ifAvailable: true });
+					return callback(null);
+				}
+				return original(name, options, callback);
+			});
+			expect((await storage.list()).map((site) => site.slug)).toEqual([
+				'busy',
+			]);
+			expect(await storage.read('busy')).toBeDefined();
 		});
 
 		it('removes an abandoned metadata-only autosave', async () => {

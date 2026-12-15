@@ -1,4 +1,5 @@
 ---
+title: Blueprint step shorthands
 slug: /blueprints/steps/shorthands
 description: A guide to the shorthand syntax for common Blueprint steps like login, plugins, and siteOptions for more concise code.
 ---
@@ -39,10 +40,7 @@ Use
 
 ```json
 {
-	"plugins": [
-		"hello-dolly",
-		"https://raw.githubusercontent.com/adamziel/blueprints/trunk/docs/assets/hello-from-the-dashboard.zip"
-	]
+	"plugins": ["hello-dolly", "https://raw.githubusercontent.com/adamziel/blueprints/trunk/docs/assets/hello-from-the-dashboard.zip"]
 }
 ```
 

@@ -3,6 +3,7 @@ import {
 	Dropdown,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useEffect, useRef, useState } from 'react';
 import {
 	MAX_AUTOSAVED_SITES,
@@ -10,7 +11,7 @@ import {
 } from '../../../lib/state/redux/site-lifecycle';
 import type { SiteFormData } from './unconnected-site-settings-form';
 import type { SiteSettingsFormFooterContext } from './unconnected-site-settings-form';
-import { getFreshPlaygroundReason } from './site-settings-actions';
+import { getSettingsRequiringFreshPlayground } from './site-settings-actions';
 import css from './style.module.css';
 
 type SettingsAction = 'apply' | 'fresh';
@@ -31,11 +32,26 @@ export function SiteSettingsActionFooter({
 	isPending: boolean;
 	error?: string;
 }) {
-	const freshPlaygroundReason = getFreshPlaygroundReason(
+	const freshPlaygroundSettings = getSettingsRequiringFreshPlayground(
 		values,
 		defaultValues
 	);
-	const applyUnavailableReason = freshPlaygroundReason;
+	const applyUnavailableReason = freshPlaygroundSettings.length ? (
+		<>
+			{_n(
+				'Changing this setting requires a fresh Playground:',
+				'Changing these settings requires a fresh Playground:',
+				freshPlaygroundSettings.length,
+				'playground-website'
+			)}
+			{freshPlaygroundSettings.map((setting) => (
+				<span key={setting}>
+					<br />
+					{setting}
+				</span>
+			))}
+		</>
+	) : undefined;
 	const canApplyToCurrent = !applyUnavailableReason;
 	const [selectedAction, setSelectedAction] =
 		useState<SettingsAction>('apply');
@@ -80,8 +96,8 @@ export function SiteSettingsActionFooter({
 					isBusy={isPending}
 				>
 					{primaryAction === 'apply'
-						? 'Apply to this Playground'
-						: 'Create a fresh Playground'}
+						? __('Apply to this Playground', 'playground-website')
+						: __('Create a fresh Playground', 'playground-website')}
 				</Button>
 				<Dropdown
 					className={css.splitButtonDropdown}
@@ -102,7 +118,10 @@ export function SiteSettingsActionFooter({
 							onClick={onToggle}
 							aria-expanded={isOpen}
 							aria-haspopup="menu"
-							aria-label="More settings actions"
+							aria-label={__(
+								'More settings actions',
+								'playground-website'
+							)}
 							disabled={isPending}
 						>
 							<span className={css.caret} aria-hidden="true" />
@@ -146,7 +165,7 @@ function SettingsActionMenu({
 	onSelectCreateFresh,
 }: {
 	canApplyToCurrent: boolean;
-	applyUnavailableReason?: string;
+	applyUnavailableReason?: React.ReactNode;
 	selectedAction: SettingsAction;
 	sitePersistence: SitePersistence;
 	onSelectApply: () => void;
@@ -204,7 +223,7 @@ function SettingsActionMenu({
 				onClick={onSelectApply}
 			>
 				<span className={css.actionMenuTitle}>
-					Apply to this Playground
+					{__('Apply to this Playground', 'playground-website')}
 				</span>
 				{applyUnavailableReason && (
 					<span className={css.actionMenuDescription}>
@@ -220,21 +239,22 @@ function SettingsActionMenu({
 				onClick={onSelectCreateFresh}
 			>
 				<span className={css.actionMenuTitle}>
-					Create a fresh Playground
+					{__('Create a fresh Playground', 'playground-website')}
 				</span>
 				<span className={css.actionMenuDescription}>
-					{sitePersistence === 'explicit' ? (
-						<>
-							Start a clean site. Your current Playground stays in
-							Saved Playgrounds.
-						</>
-					) : (
-						<>
-							Start a clean site. Your current Playground stays in
-							Recent autosaves until {MAX_AUTOSAVED_SITES} newer
-							autosaves replace it.
-						</>
-					)}
+					{sitePersistence === 'explicit'
+						? __(
+								'Start a clean site. Your current Playground stays in Saved Playgrounds.',
+								'playground-website'
+							)
+						: sprintf(
+								/* translators: %d: Maximum number of autosaved Playgrounds kept in browser storage. */
+								__(
+									'Start a clean site. Your current Playground stays in Recent autosaves until %d newer autosaves replace it.',
+									'playground-website'
+								),
+								MAX_AUTOSAVED_SITES
+							)}
 				</span>
 			</button>
 		</div>
@@ -256,10 +276,17 @@ export function TemporarySiteSettingsActionFooter({
 			className={`${css.footer} ${css.formSection}`}
 		>
 			<p className={css.temporaryWarning}>
-				<strong>This temporary Playground will be lost forever.</strong>
+				<strong>
+					{__(
+						'This temporary Playground will be lost forever.',
+						'playground-website'
+					)}
+				</strong>
 				<span>
-					Continuing permanently discards all of its files and
-					changes.
+					{__(
+						'Continuing permanently discards all of its files and changes.',
+						'playground-website'
+					)}
 				</span>
 			</p>
 			<Button
@@ -270,7 +297,10 @@ export function TemporarySiteSettingsActionFooter({
 				disabled={isPending}
 				isBusy={isPending}
 			>
-				Discard current work &amp; create a fresh Playground
+				{__(
+					'Discard current work & create a fresh Playground',
+					'playground-website'
+				)}
 			</Button>
 			{error && (
 				<p className={css.actionError} role="alert">

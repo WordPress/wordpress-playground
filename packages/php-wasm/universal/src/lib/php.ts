@@ -1782,8 +1782,7 @@ export class PHP implements Disposable {
 		})
 			.then(
 				(response) => {
-					// The caller handles a rejected exit code through the response.
-					response.exitCode.finally(release).catch(() => {});
+					response.finished.finally(release);
 					return response;
 				},
 				(error) => {

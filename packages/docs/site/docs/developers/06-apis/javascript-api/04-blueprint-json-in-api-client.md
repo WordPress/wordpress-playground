@@ -1,4 +1,6 @@
 ---
+title: Using JSON Blueprints with the API client
+description: Set up WordPress Playground with a JSON Blueprint. Pin PHP and WordPress versions, log in, and install a plugin on boot.
 slug: /developers/apis/javascript-api/blueprint-json-in-api-client
 ---
 

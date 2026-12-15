@@ -1,4 +1,6 @@
 ---
+title: Rendering PHP responses in an iframe
+description: See how WordPress Playground renders PHP responses in an iframe so users can open a link without restarting the runtime.
 slug: /developers/architecture/browser-iframe-rendering
 ---
 
