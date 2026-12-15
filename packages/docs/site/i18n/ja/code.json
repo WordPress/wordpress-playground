@@ -336,34 +336,6 @@
 		"message": "ドキュメントを検索",
 		"description": "DocSearchポップアップモーダルの入力のプレースホルダー"
 	},
-	"theme.IdealImageMessage.loading": {
-		"message": "読み込み中...",
-		"description": "フルスケールの画像を読み込んでいるとき"
-	},
-	"theme.IdealImageMessage.load": {
-		"message": "クリックして読み込む{sizeMessage}",
-		"description": "フル画像を読み込むようにユーザーに促します。sizeMessageは括弧で囲まれたサイズです。"
-	},
-	"theme.IdealImageMessage.offline": {
-		"message": "ブラウザはオフラインです。画像は読み込まれませんでした",
-		"description": "ユーザーがオフラインのドキュメントを表示しているとき"
-	},
-	"theme.IdealImageMessage.404error": {
-		"message": "404. 画像が見つかりません",
-		"description": "画像が見つからないとき"
-	},
-	"theme.IdealImageMessage.error": {
-		"message": "エラー。クリックして再読み込み",
-		"description": "不明なエラーで画像の読み込みに失敗したとき"
-	},
-	"theme.Playground.result": {
-		"message": "結果",
-		"description": "ライブコードブロックの結果ラベル"
-	},
-	"theme.Playground.liveEditor": {
-		"message": "ライブエディター",
-		"description": "ライブコードブロックのライブエディターラベル"
-	},
 	"theme.ErrorPageContent.tryAgain": {
 		"message": "再試行",
 		"description": "Reactのエラー境界がエラーを捕捉したときに、レンダリングを再試行するためのボタンのラベル"
