@@ -2,8 +2,7 @@
 // Note: type annotations allow type checking and IDEs autocompletion
 
 const path = require('path');
-const lightCodeTheme = require('prism-react-renderer/themes/github');
-const darkCodeTheme = require('prism-react-renderer/themes/dracula');
+const { themes: prismThemes } = require('prism-react-renderer');
 const typedoc = require('../../../typedoc.js');
 const redirections = require('./redirections.js');
 
@@ -38,7 +37,18 @@ const config = {
 	i18n: {
 		defaultLocale: 'en',
 		path: 'i18n',
-		locales: ['en', 'bn', 'es', 'fr', 'ja', 'pt-br', 'tl', 'gu', 'hi', 'mr'],
+		locales: [
+			'en',
+			'bn',
+			'es',
+			'fr',
+			'ja',
+			'pt-br',
+			'tl',
+			'gu',
+			'hi',
+			'mr',
+		],
 		localeConfigs: {
 			en: {
 				label: 'English',
@@ -252,8 +262,8 @@ const config = {
 				copyright: `Copyright © ${new Date().getFullYear()} WordPress Playground, Inc. Built with Docusaurus.`,
 			},
 			prism: {
-				theme: lightCodeTheme,
-				darkTheme: darkCodeTheme,
+				theme: prismThemes.github,
+				darkTheme: prismThemes.dracula,
 			},
 		}),
 };
