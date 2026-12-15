@@ -550,6 +550,11 @@ SupportedPHPVersions.forEach((phpVersion) => {
 });
 
 test.describe('External PHP side modules', () => {
+	test.skip(
+		process.env['JSPI'] !== 'true',
+		'External PHP side modules require JSPI.'
+	);
+
 	const sqliteParserManifestUrl =
 		'https://wordpress.github.io/sqlite-database-integration/' +
 		'wp_mysql_parser-wasm-extension/' +
