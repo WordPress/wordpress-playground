@@ -654,4 +654,4 @@ More: [action-wp-playground-pr-preview documentation](https://wordpress.github.i
 -->
 
 - ডেমো কনটেন্ট যোগ করুন ([গাইড](/guides/providing-content-for-your-demo))
-- কस्टम ব্লুপ্রিন্ট তৈরি করুন ([ডকুমেন্টেশন](/blueprints))
+- কাস্টম ব্লুপ্রিন্ট তৈরি করুন ([ডকুমেন্টেশন](/blueprints))
