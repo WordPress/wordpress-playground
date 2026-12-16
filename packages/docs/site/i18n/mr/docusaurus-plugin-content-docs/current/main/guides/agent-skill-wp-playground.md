@@ -11,7 +11,7 @@ description: Install and use the wp-playground agent skill to automate WordPress
 
 > # Using the WordPress Playground Agent Skill
 
-# WordPress Playground एजंट स्किल वापरणे {Using the WordPress Playground Agent Skill}
+# WordPress Playground एजंट स्किल वापरणे {#using-the-wordpress-playground-agent-skill}
 
 > Want an AI assistant that already knows how to spin up WordPress instances, run Blueprints, and debug plugins? The **wp-playground** agent skill teaches coding agents the WordPress Playground CLI and browser workflows. You describe what you need in plain language. The agent handles the commands.
 
@@ -23,7 +23,7 @@ WordPress इन्स्टन्स सुरू करणे, Blueprints च�
 
 > ## Prerequisites
 
-## पूर्वतयारी {Prerequisites}
+## पूर्वतयारी {#prerequisites}
 
 > Before installing the skill, confirm you have:
 
