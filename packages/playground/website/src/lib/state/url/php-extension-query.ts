@@ -1,4 +1,10 @@
-import type { PHPWebExtension } from '@php-wasm/web';
+/** A `php-extension` query value, resolved to an absolute manifest URL. */
+export interface PHPExtensionManifestRequest {
+	source: {
+		format: 'manifest';
+		manifestUrl: string;
+	};
+}
 
 /**
  * Converts Query API `php-extension` values into runtime extension requests.
@@ -10,7 +16,7 @@ import type { PHPWebExtension } from '@php-wasm/web';
 export function phpExtensionQueryArgsToExtensionsArray(
 	manifestUrls: string | string[] | undefined,
 	baseUrl: string | URL
-): PHPWebExtension[] {
+): PHPExtensionManifestRequest[] {
 	let urls: string[] = [];
 	if (typeof manifestUrls === 'string') {
 		urls = [manifestUrls];
@@ -27,7 +33,7 @@ export function phpExtensionQueryArgsToExtensionsArray(
 function phpExtensionManifestUrlToExtension(
 	manifestUrl: string,
 	baseUrl: string | URL
-): PHPWebExtension {
+): PHPExtensionManifestRequest {
 	if (!manifestUrl) {
 		throw new Error(
 			'Invalid php-extension query parameter: expected a manifest URL.'
@@ -47,6 +53,16 @@ function phpExtensionManifestUrlToExtension(
 		throw new Error(
 			'Invalid php-extension query parameter: manifest URL must use ' +
 				`http: or https:. Received "${resolvedManifestUrl.protocol}".`
+		);
+	}
+
+	const hasCredentials =
+		resolvedManifestUrl.username !== '' ||
+		resolvedManifestUrl.password !== '';
+	if (hasCredentials) {
+		throw new Error(
+			'Invalid php-extension query parameter: manifest URL must not ' +
+				'contain a username or a password.'
 		);
 	}
 
