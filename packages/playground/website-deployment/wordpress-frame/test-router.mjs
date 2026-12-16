@@ -185,6 +185,16 @@ process.stdout.write(process.argv.at(-1).includes('/sw.js?') ? '200' : '403');
 		install('B', await makeBuild('A')),
 		failure('does not use /releases/B/')
 	);
+	// A rejected upload must stay in place so the same release can be retried.
+	const incomplete = await makeBuild('A');
+	const icon = join(incomplete, 'favicon.ico');
+	await writeFile(icon, '');
+	await assert.rejects(install('A', incomplete), failure('favicon.ico'));
+	await rm(icon);
+	await assert.rejects(install('A', incomplete), failure('favicon.ico'));
+	await mkdir(icon);
+	await assert.rejects(install('A', incomplete), failure('favicon.ico'));
+	await stat(incomplete);
 	const unchecked = await makeBuild('A');
 	await writeFile(join(unchecked, 'remote.html'), 'remote without a check');
 	await assert.rejects(

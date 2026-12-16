@@ -108,9 +108,9 @@ PLAYGROUND_RELEASE_ID=<id> ~/website-deployment/apply-update.sh \
 
 `apply-update.sh` runs these steps, calling `apply-update.php` for those that need PHP:
 
-1. Rejects non-canonical origins, matching hostnames, a missing entry document,
-   a build made for another release path, and any app page without its origin
-   check (the sandbox origin for `wordpress-bridge.html`, the app origin otherwise).
+1. Requires nonempty entry pages, `sw.js`, and `favicon.ico`. Rejects non-canonical
+   origins, matching hostnames, and builds for a different release path. Checks each
+   page for the expected origin (the sandbox for `wordpress-bridge.html`, the app otherwise).
    Checks both public hosts and Nginx's hidden-path deny rule.
 2. Records the release in its private lifecycle metadata, so retention also removes
    an upload that fails before activation. Moves the build into

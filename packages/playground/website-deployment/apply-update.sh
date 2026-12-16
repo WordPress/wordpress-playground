@@ -5,7 +5,7 @@ set -euo pipefail
 #
 # The build was made with its asset URLs under /releases/$PLAYGROUND_RELEASE_ID/.
 # This script places it in that public directory, keeps its PHP endpoints in a
-# private directory, then copies the entry pages to the web root. Nginx serves
+# private directory, then copies the entry pages and favicon to the web root. Nginx serves
 # existing files directly; custom-redirects.php handles only missing paths.
 # Previous releases stay in place so open tabs can keep loading their own files.
 # Steps that need PHP live in apply-update.php, which receives values only as
@@ -136,7 +136,10 @@ fi
 
 # A partial upload, or a build made for another release path, must not go live.
 for file in index.html api.html remote.html wordpress-popup.html wordpress-bridge.html sw.js favicon.ico; do
-    test -s "$BUILD/$file"
+    if [ ! -f "$BUILD/$file" ] || [ ! -s "$BUILD/$file" ]; then
+        echo "Refusing deployment: expected a nonempty file at $BUILD/$file." >&2
+        exit 1
+    fi
 done
 if ! grep -qF "/releases/$RELEASE_ID/" "$BUILD/index.html"; then
     echo "Refusing deployment: the build does not use /releases/$RELEASE_ID/." >&2
