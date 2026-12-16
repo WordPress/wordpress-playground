@@ -1,10 +1,6 @@
 // @ts-ignore
 import api from './model.json';
-import type {
-	ProjectReflection,
-	ContainerReflection,
-	DeclarationReflection,
-} from 'typedoc';
+import type { ProjectReflection, ContainerReflection } from 'typedoc';
 
 // Avoid importing values from 'typedoc' as that
 // pulls in the entire library including cumbersome
@@ -43,15 +39,6 @@ export function getModule(name: string): ContainerReflection | undefined {
 	return typed.children?.find(
 		(child) => child.name === name && child.kind === ReflectionKind.Module
 	);
-}
-
-export function getMember<
-	T extends DeclarationReflection = DeclarationReflection
->(moduleName: string, name: string, kind?: ReflectionKind): T | undefined {
-	return getModule(moduleName).children?.find(
-		(child) =>
-			child.name === name && (kind === undefined || child.kind === kind)
-	) as T | undefined;
 }
 
 export function getByPath(...path: string[]) {

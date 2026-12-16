@@ -53,7 +53,6 @@ function getBlueprintFunctionDetails(StepDetails: BlueprintStepDetails) {
 	);
 	if (!FunctionDefinition) {
 		throw new Error(`Blueprint function ${StepDetails.name} not found`);
-		return {};
 	}
 	const Signature = FunctionDefinition?.signatures?.[0];
 

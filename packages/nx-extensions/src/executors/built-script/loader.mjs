@@ -1,6 +1,6 @@
-import { createRequire, _resolveFilename } from 'module';
+import { createRequire } from 'module';
 import { dirname } from 'path';
-import { pathToFileURL, fileURLToPath } from 'url';
+import { fileURLToPath } from 'url';
 import { resolve as tsNodeResolve } from 'ts-node/esm';
 import { globSync } from 'glob';
 
