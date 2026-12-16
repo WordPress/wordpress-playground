@@ -32,28 +32,6 @@ export interface ProtocolVersion {
 	minor: number;
 }
 
-export interface GenericStreamCipher {
-	content: Uint8Array;
-	MAC: Uint8Array;
-}
-
-export interface GenericBlockCipher {
-	IV: Uint8Array;
-	block_ciphered: BlockCiphered;
-}
-
-export interface BlockCiphered {
-	content: Uint8Array;
-	MAC: Uint8Array;
-	padding: Uint8Array;
-	padding_length: number;
-}
-
-export interface GenericAEADCipher {
-	nonce_explicit: Uint8Array;
-	aead_encrypted: Uint8Array;
-}
-
 /**
  * TLS 1.2 Handshake types defined after the structs
  * from the TLS 1.2 RFC.
