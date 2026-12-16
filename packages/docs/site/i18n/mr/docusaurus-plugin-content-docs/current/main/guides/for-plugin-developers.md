@@ -1,7 +1,7 @@
 ---
 title: प्लगइन डेव्हलपर्ससाठी WordPress Playground
 slug: /guides/for-plugin-developers
-description: प्लगइन डेव्हलपर्ससाठी मार्गदर्शक: त्यांच्या प्लगइन्ससाठी आकर्षक लाइव्ह डेमो तयार करण्यासाठी, बिल्ड आणि टेस्ट करण्यासाठी Playground कसे वापरावे.
+description: " प्लगइन डेव्हलपर्ससाठी मार्गदर्शक: त्यांच्या प्लगइन्ससाठी आकर्षक लाइव्ह डेमो तयार करण्यासाठी, बिल्ड आणि टेस्ट करण्यासाठी Playground कसे वापरावे. "
 ---
 
 <!-- The WordPress Playground is an innovative tool that allows plugin developers to build, test and showcase their plugins directly in a browser environment. -->
