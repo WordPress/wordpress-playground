@@ -1,7 +1,7 @@
 ---
 title: Playwright आणि WordPress Playground सह E2E टेस्टिंग
 slug: /guides/e2e-testing-with-playwright
-description: "Playwright आणि Playground CLI वापरून WordPress प्लगइन्स आणि थीम्ससाठी एंड-टू-एंड टेस्ट्स सेट अप करा."
+description: Playwright आणि Playground CLI वापरून WordPress प्लगइन्स आणि थीम्ससाठी एंड-टू-एंड टेस्ट्स सेट अप करा.
 sidebar_class_name: navbar-build-item
 ---
 
