@@ -20,9 +20,9 @@ WordPress Playground हे एक नाविन्यपूर्ण टू�
 
 </div>
 
-> ## Launching a Playground instance with a plugin
 
-## प्लगइनसह Playground इन्स्टन्स लाँच करणे {Launching a Playground instance with a plugin}
+
+## प्लगइनसह Playground इन्स्टन्स लाँच करणे {#launching-a-playground-instance-with-a-plugin}
 
 > ### Plugin in the WordPress plugins directory
 
