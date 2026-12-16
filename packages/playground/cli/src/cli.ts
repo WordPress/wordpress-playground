@@ -10,7 +10,6 @@ function runCLI() {
 			.then((result) => {
 				if ('exitCode' in result) {
 					process.exit(result.exitCode);
-					return;
 				}
 
 				// A server is running. Clean up and exit on
