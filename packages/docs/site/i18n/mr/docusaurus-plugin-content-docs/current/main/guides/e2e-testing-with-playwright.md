@@ -19,7 +19,7 @@ sidebar_class_name: navbar-build-item
 
 > ## Prerequisites
 
-## पूर्वतयारी {Prerequisites}
+## पूर्वतयारी {#prerequisites}
 
 > - **Node.js 20.18** or later
 > - A WordPress plugin/theme or an entire WordPress site to test
@@ -31,7 +31,7 @@ sidebar_class_name: navbar-build-item
 
 > ## Project setup
 
-## प्रोजेक्ट सेटअप {Project setup}
+## प्रोजेक्ट सेटअप {#project-setup}
 
 > ### Install dependencies
 
