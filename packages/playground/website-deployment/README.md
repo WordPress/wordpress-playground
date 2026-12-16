@@ -113,8 +113,9 @@ If bundled Firefox cannot launch locally, set
 WP Cloud's edge cache purge clears only the primary domain unless a domain is
 named, so `apply-update.sh` purges each hostname. Nginx lets the edge cache `.js`
 files, including the root `/sw.js` loader, for a year, so both purges are needed.
-The purge returns before every edge node drops its copies; the checks wait for both
-hosts' root files to name the new release.
+The purge can finish while edge nodes still serve old files. When you specify a
+release ID, the checker waits for both hosts' workers and the app's root favicon
+to match that release.
 
 `check-deployment.sh` only reads, so it can also check production after a deploy:
 

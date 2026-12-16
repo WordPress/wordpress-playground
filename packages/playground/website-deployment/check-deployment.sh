@@ -64,6 +64,26 @@ report_caching() {
     info "$1: Cache-Control='$(header cache-control)' Age='$(header age)' edge='$(header x-ac)'"
 }
 
+# The old root icon also returns HTTP 200. Compare the bytes after following redirects.
+check_favicon() {
+    local icon="$1/favicon.ico"
+    request "$APP$icon"
+    if [ "$STATUS" != 200 ] || [ ! -s "$WORK/body" ]; then
+        echo "app $icon: missing or empty release icon (HTTP $STATUS)"
+        return 1
+    fi
+    mv "$WORK/body" "$WORK/release-favicon.ico" || return 1
+    request "$APP/favicon.ico" --location
+    if [ "$STATUS" != 200 ]; then
+        echo "app /favicon.ico: HTTP $STATUS, expected 200"
+        return 1
+    fi
+    if ! cmp -s "$WORK/release-favicon.ico" "$WORK/body"; then
+        echo "app /favicon.ico differs from $icon"
+        return 1
+    fi
+}
+
 # The edge cache purge returns before every edge node drops its old copies, so
 # root files can name the previous release for a short time after a deployment.
 if [ -n "$EXPECTED_RELEASE" ]; then
@@ -71,7 +91,8 @@ if [ -n "$EXPECTED_RELEASE" ]; then
     started=$SECONDS
     until curl --silent --max-time 30 "$APP/release.json" | grep -qF "\"release\":\"$EXPECTED_RELEASE\"" &&
         curl --silent --max-time 30 "$APP/sw.js" | grep -qF "$loader" &&
-        curl --silent --max-time 30 "$WORDPRESS/sw.js" | grep -qF "$loader"; do
+        curl --silent --max-time 30 "$WORDPRESS/sw.js" | grep -qF "$loader" &&
+        check_favicon "/releases/$EXPECTED_RELEASE" >/dev/null; do
         if [ $((SECONDS - started)) -ge "${PLAYGROUND_CHECK_WAIT:-300}" ]; then
             break
         fi
@@ -163,16 +184,10 @@ request "$APP/.well-known/mcp.json"
 expect_status 200 "app /.well-known/mcp.json"
 expect_type 'json' "app /.well-known/mcp.json"
 
-# A host-provided fallback icon can also return 200. Compare the actual files.
-request "$APP$BASE/favicon.ico"
-expect_status 200 "app $BASE/favicon.ico"
-cp "$WORK/body" "$WORK/release-favicon.ico"
-request "$APP/favicon.ico" --location
-expect_status 200 "app /favicon.ico"
-if cmp -s "$WORK/release-favicon.ico" "$WORK/body"; then
+if favicon_error="$(check_favicon "$BASE")"; then
     pass "app /favicon.ico matches the active release"
 else
-    fail "app /favicon.ico differs from the active release"
+    fail "$favicon_error"
 fi
 
 # Sample release files for MIME types and byte ranges, named by the local build.
