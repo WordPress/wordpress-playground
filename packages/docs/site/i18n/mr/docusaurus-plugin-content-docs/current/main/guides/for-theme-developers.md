@@ -1,7 +1,7 @@
 ---
 title: थीम डेव्हलपर्ससाठी WordPress Playground
 slug: /guides/for-theme-developers
-description: थीम डेव्हलपर्ससाठी मार्गदर्शक: Blueprints सह त्यांच्या थीम्ससाठी लाइव्ह डेमो तयार करण्यासाठी, बिल्ड आणि टेस्ट करण्यासाठी Playground कसे वापरावे.
+description: "थीम डेव्हलपर्ससाठी मार्गदर्शक: Blueprints सह त्यांच्या थीम्ससाठी लाइव्ह डेमो तयार करण्यासाठी, बिल्ड आणि टेस्ट करण्यासाठी Playground कसे वापरावे."
 ---
 
 <!-- The WordPress Playground is an innovative tool that allows theme developers to build, test, and showcase their themes directly in a browser environment. -->
