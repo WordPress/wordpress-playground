@@ -8,7 +8,10 @@ import type {
 } from '@wp-playground/client';
 import { resolveRuntimeConfiguration } from '@wp-playground/blueprints';
 import { InMemoryFilesystem } from '@wp-playground/storage';
-import { applyQueryOverrides } from './resolve-blueprint-from-url';
+import {
+	applyQueryOverrides,
+	resolveBlueprintFromURL,
+} from './resolve-blueprint-from-url';
 
 const createBlueprint = {
 	v1: (networking: boolean): Blueprint => ({ features: { networking } }),
@@ -100,5 +103,61 @@ describe('applyQueryOverrides', () => {
 			preferredVersions: { php: '8.3', wp: false },
 			features: { networking: false },
 		});
+	});
+});
+
+describe('Query API Blueprint', () => {
+	it.each([
+		'?plugin=gutenberg&gutenberg-pr=123',
+		// WordPress 6.3 prepends a wp-config step to the Blueprint.
+		'?wp=6.3&plugin=gutenberg&gutenberg-pr=123',
+	])(
+		'installs a requested Gutenberg build after the ?plugin= installs: %s',
+		async (search) => {
+			const url = new URL(`https://playground.test/${search}`);
+			const { blueprint } = await resolveBlueprintFromURL(url);
+			const { steps } = (await applyQueryOverrides(
+				blueprint,
+				url.searchParams
+			)) as BlueprintV1Declaration;
+
+			const installedResources = steps!
+				.filter((step: any) => step?.step === 'installPlugin')
+				.map((step: any) => step.pluginData.resource);
+			// The stable plugin from wordpress.org first, then the PR build from /tmp.
+			expect(installedResources).toEqual([
+				'wordpress.org/plugins',
+				'vfs',
+			]);
+		}
+	);
+
+	it('keeps ?language= first when other overrides prepend steps', async () => {
+		const url = new URL(
+			'https://playground.test/?wp=6.3&language=de_DE&plugin=gutenberg&gutenberg-pr=123'
+		);
+		const { blueprint } = await resolveBlueprintFromURL(url);
+		const { steps } = (await applyQueryOverrides(
+			blueprint,
+			url.searchParams
+		)) as BlueprintV1Declaration;
+
+		// An initial setSiteLanguage step selects the language used during installation.
+		expect(steps![0]).toMatchObject({
+			step: 'setSiteLanguage',
+			language: 'de_DE',
+		});
+	});
+
+	it('ignores empty and whitespace-only ?plugin= values', async () => {
+		const { blueprint } = await resolveBlueprintFromURL(
+			new URL(
+				'https://playground.test/?plugin=&plugin=%20&plugin=hello-dolly'
+			)
+		);
+		const installs = (blueprint as BlueprintV1Declaration).steps!.filter(
+			(step: any) => step?.step === 'installPlugin'
+		);
+		expect(installs).toHaveLength(1);
 	});
 });
