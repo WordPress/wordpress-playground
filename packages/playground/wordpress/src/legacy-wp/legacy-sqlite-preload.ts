@@ -22,9 +22,14 @@ import { MYSQL_SHIMS_PHP } from './mysql-shims';
 export async function preloadLegacySqliteIntegration(
 	php: UniversalPHP,
 	sqliteZip: File,
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars -- keep the signature aligned with preloadSqliteIntegration for symmetry
-	_options: SqliteIntegrationOptions = {}
+	options: SqliteIntegrationOptions = {}
 ): Promise<void> {
+	const requestedPath = options.sqliteIntegrationPluginPath?.trim();
+	if (requestedPath && requestedPath !== 'internal') {
+		throw new Error(
+			`On-disk sqliteIntegrationPluginPath ("${options.sqliteIntegrationPluginPath}") is not supported on legacy PHP versions.`
+		);
+	}
 	if (await php.isDir('/tmp/sqlite-database-integration')) {
 		await php.rmdir('/tmp/sqlite-database-integration', {
 			recursive: true,
