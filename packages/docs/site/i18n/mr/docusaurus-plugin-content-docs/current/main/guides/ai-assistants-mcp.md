@@ -1,7 +1,7 @@
 ---
 title: MCP द्वारे AI असिस्टंट्ससह WordPress Playground वापरा
 slug: /guides/ai-assistants-mcp
-description: "WordPress Playground MCP सर्व्हर कधी वापरावा, तो Playground CLI पेक्षा कसा वेगळा आहे आणि AI असिस्टंटसह ब्राउझर-आधारित WordPress डेमो कसे चालवावेत ते शिका."
+description: WordPress Playground MCP सर्व्हर कधी वापरावा, तो Playground CLI पेक्षा कसा वेगळा आहे आणि AI असिस्टंटसह ब्राउझर-आधारित WordPress डेमो कसे चालवावेत ते शिका.
 ---
 
 <!-- # Use WordPress Playground with AI assistants through MCP -->
