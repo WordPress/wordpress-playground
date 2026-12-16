@@ -1,21 +1,17 @@
 ---
-title: WordPress Playground Query API
+title: Configure WordPress Playground with a URL (Query API)
 sidebar_position: 5
 slug: /developers/apis/query-api
-description: This page details the WordPress Playground Query API, letting you configure a WP instance via URL query parameters.
+description: Use the Query API to share a WordPress Playground URL that sets WordPress and PHP versions, installs plugins or themes, or loads a Blueprint.
 ---
 
-# Query API
+# Configure WordPress Playground with a URL (Query API)
 
-WordPress Playground exposes a simple API that you can use to configure the Playground in the browser.
+Use a URL to open WordPress Playground with a specific setup. Add query parameters to choose a WordPress or PHP version, install a plugin or theme, or load a Blueprint. Share that URL so someone else can start with the same configuration.
 
-It works by passing configuration options as query parameters to the Playground URL. For example, to install the pendant theme, you would use the following URL:
+When you open [https://playground.wordpress.net/?theme=pendant](https://playground.wordpress.net/?theme=pendant), Playground installs and activates the Pendant theme and logs you in as an administrator.
 
-```text
-https://playground.wordpress.net/?theme=pendant
-```
-
-You can go ahead and try it out. The Playground will automatically install the theme and log you in as an admin. You may even embed this URL in your website using an `<iframe>` tag:
+You can also embed Playground on your website using the same URL in an `<iframe>`.
 
 ```html
 <iframe src="https://playground.wordpress.net/?theme=pendant"></iframe>
@@ -106,6 +102,17 @@ runtime extension request before Playground boots.
 ```text
 https://playground.wordpress.net/?php=8.5&php-extension=https://wordpress.github.io/sqlite-database-integration/wp_mysql_parser-wasm-extension/latest/manifest.json
 ```
+
+A PHP extension is native code that runs inside the PHP runtime, so Playground
+asks the visitor for permission before it downloads the manifest. If the visitor
+declines, Playground starts without the extension. A Playground embedded in an
+iframe does not ask and does not load the extension; embedders can pass
+`extensions` to `startPlaygroundWeb()` instead.
+
+Playground loads the extensions published by the
+[SQLite Database Integration](https://wordpress.github.io/sqlite-database-integration/native-extension/)
+and [PHP Toolkit](https://github.com/WordPress/php-toolkit/tree/gh-pages/wp_native_apis-wasm-extension)
+projects without asking, including inside an iframe.
 
 Use `/latest/manifest.json` for a quick demo. Use a pinned manifest from the
 extension release page when you need a stable URL for tests or documentation.

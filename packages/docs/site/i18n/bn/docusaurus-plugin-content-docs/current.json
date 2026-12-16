@@ -39,6 +39,10 @@
 		"message": "স্থানীয় উন্নয়ন",
 		"description": "developersSidebar সাইডবারে স্থানীয় উন্নয়ন বিভাগের জন্য লেবেল"
 	},
+	"sidebar.developersSidebar.category.Xdebug on Playground": {
+		"message": "প্লেগ্রাউন্ডে Xdebug",
+		"description": "developersSidebar সাইডবারে প্লেগ্রাউন্ডে Xdebug বিভাগের জন্য লেবেল"
+	},
 	"sidebar.developersSidebar.category.Playground APIs": {
 		"message": "প্লেগ্রাউন্ড API",
 		"description": "developersSidebar সাইডবারে প্লেগ্রাউন্ড API বিভাগের জন্য লেবেল"
