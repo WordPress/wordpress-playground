@@ -219,6 +219,7 @@
 		"form-data": "^4.0.4",
 		"lodash": "^4.17.23",
 		"glob": "^9.3.0",
+		"websocket-driver": "^0.8.3",
 		"ws": "8.23.2"
 	},
 	"workspaces": [
