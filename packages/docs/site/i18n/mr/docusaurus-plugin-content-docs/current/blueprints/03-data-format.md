@@ -92,11 +92,15 @@ If you set `preferredVersions`, include both `php` and `wp`.
 -->
 
 - `php` साठी पॅच क्रमांकाशिवाय `8.3` सारखी PHP आवृत्ती द्या किंवा सर्वात अलीकडील समर्थित आवृत्तीसाठी `latest` वापरा. ब्राउझरमध्ये PHP ची विकासाधीन आवृत्ती वापरून पाहण्यासाठी `next` वापरा.
-- `wp` साठी `6.7` सारखी वर्डप्रेस आवृत्ती द्या. सर्वात अलीकडील स्थिर आवृत्तीसाठी `latest`, सर्वात अलीकडील बीटा किंवा रिलीझ कॅन्डिडेटसाठी `beta` आणि विकासाधीन आवृत्तीसाठी `trunk` (किंवा `nightly`) वापरा. वर्डप्रेसशिवाय PHP चालवण्यासाठी `wp` चे मूल्य `false` ठेवा.
+- `wp` साठी `6.7` सारखी वर्डप्रेस आवृत्ती द्या. सर्वात अलीकडील स्थिर आवृत्तीसाठी `latest`, सर्वात अलीकडील बीटा किंवा रिलीझ कॅन्डिडेटसाठी `beta` आणि विकासाधीन आवृत्तीसाठी `trunk` (किंवा `nightly`) वापरा.
+    - वर्डप्रेसची बीटा किंवा रिलीझ कॅन्डिडेट आवृत्ती उपलब्ध नसल्यास `beta` वापरून CLI सुरू होत नाही. त्याऐवजी `latest` किंवा `trunk` वापरा.
+    - ब्राउझरमध्ये वर्डप्रेसशिवाय PHP चालवण्यासाठी इनलाइन ब्लूप्रिंट v1 मध्ये `wp` चे मूल्य `false` ठेवा. ब्राउझर v1 बंडलमधील या सेटिंगकडे दुर्लक्ष करतो.
 
 <!--
 - Set `php` to a version string without a patch number, such as `7.4` or `8.3`. Use `latest` for the latest supported version or, in the browser, `next` to preview the PHP development build.
-- Set `wp` to a WordPress version such as `6.7`, `latest` for the latest stable release, `beta` for the latest beta or release candidate, or `trunk` (also called `nightly`) for the development build. Set `wp` to `false` to run PHP without WordPress.
+- Set `wp` to a WordPress version such as `6.7`, `latest` for the latest stable release, `beta` for the latest beta or release candidate, or `trunk` (also called `nightly`) for the development build.
+    - If WordPress offers no beta or release candidate, the CLI can’t start with `beta`. Use `latest` or `trunk` instead.
+    - In the browser, set `wp` to `false` in an inline Blueprint v1 to run PHP without WordPress. The browser ignores this setting in v1 bundles.
 -->
 
 ```json
@@ -121,11 +125,11 @@ You can use the `features` property to turn on or off certain features of the Pl
 -->
 
 - `networking`: डीफॉल्ट मूल्य `true`. प्लेग्राउंडसाठी नेटवर्किंग समर्थन सक्षम किंवा अक्षम करते. सक्षम केल्यास, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) आणि तत्सम वर्डप्रेस फंक्शन्स HTTP रिक्वेस्ट्स करण्यासाठी प्रत्यक्षात `fetch()` वापरतील. अक्षम केल्यास, ती त्याऐवजी लगेच अयशस्वी होतील. युझरला प्लगईन्स किंवा थिम्स इन्स्टॉल करता याव्यात असे आपल्याला वाटत असल्यास, ही प्रॉपर्टी सक्षम असणे आवश्यक आहे.
-- PHP चे आंतरराष्ट्रीयीकरण एक्स्टेन्शन लोड करण्यासाठी `intl` चे मूल्य `true` ठेवा. त्याचे डीफॉल्ट मूल्य `false` आहे.
+- ब्राउझरमध्ये PHP चे आंतरराष्ट्रीयीकरण एक्स्टेन्शन लोड करण्यासाठी `intl` चे मूल्य `true` ठेवा. त्याचे डीफॉल्ट मूल्य `false` आहे. `intl` सक्षम असल्यास PHP `next` सुरू होत नाही. PHP च्या लेगसी आवृत्त्या वगळता, ब्लूप्रिंट v1 मध्ये `intl` वगळले किंवा त्याचे मूल्य `false` ठेवले तरी CLI ते सक्षम करते.
 
 <!--
 - `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes.
-- Set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`.
+- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` can’t start with `intl` enabled. The CLI enables `intl` for non-legacy PHP versions even when a v1 Blueprint omits it or sets it to `false`.
 -->
 
 ```json

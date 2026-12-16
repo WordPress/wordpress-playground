@@ -16,8 +16,10 @@ Run `npm exec nx -- test nx-extensions` to execute the unit tests via Vitest.
 Use `@wp-playground/nx-extensions:built-script` when a script imports other
 workspace packages from their build output. Running the script directly with
 `node` can fail because npm links workspace packages to their source directories.
-The executor starts Node.js with a loader that resolves package names using the
-`package.json` files under `dist/packages`.
+The executor starts Node.js with a loader that matches exact package names
+using the `package.json` files under `dist/packages`. Subpath imports such as
+`@wp-playground/mcp/client` bypass this mapping and may resolve to workspace
+source files or fail to load.
 
 The [Playground CLI](../playground/cli/project.json) uses this executor for
 its `start` target in `project.json`.

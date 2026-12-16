@@ -56,7 +56,9 @@ Ang `landingPage` property ay nagsasabi sa Playground kung aling URL ang dapat p
 Kung itatakda mo ang `preferredVersions`, isama ang parehong `php` at `wp`.
 
 - Para sa `php`, gumamit ng bersyon ng PHP gaya ng `8.3` nang walang patch number, o `latest` para sa pinakabagong suportadong bersyon. Sa browser, gamitin ang `next` para subukan ang development build ng PHP.
-- Para sa `wp`, gumamit ng bersyon ng WordPress gaya ng `6.7`, `latest` para sa pinakabagong stable na bersyon, `beta` para sa pinakabagong beta o release candidate, o `trunk` (tinatawag ding `nightly`) para sa development build. Itakda ang `wp` sa `false` para patakbuhin ang PHP nang walang WordPress.
+- Para sa `wp`, gumamit ng bersyon ng WordPress gaya ng `6.7`, `latest` para sa pinakabagong stable na bersyon, `beta` para sa pinakabagong beta o release candidate, o `trunk` (tinatawag ding `nightly`) para sa development build.
+    - Kung walang beta o release candidate ang WordPress, hindi magsisimula ang CLI gamit ang `beta`. Gamitin ang `latest` o `trunk` sa halip.
+    - Sa browser, itakda ang `wp` sa `false` sa isang inline na Blueprint v1 para patakbuhin ang PHP nang walang WordPress. Binabalewala ng browser ang setting na ito sa mga v1 bundle.
 
 ```json
 {
@@ -72,7 +74,7 @@ Kung itatakda mo ang `preferredVersions`, isama ang parehong `php` at `wp`.
 Maaari mong gamitin ang `features` property para i-on o i-off ang ilang features ng Playground instance. Maaari itong maglalaman ng sumusunod na properties:
 
 - `networking`: Defaults sa `true`. Pinapagana o pinapatay ang networking support para sa Playground. Kung enabled, ang [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) at mga katulad na WordPress functions ay talagang gagamit ng `fetch()` para gumawa ng HTTP requests. Kung disabled, sila ay agad na magfa-fail. Kailangan mo ng property na ito na enabled kung gusto mong magkaroon ng kakayahan ang user na mag-install ng mga plugin o theme.
-- Itakda ang `intl` sa `true` para i-load ang internationalization extension ng PHP. Ang default na halaga nito ay `false`.
+- Sa browser, itakda ang `intl` sa `true` para i-load ang internationalization extension ng PHP. Ang default ay `false`. Hindi magsisimula ang PHP `next` kapag naka-enable ang `intl`. Maliban sa mga legacy na bersyon ng PHP, ine-enable ng CLI ang `intl` kahit hindi ito isinama sa Blueprint v1 o itinakda ito sa `false`.
 
 ```json
 {
