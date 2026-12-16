@@ -17,7 +17,7 @@ import type {
 } from '../src/run-cli';
 import type { MockInstance } from 'vitest';
 import { vi } from 'vitest';
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import {
 	copyFileSync,
@@ -2594,6 +2594,116 @@ if ( defined( 'WP_INSTALLING' ) && WP_INSTALLING && ! is_file( '/wordpress/wp-co
 				}
 			},
 			120000
+		);
+
+		test.each([1, 2] as const)(
+			'should terminate spawned child workers when boot fails repeatedly (Blueprints v%i)',
+			async (blueprintVersion) => {
+				const hostTmpDir = await mkdtemp(
+					path.join(tmpdir(), 'playground-test-failed-spawn-')
+				);
+				const hostPluginDir = path.join(hostTmpDir, 'spawn-mount-test');
+				const renamedHostPluginDir = path.join(
+					hostTmpDir,
+					'spawn-mount-test-moved'
+				);
+				mkdirSync(hostPluginDir);
+				writeFileSync(
+					path.join(hostPluginDir, 'marker.txt'),
+					'mounted-in-child'
+				);
+
+				const runChildPhp = async (
+					playground: RunCLIServer['playground']
+				) => {
+					const response = await playground.run({
+						code: `<?php
+							$process = proc_open(
+								['php', '-r', 'echo "ran";'],
+								[1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+								$pipes
+							);
+							$stdout = stream_get_contents($pipes[1]);
+							$stderr = stream_get_contents($pipes[2]);
+							fclose($pipes[1]);
+							fclose($pipes[2]);
+							$exitCode = proc_close($process);
+							echo json_encode([
+								'exitCode' => $exitCode,
+								'stdout' => $stdout,
+								'stderr' => $stderr,
+							]);
+						`,
+					});
+					return JSON.parse(response.text);
+				};
+
+				try {
+					await using cliServer = await runCLI({
+						command: 'server',
+						workers: 1,
+						wordpressInstallMode: 'do-not-attempt-installing',
+						skipSqliteSetup: true,
+						blueprint:
+							blueprintVersion === 2 ? { version: 2 } : undefined,
+						mount: [
+							{
+								hostPath: hostPluginDir,
+								vfsPath:
+									'/wordpress/wp-content/plugins/spawn-mount-test',
+							},
+						],
+					});
+
+					const getSpawnedWorkerCount = () =>
+						(
+							cliServer.playground as unknown as {
+								__internal_getSpawnedWorkerCount: () => Promise<number>;
+							}
+						).__internal_getSpawnedWorkerCount();
+
+					expect(await getSpawnedWorkerCount()).toBe(0);
+
+					// Rename the mounted host directory so child bootRequestHandler()
+					// fails when applying post-install mounts.
+					await rename(hostPluginDir, renamedHostPluginDir);
+					try {
+						const firstAttempt = await runChildPhp(
+							cliServer.playground
+						);
+						expect(firstAttempt.exitCode).toBe(1);
+
+						const secondAttempt = await runChildPhp(
+							cliServer.playground
+						);
+						expect(secondAttempt.exitCode).toBe(1);
+
+						// Both failed child workers must have been terminated.
+						await vi.waitFor(async () => {
+							expect(await getSpawnedWorkerCount()).toBe(0);
+						});
+					} finally {
+						if (existsSync(renamedHostPluginDir)) {
+							await rename(renamedHostPluginDir, hostPluginDir);
+						}
+					}
+
+					// After restoring the host directory, spawning succeeds and cleans up.
+					const thirdAttempt = await runChildPhp(
+						cliServer.playground
+					);
+					expect(thirdAttempt).toEqual({
+						exitCode: 0,
+						stdout: 'ran',
+						stderr: '',
+					});
+					await vi.waitFor(async () => {
+						expect(await getSpawnedWorkerCount()).toBe(0);
+					});
+				} finally {
+					rmSync(hostTmpDir, { recursive: true, force: true });
+				}
+			}
 		);
 	});
 

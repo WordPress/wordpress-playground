@@ -19,7 +19,12 @@ import {
 	bootWordPress,
 } from '@wp-playground/wordpress';
 import { rootCertificates } from 'tls';
-import { MessageChannel, type MessagePort, parentPort } from 'worker_threads';
+import {
+	MessageChannel,
+	type MessagePort,
+	parentPort,
+	type Worker,
+} from 'worker_threads';
 import { mountResources } from '../mounts';
 import { logger } from '@php-wasm/logger';
 import { spawnWorkerThread } from '../run-cli';
@@ -80,6 +85,7 @@ export class PlaygroundCliBlueprintV1Worker extends PHPWorker {
 	bootedWordPress = false;
 	mountedAfterWordPressInstall = false;
 	fileLockManager: FileLockManager | undefined;
+	private readonly spawnedWorkers = new Set<Worker>();
 
 	constructor(monitor: EmscriptenDownloadMonitor) {
 		super(undefined, monitor);
@@ -213,7 +219,8 @@ export class PlaygroundCliBlueprintV1Worker extends PHPWorker {
 
 						return createPHPWorker(
 							effectiveOptions,
-							this.fileLockManager!
+							this.fileLockManager!,
+							this.spawnedWorkers
 						);
 					}),
 			});
@@ -234,6 +241,11 @@ export class PlaygroundCliBlueprintV1Worker extends PHPWorker {
 		// Track post-install mount readiness only after mounts succeed so
 		// spawned PHP workers do not see post-install mounts before this worker.
 		this.mountedAfterWordPressInstall = true;
+	}
+
+	/** @internal Exposed for regression tests checking child worker cleanup. */
+	__internal_getSpawnedWorkerCount() {
+		return this.spawnedWorkers.size;
 	}
 
 	// Provide a named disposal method that can be invoked via comlink.
@@ -289,34 +301,53 @@ async function createPHPWorker(
 	// type so the type system will catch if we try to reuse
 	// our parent's process ID.
 	options: Omit<WorkerBootRequestHandlerOptions, 'processId'>,
-	fileLockManager: FileLockManager
+	fileLockManager: FileLockManager,
+	spawnedWorkers: Set<Worker>
 ) {
 	const spawnedWorker = await spawnWorkerThread('v1');
-
-	const handler = consumeAPI<PlaygroundCliBlueprintV1Worker>(
-		spawnedWorker.phpPort
-	);
-	handler.useFileLockManager(fileLockManager as any);
-	await handler.bootRequestHandler({
-		...options,
-		processId: spawnedWorker.processId,
+	spawnedWorkers.add(spawnedWorker.worker);
+	spawnedWorker.worker.once('exit', () => {
+		spawnedWorkers.delete(spawnedWorker.worker);
 	});
 
-	return {
-		php: handler,
-		reap: () => {
-			try {
-				handler.dispose();
-			} catch {
-				/** */
-			}
-			try {
-				spawnedWorker.worker.terminate();
-			} catch {
-				/** */
-			}
-		},
-	};
+	try {
+		const handler = consumeAPI<PlaygroundCliBlueprintV1Worker>(
+			spawnedWorker.phpPort
+		);
+		handler.useFileLockManager(fileLockManager as any);
+		await handler.bootRequestHandler({
+			...options,
+			processId: spawnedWorker.processId,
+		});
+
+		return {
+			php: handler,
+			reap: () => {
+				try {
+					handler.dispose();
+				} catch {
+					/** */
+				}
+				try {
+					spawnedWorker.worker.terminate();
+				} catch {
+					/** */
+				}
+			},
+		};
+	} catch (error) {
+		try {
+			spawnedWorker.phpPort.close();
+		} catch {
+			/** */
+		}
+		try {
+			await spawnedWorker.worker.terminate();
+		} catch {
+			/** */
+		}
+		throw error;
+	}
 }
 
 process.on('unhandledRejection', (e: any) => {
