@@ -51,11 +51,19 @@ Temporary Playgrounds do not report `persistence` because there is no stored lif
 
 ### `createNewTemporarySite(slug?, settings?)`
 
-Creates a new temporary site and switches to it. Resolves with the new site's slug once it has booted.
+Creates or reuses a temporary site and switches to it. Resolves with the site's slug once it has booted.
 
-Creating a temporary site replaces the current one, which then disappears from `list()` along with its changes. Call [`autosaveTemporarySite()`](#autosavetemporarysiteslug-options) first if you need to keep it. Await each call before starting the next one: calls started at the same time, for example with `Promise.all`, can leave more than one temporary site behind.
+If you omit `slug`, Playground applies `settings` to the current page URL. It reuses the temporary site with its changes only if the resulting query parameters and URL hash match those recorded when the site was created. To return to an existing temporary site regardless of the current URL, use [`setActiveSite(previousSlug)`](#setactivesiteslug-options).
 
-If you omit `slug`, the method can return the current temporary site, with its changes, instead of creating a new one. That only happens when the setup parameters match the ones recorded when that site was created: the page's query parameters and URL hash, after the `settings` you pass are applied. To switch back to a temporary site that still exists, call [`setActiveSite(previousSlug)`](#setactivesiteslug-options) instead of calling `createNewTemporarySite()` again.
+Creating a new temporary site in the same tab removes the previous one from `list()` and discards its changes. To keep those changes, switch to the temporary site and wait for [`autosaveTemporarySite()`](#autosavetemporarysiteslug-options) to finish before creating another site. Here, `previousSlug` is the slug returned when you created the temporary site.
+
+```javascript
+await playgroundSites.setActiveSite(previousSlug);
+await playgroundSites.autosaveTemporarySite(previousSlug);
+await playgroundSites.createNewTemporarySite('demo');
+```
+
+Await each creation before starting the next one. Concurrent calls, for example with `Promise.all`, can leave more than one temporary site in the tab.
 
 ```typescript
 createNewTemporarySite(
@@ -159,7 +167,7 @@ These methods are safe to call on already-stored sites unless noted otherwise.
 
 ### `autosaveTemporarySite(slug?, options?)`
 
-Persists a temporary Playground into browser storage as an autosave. It returns the site's slug and storage backend. If the site is already stored, it returns the current storage without copying files.
+Persists a temporary Playground into browser storage as an autosave. If you omit `slug`, it targets the active site. It returns the site's slug and storage backend. If the site is already stored, it returns the current storage without copying files.
 
 ```typescript
 autosaveTemporarySite(
