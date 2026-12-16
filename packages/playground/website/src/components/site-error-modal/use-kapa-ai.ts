@@ -1,4 +1,5 @@
 import { useCallback, useRef } from 'react';
+import { decodeBase64ToString } from '@php-wasm/util';
 
 const KAPA_WEBSITE_ID = 'a8b85529-1773-4710-b35f-c9ebc70ffcb6';
 const KAPA_SCRIPT_ID = 'kapa-widget-script';
@@ -78,7 +79,7 @@ function getBlueprintContext(): string {
 	if (window.location.hash.length > 1) {
 		try {
 			const base64 = window.location.hash.slice(1);
-			const json = atob(base64);
+			const json = decodeBase64ToString(base64);
 			JSON.parse(json); // Validate it's valid JSON
 			return json;
 		} catch {
@@ -93,7 +94,7 @@ function getBlueprintContext(): string {
 				/^data:application\/json;base64,(.+)$/
 			);
 			if (base64Match) {
-				const json = atob(base64Match[1]);
+				const json = decodeBase64ToString(base64Match[1]);
 				JSON.parse(json); // Validate it's valid JSON
 				return json;
 			}
