@@ -1,7 +1,7 @@
 ---
 title: WordPress Playground एजंट स्किल वापरणे
 slug: /guides/agent-skill-wp-playground
-description: "तुमच्या कोडिंग एजंटसह WordPress Playground वर्कफ्लो स्वयंचलित करण्यासाठी wp-playground एजंट स्किल इन्स्टॉल करा आणि वापरा."
+description: तुमच्या कोडिंग एजंटसह WordPress Playground वर्कफ्लो स्वयंचलित करण्यासाठी wp-playground एजंट स्किल इन्स्टॉल करा आणि वापरा.
 ---
 
 <!-- Original frontmatter:
