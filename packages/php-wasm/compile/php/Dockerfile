@@ -826,6 +826,7 @@ RUN export ASYNCIFY_IMPORTS=$'[\n\
 "cleanup_unfinished_calls",\
 "clearDatabasePage",\
 "cli_register_file_handles",\
+"client_unencode_write",\
 "cli",\
 "close_stmt_and_copy_errors",\
 "close",\
@@ -1288,6 +1289,7 @@ RUN export ASYNCIFY_IMPORTS=$'[\n\
 "php_cli_server_poller_poll",\
 "php_cli_server_recv_event_read_request",\
 "php_crc32_stream_bulk_update",\
+"php_curl_call_callback",\
 "php_error_docref",\
 "php_exec_ex",\
 "php_exec",\
@@ -2207,6 +2209,8 @@ RUN export ASYNCIFY_IMPORTS=$'[\n\
 	if [[ "${PHP_VERSION:0:3}" == '8.6' ]]; then \
 		ASYNCIFY_ONLY_UNPREFIXED+=',"php_poll_wasm","poll_backend_wait","php_poll_wait","zim_Io_Poll_Context_wait"'; \
 		ASYNCIFY_ONLY_UNPREFIXED+=',"curl_read","multi_wait"'; \
+		ASYNCIFY_ONLY_UNPREFIXED+=',"Curl_http_write_resp","cw_raw_write","cw_chunked_write","httpchunk_readwrite","hds_cw_collect_write","cw_download_write","cw_pause_write","gzip_do_write"'; \
+		ASYNCIFY_ONLY_UNPREFIXED+=',"cw_out_write","cw_out_do_write","cw_out_ptr_flush","cw_out_cb_write"'; \
 		ASYNCIFY_ONLY_UNPREFIXED+=',"php_stream_read","php_stream_set_option","php_stream_fill_read_buffer","php_stream_get_line","php_stream_eof","php_stream_free"'; \
 		ASYNCIFY_ONLY_UNPREFIXED+=',"zend_call_known_function_ex","ZEND_FE_RESET_R_SPEC_TMP_HANDLER"'; \
 	fi; \
