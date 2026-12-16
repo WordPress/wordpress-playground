@@ -4,10 +4,10 @@ slug: /guides/agent-skill-wp-playground
 description: तुमच्या कोडिंग एजंटसह WordPress Playground वर्कफ्लो स्वयंचलित करण्यासाठी wp-playground एजंट स्किल इन्स्टॉल करा आणि वापरा.
 ---
 
-<!-- Original frontmatter:
+Original frontmatter:
 title: Using the WordPress Playground Agent Skill
 description: Install and use the wp-playground agent skill to automate WordPress Playground workflows with your coding agent.
--->
+
 
 <!-- # Using the WordPress Playground Agent Skill -->
 
