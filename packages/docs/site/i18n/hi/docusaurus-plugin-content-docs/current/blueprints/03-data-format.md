@@ -45,9 +45,9 @@ import BlueprintExample from '@site/src/components/Blueprints/BlueprintExample.m
 
 JSON फ़ाइलें लिखना थकाऊ हो सकता है और इनमें गलती होना आसान है। इसमें मदद के लिए Playground एक [JSON स्कीमा](https://playground.wordpress.net/blueprint-schema.json) फ़ाइल देता है, जिससे आपको अपने एडिटर में ऑटो कंप्लीशन और वैलिडेशन मिलता है। बस `$schema` प्रॉपर्टी में यह वैल्यू दें:
 
-```js
+```json
 {
-	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json"
 }
 ```
 
@@ -59,9 +59,9 @@ JSON फ़ाइलें लिखना थकाऊ हो सकता ह�
 
 `landingPage` प्रॉपर्टी Playground को बताती है कि ब्लूप्रिंट चलने के बाद किस URL पर जाना है। यह बहुत काम का टूल है, खासकर थीम या प्लगइन डेमो बनाते समय। अक्सर आप Playground को Site Editor में शुरू करना चाहेंगे, या Post Editor में कोई खास पोस्ट खोलना चाहेंगे। ध्यान रखें कि आप रिलेटिव पाथ इस्तेमाल करें।
 
-```js
+```json
 {
-	"landingPage": "/wp-admin/site-editor.php",
+	"landingPage": "/wp-admin/site-editor.php"
 }
 ```
 
@@ -69,24 +69,24 @@ JSON फ़ाइलें लिखना थकाऊ हो सकता ह�
 
 ## पसंदीदा वर्ज़न {#preferred-versions}
 
-<!-- The `preferredVersions` property declares your preferred PHP and WordPress versions. It can contain the following properties: -->
+<!-- If you set `preferredVersions`, include both `php` and `wp`. -->
 
-`preferredVersions` प्रॉपर्टी बताती है कि आप PHP और WordPress के कौन से वर्ज़न चाहते हैं। इसमें ये प्रॉपर्टी हो सकती हैं:
+अगर आप `preferredVersions` सेट करते हैं, तो `php` और `wp` दोनों शामिल करें।
 
 <!--
-- `php` (string): Loads the specified PHP version. Accepts `7.4`, `8.0`, `8.1`, `8.2`, `8.3`, `8.4`, `8.5`, `latest`, or `next`. Minor versions like `7.4.1` are not supported. Use `next` to preview the next PHP version from the php-src development branch; it is currently supported by the web runtime only.
-- `wp` (string): Loads the specified WordPress version. Accepts the last seven major WordPress versions. As of April 28, 2026, that's `6.3`, `6.4`, `6.5`, `6.6`, `6.7`, `6.8`, or `6.9`. You can also use the generic values `latest`, `beta`, or `nightly` (alias `trunk`). `beta` resolves to the most recent Beta or Release Candidate of an active release cycle; `nightly`/`trunk` builds straight from the WordPress development branch.
+- Set `php` to a version string without a patch number, such as `7.4` or `8.3`. Use `latest` for the latest supported version or, in the browser, `next` to preview the PHP development build.
+- Set `wp` to a WordPress version such as `6.7`, `latest` for the latest stable release, `beta` for the latest beta or release candidate, or `trunk` (also called `nightly`) for the development build. Set `wp` to `false` to run PHP without WordPress.
 -->
 
-- `php` (string): बताया गया PHP वर्ज़न लोड करती है। यह `7.4`, `8.0`, `8.1`, `8.2`, `8.3`, `8.4`, `8.5`, `latest` या `next` स्वीकार करती है। `7.4.1` जैसे माइनर वर्ज़न सपोर्ट नहीं होते। php-src डेवलपमेंट ब्रांच का अगला PHP वर्ज़न आज़माने के लिए `next` इस्तेमाल करें; फ़िलहाल यह सिर्फ़ वेब रनटाइम में सपोर्ट होता है।
-- `wp` (string): बताया गया WordPress वर्ज़न लोड करती है। यह WordPress के पिछले सात मेजर वर्ज़न स्वीकार करती है। 28 अप्रैल 2026 तक ये `6.3`, `6.4`, `6.5`, `6.6`, `6.7`, `6.8` या `6.9` हैं। आप सामान्य वैल्यू `latest`, `beta` या `nightly` (इसका दूसरा नाम `trunk`) भी इस्तेमाल कर सकते हैं। `beta` किसी चालू रिलीज़ साइकिल के सबसे नए Beta या Release Candidate को चुनता है; `nightly`/`trunk` सीधे WordPress डेवलपमेंट ब्रांच से बनता है।
+- `php` के लिए पैच नंबर के बिना `8.3` जैसा PHP वर्ज़न दें या सबसे नए समर्थित वर्ज़न के लिए `latest` इस्तेमाल करें। ब्राउज़र में PHP का डेवलपमेंट बिल्ड आज़माने के लिए `next` इस्तेमाल करें।
+- `wp` के लिए `6.7` जैसा WordPress वर्ज़न दें। सबसे नए स्थिर वर्ज़न के लिए `latest`, सबसे नए बीटा या रिलीज़ कैंडिडेट के लिए `beta` और डेवलपमेंट बिल्ड के लिए `trunk` (या `nightly`) इस्तेमाल करें। WordPress के बिना PHP चलाने के लिए `wp` को `false` पर सेट करें।
 
-```js
+```json
 {
 	"preferredVersions": {
 		"php": "8.3",
 		"wp": "6.7"
-	},
+	}
 }
 ```
 
@@ -100,15 +100,18 @@ JSON फ़ाइलें लिखना थकाऊ हो सकता ह�
 
 <!--
 - `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes.
+- Set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`.
 -->
 
 - `networking`: डिफ़ॉल्ट रूप से `true`। Playground में नेटवर्किंग सपोर्ट को चालू या बंद करती है। चालू होने पर [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) और ऐसे ही दूसरे WordPress फ़ंक्शन HTTP रिक्वेस्ट भेजने के लिए सच में `fetch()` इस्तेमाल करते हैं। बंद होने पर वे तुरंत फ़ेल हो जाते हैं। अगर आप चाहते हैं कि उपयोगकर्ता प्लगइन या थीम इंस्टॉल कर सके, तो यह प्रॉपर्टी चालू होनी चाहिए।
+- PHP का अंतर्राष्ट्रीयकरण एक्सटेंशन लोड करने के लिए `intl` को `true` पर सेट करें। इसका डिफ़ॉल्ट मान `false` है।
 
-```js
+```json
 {
 	"features": {
-		"networking": false
-	},
+		"networking": false,
+		"intl": true
+	}
 }
 ```
 
@@ -126,9 +129,9 @@ JSON फ़ाइलें लिखना थकाऊ हो सकता ह�
 
 - `wp-cli`: Playground में WP-CLI सपोर्ट चालू करती है। इसे शामिल करने पर बूट के दौरान WP-CLI इंस्टॉल हो जाता है। शामिल न करने पर JS API से WP-CLI कमांड चलाते समय आपको एक एरर मैसेज मिलेगा। अगर ब्लूप्रिंट में कोई भी `wp-cli` स्टेप है, तो WP-CLI डिफ़ॉल्ट रूप से इंस्टॉल हो जाता है।
 
-```js
+```json
 {
-	"extraLibraries": [ "wp-cli" ],
+	"extraLibraries": ["wp-cli"]
 }
 ```
 
@@ -140,7 +143,7 @@ JSON फ़ाइलें लिखना थकाऊ हो सकता ह�
 
 शायद सबसे ताकतवर प्रॉपर्टी `steps` है। इससे आप Playground इंस्टेंस को पहले से इंस्टॉल की गई थीम, प्लगइन, डेमो कंटेंट और बहुत कुछ के साथ कॉन्फ़िगर कर सकते हैं। नीचे दिया गया उदाहरण उपयोगकर्ता को एक तय यूज़रनेम और पासवर्ड से लॉग इन करता है। फिर यह Gutenberg प्लगइन इंस्टॉल और एक्टिवेट करता है। [स्टेप के बारे में और जानें](/blueprints/steps)।
 
-```js
+```json
 {
 	"steps": [
 		{
@@ -154,7 +157,7 @@ JSON फ़ाइलें लिखना थकाऊ हो सकता ह�
 				"resource": "wordpress.org/plugins",
 				"slug": "gutenberg"
 			}
-		},
+		}
 	]
 }
 ```

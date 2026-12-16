@@ -55,9 +55,9 @@ com isso, o Playground fornece um arquivo de
 pode usar para ter preenchimento automático e validação no editor. Basta definir
 a propriedade `$schema` assim:
 
-```js
+```json
 {
-	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json"
 }
 ```
 
@@ -73,9 +73,9 @@ criar demonstrações de temas ou plugins. Muitas vezes, você vai querer inicia
 o Playground no Editor do site ou abrir um post específico no Editor de posts.
 Use sempre um caminho relativo.
 
-```js
+```json
 {
-	"landingPage": "/wp-admin/site-editor.php",
+	"landingPage": "/wp-admin/site-editor.php"
 }
 ```
 
@@ -83,25 +83,24 @@ Use sempre um caminho relativo.
 
 ## Versões preferenciais
 
-<!-- The `preferredVersions` property declares your preferred PHP and WordPress versions. It can contain the following properties: -->
+<!-- If you set `preferredVersions`, include both `php` and `wp`. -->
 
-A propriedade `preferredVersions` declara suas versões preferenciais do PHP e
-do WordPress. Ela pode conter as seguintes propriedades:
+Se você definir `preferredVersions`, inclua tanto `php` quanto `wp`.
 
 <!--
-- `php` (string): Loads the specified PHP version. Accepts `7.4`, `8.0`, `8.1`, `8.2`, `8.3`, `8.4`, `8.5`, or `latest`. Minor versions like `7.4.1` are not supported.
-- `wp` (string): Loads the specified WordPress version. Accepts the last seven major WordPress versions. As of April 28, 2026, that's `6.3`, `6.4`, `6.5`, `6.6`, `6.7`, `6.8`, or `6.9`. You can also use the generic values `latest`, `beta`, or `nightly` (alias `trunk`). `beta` resolves to the most recent Beta or Release Candidate of an active release cycle; `nightly`/`trunk` builds straight from the WordPress development branch.
+- Set `php` to a version string without a patch number, such as `7.4` or `8.3`. Use `latest` for the latest supported version or, in the browser, `next` to preview the PHP development build.
+- Set `wp` to a WordPress version such as `6.7`, `latest` for the latest stable release, `beta` for the latest beta or release candidate, or `trunk` (also called `nightly`) for the development build. Set `wp` to `false` to run PHP without WordPress.
 -->
 
-- `php` (string): Carrega a versão especificada do PHP. Aceita `7.4`, `8.0`, `8.1`, `8.2`, `8.3`, `8.4`, `8.5` ou `latest`. Versões menores como `7.4.1` não são compatíveis.
-- `wp` (string): Carrega a versão especificada do WordPress. Aceita as últimas sete versões principais do WordPress. Em 28 de abril de 2026, são `6.3`, `6.4`, `6.5`, `6.6`, `6.7`, `6.8` ou `6.9`. Você também pode usar os valores genéricos `latest`, `beta` ou `nightly` (alias `trunk`). `beta` resolve para a versão Beta ou Release Candidate mais recente de um ciclo de lançamento ativo; `nightly`/`trunk` é criado diretamente a partir do branch de desenvolvimento do WordPress.
+- Defina `php` como uma versão sem o número de correção, como `7.4` ou `8.3`. Use `latest` para a versão mais recente compatível ou, no navegador, `next` para testar a versão de desenvolvimento do PHP.
+- Defina `wp` como uma versão do WordPress como `6.7`, `latest` para a versão estável mais recente, `beta` para a versão beta ou candidata a lançamento mais recente ou `trunk` (também chamada de `nightly`) para a versão de desenvolvimento. Defina `wp` como `false` para executar o PHP sem o WordPress.
 
-```js
+```json
 {
 	"preferredVersions": {
 		"php": "8.3",
 		"wp": "6.7"
-	},
+	}
 }
 ```
 
@@ -114,15 +113,20 @@ do WordPress. Ela pode conter as seguintes propriedades:
 Você pode usar a propriedade `features` para ativar ou desativar determinados
 recursos da instância do Playground. Ela pode conter as seguintes propriedades:
 
-<!-- - `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes. -->
+<!--
+- `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes.
+- Set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`.
+-->
 
 - `networking`: O padrão é `true`. Ativa ou desativa o suporte a rede no Playground. Se ativado, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) e funções semelhantes do WordPress usarão `fetch()` para fazer requisições HTTP. Se desativado, elas falharão imediatamente. Você precisará ativar essa propriedade se quiser que a pessoa usuária possa instalar plugins ou temas.
+- Defina `intl` como `true` para carregar a extensão de internacionalização do PHP. O valor padrão é `false`.
 
-```js
+```json
 {
 	"features": {
-		"networking": false
-	},
+		"networking": false,
+		"intl": true
+	}
 }
 ```
 
@@ -139,9 +143,9 @@ seguintes bibliotecas são compatíveis:
 
 - `wp-cli`: Ativa o suporte a WP-CLI no Playground. Se incluída, a WP-CLI será instalada durante a inicialização. Se não for incluída, você receberá uma mensagem de erro ao tentar executar comandos WP-CLI usando a API JS. A WP-CLI será instalada por padrão se o Blueprint contiver qualquer etapa `wp-cli`.
 
-```js
+```json
 {
-	"extraLibraries": [ "wp-cli" ],
+	"extraLibraries": ["wp-cli"]
 }
 ```
 
@@ -157,7 +161,7 @@ mais pré-instalados. O exemplo a seguir autentica o usuário com um nome de
 usuário e senha dedicados. Em seguida, instala e ativa o plugin Gutenberg.
 [Saiba mais sobre etapas](/blueprints/steps).
 
-```js
+```json
 {
 	"steps": [
 		{
@@ -171,7 +175,7 @@ usuário e senha dedicados. Em seguida, instala e ativa o plugin Gutenberg.
 				"resource": "wordpress.org/plugins",
 				"slug": "gutenberg"
 			}
-		},
+		}
 	]
 }
 ```

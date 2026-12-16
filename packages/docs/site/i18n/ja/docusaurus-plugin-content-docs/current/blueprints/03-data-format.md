@@ -54,9 +54,9 @@ JSON ファイルの記述は面倒で、間違いやすいものです。Playgr
 JSON files can be tedious to write and easy to get wrong. To help with that, Playground provides a [JSON schema](https://playground.wordpress.net/blueprint-schema.json) file that you can use to get auto-completion and validation in your editor. Just set the `$schema` property to the following:
 -->
 
-```js
+```json
 {
-	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json"
 }
 ```
 
@@ -72,9 +72,9 @@ JSON files can be tedious to write and easy to get wrong. To help with that, Pla
 The `landingPage` property tells Playground which URL to navigate to after the Blueprint has been run. This is a great tool, especially when creating theme or plugin demos. Often, you will want to start Playground in the Site Editor or have a specific post open in the Post Editor. Make sure you use a relative path.
 -->
 
-```js
+```json
 {
-	"landingPage": "/wp-admin/site-editor.php",
+	"landingPage": "/wp-admin/site-editor.php"
 }
 ```
 
@@ -84,26 +84,26 @@ The `landingPage` property tells Playground which URL to navigate to after the B
 ## Preferred versions
 -->
 
-`preferredVersions` プロパティは、優先する PHP および WordPress のバージョンを宣言します。以下のプロパティを含めることができます。
+`preferredVersions` を指定する場合は、`php` と `wp` の両方が必要です。
 
 <!--
-The `preferredVersions` property declares your preferred PHP and WordPress versions. It can contain the following properties:
+If you set `preferredVersions`, include both `php` and `wp`.
 -->
 
-- `php` (文字列): 指定された PHP バージョンを読み込みます。`7.4`、`8.0`、`8.1`、`8.2`、`8.3`、`8.4`、`8.5`、`latest` が使用できます。`7.4.1` などのマイナーバージョンはサポートされていません。
-- `wp` (文字列): 指定された WordPress バージョンを読み込みます。最新の 4 つのメジャー WordPress バージョンが使用できます。2024 年 6 月 1 日時点では、`6.2`、`6.3`、`6.4`、`6.5` が使用できます。汎用値として `latest`、`nightly`、`beta` も使用できます。WordPress のプレリリース版を使用する場合、`beta` はリリースサイクルの最新のベータ版またはリリース候補版 (ベータ版または RC 版) を読み込みます。
+- `php` には `8.3` のようにパッチ番号を含まない PHP バージョンを指定します。サポート対象の最新版には `latest` を使用します。ブラウザーでは `next` で PHP の開発版を試せます。
+- `wp` には `6.7` のような WordPress バージョンを指定します。最新の安定版には `latest`、最新のベータ版またはリリース候補版には `beta`、開発版には `trunk` (別名 `nightly`) を使用します。WordPress なしで PHP を実行するには、`wp` を `false` に設定します。
 
 <!--
--   `php` (string): Loads the specified PHP version. Accepts `7.4`, `8.0`, `8.1`, `8.2`, `8.3`, `8.4`, `8.5`, or `latest`. Minor versions like `7.4.1` are not supported.
--   `wp` (string): Loads the specified WordPress version. Accepts the last four major WordPress versions. As of June 1, 2024, that's `6.2`, `6.3`, `6.4`, or `6.5`. You can also use the generic values `latest`, `nightly`, or `beta`. To use a pre-release version of WordPress, `beta` will load the latest beta or release candidate versions of a release cycle (Beta or RC).
+- Set `php` to a version string without a patch number, such as `7.4` or `8.3`. Use `latest` for the latest supported version or, in the browser, `next` to preview the PHP development build.
+- Set `wp` to a WordPress version such as `6.7`, `latest` for the latest stable release, `beta` for the latest beta or release candidate, or `trunk` (also called `nightly`) for the development build. Set `wp` to `false` to run PHP without WordPress.
 -->
 
-```js
+```json
 {
 	"preferredVersions": {
 		"php": "8.0",
 		"wp": "6.5"
-	},
+	}
 }
 ```
 
@@ -120,16 +120,19 @@ You can use the `features` property to turn on or off certain features of the Pl
 -->
 
 - `networking`: デフォルトは `true` です。Playground のネットワークサポートを有効または無効にします。有効にすると、[`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) などの WordPress 関数は、実際には `fetch()` を使用して HTTP リクエストを送信します。無効にすると、代わりに即座に失敗します。ユーザーがプラグインやテーマをインストールできるようにするには、このプロパティを有効にする必要があります。
+- PHP の国際化拡張モジュールを読み込むには、`intl` を `true` に設定します。デフォルトは `false` です。
 
 <!--
 -   `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes.
+- Set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`.
 -->
 
-```js
+```json
 {
 	"features": {
-		"networking": false
-	},
+		"networking": false,
+		"intl": true
+	}
 }
 ```
 
@@ -151,9 +154,9 @@ You can preload extra libraries into the Playground instance. The following libr
 -   `wp-cli`: Enables WP-CLI support for Playground. If included, WP-CLI will be installed during boot. If not included, you will get an error message when trying to run WP-CLI commands using the JS API. WP-CLI will be installed by default if the blueprint contains any `wp-cli` steps.
 -->
 
-```js
+```json
 {
-	"extraLibraries": [ "wp-cli" ],
+	"extraLibraries": ["wp-cli"]
 }
 ```
 
@@ -169,7 +172,7 @@ You can preload extra libraries into the Playground instance. The following libr
 Arguably the most powerful property, `steps` allows you to configure the Playground instance with preinstalled themes, plugins, demo content, and more. The following example logs the user in with a dedicated username and password. It then installs and activates the Gutenberg plugin. [Learn more about steps](/blueprints/steps).
 -->
 
-```js
+```json
 {
 	"steps": [
 		{
@@ -183,7 +186,7 @@ Arguably the most powerful property, `steps` allows you to configure the Playgro
 				"resource": "wordpress.org/plugins",
 				"slug": "gutenberg"
 			}
-		},
+		}
 	]
 }
 ```

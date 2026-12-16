@@ -72,11 +72,11 @@ The optional `meta` object provides descriptive information about your Blueprint
 ### Properties
 -->
 
-| फील्ड             | प्रकार            | वर्णन                                      |
-| :---------------- | :-------------- | :----------------------------------------------- |
-| **`title`**       | `string`        | ब्लूप्रिंटचे छोटे, सहज वाचता येणारे नाव.  |
-| **`description`** | `string`        | सेटअप स्पष्ट करणारा थोडक्यात सारांश.            |
-| **`author`**      | `string`        | निर्मात्याचे नाव किंवा हँडल.               |
+| फील्ड             | प्रकार          | वर्णन                                                          |
+| :---------------- | :-------------- | :------------------------------------------------------------- |
+| **`title`**       | `string`        | ब्लूप्रिंटचे छोटे, सहज वाचता येणारे नाव.                       |
+| **`description`** | `string`        | सेटअप स्पष्ट करणारा थोडक्यात सारांश.                           |
+| **`author`**      | `string`        | निर्मात्याचे नाव किंवा हँडल.                                   |
 | **`categories`**  | `array<string>` | ब्लूप्रिंट्स फिल्टर आणि गटबद्ध करण्यासाठी वापरले जाणारे टॅग्स. |
 
 <!--
@@ -457,7 +457,9 @@ Here's an example of a Blueprint that uses bundled resources from a Blueprint bu
 				"resource": "bundled",
 				"path": "/my-theme.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "installPlugin",
@@ -465,7 +467,9 @@ Here's an example of a Blueprint that uses bundled resources from a Blueprint bu
 				"resource": "bundled",
 				"path": "/my-plugin.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "writeFile",

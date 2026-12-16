@@ -308,7 +308,9 @@ Here's an example of a Blueprint that uses bundled resources from a Blueprint bu
 				"resource": "bundled",
 				"path": "/my-theme.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "installPlugin",
@@ -316,7 +318,9 @@ Here's an example of a Blueprint that uses bundled resources from a Blueprint bu
 				"resource": "bundled",
 				"path": "/my-plugin.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "writeFile",
