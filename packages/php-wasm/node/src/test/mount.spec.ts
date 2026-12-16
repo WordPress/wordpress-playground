@@ -739,4 +739,28 @@ describe('Mounting', () => {
 			fs.rmSync(tempDir, { recursive: true, force: true });
 		}
 	});
+
+	it('Should read the file that a symlink with a backslash in its path names', async () => {
+		const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'temp-'));
+		// Windows reads `foo\bar.txt` as `bar.txt` in the `foo` directory.
+		// macOS and Linux read it as one file name.
+		fs.mkdirSync(path.join(tempDir, 'foo'));
+		fs.writeFileSync(path.join(tempDir, 'foo\\bar.txt'), 'foo');
+		fs.writeFileSync(path.join(tempDir, 'bar.txt'), 'bar');
+		fs.symlinkSync(
+			path.join(tempDir, 'foo\\bar.txt'),
+			path.join(tempDir, 'baz.txt')
+		);
+
+		try {
+			await php.mount('/mnt', createNodeFsMountHandler(tempDir));
+			const result = await php.run({
+				code: `<?php echo file_get_contents('/mnt/baz.txt');`,
+			});
+
+			expect(result.text).toBe('foo');
+		} finally {
+			fs.rmSync(tempDir, { recursive: true, force: true });
+		}
+	});
 });

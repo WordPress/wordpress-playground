@@ -266,7 +266,10 @@ export async function loadNodeRuntime(
 							)
 						);
 
-					const normalizedPath = toPosixPath(absoluteSourcePath);
+					const normalizedPath =
+						platform() === 'win32'
+							? toPosixPath(absoluteSourcePath)
+							: absoluteSourcePath;
 					const symlinkMountPath = joinPaths(
 						`/internal/symlinks`,
 						normalizedPath
