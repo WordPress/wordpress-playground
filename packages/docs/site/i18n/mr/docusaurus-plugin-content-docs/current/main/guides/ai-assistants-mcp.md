@@ -4,9 +4,9 @@ slug: /guides/ai-assistants-mcp
 description: WordPress Playground MCP सर्व्हर कधी वापरावा, तो Playground CLI पेक्षा कसा वेगळा आहे आणि AI असिस्टंटसह ब्राउझर-आधारित WordPress डेमो कसे चालवावेत ते शिका.
 ---
 
-> # Use WordPress Playground with AI assistants through MCP
 
-# MCP द्वारे AI असिस्टंट्ससह WordPress Playground वापरा {Use WordPress Playground with AI assistants through MCP}
+
+# MCP द्वारे AI असिस्टंट्ससह WordPress Playground वापरा {#use-wordpress-playground-with-ai-assistants-through-mcp}
 
 > The WordPress Playground MCP server lets an AI assistant connect to a real Playground site running in your browser. After the connection is open, you can ask the assistant to navigate WordPress, inspect pages, reproduce issues, and explain what it finds.
 
