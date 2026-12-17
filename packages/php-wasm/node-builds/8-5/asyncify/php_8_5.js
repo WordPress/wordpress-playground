@@ -15,7 +15,7 @@ const currentDirPath =
 		: path.dirname(fileURLToPath(import.meta.url));
 const dependencyFilename = path.join(currentDirPath, '8_5_13', 'php_8_5.wasm');
 export { dependencyFilename };
-export const dependenciesTotalSize = 26744726;
+export const dependenciesTotalSize = 26746166;
 const phpVersionString = '8.5.13';
 export function init(RuntimeName, PHPLoader) {
 	// The rest of the code comes from the built php.js file and esm-suffix.js
@@ -12085,110 +12085,110 @@ export function init(RuntimeName, PHPLoader) {
 			wasmExports['__indirect_function_table'];
 	}
 
-	var _core_globals = (Module['_core_globals'] = 18177088);
+	var _core_globals = (Module['_core_globals'] = 18177344);
 
-	var _php_ini_opened_path = (Module['_php_ini_opened_path'] = 18064928);
+	var _php_ini_opened_path = (Module['_php_ini_opened_path'] = 18065184);
 
-	var _php_ini_scanned_path = (Module['_php_ini_scanned_path'] = 18064932);
+	var _php_ini_scanned_path = (Module['_php_ini_scanned_path'] = 18065188);
 
-	var _php_ini_scanned_files = (Module['_php_ini_scanned_files'] = 18064936);
+	var _php_ini_scanned_files = (Module['_php_ini_scanned_files'] = 18065192);
 
-	var _sapi_module = (Module['_sapi_module'] = 18060096);
+	var _sapi_module = (Module['_sapi_module'] = 18060352);
 
-	var _sapi_globals = (Module['_sapi_globals'] = 18060248);
+	var _sapi_globals = (Module['_sapi_globals'] = 18060504);
 
-	var _module_registry = (Module['_module_registry'] = 18178976);
+	var _module_registry = (Module['_module_registry'] = 18179232);
 
-	var _zend_ce_closure = (Module['_zend_ce_closure'] = 18177964);
+	var _zend_ce_closure = (Module['_zend_ce_closure'] = 18178220);
 
-	var _compiler_globals = (Module['_compiler_globals'] = 18181656);
+	var _compiler_globals = (Module['_compiler_globals'] = 18181912);
 
-	var _executor_globals = (Module['_executor_globals'] = 18182072);
+	var _executor_globals = (Module['_executor_globals'] = 18182328);
 
-	var _zend_compile_file = (Module['_zend_compile_file'] = 18183504);
+	var _zend_compile_file = (Module['_zend_compile_file'] = 18183760);
 
-	var _zend_ce_exception = (Module['_zend_ce_exception'] = 18178092);
+	var _zend_ce_exception = (Module['_zend_ce_exception'] = 18178348);
 
-	var _zend_ce_error = (Module['_zend_ce_error'] = 18178216);
+	var _zend_ce_error = (Module['_zend_ce_error'] = 18178472);
 
 	var _zend_throw_exception_hook = (Module['_zend_throw_exception_hook'] =
-		18178088);
+		18178344);
 
-	var _zend_ce_throwable = (Module['_zend_ce_throwable'] = 18178096);
+	var _zend_ce_throwable = (Module['_zend_ce_throwable'] = 18178352);
 
-	var _zend_execute_ex = (Module['_zend_execute_ex'] = 18181632);
+	var _zend_execute_ex = (Module['_zend_execute_ex'] = 18181888);
 
-	var _zend_execute_internal = (Module['_zend_execute_internal'] = 18181636);
+	var _zend_execute_internal = (Module['_zend_execute_internal'] = 18181892);
 
-	var _zend_pass_function = (Module['_zend_pass_function'] = 17543712);
+	var _zend_pass_function = (Module['_zend_pass_function'] = 17543968);
 
-	var _zend_extensions = (Module['_zend_extensions'] = 18177932);
+	var _zend_extensions = (Module['_zend_extensions'] = 18178188);
 
-	var _gc_collect_cycles = (Module['_gc_collect_cycles'] = 18179360);
+	var _gc_collect_cycles = (Module['_gc_collect_cycles'] = 18179616);
 
-	var _zend_empty_array = (Module['_zend_empty_array'] = 17542832);
+	var _zend_empty_array = (Module['_zend_empty_array'] = 17543088);
 
-	var _zend_ce_aggregate = (Module['_zend_ce_aggregate'] = 18059456);
+	var _zend_ce_aggregate = (Module['_zend_ce_aggregate'] = 18059712);
 
-	var _zend_ce_iterator = (Module['_zend_ce_iterator'] = 18059460);
+	var _zend_ce_iterator = (Module['_zend_ce_iterator'] = 18059716);
 
-	var _zend_ce_countable = (Module['_zend_ce_countable'] = 18059472);
+	var _zend_ce_countable = (Module['_zend_ce_countable'] = 18059728);
 
-	var _std_object_handlers = (Module['_std_object_handlers'] = 17540624);
+	var _std_object_handlers = (Module['_std_object_handlers'] = 17540880);
 
-	var _zend_empty_string = (Module['_zend_empty_string'] = 18179364);
+	var _zend_empty_string = (Module['_zend_empty_string'] = 18179620);
 
-	var _zend_known_strings = (Module['_zend_known_strings'] = 18179368);
+	var _zend_known_strings = (Module['_zend_known_strings'] = 18179624);
 
 	var _zend_string_init_interned = (Module['_zend_string_init_interned'] =
-		18179436);
+		18179692);
 
-	var _zend_write = (Module['_zend_write'] = 18180516);
+	var _zend_write = (Module['_zend_write'] = 18180772);
 
-	var _zend_error_cb = (Module['_zend_error_cb'] = 18180520);
+	var _zend_error_cb = (Module['_zend_error_cb'] = 18180776);
 
-	var _zend_post_startup_cb = (Module['_zend_post_startup_cb'] = 18180488);
+	var _zend_post_startup_cb = (Module['_zend_post_startup_cb'] = 18180744);
 
 	var ___memory_base = (Module['___memory_base'] = 0);
 
 	var ___table_base = (Module['___table_base'] = 1);
 
-	var _stderr = (Module['_stderr'] = 18052144);
+	var _stderr = (Module['_stderr'] = 18052400);
 
-	var ___THREW__ = (Module['___THREW__'] = 18531860);
+	var ___THREW__ = (Module['___THREW__'] = 18532116);
 
-	var ___threwValue = (Module['___threwValue'] = 18531864);
+	var ___threwValue = (Module['___threwValue'] = 18532120);
 
-	var _stdout = (Module['_stdout'] = 18052448);
+	var _stdout = (Module['_stdout'] = 18052704);
 
-	var _timezone = (Module['_timezone'] = 18518784);
+	var _timezone = (Module['_timezone'] = 18519040);
 
-	var _tzname = (Module['_tzname'] = 18518792);
+	var _tzname = (Module['_tzname'] = 18519048);
 
-	var ___heap_base = 19580528;
+	var ___heap_base = 19580784;
 
 	var __ZNSt3__25ctypeIcE2idE = (Module['__ZNSt3__25ctypeIcE2idE'] =
-		18531940);
+		18532196);
 
 	var __ZTVN10__cxxabiv120__si_class_type_infoE = (Module[
 		'__ZTVN10__cxxabiv120__si_class_type_infoE'
-	] = 18052696);
+	] = 18052952);
 
 	var __ZTVN10__cxxabiv117__class_type_infoE = (Module[
 		'__ZTVN10__cxxabiv117__class_type_infoE'
-	] = 18052656);
+	] = 18052912);
 
 	var __ZTVN10__cxxabiv121__vmi_class_type_infoE = (Module[
 		'__ZTVN10__cxxabiv121__vmi_class_type_infoE'
-	] = 18052748);
+	] = 18053004);
 
 	var __ZTISt20bad_array_new_length = (Module[
 		'__ZTISt20bad_array_new_length'
-	] = 18052820);
+	] = 18053076);
 
-	var __ZTVSt12length_error = (Module['__ZTVSt12length_error'] = 18052864);
+	var __ZTVSt12length_error = (Module['__ZTVSt12length_error'] = 18053120);
 
-	var __ZTISt12length_error = (Module['__ZTISt12length_error'] = 18052884);
+	var __ZTISt12length_error = (Module['__ZTISt12length_error'] = 18053140);
 
 	var wasmImports = {
 		/** @export */ __assert_fail: ___assert_fail,
