@@ -45,6 +45,7 @@ working tree without installing dependencies.
 npm run dev                              # Start website dev server (localhost:5400); auto-reloads on code changes, no restart needed
 npm run dev:docs                         # Start documentation site
 npx nx dev playground-cli server         # Run CLI from source
+npx nx run playground-cli:unbuilt-jspi export-static --blueprint=examples/static-site-generator/blueprint.json
 # Building
 npm run build                            # Build all packages
 npm run build:website                    # Build the main website
@@ -221,6 +222,11 @@ The website Sites API exports the running site with the Dock’s portable ZIP bu
 Local MCP transfers the archive through a single-use, write-only loopback route and
 returns a private file path. WebMCP requests a browser download. Keep archive bytes
 out of tool results and bind each export to the site selected when the call starts.
+
+The Dock’s static download and CLI `export-static` command use `exportStaticSite`
+from `@wp-playground/tools`. Keep public HTML separate from portable site backups.
+Consume the ZIP into a temporary destination and publish it only after validation.
+The [example](examples/static-site-generator/README.md) checks both entry points.
 
 ### Blueprint System
 

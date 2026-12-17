@@ -1,83 +1,67 @@
 # Export a Playground as a static site
 
-Edit a small site in WordPress, then download its public pages and linked
-assets as a ZIP. Relative links let you serve the extracted files at a domain
-root or under a path such as `/portfolio/`.
+Use **Export → Export a static site → Download static .zip** in the Playground
+Dock to render the current site's public pages. Extract the ZIP and serve its
+contents from a static host. Relative links work at the domain root or under a
+path such as `/portfolio/`.
 
-**Keep your editable site separately.** Save the Playground or use its regular
-site export for a private backup. Anyone who can download that backup may be
-able to read the database. Publish only the reviewed static files.
+**Keep an editable backup separately.** The regular **Download a copy** action
+includes the WordPress database. Only publish the reviewed static files.
 
-## Try it in a browser
+## Try it from source
 
-From the repository root with dependencies installed, run
+From the repository root, use the Node version in `.nvmrc` and install the
+workspace dependencies. Run the example with the CLI.
 
 ```sh
-nvm use
-npm exec -- nx run playground-cli:unbuilt-jspi server \
+npm exec -- nx run playground-cli:unbuilt-jspi export-static \
   --blueprint=examples/static-site-generator/blueprint.json \
-  --blueprint-may-read-adjacent-files --login
+  --outfile=static-site.zip
 ```
 
-Open the printed local URL. Publish a page with an image, then choose
-**Tools → Static site → Download static ZIP**. The local server creates a
-temporary site. Save any work you want to keep before stopping it.
+To try the same example on the website, start `npm run dev` and launch
+the [Blueprint](blueprint.json) in a temporary Playground. The Blueprint
+creates a published page, a private page, a draft, a linked image, and an
+unlinked upload. You can edit the site and export again without reinstalling
+anything.
 
-For the web app, host `blueprint.json` and `export.php` side by side as
-static files on a CORS-enabled host. Pass the JSON URL to Playground's
-[`blueprint-url` parameter](https://playground.wordpress.net/).
-Serve the PHP source as plain text. Alternatively, zip both files at the
-archive root and use the ZIP URL. The Blueprint opens the export screen.
-
-## Generate a ZIP from the CLI
-
-The same Blueprint can export without a browser. By default you'll get the
-starter site. To build your own site, add your content and theme setup steps
-before the final `runPHP` step.
+Check either download using local PHP with the ZIP extension.
 
 ```sh
-mkdir -p static-output
-npm exec -- nx run playground-cli:unbuilt-jspi run-blueprint \
-  --blueprint=examples/static-site-generator/blueprint.json \
-  --blueprint-may-read-adjacent-files \
-  --mount=./static-output:/exports --define-bool PLAYGROUND_STATIC_EXPORT true
+php examples/static-site-generator/tests/smoke.php static-site.zip
 ```
 
-A successful run replaces `static-output/static-site.zip`. Preview a fresh
-extraction over HTTP to check links, fonts and navigation before publishing.
+Serve the extracted files over HTTP and follow the Garden link. Confirm that
+the image, theme styles, and navigation work. The draft, private content,
+unlinked upload, PHP files, and database should be absent.
+
+## Export an existing Playground backup from the CLI
+
+Extract a trusted Playground backup into a disposable directory named
+`backup`. WordPress can write to mounted files during startup. Use the
+`siteUrl` value from `backup/playground-export.json` so absolute image and page
+URLs in the database are recognized as local. Replace the example URL below.
 
 ```sh
-preview=$(mktemp -d)
-unzip -q static-output/static-site.zip -d "$preview/portfolio"
-python3 -m http.server 8080 --bind 127.0.0.1 --directory "$preview"
+npm exec -- nx run playground-cli:unbuilt-jspi export-static \
+  --mount-before-install=./backup/wp-content:/wordpress/wp-content \
+  --site-url=https://wpsandbox.wordpress.net/scope:example \
+  --outfile=static-site.zip
 ```
 
-Open [the preview](http://127.0.0.1:8080/portfolio/).
+Keep the backup directory outside the files you publish.
 
-## How it works
+## What gets exported
 
-The Blueprint downloads the PHP entry point and includes from a pinned
-[StillPress revision](https://github.com/adamziel/wp-extensions/tree/a51d4b0081bbab0a45b157b49f9d699c86ca5179/static-site-generator).
-Keep both references on the same commit when updating. This requires network
-access during setup. [Adam moved the generator out of Playground](https://github.com/WordPress/wordpress-playground/pull/3619#issuecomment-4455806160)
-so this example uses its PHP API for discovery, rendering, rewriting and ZIP
-creation. Internal rendering avoids loopback requests to the running PHP worker.
+The CLI and website download the same pinned
+[StillPress runtime](https://github.com/adamziel/wp-extensions/tree/a51d4b0081bbab0a45b157b49f9d699c86ca5179/static-site-generator)
+from GitHub, verify its integrity, and run it inside Playground. The export
+requires a network connection. Deactivate an existing copy of StillPress
+before using the built-in exporter.
 
-The example renders as a visitor, omits Playground iframe scripts, and disables
-bulk copying of uploads, themes and plugins. Linked files can still be public.
-Review them before publishing. The static ZIP has no editor or restore bundle.
-
-- The limit is 500 pages including archives. Browser memory may limit large media exports sooner.
-- Core navigation links stay visible on mobile. The example disables the core search block and closes comments in the static copy.
-- Check custom forms, JavaScript modules, password-protected content and external services manually. External resources such as Gravatars still require a network connection.
-- Publishing to a CDN and restoring WordPress from a static URL are outside this example. See [issue #707](https://github.com/WordPress/wordpress-playground/issues/707).
-
-## Verify the export
-
-Run this on a disposable site only. The test creates public, private and draft
-pages and two uploads, checks their presence or absence in the ZIP, then
-simulates unfinished asset downloads and checks that the previous ZIP survives.
-
-```sh
-npm exec -- nx run playground-cli:unbuilt-jspi --args='php --blueprint=examples/static-site-generator/blueprint.json --blueprint-may-read-adjacent-files --mount=./examples/static-site-generator/tests:/tests -- /tests/smoke.php'
-```
+The exporter renders as a signed-out visitor and follows linked local assets.
+The limit is 10,000 pages, including posts and archives. Available memory can
+limit larger exports. Remote resources such as Gravatar remain external.
+Search, comment submission, and other features that require a running WordPress
+server cannot work on a static host. Check plugin-generated content and forms
+before publishing.

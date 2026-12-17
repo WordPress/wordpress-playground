@@ -1,47 +1,22 @@
 {
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
-	"meta": {
-		"title": "Static site generator",
-		"description": "Download public WordPress pages and their assets for static hosting with StillPress.",
-		"author": "WordPress Playground"
-	},
+	"siteOptions": { "blogname": "Lisbon portfolio" },
 	"login": true,
-	"landingPage": "/wp-admin/tools.php?page=playground-static-site",
 	"steps": [
+		{ "step": "mkdir", "path": "/wordpress/wp-content/uploads" },
 		{
-			"step": "writeFiles",
-			"writeToPath": "/wordpress/wp-content/plugins/playground-static-site/stillpress/includes",
-			"filesTree": {
-				"resource": "git:directory",
-				"url": "https://github.com/adamziel/wp-extensions",
-				"ref": "a51d4b0081bbab0a45b157b49f9d699c86ca5179",
-				"refType": "commit",
-				"path": "static-site-generator/includes"
-			}
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/uploads/sun.svg",
+			"data": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"120\"><circle cx=\"60\" cy=\"60\" r=\"56\" fill=\"orange\"/></svg>"
 		},
 		{
 			"step": "writeFile",
-			"path": "/wordpress/wp-content/plugins/playground-static-site/stillpress/static-site-generator.php",
-			"data": {
-				"resource": "url",
-				"url": "https://raw.githubusercontent.com/adamziel/wp-extensions/a51d4b0081bbab0a45b157b49f9d699c86ca5179/static-site-generator/static-site-generator.php"
-			}
-		},
-		{
-			"step": "writeFile",
-			"path": "/wordpress/wp-content/plugins/playground-static-site/export.php",
-			"data": {
-				"resource": "bundled",
-				"path": "export.php"
-			}
-		},
-		{
-			"step": "activatePlugin",
-			"pluginPath": "playground-static-site/export.php"
+			"path": "/wordpress/wp-content/uploads/unlinked.txt",
+			"data": "This upload has no public links."
 		},
 		{
 			"step": "runPHP",
-			"code": "<?php if ( defined( 'PLAYGROUND_STATIC_EXPORT' ) && PLAYGROUND_STATIC_EXPORT ) { require '/wordpress/wp-load.php'; Playground\\StaticSite\\export_site( '/exports/static-site.zip' ); }"
+			"code": "<?php require '/wordpress/wp-load.php'; $image = content_url('uploads/sun.svg'); foreach (['publish', 'private', 'draft'] as $status) { $id = wp_insert_post(['post_type' => 'page', 'post_status' => $status, 'post_title' => 'Garden ' . $status, 'post_content' => '<p>Garden marker ' . $status . '</p><img alt=\"Sun\" src=\"' . esc_url($image) . '\">']); if (!$id || get_post_status($id) !== $status) { throw new Exception('Page setup failed'); } }"
 		}
 	]
 }

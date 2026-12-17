@@ -1,4 +1,6 @@
 import { errorLogPath, logger, LogSeverity } from '@php-wasm/logger';
+import { Writable } from 'stream';
+import { joinPaths } from '@php-wasm/util';
 import { ProcessIdAllocator } from '@php-wasm/universal';
 import {
 	createObjectPoolProxy,
@@ -84,6 +86,7 @@ import {
 import { createHash } from 'crypto';
 import { CLIOutput } from './cli-output';
 import {
+	exportStaticSite,
 	getPhpMyAdminInstallSteps,
 	PHPMYADMIN_ENTRY_PATH,
 	PHPMYADMIN_INSTALL_PATH,
@@ -561,6 +564,10 @@ export async function parseOptionsAndRunCLI(
 			},
 		};
 
+		// Accept --export-static as a standalone invocation of the one-shot command.
+		if (argsToParse[0] === '--export-static') {
+			argsToParse = ['export-static', ...argsToParse.slice(1)];
+		}
 		const yargsObject = yargs(argsToParse)
 			.usage('Usage: wp-playground <command> [options]')
 			.command(
@@ -607,6 +614,20 @@ export async function parseOptionsAndRunCLI(
 					yargsInstance.options({
 						...sharedOptions,
 						...buildSnapshotOnlyOptions,
+					})
+			)
+			.command(
+				'export-static',
+				'Export the public site as static HTML and assets in a ZIP',
+				(yargsInstance: Argv) =>
+					yargsInstance.options({
+						...sharedOptions,
+						outfile: {
+							describe: 'Write the static ZIP to this file.',
+							type: 'string',
+							default: 'static-site.zip',
+							requiresArg: true,
+						},
 					})
 			)
 			.command('php', 'Run a PHP script', (yargsInstance: Argv) =>
@@ -716,6 +737,7 @@ export async function parseOptionsAndRunCLI(
 				'run-blueprint',
 				'server',
 				'build-snapshot',
+				'export-static',
 				'php',
 			].includes(command)
 		) {
@@ -853,7 +875,13 @@ export interface RunCLIArgs {
 		| BlueprintV1Declaration
 		| BlueprintV2Declaration
 		| BlueprintBundle;
-	command: 'start' | 'server' | 'run-blueprint' | 'build-snapshot' | 'php';
+	command:
+		| 'start'
+		| 'server'
+		| 'run-blueprint'
+		| 'build-snapshot'
+		| 'export-static'
+		| 'php';
 	debug?: boolean;
 	login?: boolean;
 	codespacesPublicPort?: boolean;
@@ -962,7 +990,9 @@ export interface RunCLIServer extends AsyncDisposable {
 export { mergeDefinedConstants } from './defines';
 
 export async function runCLI(
-	args: RunCLIArgs & { command: 'build-snapshot' | 'run-blueprint' }
+	args: RunCLIArgs & {
+		command: 'build-snapshot' | 'export-static' | 'run-blueprint';
+	}
 ): Promise<void>;
 export async function runCLI(
 	args: RunCLIArgs & { command: 'php' }
@@ -1699,7 +1729,14 @@ export async function runCLI(
 						await runBlueprintV1Steps(compiled, playgroundPool);
 					}
 
-					if (args.command === 'build-snapshot') {
+					if (args.command === 'export-static') {
+						const outfile = args.outfile ?? 'static-site.zip';
+						cliOutput.printStatus('Generating static site…');
+						await writeStaticSite(playgroundPool, outfile);
+						cliOutput.printStatus(`Exported to ${outfile}`);
+						await disposeCLI();
+						return;
+					} else if (args.command === 'build-snapshot') {
 						await zipSite(playgroundPool, args.outfile as string);
 						cliOutput.printStatus(`Exported to ${args.outfile}`);
 						await disposeCLI();
@@ -2215,6 +2252,23 @@ function openInBrowser(url: string): void {
 			logger.debug(`Could not open browser: ${error.message}`);
 		}
 	});
+}
+
+async function writeStaticSite(
+	playground: Pooled<PlaygroundCliWorker>,
+	outfile: string
+) {
+	// Keep the last successful export intact until the new archive is fully written.
+	const directory = await fs.promises.mkdtemp(outfile + '.');
+	const temporary = joinPaths(directory, 'static-site.zip');
+	try {
+		await exportStaticSite(playground, (archive) =>
+			archive.pipeTo(Writable.toWeb(fs.createWriteStream(temporary)))
+		);
+		await fs.promises.rename(temporary, outfile);
+	} finally {
+		await fs.promises.rm(directory, { recursive: true, force: true });
+	}
 }
 
 async function zipSite(

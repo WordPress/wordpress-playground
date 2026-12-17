@@ -1,11 +1,14 @@
 import { logger } from '@php-wasm/logger';
 import { Button, Icon } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { download, link } from '@wordpress/icons';
+import { download, globe, link } from '@wordpress/icons';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { GitHubIcon } from '../../../github/github';
 import { useGitHubExportSession } from '../../../github/github-export-session';
-import { downloadPlaygroundAsZip } from '../../../lib/download-playground-as-zip';
+import {
+	downloadPlaygroundAsZip,
+	downloadStaticSite,
+} from '../../../lib/download-playground-as-zip';
 import { getSetupUrlFromSite } from '../../../lib/state/playground-identity';
 import { setShareExportOpen } from '../../../lib/state/redux/slice-ui';
 import {
@@ -14,10 +17,11 @@ import {
 	useAppSelector,
 } from '../../../lib/state/redux/store';
 import { usePlaygroundClient } from '../../../lib/use-playground-client';
-import { PlaygroundBootNotice } from '../../pane-loading';
+import { InlineProgress, PlaygroundBootNotice } from '../../pane-loading';
 import { Spinner } from '../../spinner';
 import css from './style.module.css';
 
+type Download = 'backup' | 'static';
 type CopyStatus = 'idle' | 'copied' | 'failed';
 
 // The export form pulls in the GitHub/storage stack, so load it only when the
@@ -27,16 +31,15 @@ const GitHubExportForm = lazy(
 );
 
 /**
- * Offers the active Playground as a zip, a reproducible setup URL, or a GitHub
- * export.
+ * Offers a backup, a static site, the original setup URL, or a GitHub export.
  */
 export function SiteSharePanel() {
 	const activeSite = useActiveSite();
 	const playground = usePlaygroundClient();
 	const offline = useAppSelector((state) => state.ui.offline);
 	const dispatch = useAppDispatch();
-	const [isDownloading, setIsDownloading] = useState(false);
-	const [downloadError, setDownloadError] = useState('');
+	const [downloading, setDownloading] = useState<Download | null>(null);
+	const [failedDownload, setFailedDownload] = useState<Download | null>(null);
 	const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
 	const showGitHubExport = useAppSelector(
 		(state) => state.ui.shareExportOpen
@@ -58,26 +61,24 @@ export function SiteSharePanel() {
 		exportWasOpenRef.current = showGitHubExport;
 	}, [showGitHubExport]);
 
-	/** Packages the running site's wp-content and database into a local zip. */
-	async function downloadZip() {
-		if (!playground) {
+	async function downloadZip(kind: Download) {
+		if (!playground || downloading) {
 			return;
 		}
 
-		setIsDownloading(true);
-		setDownloadError('');
+		setDownloading(kind);
+		setFailedDownload(null);
 		try {
-			await downloadPlaygroundAsZip(playground);
+			if (kind === 'static') {
+				await downloadStaticSite(playground);
+			} else {
+				await downloadPlaygroundAsZip(playground);
+			}
 		} catch (error) {
-			logger.error('Failed to download Playground zip', error);
-			setDownloadError(
-				__(
-					'Unable to prepare the .zip download. Please try again.',
-					'playground-website'
-				)
-			);
+			logger.error(`Failed to download Playground ${kind} ZIP`, error);
+			setFailedDownload(kind);
 		} finally {
-			setIsDownloading(false);
+			setDownloading(null);
 		}
 	}
 
@@ -174,19 +175,72 @@ export function SiteSharePanel() {
 						<Button
 							variant="primary"
 							data-cy="download-as-zip"
-							disabled={!playground || isDownloading}
-							onClick={downloadZip}
+							disabled={!playground || !!downloading}
+							onClick={() => downloadZip('backup')}
 						>
-							{isDownloading
+							{downloading === 'backup'
 								? __('Preparing .zip…', 'playground-website')
 								: __('Download as .zip', 'playground-website')}
 						</Button>
-						{downloadError && (
+						{failedDownload === 'backup' && (
 							<p className={css.error} role="alert">
-								{downloadError}
+								{__(
+									'Unable to prepare the .zip download. Please try again.',
+									'playground-website'
+								)}
 							</p>
 						)}
 					</div>
+				</div>
+			</div>
+
+			<div className={css.group}>
+				<span className={css.groupIcon} aria-hidden="true">
+					<Icon icon={globe} size={22} />
+				</span>
+				<div className={css.groupBody}>
+					<h3 className={css.groupTitle}>
+						{__('Export a static site', 'playground-website')}
+					</h3>
+					<p className={css.hint}>
+						{__(
+							'Download public pages and posts as HTML with their images, styles, and scripts. The ZIP excludes the database.',
+							'playground-website'
+						)}
+					</p>
+					<div className={css.actions}>
+						<Button
+							variant="secondary"
+							disabled={!playground || offline || !!downloading}
+							onClick={() => downloadZip('static')}
+						>
+							{offline
+								? __(
+										'Go online to export',
+										'playground-website'
+									)
+								: __(
+										'Download static .zip',
+										'playground-website'
+									)}
+						</Button>
+						{failedDownload === 'static' && (
+							<p className={css.error} role="alert">
+								{__(
+									'Could not generate the static site. Check your connection and the Playground logs, then try again.',
+									'playground-website'
+								)}
+							</p>
+						)}
+					</div>
+					{downloading === 'static' && (
+						<InlineProgress
+							message={__(
+								'Generating static pages…',
+								'playground-website'
+							)}
+						/>
+					)}
 				</div>
 			</div>
 

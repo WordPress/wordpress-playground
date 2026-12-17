@@ -137,6 +137,7 @@ to your unique WordPress setup. With the Playground CLI, you can use the followi
 - **`server`**: Starts a local WordPress server with full manual control over configuration.
 - **`run-blueprint`**: Executes a Blueprint file without starting a web server.
 - **`build-snapshot`**: Builds a ZIP snapshot of a WordPress site based on a Blueprint.
+- **`export-static`** generates a ZIP of public HTML pages and linked assets.
 - **`php`**: Runs a PHP script.
 
 The `start` command supports these common optional arguments. Run `npx @wp-playground/cli@latest start --help` for the full list:
@@ -232,6 +233,33 @@ with `extension=` or `zend_extension=` in php.ini:
 	]
 }
 ```
+
+## Export a static site
+
+Run a Blueprint and write the resulting public site to a ZIP.
+
+```sh
+wp-playground-cli export-static --blueprint=./blueprint.json --outfile=./site.zip
+```
+
+You can also use `--export-static` as the first argument. The output defaults to
+`static-site.zip` in the current directory. Use the same Blueprint or mount options
+as `server` to supply the site. Without them the command boots a fresh WordPress.
+A successful export replaces the output file.
+
+For an existing WordPress installation, supply the original site URL so links
+in saved posts and images match the site even when the CLI uses a different port.
+
+```sh
+wp-playground-cli export-static --auto-mount=./wordpress \
+  --site-url=https://example.com --outfile=./site.zip
+```
+
+Extract the ZIP and serve its contents from a static web server. The exporter
+downloads a pinned version of StillPress from GitHub and renders public pages
+locally, including posts and archives. Links are relative. External resources
+still use their original URLs. WordPress features such as search and form
+processing need a server. Keep a separate backup for editing or restoring the site.
 
 ## Need some help with the CLI?
 

@@ -31,6 +31,7 @@ import {
 	rmSync,
 } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { joinPaths } from '@php-wasm/util';
 import { decodeZip } from '@php-wasm/stream-compression';
 import { PHPMYADMIN_INSTALL_PATH } from '@wp-playground/tools';
 import { type Log, logger } from '@php-wasm/logger';
@@ -1903,39 +1904,35 @@ describe('other run-cli behaviors', () => {
 			expect(response.status).toBe(500);
 		});
 
-		test(
-			'disposes spawned workers when boot fails on the non-debug path',
-			async () => {
-				// Regression: a boot failure now rejects instead of calling
-				// process.exit(), so the non-debug catch must still run
-				// disposeCLI() to terminate spawned workers — otherwise they keep
-				// a library caller's event loop alive. An invalid Blueprint step
-				// fails boot after the worker has spawned.
-				const terminateSpy = vi.spyOn(Worker.prototype, 'terminate');
-				try {
-					await expect(
-						runCLI({
-							command: 'server',
-							wordpressInstallMode: 'do-not-attempt-installing',
-							skipSqliteSetup: true,
-							verbosity: 'normal',
-							workers: 1,
-							blueprint: {
-								steps: [
-									{
-										step: 'thisStepDoesNotExistForTesting',
-									} as any,
-								],
-							},
-						} as RunCLIArgs & { command: 'server' })
-					).rejects.toThrow();
-					expect(terminateSpy).toHaveBeenCalled();
-				} finally {
-					terminateSpy.mockRestore();
-				}
-			},
-			60_000 /* full boot before the failing step; allow Windows headroom */
-		);
+		test('disposes spawned workers when boot fails on the non-debug path', async () => {
+			// Regression: a boot failure now rejects instead of calling
+			// process.exit(), so the non-debug catch must still run
+			// disposeCLI() to terminate spawned workers — otherwise they keep
+			// a library caller's event loop alive. An invalid Blueprint step
+			// fails boot after the worker has spawned.
+			const terminateSpy = vi.spyOn(Worker.prototype, 'terminate');
+			try {
+				await expect(
+					runCLI({
+						command: 'server',
+						wordpressInstallMode: 'do-not-attempt-installing',
+						skipSqliteSetup: true,
+						verbosity: 'normal',
+						workers: 1,
+						blueprint: {
+							steps: [
+								{
+									step: 'thisStepDoesNotExistForTesting',
+								} as any,
+							],
+						},
+					} as RunCLIArgs & { command: 'server' })
+				).rejects.toThrow();
+				expect(terminateSpy).toHaveBeenCalled();
+			} finally {
+				terminateSpy.mockRestore();
+			}
+		}, 60_000 /* full boot before the failing step; allow Windows headroom */);
 	});
 
 	describe('streaming responses', () => {
@@ -2501,6 +2498,31 @@ describe('other run-cli behaviors', () => {
 			])) as CLIServerResult;
 			expect(Symbol.asyncDispose in result).toBe(true);
 			expect('exitCode' in result).toBe(false);
+		});
+
+		test('a failed --export-static preserves the last ZIP and removes temporary output', async () => {
+			const directory = await mkdtemp(
+				joinPaths(tmpdir(), 'playground-static-')
+			);
+			const outfile = joinPaths(directory, 'site.zip');
+			try {
+				await writeFile(outfile, 'previous export');
+				await expect(
+					parseOptionsAndRunCLI([
+						'--export-static',
+						`--outfile=${outfile}`,
+						'--wordpress-install-mode=do-not-attempt-installing',
+						'--skip-sqlite-setup',
+						'--verbosity=quiet',
+					])
+				).rejects.toThrow(
+					'Static export requires a WordPress installation'
+				);
+				expect(await readFile(outfile, 'utf8')).toBe('previous export');
+				expect(readdirSync(directory)).toEqual(['site.zip']);
+			} finally {
+				rmSync(directory, { recursive: true });
+			}
 		});
 
 		test('parseOptionsAndRunCLI returns CLIExitResult for build-snapshot', async () => {
