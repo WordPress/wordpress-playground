@@ -77,7 +77,7 @@ sidebar_class_name: navbar-build-item
 
 # मार्गदर्शक
 
-या विभागात आम्ही निवडक मार्गदर्शक सादर करत आहोत, जे तुम्हाला [WordPress Playground {WordPress Playground}](/) शी संबंधित विविध विषयांवर काम करण्यासाठी आणि ते अधिक चांगल्या प्रकारे समजून घेण्यासाठी उपयुक्त ठरतील.
+या विभागात आम्ही निवडक मार्गदर्शक सादर करत आहोत, जे तुम्हाला [WordPress Playground \{WordPress Playground\}](/) शी संबंधित विविध विषयांवर काम करण्यासाठी आणि ते अधिक चांगल्या प्रकारे समजून घेण्यासाठी उपयुक्त ठरतील.
 
 ## [PHP कोड स्निपेट्स आणि embeds {PHP code snippets and embeds}](/guides/php-code-snippets)
 
