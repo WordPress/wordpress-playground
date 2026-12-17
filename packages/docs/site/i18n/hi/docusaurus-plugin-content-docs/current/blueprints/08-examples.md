@@ -67,12 +67,12 @@ import BlueprintExample from '@site/src/components/Blueprints/BlueprintExample.m
 | **`categories`**  | `array<string>` | Tags used for filtering and grouping Blueprints. |
 -->
 
-| फ़ील्ड            | टाइप            | विवरण                                            |
-| :---------------- | :-------------- | :----------------------------------------------- |
+| फ़ील्ड            | टाइप            | विवरण                                               |
+| :---------------- | :-------------- | :-------------------------------------------------- |
 | **`title`**       | `string`        | ब्लूप्रिंट का छोटा नाम, जिसे लोग आसानी से पढ़ सकें। |
-| **`description`** | `string`        | सेटअप को समझाने वाला छोटा सारांश।                  |
-| **`author`**      | `string`        | बनाने वाले का नाम या हैंडल।                        |
-| **`categories`**  | `array<string>` | ब्लूप्रिंट को फ़िल्टर और ग्रुप करने के लिए टैग।        |
+| **`description`** | `string`        | सेटअप को समझाने वाला छोटा सारांश।                   |
+| **`author`**      | `string`        | बनाने वाले का नाम या हैंडल।                         |
+| **`categories`**  | `array<string>` | ब्लूप्रिंट को फ़िल्टर और ग्रुप करने के लिए टैग।     |
 
 ```json
 {
@@ -391,7 +391,9 @@ WordPress Playground, [WordPress/WordPress](https://github.com/WordPress/WordPre
 				"resource": "bundled",
 				"path": "/my-theme.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "installPlugin",
@@ -399,7 +401,9 @@ WordPress Playground, [WordPress/WordPress](https://github.com/WordPress/WordPre
 				"resource": "bundled",
 				"path": "/my-plugin.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "writeFile",

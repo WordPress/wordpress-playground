@@ -13,17 +13,17 @@ May ilang [blueprint steps](/blueprints/steps) at estratehiya na maaari mong gam
 Gamit ang [`importWxr`](/blueprints/steps#importWxr) step, maaari mong i-import ang iyong sariling content sa pamamagitan ng isang `.xml` file na [na-export mula sa umiiral na WordPress installation](https://wordpress.org/documentation/article/tools-export-screen/):
 
 ```json
-"steps": [
-	...,
-	{
-		"step": "importWxr",
-		"file": {
-			"resource": "url",
-			"url": "https://raw.githubusercontent.com/WordPress/blueprints/trunk/blueprints/install-activate-setup-theme-from-gh-repo/blueprint-content.xml"
+{
+	"steps": [
+		{
+			"step": "importWxr",
+			"file": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/WordPress/blueprints/trunk/blueprints/install-activate-setup-theme-from-gh-repo/blueprint-content.xml"
+			}
 		}
-	},
-	...
-]
+	]
+}
 ```
 
 [<kbd>   Patakbuhin ang Blueprint   </kbd>](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-activate-setup-theme-from-gh-repo/blueprint.json) &nbsp; [<kbd>   Tignan ang <code>blueprint.json</code>   </kbd>](https://github.com/WordPress/blueprints/blob/eb6da7dfa295a095eea2e424c0ae83a219803a8d/blueprints/install-activate-setup-theme-from-gh-repo/blueprint.json#L43)
@@ -77,19 +77,21 @@ Maaari mong ihanda ang demo para sa iyong WordPress theme o plugin (kasama ang m
 Gamit ang [`importThemeStarterContent` step](/blueprints/steps#importThemeStarterContent) maaari mong i-publish ang starter content ng anumang theme kahit hindi ito ang naka-activate sa Playground instance.
 
 ```json
-"steps": [
-    {
-      "step": "installTheme",
-      "themeData": {
-        "resource": "wordpress.org/themes",
-        "slug": "twentytwenty"
-      }
-    },
-    {
-      "step": "importThemeStarterContent",
-      "themeSlug": "twentytwenty"
-    }
-]
+{
+	"steps": [
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "twentytwenty"
+			}
+		},
+		{
+			"step": "importThemeStarterContent",
+			"themeSlug": "twentytwenty"
+		}
+	]
+}
 ```
 
 [<kbd>   Patakbuhin ang Blueprint   </kbd>](https://playground.wordpress.net/builder/builder.html#%7B%22steps%22%3A%5B%7B%22step%22%3A%22installTheme%22%2C%22themeData%22%3A%7B%22resource%22%3A%22wordpress.org/themes%22%2C%22slug%22%3A%22twentytwenty%22%7D%7D%2C%7B%22step%22%3A%22importThemeStarterContent%22%2C%22themeSlug%22%3A%22twentytwenty%22%7D%5D%7D)
@@ -153,7 +155,7 @@ Maaari mo ring gamitin ang `wp-cli` step kasama ang `writeFile` step upang lumik
 		},
 		{
 			"step": "wp-cli",
-			"command": "wp post create --post_title='Welcome to Playground' --post_status='published' /wordpress/wp-content/postcontent.md"
+			"command": "wp post create --post_title='Welcome to Playground' --post_status='publish' /wordpress/wp-content/postcontent.md"
 		},
 		{
 			"step": "writeFile",
@@ -165,13 +167,13 @@ Maaari mo ring gamitin ang `wp-cli` step kasama ang `writeFile` step upang lumik
 		},
 		{
 			"step": "wp-cli",
-			"command": "wp media import wordpress/wp-content/Select-storage-method.png --post_id=4 --title='Select your storage method' --featured_image"
+			"command": "wp media import /wordpress/wp-content/Select-storage-method.png --post_id=4 --title='Select your storage method' --featured_image"
 		}
 	]
 }
 ```
 
-[<kbd>  &nbsp; Patakbuhin ang Blueprint &nbsp;  </kbd>](<https://playground.wordpress.net/builder/builder.html#{%22landingPage%22:%22/wp-admin/edit.php%22,%22login%22:true,%22steps%22:[{%22step%22:%22runPHP%22,%22code%22:%22%3C?php%20require_once%20'/wordpress/wp-load.php';%20wp_insert_post(array('post_title'%20=%3E%20'Simple%20post%20from%20wp_insert_post',%20'post_content'%20%20=%3E%20'%3C!--%20wp:paragraph%20--%3E%3Cp%3EThis%20is%20a%20simple%20post%20inserted%20with%20wp_insert_post%3C/p%3E%3C!--%20/wp:paragraph%20--%3E',%20'post_author'%20%20%20=%3E%201,%20'post_status'%20=%3E%20'publish'));%20?%3E%22}]}>)
+[<kbd>  &nbsp; Patakbuhin ang Blueprint &nbsp;  </kbd>](https://playground.wordpress.net/builder/builder.html#%7B%22%24schema%22%3A%22https%3A%2F%2Fplayground.wordpress.net%2Fblueprint-schema.json%22%2C%22landingPage%22%3A%22%2F%3Fp%3D4%22%2C%22login%22%3Atrue%2C%22steps%22%3A%5B%7B%22step%22%3A%22writeFile%22%2C%22path%22%3A%22%2Fwordpress%2Fwp-content%2Fpostcontent.md%22%2C%22data%22%3A%7B%22resource%22%3A%22url%22%2C%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Fwordpress%2Fblueprints%2Ftrunk%2Fblueprints%2Fwpcli-post-with-image%2Fpostcontent.md%22%7D%7D%2C%7B%22step%22%3A%22wp-cli%22%2C%22command%22%3A%22wp%20post%20create%20--post_title%3D'Welcome%20to%20Playground'%20--post_status%3D'publish'%20%2Fwordpress%2Fwp-content%2Fpostcontent.md%22%7D%2C%7B%22step%22%3A%22writeFile%22%2C%22path%22%3A%22%2Fwordpress%2Fwp-content%2FSelect-storage-method.png%22%2C%22data%22%3A%7B%22resource%22%3A%22url%22%2C%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Fwordpress%2Fblueprints%2Ftrunk%2Fblueprints%2Fwpcli-post-with-image%2FSelect-storage-method.png%22%7D%7D%2C%7B%22step%22%3A%22wp-cli%22%2C%22command%22%3A%22wp%20media%20import%20%2Fwordpress%2Fwp-content%2FSelect-storage-method.png%20--post_id%3D4%20--title%3D'Select%20your%20storage%20method'%20--featured_image%22%7D%5D%7D)
 
 <div class="callout callout-tip">
 
