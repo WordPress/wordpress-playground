@@ -191,6 +191,27 @@ describe.each(blueprintVersions)(
 			expect(text).toContain('http://127.0.0.1:9500');
 		});
 
+		test('should use default site-url when it is only whitespace', async () => {
+			await using cliServer = await runCLI({
+				...suiteCliArgs,
+				port: 9500,
+				command: 'server',
+				'site-url': ' ',
+			});
+			await cliServer.playground.writeFile(
+				'/wordpress/site-url.php',
+				'<?php require_once "/wordpress/wp-load.php"; echo get_option("siteurl"); ?>'
+			);
+			const siteUrlTestUrl = new URL(
+				'/site-url.php',
+				cliServer.serverUrl
+			);
+			const response = await fetch(siteUrlTestUrl);
+			expect(response.status).toBe(200);
+			const text = await response.text();
+			expect(text).toContain('http://127.0.0.1:9500');
+		});
+
 		test('should set WordPress version', async () => {
 			const { MinifiedWordPressVersionsList } =
 				await import('@wp-playground/wordpress-builds');
@@ -659,6 +680,11 @@ describe.each(blueprintVersions)(
 				path.join(hostTmpDir, 'baz.txt'),
 				'outside the mount'
 			);
+			mkdirSync(path.join(hostTmpDir, 'qux'));
+			writeFileSync(
+				path.join(hostTmpDir, 'qux', 'quux.txt'),
+				'outside the mount'
+			);
 			const pluginUrl = '/wp-content/plugins/foo';
 
 			try {
@@ -693,6 +719,9 @@ describe.each(blueprintVersions)(
 					`${pluginUrl}/..%5cbaz.txt`,
 					`${pluginUrl}/..%255cbaz.txt`,
 					`${pluginUrl}/bar.php%5c..%5c..%5cbaz.txt`,
+					`${pluginUrl}/..%5cqux/quux.txt`,
+					`${pluginUrl}/..%255cqux/quux.txt`,
+					`${pluginUrl}/..%20/qux/quux.txt`,
 				]) {
 					const response = await fetch(
 						new URL(requestPath, cliServer.serverUrl)
@@ -1848,6 +1877,36 @@ describe('other run-cli behaviors', () => {
 				'playground_auto_login_already_happened=1; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/'
 			);
 		});
+
+		test('should reject a request for a foreign Host', async () => {
+			await using cliServer = await runCLI({
+				command: 'server',
+				wordpressInstallMode: 'do-not-attempt-installing',
+				skipSqliteSetup: true,
+				blueprint: undefined,
+				'site-url': 'http://foo.example',
+			});
+			const requestWithHost = (host: string) =>
+				new Promise<http.IncomingMessage>((resolve, reject) => {
+					// fetch() does not allow overriding the Host header.
+					const req = http.get(
+						cliServer.serverUrl,
+						{ headers: { host } },
+						(res) => {
+							res.resume();
+							resolve(res);
+						}
+					);
+					req.on('error', reject);
+				});
+
+			const foreign = await requestWithHost('bar.example');
+			expect(foreign.statusCode).toBe(403);
+
+			// The first request served redirects to itself.
+			const expected = await requestWithHost('foo.example');
+			expect(expected.statusCode).toBe(302);
+		});
 	});
 
 	describe('phpMyAdmin CLI argument validation', () => {
@@ -1903,39 +1962,35 @@ describe('other run-cli behaviors', () => {
 			expect(response.status).toBe(500);
 		});
 
-		test(
-			'disposes spawned workers when boot fails on the non-debug path',
-			async () => {
-				// Regression: a boot failure now rejects instead of calling
-				// process.exit(), so the non-debug catch must still run
-				// disposeCLI() to terminate spawned workers — otherwise they keep
-				// a library caller's event loop alive. An invalid Blueprint step
-				// fails boot after the worker has spawned.
-				const terminateSpy = vi.spyOn(Worker.prototype, 'terminate');
-				try {
-					await expect(
-						runCLI({
-							command: 'server',
-							wordpressInstallMode: 'do-not-attempt-installing',
-							skipSqliteSetup: true,
-							verbosity: 'normal',
-							workers: 1,
-							blueprint: {
-								steps: [
-									{
-										step: 'thisStepDoesNotExistForTesting',
-									} as any,
-								],
-							},
-						} as RunCLIArgs & { command: 'server' })
-					).rejects.toThrow();
-					expect(terminateSpy).toHaveBeenCalled();
-				} finally {
-					terminateSpy.mockRestore();
-				}
-			},
-			60_000 /* full boot before the failing step; allow Windows headroom */
-		);
+		test('disposes spawned workers when boot fails on the non-debug path', async () => {
+			// Regression: a boot failure now rejects instead of calling
+			// process.exit(), so the non-debug catch must still run
+			// disposeCLI() to terminate spawned workers — otherwise they keep
+			// a library caller's event loop alive. An invalid Blueprint step
+			// fails boot after the worker has spawned.
+			const terminateSpy = vi.spyOn(Worker.prototype, 'terminate');
+			try {
+				await expect(
+					runCLI({
+						command: 'server',
+						wordpressInstallMode: 'do-not-attempt-installing',
+						skipSqliteSetup: true,
+						verbosity: 'normal',
+						workers: 1,
+						blueprint: {
+							steps: [
+								{
+									step: 'thisStepDoesNotExistForTesting',
+								} as any,
+							],
+						},
+					} as RunCLIArgs & { command: 'server' })
+				).rejects.toThrow();
+				expect(terminateSpy).toHaveBeenCalled();
+			} finally {
+				terminateSpy.mockRestore();
+			}
+		}, 60_000 /* full boot before the failing step; allow Windows headroom */);
 	});
 
 	describe('streaming responses', () => {

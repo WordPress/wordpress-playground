@@ -1154,19 +1154,20 @@ export async function runCLI(
 	let isFirstRequest = true;
 
 	const isStaticExport = args.command === 'export-static';
+	const siteUrl =
+		args['site-url']?.trim() ||
+		(isStaticExport ? 'http://playground.test' : undefined);
 	const serverOptions = {
 		port: args.port
 			? args.port
 			: !(await isPortInUse(selectedPort))
 				? selectedPort
 				: 0,
+		siteUrl,
 		codespacesPublicPort: args.codespacesPublicPort,
 		onBind: async (server: Server, port: number) => {
 			const host = '127.0.0.1';
 			const serverUrl = `http://${host}:${port}`;
-			const siteUrl =
-				args['site-url'] ||
-				(isStaticExport ? 'http://playground.test' : serverUrl);
 
 			if (args['experimental-multi-worker'] !== undefined) {
 				logger.warn(
@@ -1575,12 +1576,12 @@ export async function runCLI(
 				}
 				if (useBlueprintsV2Handler) {
 					handler = new BlueprintsV2Handler(args, {
-						siteUrl,
+						siteUrl: siteUrl || serverUrl,
 						cliOutput,
 					});
 				} else {
 					handler = new BlueprintsV1Handler(args, {
-						siteUrl,
+						siteUrl: siteUrl || serverUrl,
 						cliOutput,
 					});
 				}
