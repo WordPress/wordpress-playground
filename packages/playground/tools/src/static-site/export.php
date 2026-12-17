@@ -5,6 +5,8 @@
 namespace Playground\StaticSite;
 
 $directory = getenv( 'EXPORT_DIRECTORY' );
+// PHP-WASM sets the request scheme separately from the environment used by runStream.
+$_SERVER['HTTPS'] = getenv( 'HTTPS' );
 require getenv( 'WP_LOAD_PATH' );
 
 if ( version_compare( get_bloginfo( 'version' ), '6.5', '<' ) ) {
@@ -44,10 +46,13 @@ $file = $directory . '/static-site.zip';
 $failed_page = null;
 $missing_assets = array();
 $options = array(
-	'progress_callback' => function ( $event ) use ( &$failed_page, &$missing_assets ) {
+	'allow_linked_asset'              => __NAMESPACE__ . '\\can_publish_asset',
+	'progress_callback'               => function ( $event ) use ( &$failed_page, &$missing_assets ) {
 		// Keep query strings (including signed URLs) out of diagnostics.
-		if ( 'page_failed' === $event['stage'] && null === $failed_page ) {
-			$failed_page = wp_parse_url( $event['context']['url'], PHP_URL_PATH );
+		if ( 'page_failed' === $event['stage'] ) {
+			$failed_page = wp_parse_url( $event['context']['url'], PHP_URL_PATH ) ?: '/';
+			// Throw so StillPress cleans up its work directory without building a partial ZIP.
+			throw new \RuntimeException( 'Could not render a public page.' );
 		} elseif ( 'asset_failed' === $event['stage'] ) {
 			$missing_assets[] = wp_parse_url( $event['context']['url'], PHP_URL_PATH );
 		}
@@ -66,11 +71,11 @@ $options = array(
 try {
 	$result = ssgwp_export_static_site( $file, $options );
 } catch ( \Throwable $error ) {
+	if ( null !== $failed_page ) {
+		fail_export( 'page', $failed_page );
+	}
 	error_log( $error->getMessage() );
-	fail_export( null !== $failed_page ? 'page' : 'render', $failed_page );
-}
-if ( null !== $failed_page ) {
-	fail_export( 'page', $failed_page );
+	fail_export( 'render' );
 }
 if ( $result['pages_exported'] > MAX_PAGES ) {
 	fail_export( 'limit' );
@@ -114,6 +119,83 @@ function fail_export( $code, $path = null ) {
 
 function write_report( $report ) {
 	file_put_contents( getenv( 'EXPORT_DIRECTORY' ) . '/report.json', wp_json_encode( $report ) );
+}
+
+/**
+ * A public link alone does not grant permission to publish a local file.
+ * Sites with additional access rules can veto a file before StillPress copies it.
+ */
+function can_publish_asset( $source, $url ) {
+	if ( realpath( $source ) !== $source || ! apply_filters( 'playground_static_export_allow_asset', true, $source, $url ) ) {
+		return false;
+	}
+
+	// Playground cannot evaluate a source server's access rules.
+	$dir = dirname( $source );
+	while ( \SSGWP_Path_Utils::is_path_inside_directory( $dir, ABSPATH ) ) {
+		if ( is_file( $dir . '/.htaccess' ) || is_file( $dir . '/web.config' ) ) {
+			return false;
+		}
+		if ( $dir === dirname( $dir ) ) {
+			break;
+		}
+		$dir = dirname( $dir );
+	}
+
+	$uploads = wp_get_upload_dir();
+	if ( \SSGWP_Path_Utils::is_path_inside_directory( $source, $uploads['basedir'] ) ) {
+		return is_public_media( $source, $uploads );
+	}
+
+	$extension = strtolower( pathinfo( $source, PATHINFO_EXTENSION ) );
+	$frontend  = array( 'css', 'js', 'mjs', 'svg', 'woff', 'woff2', 'ttf', 'otf', 'eot' );
+	if ( ! in_array( $extension, $frontend, true ) && ! in_array( wp_ext2type( $extension ), array( 'image', 'audio', 'video' ), true ) ) {
+		return false;
+	}
+	foreach ( array( ABSPATH . WPINC, get_stylesheet_directory(), get_template_directory(), WP_PLUGIN_DIR, WPMU_PLUGIN_DIR ) as $root ) {
+		if ( \SSGWP_Path_Utils::is_path_inside_directory( $source, $root ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+function is_public_media( $source, $uploads ) {
+	$base_url = trailingslashit( $uploads['baseurl'] );
+	$id       = attachment_url_to_postid( $base_url . _wp_relative_upload_path( $source ) );
+	$attached = $source;
+
+	// WordPress stores generated sizes in the original attachment's metadata.
+	if ( ! $id ) {
+		$attached = preg_replace( '/-\d+x\d+(?=\.[^.]+$)/', '', $source );
+		if ( $attached === $source ) {
+			return false;
+		}
+		$id = attachment_url_to_postid( $base_url . _wp_relative_upload_path( $attached ) );
+		if ( ! $id ) {
+			return false;
+		}
+		$metadata = wp_get_attachment_metadata( $id );
+		if ( ! in_array( wp_basename( $source ), array_column( $metadata['sizes'] ?? array(), 'file' ), true ) ) {
+			return false;
+		}
+	}
+
+	if ( get_attached_file( $id, true ) !== $attached ) {
+		return false;
+	}
+	$media = get_post( $id );
+	if ( ! $media || 'attachment' !== $media->post_type
+		|| 'publish' !== get_post_status( $media ) || post_password_required( $media )
+	) {
+		return false;
+	}
+	if ( ! $media->post_parent ) {
+		return true;
+	}
+
+	$parent = get_post( $media->post_parent );
+	return $parent && is_post_publicly_viewable( $parent ) && ! post_password_required( $parent );
 }
 
 function remove_dynamic_features() {

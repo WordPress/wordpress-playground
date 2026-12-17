@@ -13,6 +13,7 @@ $image = 'wp-content/uploads/sun.svg';
 check( false !== $zip->locateName( $image ), 'Missing linked image.' );
 
 $found_page = false;
+$found_style = false;
 for ( $i = 0; $i < $zip->numFiles; $i++ ) {
 	$name      = $zip->getNameIndex( $i );
 	$extension = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
@@ -20,6 +21,9 @@ for ( $i = 0; $i < $zip->numFiles; $i++ ) {
 	check( 'unlinked.txt' !== basename( $name ), 'Copied an unlinked upload.' );
 	check( 0 !== strpos( $name, '_playground-source/' ), 'Included a source backup.' );
 	check( 0 !== strpos( $name, 'wp-admin/' ), 'Included an admin handoff.' );
+	if ( 'css' === $extension && 0 === strpos( $name, 'wp-includes/blocks/' ) ) {
+		$found_style = true;
+	}
 	if ( 'html' !== $extension ) {
 		continue;
 	}
@@ -33,6 +37,7 @@ for ( $i = 0; $i < $zip->numFiles; $i++ ) {
 	}
 }
 $zip->close();
+check( $found_style, 'Missing WordPress block styles.' );
 check( $found_page, 'The published page did not render.' );
 echo "Static export checks passed.\n";
 

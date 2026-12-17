@@ -373,7 +373,7 @@ function staticExportErrorMessage(error: unknown) {
 				);
 			case 'assets':
 				return __(
-					'WordPress assets are still downloading. Check your connection and try again.',
+					'WordPress assets are incomplete. Wait for the download or check the Playground logs before retrying.',
 					'playground-website'
 				);
 			case 'active':

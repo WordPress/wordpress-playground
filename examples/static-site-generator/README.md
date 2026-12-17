@@ -50,6 +50,7 @@ Check the orange sun, theme styles and navigation on desktop and mobile.
 
 ## Export an existing Playground backup from the CLI
 
+The CLI renders pages in PHP without opening an HTTP listener.
 Extract a trusted Playground backup into a disposable directory named
 `backup`. WordPress can write to mounted files during startup. Use the
 `siteUrl` value from `backup/playground-export.json` so absolute image and page
@@ -74,8 +75,23 @@ StillPress renders the site as a signed-out visitor. The limit is 10,000 pages,
 including posts and archives. Large sites may run out of memory sooner.
 
 A broken page stops the export. Check the reported link and make sure the page
-is public. The CLI keeps the previous ZIP. If a local file is missing, the
-export finishes and lists the missing path.
+is public. The CLI keeps the previous ZIP. If a local file is missing or
+excluded, the export finishes and lists its path.
+
+Only linked files are eligible. Uploads must belong to a public Media Library
+attachment or one of its registered image sizes. Files attached to private,
+draft or password-protected posts are excluded. WordPress core, themes and
+plugins can supply frontend files such as styles, scripts, fonts and images.
+
+Files under a directory with `.htaccess` or `web.config` are skipped.
+Playground cannot reproduce access rules from another host or reverse proxy.
+Review the ZIP before publishing. Sites with additional restrictions can
+return `false` from the `playground_static_export_allow_asset` filter, which
+receives the default decision, local file path and asset URL.
+
+If a browser download was interrupted, check the Playground logs. An empty
+or truncated WordPress asset can block export. Restore the file or remove it
+after backing up any edits, then reload the Playground to retry.
 
 External resources such as Gravatar keep their original URLs. Search, comment
 submission and checkout need a server. Check forms and plugin output before

@@ -16,7 +16,7 @@
 		},
 		{
 			"step": "runPHP",
-			"code": "<?php require '/wordpress/wp-load.php'; $image = content_url('uploads/sun.svg'); foreach (['publish', 'private', 'draft'] as $status) { $id = wp_insert_post(['post_type' => 'page', 'post_status' => $status, 'post_title' => 'Garden ' . $status, 'post_content' => '<p>Garden marker ' . $status . '</p><img alt=\"Sun\" src=\"' . esc_url($image) . '\">']); if (!$id || get_post_status($id) !== $status) { throw new Exception('Page setup failed'); } }"
+			"code": "<?php require '/wordpress/wp-load.php'; $file = WP_CONTENT_DIR . '/uploads/sun.svg'; $attachment = wp_insert_attachment(['post_title' => 'Sun', 'post_mime_type' => 'image/svg+xml', 'post_status' => 'inherit'], $file); $image = wp_get_attachment_url($attachment); foreach (['publish', 'private', 'draft'] as $status) { $id = wp_insert_post(['post_type' => 'page', 'post_status' => $status, 'post_title' => 'Garden ' . $status, 'post_content' => '<p>Garden marker ' . $status . '</p><img alt=\"Sun\" src=\"' . esc_url($image) . '\">']); if (!$id || get_post_status($id) !== $status) { throw new Exception('Page setup failed'); } }"
 		}
 	]
 }

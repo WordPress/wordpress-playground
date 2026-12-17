@@ -112,12 +112,17 @@ export async function backfillStaticFilesRemovedFromMinifiedBuild(php?: PHP) {
 				'wordpress-static.zip'
 			);
 			await unzipFile(php, archive, staging);
-			installMissingAssets(
+			const incomplete = installMissingAssets(
 				php,
 				staging,
 				php.requestHandler.documentRoot,
 				'.asset-' + crypto.randomUUID()
 			);
+			if (incomplete.length) {
+				throw new Error(
+					`Restore or remove incomplete WordPress assets before retrying: ${incomplete.join(', ')}`
+				);
+			}
 		} finally {
 			php.rmdir(staging, { recursive: true });
 		}
@@ -133,7 +138,8 @@ function installMissingAssets(
 	source: string,
 	destination: string,
 	temporaryName: string
-) {
+): string[] {
+	const incomplete: string[] = [];
 	for (const name of php.listFiles(source)) {
 		const from = joinPaths(source, name);
 		const to = joinPaths(destination, name);
@@ -141,8 +147,22 @@ function installMissingAssets(
 			if (!php.fileExists(to)) {
 				php.mkdir(to);
 			}
-			installMissingAssets(php, from, to, temporaryName);
-		} else if (!php.fileExists(to)) {
+			incomplete.push(
+				...installMissingAssets(php, from, to, temporaryName)
+			);
+		} else if (php.fileExists(to)) {
+			// A browser can close after storage creates the file but before it writes
+			// all the bytes. Keep the pending marker for a strict prefix, including
+			// an empty file. Never overwrite what could also be a deliberate edit.
+			const existing = php.readFileAsBuffer(to);
+			const expected = php.readFileAsBuffer(from);
+			if (
+				existing.length < expected.length &&
+				existing.every((byte, i) => byte === expected[i])
+			) {
+				incomplete.push(to);
+			}
+		} else {
 			// Moving across mounts may copy bytes. Only the final sibling rename is atomic.
 			const temporary = joinPaths(destination, temporaryName);
 			try {
@@ -155,6 +175,7 @@ function installMissingAssets(
 			}
 		}
 	}
+	return incomplete;
 }
 
 export async function hasCachedStaticFilesRemovedFromMinifiedBuild(php?: PHP) {

@@ -31,7 +31,7 @@ import {
 } from '@wp-playground/blueprints';
 import { RecommendedPHPVersion } from '@wp-playground/common';
 import fs, { existsSync, mkdirSync, readdirSync, rmSync } from 'fs';
-import type { Server } from 'http';
+import { createServer, type Server } from 'http';
 import { MessageChannel as NodeMessageChannel, Worker } from 'worker_threads';
 // @ts-ignore
 import {
@@ -1153,7 +1153,8 @@ export async function runCLI(
 	let wordPressReady = false;
 	let isFirstRequest = true;
 
-	const server = await startServer({
+	const isStaticExport = args.command === 'export-static';
+	const serverOptions = {
 		port: args.port
 			? args.port
 			: !(await isPortInUse(selectedPort))
@@ -1163,7 +1164,9 @@ export async function runCLI(
 		onBind: async (server: Server, port: number) => {
 			const host = '127.0.0.1';
 			const serverUrl = `http://${host}:${port}`;
-			const siteUrl = args['site-url'] || serverUrl;
+			const siteUrl =
+				args['site-url'] ||
+				(isStaticExport ? 'http://playground.test' : serverUrl);
 
 			if (args['experimental-multi-worker'] !== undefined) {
 				logger.warn(
@@ -1245,7 +1248,7 @@ export async function runCLI(
 						await spawnedWorker.worker.terminate();
 					})
 				);
-				if (server) {
+				if (server.listening) {
 					await new Promise((resolve) => {
 						server.close(resolve);
 						server.closeAllConnections();
@@ -1729,7 +1732,7 @@ export async function runCLI(
 						await runBlueprintV1Steps(compiled, playgroundPool);
 					}
 
-					if (args.command === 'export-static') {
+					if (isStaticExport) {
 						const outfile = args.outfile ?? 'static-site.zip';
 						cliOutput.printStatus('Generating static site…');
 						const summary = await writeStaticSite(
@@ -1919,7 +1922,13 @@ export async function runCLI(
 
 			return response;
 		},
-	});
+	};
+
+	// StillPress renders in PHP. Give the CLI an unbound server so a mounted site
+	// never accepts network requests during a static export.
+	const server = isStaticExport
+		? await serverOptions.onBind(createServer(), 0)
+		: await startServer(serverOptions);
 
 	if (
 		server &&

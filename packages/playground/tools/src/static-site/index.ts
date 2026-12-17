@@ -10,7 +10,7 @@ export interface StaticSiteSummary {
 
 const messages = {
 	version: 'Static export requires WordPress 6.5 or newer.',
-	assets: 'WordPress assets are still downloading. Try again in a moment.',
+	assets: 'WordPress assets are incomplete. Wait for the download or check the Playground logs before retrying.',
 	active: 'Deactivate StillPress before using the built-in static export.',
 	runtime: 'Could not load the bundled StillPress runtime.',
 	page: 'Could not render a public page. Check the link',
@@ -51,7 +51,14 @@ export async function exportStaticSite<T>(
 		await php.writeFile(joinPaths(directory, 'stillpress.zip'), runtime);
 		const response = await php.runStream({
 			code: (await import('./export.php?raw')).default,
-			env: { WP_LOAD_PATH: wpLoad, EXPORT_DIRECTORY: directory },
+			env: {
+				WP_LOAD_PATH: wpLoad,
+				EXPORT_DIRECTORY: directory,
+				// WordPress uses the request scheme when it generates theme and core asset URLs.
+				HTTPS: (await php.absoluteUrl).startsWith('https://')
+					? 'on'
+					: '',
+			},
 			usePrimaryPhp: true,
 		});
 		finished = response.finished;

@@ -56,6 +56,8 @@ describe('worker-utils', () => {
 			isFile: () => true,
 			fileExists: (name: string) => files.has(name),
 			readFileAsText: (name: string) => files.get(name),
+			readFileAsBuffer: (name: string) =>
+				new TextEncoder().encode(files.get(name)),
 			writeFile: (name: string, data: string) => files.set(name, data),
 			mkdir: vi.fn(),
 			rmdir: vi.fn(),
@@ -80,18 +82,10 @@ describe('worker-utils', () => {
 					throw new Error('Interrupted extraction');
 				}
 			)
-			.mockImplementationOnce(
-				(php: PHP, _: File, destination: string) => {
-					php.writeFile(
-						joinPaths(destination, 'core.css'),
-						'complete'
-					);
-					php.writeFile(
-						joinPaths(destination, 'custom.css'),
-						'default'
-					);
-				}
-			);
+			.mockImplementation((php: PHP, _: File, destination: string) => {
+				php.writeFile(joinPaths(destination, 'core.css'), 'complete');
+				php.writeFile(joinPaths(destination, 'custom.css'), 'default');
+			});
 		vi.doMock('@wp-playground/common', () => ({ unzipFile }));
 		try {
 			const { backfillStaticFilesRemovedFromMinifiedBuild } =
@@ -99,6 +93,15 @@ describe('worker-utils', () => {
 			await backfillStaticFilesRemovedFromMinifiedBuild(php);
 			expect(files.has('/wordpress/core.css')).toBe(false);
 			expect(files.get(marker)).toBeTruthy();
+
+			// Simulate reopening a saved site during a partial storage write.
+			for (const saved of ['', 'comp']) {
+				files.set('/wordpress/core.css', saved);
+				await backfillStaticFilesRemovedFromMinifiedBuild(php);
+				expect(files.get('/wordpress/core.css')).toBe(saved);
+				expect(files.get(marker)).toBeTruthy();
+			}
+			files.delete('/wordpress/core.css');
 			await backfillStaticFilesRemovedFromMinifiedBuild(php);
 			expect(files.get('/wordpress/core.css')).toBe('complete');
 			expect(files.get('/wordpress/custom.css')).toBe('edited');
