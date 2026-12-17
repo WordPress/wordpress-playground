@@ -155,7 +155,7 @@ index 1e3dde8..991f24f 100644
 +			$this->rewritten_paths[ $relative ] = true;
 +			$content = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 diff --git a/static-site-generator/includes/class-url-rewriter.php b/static-site-generator/includes/class-url-rewriter.php
-index 0378115..2165dab 100644
+index 0378115..b8f300d 100644
 --- a/static-site-generator/includes/class-url-rewriter.php
 +++ b/static-site-generator/includes/class-url-rewriter.php
 @@ -29,0 +30,3 @@ final class SSGWP_URL_Rewriter {
@@ -164,7 +164,7 @@ index 0378115..2165dab 100644
 +
 @@ -113,0 +117,3 @@ final class SSGWP_URL_Rewriter {
 +		// A quoted CSS url() or HTML attribute would otherwise be rewritten again
-+		// as a generic string, adding another layer of percent encoding.
++		// as a generic string, decoding entities or encoding percent signs twice.
 +		$this->rewritten_urls = array();
 @@ -124,0 +131,2 @@ final class SSGWP_URL_Rewriter {
 +		$placeholders         = $this->rewritten_urls;
@@ -176,9 +176,9 @@ index 0378115..2165dab 100644
 +		// Static hosts decode once before looking up a literal percent-encoded ZIP entry.
 +		$output = str_replace( '%', '%25', $output );
 +
-+		// Protect only the encoded path. Attribute renderers must still escape
++		// Protect only the path. Attribute renderers must still escape
 +		// the query and fragment in their original HTML or SVG context.
-+		if ( null !== $this->rewritten_urls && false !== strpos( $output, '%' ) ) {
++		if ( null !== $this->rewritten_urls ) {
 +			$key = '#__SSGWP_REWRITTEN_URL_' . count( $this->rewritten_urls ) . '__';
 +			$this->rewritten_urls[ $key ] = $output;
 +			$output = $key;

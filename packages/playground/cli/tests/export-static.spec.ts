@@ -170,7 +170,11 @@ test(
 				'sizes' => array('medium' => array('file' => 'cat-300x200.png')),
 			));
 			$html = 'Gallery test';
-			foreach (array('a b.png', 'a+b.png', 'private.png', 'unregistered.png', 'cat-300x200.png') as $name) {
+			$names = array(
+				'a b.png', 'a+b.png', '東京.png', '大阪.png',
+				'private.png', 'unregistered.png', 'cat-300x200.png',
+			);
+			foreach ($names as $name) {
 				$path = WP_CONTENT_DIR . '/uploads/' . $name;
 				file_put_contents($path, $name);
 				if ('unregistered.png' !== $name && 'cat-300x200.png' !== $name) {
@@ -212,7 +216,13 @@ test(
 		assert(gallery);
 		const [path, html] = gallery;
 		const document = JSDOM.fragment(html);
-		for (const name of ['a b.png', 'a+b.png', 'cat-300x200.png']) {
+		for (const name of [
+			'a b.png',
+			'a+b.png',
+			'東京.png',
+			'大阪.png',
+			'cat-300x200.png',
+		]) {
 			const src = document
 				.querySelector(`img[alt="${name}"]`)
 				?.getAttribute('src');
@@ -223,6 +233,59 @@ test(
 		}
 		expect(files.has('/wp-content/uploads/private.png')).toBe(false);
 		expect(files.has('/wp-content/uploads/unregistered.png')).toBe(false);
+	},
+	EXPORT_TIMEOUT
+);
+
+test(
+	'exported URLs preserve query parameters in CSS and SVG attributes',
+	async () => {
+		const code = `<?php
+			require '/wordpress/wp-load.php';
+			$dir = get_stylesheet_directory();
+			$url = get_stylesheet_directory_uri() . '/paint.svg?x=1&amp;y=2#paint';
+			file_put_contents($dir . '/paint.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+			file_put_contents($dir . '/line drawing.svg', <<<SVG
+<svg xmlns="http://www.w3.org/2000/svg">
+	<use href="$url"/>
+	<rect style="fill:url('$url')"/>
+</svg>
+SVG);
+			file_put_contents($dir . '/drawing.css', "a{background:url('line%20drawing.svg?x=1&y=2')}");
+			wp_mkdir_p(WPMU_PLUGIN_DIR);
+			file_put_contents(WPMU_PLUGIN_DIR . '/drawing.php', <<<'PHP'
+<?php
+add_action('wp_enqueue_scripts', function () {
+	wp_enqueue_style('drawing', get_stylesheet_directory_uri() . '/drawing.css');
+});
+PHP);
+		`;
+		await runCLI({
+			command: 'export-static',
+			outfile,
+			verbosity: 'quiet',
+			blueprint: { steps: [{ step: 'runPHP', code }] },
+		});
+		let svg = '';
+		let css = '';
+		for await (const file of decodeZip(
+			new Blob([await readFile(outfile)]).stream()
+		)) {
+			if (file.name.endsWith('/line%20drawing.svg')) {
+				svg = await file.text();
+			}
+			if (file.name.endsWith('/drawing.css')) {
+				css = await file.text();
+			}
+		}
+		expect(decodeURIComponent(css)).toContain('line%20drawing.svg?x=1&y=2');
+		const { document } = new JSDOM(svg, { contentType: 'image/svg+xml' })
+			.window;
+		const url = 'paint.svg?x=1&y=2#paint';
+		expect(document.querySelector('use')?.getAttribute('href')).toBe(url);
+		expect(document.querySelector('rect')?.getAttribute('style')).toContain(
+			url
+		);
 	},
 	EXPORT_TIMEOUT
 );
