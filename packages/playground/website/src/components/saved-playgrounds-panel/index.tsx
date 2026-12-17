@@ -544,6 +544,10 @@ export function SavedPlaygroundsPanel({
 	];
 
 	const filteredBlueprints = allBlueprints.filter((blueprint) => {
+		if (blueprint.featured !== true) {
+			return false;
+		}
+
 		const query = searchQuery.toLowerCase();
 		const matchesSearch =
 			!searchQuery ||
