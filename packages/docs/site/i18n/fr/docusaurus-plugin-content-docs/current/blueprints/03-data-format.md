@@ -92,12 +92,14 @@ Si vous définissez `preferredVersions`, vous devez inclure `php` et `wp`.
 - Set `wp` to a WordPress version such as `6.7`, `latest` for the latest stable release, `beta` for the latest beta or release candidate, or `trunk` (also called `nightly`) for the development build.
     - If WordPress offers no beta or release candidate, the CLI can’t start with `beta`. Use `latest` or `trunk` instead.
     - In the browser, set `wp` to `false` in an inline Blueprint v1 to run PHP without WordPress. The browser ignores this setting in v1 bundles.
+    - In PHP-only mode, remove steps and properties that require WordPress, such as `installPlugin` and `siteOptions`. The example above won’t compile until you remove the `login` step.
 -->
 
 - Pour `php`, indiquez une version sans numéro de correctif, comme `7.4` ou `8.3`. Utilisez `latest` pour la dernière version prise en charge ou, dans le navigateur, `next` pour tester la version de développement de PHP.
 - Pour `wp`, indiquez une version de WordPress comme `6.7`, `latest` pour la dernière version stable, `beta` pour la dernière bêta ou version candidate, ou `trunk` (également appelée `nightly`) pour la version de développement.
     - Si WordPress ne propose ni bêta ni version candidate, la CLI ne peut pas démarrer avec `beta`. Utilisez `latest` ou `trunk`.
     - Dans le navigateur, définissez `wp` sur `false` dans un Blueprint v1 intégré directement pour exécuter PHP sans WordPress. Le navigateur ignore cette option dans les lots de Blueprints v1.
+    - Pour exécuter PHP seul, supprimez les étapes et les propriétés qui nécessitent WordPress, comme `installPlugin` et `siteOptions`. Dans l’exemple ci-dessus, la compilation échouera si vous conservez l’étape `login`.
 
 ```json
 {
@@ -120,11 +122,11 @@ propriétés suivantes :
 
 <!--
 - `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes.
-- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` can’t start with `intl` enabled. The CLI enables `intl` for non-legacy PHP versions even when a v1 Blueprint omits it or sets it to `false`.
+- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` and legacy PHP versions such as `5.2` can’t start with `intl` enabled. The CLI enables `intl` for non-legacy PHP versions even when a v1 Blueprint omits it or sets it to `false`.
 -->
 
 - `networking` : vaut `true` par défaut. Active ou désactive la prise en charge réseau de Playground. Si elle est activée, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) et les fonctions WordPress similaires utiliseront réellement `fetch()` pour effectuer des requêtes HTTP. Si elle est désactivée, elles échoueront immédiatement. Cette propriété doit être activée si vous voulez que l’utilisateur puisse installer des extensions ou des thèmes.
-- Dans le navigateur, définissez `intl` sur `true` pour charger l’extension d’internationalisation de PHP. La valeur par défaut est `false`. PHP `next` ne démarre pas si `intl` est activée. Sauf pour les versions anciennes de PHP, la CLI active `intl` même si le Blueprint v1 omet cette option ou la définit sur `false`.
+- Dans le navigateur, définissez `intl` sur `true` pour charger l’extension d’internationalisation de PHP. La valeur par défaut est `false`. Ni PHP `next` ni les anciennes versions de PHP comme `5.2` ne démarrent si `intl` est activée. Sauf pour les versions anciennes de PHP, la CLI active `intl` même si le Blueprint v1 omet cette option ou la définit sur `false`.
 
 ```json
 {

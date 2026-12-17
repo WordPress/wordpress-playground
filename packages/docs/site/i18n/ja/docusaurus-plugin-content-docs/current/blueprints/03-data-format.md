@@ -94,12 +94,14 @@ If you set `preferredVersions`, include both `php` and `wp`.
 - `wp` には `6.7` のような WordPress バージョンを指定します。最新の安定版には `latest`、最新のベータ版またはリリース候補版には `beta`、開発版には `trunk` (別名 `nightly`) を使用します。
     - WordPress のベータ版もリリース候補版も提供されていない場合、`beta` を指定すると CLI は起動できません。代わりに `latest` または `trunk` を使用してください。
     - ブラウザで WordPress なしで PHP を実行するには、インラインの Blueprint v1 で `wp` を `false` に設定します。ブラウザは v1 バンドル内のこの設定を無視します。
+    - PHP のみを実行する場合は、`installPlugin` や `siteOptions` など、WordPress を必要とするステップやプロパティを削除してください。上の例では、`login` ステップを削除しないとコンパイルに失敗します。
 
 <!--
 - Set `php` to a version string without a patch number, such as `7.4` or `8.3`. Use `latest` for the latest supported version or, in the browser, `next` to preview the PHP development build.
 - Set `wp` to a WordPress version such as `6.7`, `latest` for the latest stable release, `beta` for the latest beta or release candidate, or `trunk` (also called `nightly`) for the development build.
     - If WordPress offers no beta or release candidate, the CLI can’t start with `beta`. Use `latest` or `trunk` instead.
     - In the browser, set `wp` to `false` in an inline Blueprint v1 to run PHP without WordPress. The browser ignores this setting in v1 bundles.
+    - In PHP-only mode, remove steps and properties that require WordPress, such as `installPlugin` and `siteOptions`. The example above won’t compile until you remove the `login` step.
 -->
 
 ```json
@@ -124,11 +126,11 @@ You can use the `features` property to turn on or off certain features of the Pl
 -->
 
 - `networking`: デフォルトは `true` です。Playground のネットワークサポートを有効または無効にします。有効にすると、[`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) などの WordPress 関数は、実際には `fetch()` を使用して HTTP リクエストを送信します。無効にすると、代わりに即座に失敗します。ユーザーがプラグインやテーマをインストールできるようにするには、このプロパティを有効にする必要があります。
-- ブラウザで PHP の国際化拡張モジュールを読み込むには、`intl` を `true` に設定します。デフォルトは `false` です。`intl` が有効な場合、PHP `next` は起動できません。レガシー版の PHP を除き、CLI は Blueprint v1 で `intl` を省略した場合も `false` に設定した場合も、`intl` を有効にします。
+- ブラウザで PHP の国際化拡張モジュールを読み込むには、`intl` を `true` に設定します。デフォルトは `false` です。`intl` が有効な場合、PHP `next` も、PHP `5.2` などのレガシー版も起動できません。レガシー版の PHP を除き、CLI は Blueprint v1 で `intl` を省略した場合も `false` に設定した場合も、`intl` を有効にします。
 
 <!--
 -   `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes.
-- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` can’t start with `intl` enabled. The CLI enables `intl` for non-legacy PHP versions even when a v1 Blueprint omits it or sets it to `false`.
+- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` and legacy PHP versions such as `5.2` can’t start with `intl` enabled. The CLI enables `intl` for non-legacy PHP versions even when a v1 Blueprint omits it or sets it to `false`.
 -->
 
 ```json
