@@ -75,7 +75,8 @@ Kung itatakda mo ang `preferredVersions`, isama ang parehong `php` at `wp`.
 Maaari mong gamitin ang `features` property para i-on o i-off ang ilang features ng Playground instance. Maaari itong maglalaman ng sumusunod na properties:
 
 - `networking`: Defaults sa `true`. Pinapagana o pinapatay ang networking support para sa Playground. Kung enabled, ang [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) at mga katulad na WordPress functions ay talagang gagamit ng `fetch()` para gumawa ng HTTP requests. Kung disabled, sila ay agad na magfa-fail. Kailangan mo ng property na ito na enabled kung gusto mong magkaroon ng kakayahan ang user na mag-install ng mga plugin o theme.
-- Sa browser, itakda ang `intl` sa `true` para i-load ang internationalization extension ng PHP. Ang default ay `false`. Hindi magsisimula ang PHP `next` o ang mga legacy na bersyon ng PHP gaya ng `5.2` kapag naka-enable ang `intl`. Maliban sa mga legacy na bersyon ng PHP, ine-enable ng CLI ang `intl` kahit hindi ito isinama sa Blueprint v1 o itinakda ito sa `false`.
+- Sa browser, itakda ang `intl` sa `true` para i-load ang internationalization extension ng PHP. Ang default ay `false`. Hindi magsisimula ang PHP `next` o ang mga legacy na bersyon ng PHP gaya ng `5.2` kapag naka-enable ang `intl`.
+    - Bilang default, ine-enable ng CLI ang `intl` kahit nakatakda ito sa `false` sa Blueprint v1. Kung PHP `5.2` ang tinukoy sa Blueprint, idagdag din ang `--php 5.2` sa command. Kung wala ito, pipili ang CLI ng mga extension para sa default na bersyon nito ng PHP at hindi magsisimula ang PHP `5.2`.
 
 ```json
 {

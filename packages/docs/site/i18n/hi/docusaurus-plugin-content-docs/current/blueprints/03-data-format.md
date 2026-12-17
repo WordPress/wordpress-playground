@@ -106,11 +106,13 @@ JSON फ़ाइलें लिखना थकाऊ हो सकता ह�
 
 <!--
 - `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes.
-- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` and legacy PHP versions such as `5.2` can’t start with `intl` enabled. The CLI enables `intl` for non-legacy PHP versions even when a v1 Blueprint omits it or sets it to `false`.
+- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` and legacy PHP versions such as `5.2` can’t start with `intl` enabled.
+    - The CLI enables `intl` by default, even if a v1 Blueprint sets it to `false`. If the Blueprint specifies PHP `5.2`, also pass `--php 5.2`. Otherwise, the CLI selects extensions for its default PHP version and PHP `5.2` fails to start.
 -->
 
 - `networking`: डिफ़ॉल्ट रूप से `true`। Playground में नेटवर्किंग सपोर्ट को चालू या बंद करती है। चालू होने पर [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) और ऐसे ही दूसरे WordPress फ़ंक्शन HTTP रिक्वेस्ट भेजने के लिए सच में `fetch()` इस्तेमाल करते हैं। बंद होने पर वे तुरंत फ़ेल हो जाते हैं। अगर आप चाहते हैं कि उपयोगकर्ता प्लगइन या थीम इंस्टॉल कर सके, तो यह प्रॉपर्टी चालू होनी चाहिए।
-- ब्राउज़र में PHP का अंतर्राष्ट्रीयकरण एक्सटेंशन लोड करने के लिए `intl` को `true` पर सेट करें। इसका डिफ़ॉल्ट मान `false` है। `intl` चालू होने पर PHP `next` और `5.2` जैसे PHP के लेगेसी वर्ज़न शुरू नहीं होते। PHP के लेगेसी वर्ज़न को छोड़कर CLI हमेशा `intl` चालू करती है, भले ही ब्लूप्रिंट v1 में यह सेटिंग न दी गई हो या इसे `false` पर सेट किया गया हो।
+- ब्राउज़र में PHP का अंतर्राष्ट्रीयकरण एक्सटेंशन लोड करने के लिए `intl` को `true` पर सेट करें। इसका डिफ़ॉल्ट मान `false` है। `intl` चालू होने पर PHP `next` और `5.2` जैसे PHP के लेगेसी वर्ज़न शुरू नहीं होते।
+    - CLI डिफ़ॉल्ट रूप से `intl` चालू करती है, भले ही ब्लूप्रिंट v1 में इसे `false` पर सेट किया गया हो। अगर ब्लूप्रिंट में PHP `5.2` चुना है, तो CLI में भी `--php 5.2` दें। इसके बिना CLI अपने डिफ़ॉल्ट PHP वर्ज़न के लिए एक्सटेंशन चुनती है और PHP `5.2` शुरू नहीं होता।
 
 ```json
 {

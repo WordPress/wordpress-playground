@@ -126,11 +126,13 @@ You can use the `features` property to turn on or off certain features of the Pl
 -->
 
 - `networking`: デフォルトは `true` です。Playground のネットワークサポートを有効または無効にします。有効にすると、[`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) などの WordPress 関数は、実際には `fetch()` を使用して HTTP リクエストを送信します。無効にすると、代わりに即座に失敗します。ユーザーがプラグインやテーマをインストールできるようにするには、このプロパティを有効にする必要があります。
-- ブラウザで PHP の国際化拡張モジュールを読み込むには、`intl` を `true` に設定します。デフォルトは `false` です。`intl` が有効な場合、PHP `next` も、PHP `5.2` などのレガシー版も起動できません。レガシー版の PHP を除き、CLI は Blueprint v1 で `intl` を省略した場合も `false` に設定した場合も、`intl` を有効にします。
+- ブラウザで PHP の国際化拡張モジュールを読み込むには、`intl` を `true` に設定します。デフォルトは `false` です。`intl` が有効な場合、PHP `next` も、PHP `5.2` などのレガシー版も起動できません。
+    - Blueprint v1 で `intl` を `false` に設定しても、CLI はデフォルトで `intl` を有効にします。Blueprint で PHP `5.2` を指定した場合は、CLI でも `--php 5.2` を指定してください。省略すると、CLI はデフォルトの PHP バージョンに合わせて拡張モジュールを選択するため、PHP `5.2` を起動できません。
 
 <!--
 -   `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes.
-- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` and legacy PHP versions such as `5.2` can’t start with `intl` enabled. The CLI enables `intl` for non-legacy PHP versions even when a v1 Blueprint omits it or sets it to `false`.
+- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` and legacy PHP versions such as `5.2` can’t start with `intl` enabled.
+    - The CLI enables `intl` by default, even if a v1 Blueprint sets it to `false`. If the Blueprint specifies PHP `5.2`, also pass `--php 5.2`. Otherwise, the CLI selects extensions for its default PHP version and PHP `5.2` fails to start.
 -->
 
 ```json

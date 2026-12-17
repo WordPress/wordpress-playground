@@ -122,11 +122,13 @@ propriétés suivantes :
 
 <!--
 - `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes.
-- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` and legacy PHP versions such as `5.2` can’t start with `intl` enabled. The CLI enables `intl` for non-legacy PHP versions even when a v1 Blueprint omits it or sets it to `false`.
+- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` and legacy PHP versions such as `5.2` can’t start with `intl` enabled.
+    - The CLI enables `intl` by default, even if a v1 Blueprint sets it to `false`. If the Blueprint specifies PHP `5.2`, also pass `--php 5.2`. Otherwise, the CLI selects extensions for its default PHP version and PHP `5.2` fails to start.
 -->
 
 - `networking` : vaut `true` par défaut. Active ou désactive la prise en charge réseau de Playground. Si elle est activée, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) et les fonctions WordPress similaires utiliseront réellement `fetch()` pour effectuer des requêtes HTTP. Si elle est désactivée, elles échoueront immédiatement. Cette propriété doit être activée si vous voulez que l’utilisateur puisse installer des extensions ou des thèmes.
-- Dans le navigateur, définissez `intl` sur `true` pour charger l’extension d’internationalisation de PHP. La valeur par défaut est `false`. Ni PHP `next` ni les anciennes versions de PHP comme `5.2` ne démarrent si `intl` est activée. Sauf pour les versions anciennes de PHP, la CLI active `intl` même si le Blueprint v1 omet cette option ou la définit sur `false`.
+- Dans le navigateur, définissez `intl` sur `true` pour charger l’extension d’internationalisation de PHP. La valeur par défaut est `false`. Ni PHP `next` ni les anciennes versions de PHP comme `5.2` ne démarrent si `intl` est activée.
+    - La CLI active `intl` par défaut, même si un Blueprint v1 définit cette option sur `false`. Si le Blueprint spécifie PHP `5.2`, passez aussi l’option `--php 5.2`. Sinon, la CLI sélectionne les extensions pour sa version par défaut de PHP et PHP `5.2` ne démarre pas.
 
 ```json
 {
