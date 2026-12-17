@@ -1,6 +1,10 @@
 import { logger } from '@php-wasm/logger';
 import { Button, Icon } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
+import {
+	StaticSiteExportError,
+	type StaticSiteSummary,
+} from '@wp-playground/tools';
 import { download, globe, link } from '@wordpress/icons';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { GitHubIcon } from '../../../github/github';
@@ -39,7 +43,9 @@ export function SiteSharePanel() {
 	const offline = useAppSelector((state) => state.ui.offline);
 	const dispatch = useAppDispatch();
 	const [downloading, setDownloading] = useState<Download | null>(null);
-	const [failedDownload, setFailedDownload] = useState<Download | null>(null);
+	const [backupFailed, setBackupFailed] = useState(false);
+	const [staticError, setStaticError] = useState('');
+	const [summary, setSummary] = useState<StaticSiteSummary>();
 	const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
 	const showGitHubExport = useAppSelector(
 		(state) => state.ui.shareExportOpen
@@ -67,16 +73,22 @@ export function SiteSharePanel() {
 		}
 
 		setDownloading(kind);
-		setFailedDownload(null);
+		setBackupFailed(false);
+		setStaticError('');
+		setSummary(undefined);
 		try {
 			if (kind === 'static') {
-				await downloadStaticSite(playground);
+				setSummary(await downloadStaticSite(playground));
 			} else {
 				await downloadPlaygroundAsZip(playground);
 			}
 		} catch (error) {
 			logger.error(`Failed to download Playground ${kind} ZIP`, error);
-			setFailedDownload(kind);
+			if (kind === 'static') {
+				setStaticError(staticExportErrorMessage(error));
+			} else {
+				setBackupFailed(true);
+			}
 		} finally {
 			setDownloading(null);
 		}
@@ -182,7 +194,7 @@ export function SiteSharePanel() {
 								? __('Preparing .zip…', 'playground-website')
 								: __('Download as .zip', 'playground-website')}
 						</Button>
-						{failedDownload === 'backup' && (
+						{backupFailed && (
 							<p className={css.error} role="alert">
 								{__(
 									'Unable to prepare the .zip download. Please try again.',
@@ -211,28 +223,49 @@ export function SiteSharePanel() {
 					<div className={css.actions}>
 						<Button
 							variant="secondary"
-							disabled={!playground || offline || !!downloading}
+							disabled={!playground || !!downloading}
 							onClick={() => downloadZip('static')}
 						>
-							{offline
-								? __(
-										'Go online to export',
-										'playground-website'
-									)
-								: __(
-										'Download static .zip',
-										'playground-website'
-									)}
+							{__('Download static .zip', 'playground-website')}
 						</Button>
-						{failedDownload === 'static' && (
-							<p className={css.error} role="alert">
-								{__(
-									'Could not generate the static site. Check your connection and the Playground logs, then try again.',
-									'playground-website'
-								)}
-							</p>
-						)}
 					</div>
+					{staticError && (
+						<p className={css.error} role="alert">
+							{staticError}
+						</p>
+					)}
+					{summary && (
+						<div className={css.status} role="status">
+							{sprintf(
+								/* translators: 1: number of rendered pages, 2: total files in the ZIP. */
+								__(
+									'Pages exported: %1$d. Files in ZIP: %2$d.',
+									'playground-website'
+								),
+								summary.pages,
+								summary.files
+							)}
+							{summary.missingAssets.length > 0 && (
+								<details>
+									<summary>
+										{sprintf(
+											/* translators: %d is the number of missing files. */
+											__(
+												'Missing linked files: %d',
+												'playground-website'
+											),
+											summary.missingAssets.length
+										)}
+									</summary>
+									<ul>
+										{summary.missingAssets.map((path) => (
+											<li key={path}>{path}</li>
+										))}
+									</ul>
+								</details>
+							)}
+						</div>
+					)}
 					{downloading === 'static' && (
 						<InlineProgress
 							message={__(
@@ -319,5 +352,55 @@ export function SiteSharePanel() {
 				</div>
 			</div>
 		</section>
+	);
+}
+
+function staticExportErrorMessage(error: unknown) {
+	if (error instanceof StaticSiteExportError) {
+		switch (error.code) {
+			case 'page':
+				return sprintf(
+					/* translators: %s is the path of a page that could not be rendered. */
+					__(
+						'Could not render %s. Check that the page is public and the link works.',
+						'playground-website'
+					),
+					error.path
+				);
+			case 'assets':
+				return __(
+					'WordPress assets are still downloading. Check your connection and try again.',
+					'playground-website'
+				);
+			case 'active':
+				return __(
+					'Deactivate StillPress before exporting a static site.',
+					'playground-website'
+				);
+			case 'version':
+				return __(
+					'Static export requires WordPress 6.5 or newer.',
+					'playground-website'
+				);
+			case 'limit':
+				return __(
+					'The site exceeds the export limit of 10,000 pages including archives.',
+					'playground-website'
+				);
+			case 'archive':
+				return __(
+					'The static ZIP was incomplete. Try exporting again.',
+					'playground-website'
+				);
+			case 'runtime':
+				return __(
+					'Could not load the static exporter. Reload Playground and try again.',
+					'playground-website'
+				);
+		}
+	}
+	return __(
+		'Could not generate the static site. Check the Playground logs for errors.',
+		'playground-website'
 	);
 }

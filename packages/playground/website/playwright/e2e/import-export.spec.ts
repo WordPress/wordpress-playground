@@ -1,4 +1,5 @@
-import { stat } from 'node:fs/promises';
+import { BlobReader, TextWriter, ZipReader } from '@zip.js/zip.js';
+import { readFile, stat } from 'node:fs/promises';
 import { test, expect } from '../playground-fixtures';
 import type { WebsitePage } from '../website-page';
 
@@ -7,6 +8,70 @@ test('should export wp-content when Download as .zip is clicked', async ({
 }, testInfo) => {
 	await website.goto('./?storage=temp');
 	await downloadZip(website, testInfo.outputPath('wordpress-playground.zip'));
+});
+
+test('static export downloads public HTML and reports missing assets without query strings', async ({
+	website,
+	wordpress,
+}, testInfo) => {
+	const blueprint = {
+		siteOptions: { blogname: 'Static export fixture' },
+		steps: [
+			{
+				step: 'runPHP',
+				code: `<?php
+				require '/wordpress/wp-load.php';
+				wp_insert_post(array(
+					'post_title' => 'Gallery',
+					'post_type' => 'page',
+					'post_status' => 'publish',
+					'post_content' => 'Gallery content<img src="' . content_url('uploads/missing.png?token=private') . '">',
+				));
+			`,
+			},
+		],
+	};
+	await website.goto(
+		`./?storage=temp&url=%2F#${encodeURIComponent(JSON.stringify(blueprint))}`
+	);
+	await expect(wordpress.locator('body')).toContainText(
+		'Static export fixture'
+	);
+	await website.openDockPane('Export');
+	const downloading = website.page.waitForEvent('download');
+	await website.page
+		.getByRole('button', { name: 'Download static .zip' })
+		.click();
+	const download = await downloading;
+	const path = testInfo.outputPath('static-site.zip');
+	await download.saveAs(path);
+	const status = website.page
+		.getByRole('status')
+		.filter({ hasText: 'missing.png' });
+	await expect(status).toContainText('/wp-content/uploads/missing.png');
+	await expect(status).not.toContainText('token=private');
+
+	const zip = new ZipReader(
+		new BlobReader(new Blob([Uint8Array.from(await readFile(path))]))
+	);
+	try {
+		const entries = await zip.getEntries();
+		const gallery = entries.find(
+			(entry) => entry.filename === 'gallery/index.html'
+		);
+		expect(await gallery?.getData!(new TextWriter())).toContain(
+			'Gallery content'
+		);
+		expect(
+			entries.some(
+				(entry) =>
+					entry.filename.endsWith('.php') ||
+					entry.filename.endsWith('.sqlite')
+			)
+		).toBe(false);
+	} finally {
+		await zip.close();
+	}
 });
 
 // Importing a ZIP creates an autosaved site when browser storage is available.

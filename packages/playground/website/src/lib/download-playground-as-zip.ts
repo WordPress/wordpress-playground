@@ -18,12 +18,19 @@ export async function downloadPlaygroundAsZip(playground: PlaygroundClient) {
 /** Collect browser-only assets before rendering the selected site as public HTML. */
 export async function exportStaticSiteAsZip(playground: PlaygroundClient) {
 	await playground.backfillStaticFilesRemovedFromMinifiedBuild();
-	const zip = await exportStaticSite(playground, (archive) =>
+	const { archive, summary } = await exportStaticSite(playground, (archive) =>
 		new Response(archive).blob()
 	);
-	return new File([zip], 'static-site.zip', { type: 'application/zip' });
+	return {
+		file: new File([archive], 'static-site.zip', {
+			type: 'application/zip',
+		}),
+		summary,
+	};
 }
 
 export async function downloadStaticSite(playground: PlaygroundClient) {
-	saveAs(await exportStaticSiteAsZip(playground));
+	const { file, summary } = await exportStaticSiteAsZip(playground);
+	saveAs(file);
+	return summary;
 }

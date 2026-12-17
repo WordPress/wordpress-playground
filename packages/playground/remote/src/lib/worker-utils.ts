@@ -57,7 +57,7 @@ import { getLoadedWordPressVersion } from '@wp-playground/wordpress';
  * Playground.WordPress.net server. The file is downloaded from the server and unzipped into the
  * WordPress document root.
  *
- * ### Skipping existing files during unzipping
+ * ### Preserving existing files during installation
  *
  * If any of the files already exist, they are skipped and not overwritten.
  * By skipping existing files, we ensure that the backfill process doesn't overwrite any user
@@ -98,20 +98,62 @@ export async function backfillStaticFilesRemovedFromMinifiedBuild(php?: PHP) {
 				`Failed to fetch WordPress static assets: ${response.status} ${response.statusText}`
 			);
 		}
-		await unzipFile(
-			php,
-			// We use .arrayBuffer() and not .blob() here because blob() throws when the
-			// client is low on disk space. Blobs tend to be stored as temporary files,
-			// array buffers tend to be stored in memory.
-			// @see https://github.com/WordPress/wordpress-playground/issues/2769
-			new File([await response!.arrayBuffer()], 'wordpress-static.zip'),
-			php.requestHandler!.documentRoot,
-			false
+		// An interrupted extraction must not leave a partial file that retries
+		// mistake for a user-owned asset. Publish only after extraction succeeds.
+		const staging = joinPaths(
+			'/tmp',
+			'wordpress-static-' + crypto.randomUUID()
 		);
+		php.mkdir(staging);
+		try {
+			// Blobs can fail on low disk space. See issue #2769.
+			const archive = new File(
+				[await response.arrayBuffer()],
+				'wordpress-static.zip'
+			);
+			await unzipFile(php, archive, staging);
+			installMissingAssets(
+				php,
+				staging,
+				php.requestHandler.documentRoot,
+				'.asset-' + crypto.randomUUID()
+			);
+		} finally {
+			php.rmdir(staging, { recursive: true });
+		}
 		// Clear the remote asset list to indicate that the assets are downloaded.
 		php.writeFile(remoteAssetListPath, '');
 	} catch (e) {
 		logger.warn('Failed to download WordPress assets', e);
+	}
+}
+
+function installMissingAssets(
+	php: PHP,
+	source: string,
+	destination: string,
+	temporaryName: string
+) {
+	for (const name of php.listFiles(source)) {
+		const from = joinPaths(source, name);
+		const to = joinPaths(destination, name);
+		if (php.isDir(from)) {
+			if (!php.fileExists(to)) {
+				php.mkdir(to);
+			}
+			installMissingAssets(php, from, to, temporaryName);
+		} else if (!php.fileExists(to)) {
+			// Moving across mounts may copy bytes. Only the final sibling rename is atomic.
+			const temporary = joinPaths(destination, temporaryName);
+			try {
+				php.mv(from, temporary);
+				php.mv(temporary, to);
+			} finally {
+				if (php.fileExists(temporary)) {
+					php.unlink(temporary);
+				}
+			}
+		}
 	}
 }
 

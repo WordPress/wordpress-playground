@@ -1,24 +1,34 @@
+import './assets';
 import type { UniversalPHP } from '@php-wasm/universal';
 import { joinPaths } from '@php-wasm/util';
 
-// Fetch the PHP runtime outside the WordPress directory. Pin both the revision
-// and the bytes because these files execute with access to the user's WordPress site.
-const stillPressURL =
-	'https://raw.githubusercontent.com/adamziel/wp-extensions/a51d4b0081bbab0a45b157b49f9d699c86ca5179/static-site-generator/';
-const integrityByFile = {
-	'static-site-generator.php':
-		'sha384-k26smnz8wWv5IwL8+d5cdzyCc2Km+8kNypFjD6QBuYsUkoHt2i9ohkpXO1PIXk6Y',
-	'includes/class-path-utils.php':
-		'sha384-doc5Jb7VxElPdIKEsWmBLXbZ673TG/Uy1v9hk1vi0bJMaekIAAi22bwCLyeL32Lh',
-	'includes/class-plugin.php':
-		'sha384-xKc1SJDLVGNYAeXNOTOwsRW9neFkuVD2xy0iWe+xAr3fXljdwfUTT6UdvxfUCMNs',
-	'includes/class-static-exporter.php':
-		'sha384-mPXoQfexrua6T5IQX/Rcvslc5iQRq+GSgNEYdObRdGYKy7/D4YuySZZNxK2pZU9Q',
-	'includes/class-url-collector.php':
-		'sha384-h1WaAgh18qsvXnYNB+6ITSkT8FzWiMLK+V9qT7Eiw1g9mFAkEFE9TtvibVQ4G+JM',
-	'includes/class-url-rewriter.php':
-		'sha384-eecJj79cRlP7mkMFMvLZBj8XU624+Lqb3d7/WKMk5ZbOCHp+7npp0xTaxJRV+tx/',
+export interface StaticSiteSummary {
+	pages: number;
+	files: number;
+	missingAssets: string[];
+}
+
+const messages = {
+	version: 'Static export requires WordPress 6.5 or newer.',
+	assets: 'WordPress assets are still downloading. Try again in a moment.',
+	active: 'Deactivate StillPress before using the built-in static export.',
+	runtime: 'Could not load the bundled StillPress runtime.',
+	page: 'Could not render a public page. Check the link',
+	render: 'WordPress could not render the site. Check the PHP error log.',
+	limit: 'Static export exceeds the limit of 10,000 pages including archives.',
+	archive: 'WordPress did not generate a complete static ZIP.',
 };
+
+export class StaticSiteExportError extends Error {
+	readonly code: keyof typeof messages;
+	readonly path?: string;
+
+	constructor(code: keyof typeof messages, path?: string) {
+		super(path ? `${messages[code]}: ${path}` : messages[code]);
+		this.code = code;
+		this.path = path;
+	}
+}
 
 /**
  * Render the current site's public pages and linked assets into a portable ZIP.
@@ -28,42 +38,23 @@ const integrityByFile = {
 export async function exportStaticSite<T>(
 	php: UniversalPHP,
 	consume: (archive: ReadableStream<Uint8Array>) => Promise<T>
-): Promise<T> {
+): Promise<{ archive: T; summary: StaticSiteSummary }> {
 	const wpLoad = joinPaths(await php.documentRoot, 'wp-load.php');
 	if (!(await php.fileExists(wpLoad))) {
 		throw new Error('Static export requires a WordPress installation.');
 	}
-	const files = await Promise.all(
-		Object.entries(integrityByFile).map(async ([name, integrity]) => {
-			const response = await fetch(new URL(name, stillPressURL), {
-				integrity,
-				credentials: 'omit',
-				referrerPolicy: 'no-referrer',
-			});
-			if (!response.ok) {
-				throw new Error(
-					`Could not download StillPress: HTTP ${response.status}`
-				);
-			}
-			return {
-				name,
-				bytes: new Uint8Array(await response.arrayBuffer()),
-			};
-		})
-	);
-
+	const { default: runtime } = await import('./stillpress.zip?base64');
 	const directory = joinPaths('/tmp', 'static-site-' + crypto.randomUUID());
-	await php.mkdir(joinPaths(directory, 'includes'));
+	await php.mkdir(directory);
+	let finished: Promise<void> | undefined;
 	try {
-		for (const { name, bytes } of files) {
-			await php.writeFile(joinPaths(directory, name), bytes);
-		}
+		await php.writeFile(joinPaths(directory, 'stillpress.zip'), runtime);
 		const response = await php.runStream({
-			// @ts-ignore The CLI's source loader and Vite both resolve raw PHP imports.
 			code: (await import('./export.php?raw')).default,
 			env: { WP_LOAD_PATH: wpLoad, EXPORT_DIRECTORY: directory },
 			usePrimaryPhp: true,
 		});
+		finished = response.finished;
 		// A plugin can exit WordPress early with a successful status and an HTML error page.
 		let size = 0;
 		const archive = response.stdout.pipeThrough(
@@ -81,24 +72,39 @@ export async function exportStaticSite<T>(
 				},
 			})
 		);
-		const [result, errors, exitCode, headers] = await Promise.all([
-			consume(archive).finally(() => response.finished),
+		const [result, , exitCode, headers] = await Promise.all([
+			consume(archive),
 			response.stderrText,
 			response.exitCode,
 			response.headers,
 		]);
+		const report = joinPaths(directory, 'report.json');
+		if (!(await php.fileExists(report))) {
+			throw new StaticSiteExportError('render');
+		}
+		const summary:
+			| StaticSiteSummary
+			| { error: keyof typeof messages; path?: string } = JSON.parse(
+			await php.readFileAsText(report)
+		);
+		if ('error' in summary) {
+			throw new StaticSiteExportError(summary.error, summary.path);
+		}
 		if (
 			exitCode !== 0 ||
 			headers['content-type']?.[0] !== 'application/zip' ||
 			!size ||
 			size !== Number(headers['content-length']?.[0])
 		) {
-			throw new Error(
-				errors || 'WordPress did not generate a complete static ZIP.'
-			);
+			throw new StaticSiteExportError('archive');
 		}
-		return result;
+		return { archive: result, summary };
 	} finally {
-		await php.rmdir(directory, { recursive: true });
+		// A failed destination can cancel the stream while PHP is still reading the ZIP.
+		try {
+			await finished;
+		} finally {
+			await php.rmdir(directory, { recursive: true });
+		}
 	}
 }

@@ -1732,9 +1732,27 @@ export async function runCLI(
 					if (args.command === 'export-static') {
 						const outfile = args.outfile ?? 'static-site.zip';
 						cliOutput.printStatus('Generating static site…');
-						await writeStaticSite(playgroundPool, outfile);
+						const summary = await writeStaticSite(
+							playgroundPool,
+							outfile
+						);
+						// The rename has committed the archive. Cleanup cannot undo it.
+						try {
+							await disposeCLI();
+						} catch (error) {
+							cliOutput.printWarning(
+								`ZIP saved, but Playground cleanup failed: ${describeError(error)}`
+							);
+						}
+						for (const path of summary.missingAssets) {
+							cliOutput.printWarning(
+								`Could not copy linked asset ${path}`
+							);
+						}
+						cliOutput.printStatus(
+							`Generated ${summary.pages} pages in ${summary.files} files.`
+						);
 						cliOutput.printStatus(`Exported to ${outfile}`);
-						await disposeCLI();
 						return;
 					} else if (args.command === 'build-snapshot') {
 						await zipSite(playgroundPool, args.outfile as string);
@@ -2262,12 +2280,19 @@ async function writeStaticSite(
 	const directory = await fs.promises.mkdtemp(outfile + '.');
 	const temporary = joinPaths(directory, 'static-site.zip');
 	try {
-		await exportStaticSite(playground, (archive) =>
+		const { summary } = await exportStaticSite(playground, (archive) =>
 			archive.pipeTo(Writable.toWeb(fs.createWriteStream(temporary)))
 		);
 		await fs.promises.rename(temporary, outfile);
+		return summary;
 	} finally {
-		await fs.promises.rm(directory, { recursive: true, force: true });
+		try {
+			await fs.promises.rm(directory, { recursive: true, force: true });
+		} catch (error) {
+			logger.warn(
+				`Could not remove static export staging directory ${directory}: ${describeError(error)}`
+			);
+		}
 	}
 }
 

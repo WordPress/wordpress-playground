@@ -53,11 +53,13 @@ Keep the backup directory outside the files you publish.
 
 ## What gets exported
 
-The CLI and website download the same pinned
-[StillPress runtime](https://github.com/adamziel/wp-extensions/tree/a51d4b0081bbab0a45b157b49f9d699c86ca5179/static-site-generator)
-from GitHub, verify its integrity, and run it inside Playground. The export
-requires a network connection. Deactivate an existing copy of StillPress
-before using the built-in exporter.
+The CLI and website use the same [bundled StillPress runtime](../../packages/playground/tools/src/static-site/README.md).
+Deactivate an existing copy of StillPress before exporting. The browser may
+need a connection to finish downloading WordPress styles and scripts.
+
+If a page fails to render, check the reported path and fix any broken links.
+The CLI leaves an existing ZIP in place. If only linked files are missing,
+the export completes with a list of paths to check before publishing.
 
 The exporter renders as a signed-out visitor and follows linked local assets.
 The limit is 10,000 pages, including posts and archives. Available memory can

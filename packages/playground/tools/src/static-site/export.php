@@ -4,20 +4,29 @@
  */
 namespace Playground\StaticSite;
 
+$directory = getenv( 'EXPORT_DIRECTORY' );
 require getenv( 'WP_LOAD_PATH' );
+
+if ( version_compare( get_bloginfo( 'version' ), '6.5', '<' ) ) {
+	fail_export( 'version' );
+}
 
 // The browser backfills core styles and scripts after the first page load.
 $pending = ABSPATH . 'wordpress-remote-asset-paths';
 if ( is_file( $pending ) && filesize( $pending ) > 0 ) {
-	throw new \RuntimeException( 'WordPress assets are still downloading. Try again in a moment.' );
+	fail_export( 'assets' );
 }
 
 if ( defined( 'SSGWP_PLUGIN_FILE' ) ) {
-	throw new \RuntimeException( 'Deactivate StillPress before using the built-in static export.' );
+	fail_export( 'active' );
 }
 
 // Loading the API after plugins_loaded keeps the plugin out of the admin UI and database.
-$directory = getenv( 'EXPORT_DIRECTORY' );
+$runtime = new \ZipArchive();
+if ( true !== $runtime->open( $directory . '/stillpress.zip' ) || ! $runtime->extractTo( $directory ) ) {
+	fail_export( 'runtime' );
+}
+$runtime->close();
 require $directory . '/static-site-generator.php';
 
 // Do not carry the editor's session or password cookies into public templates.
@@ -32,7 +41,17 @@ remove_dynamic_features();
 const MAX_PAGES = 10000;
 $file = $directory . '/static-site.zip';
 // StillPress follows linked assets even when bulk directory copying is off.
-$result = ssgwp_export_static_site( $file, array(
+$failed_page = null;
+$missing_assets = array();
+$options = array(
+	'progress_callback' => function ( $event ) use ( &$failed_page, &$missing_assets ) {
+		// Keep query strings (including signed URLs) out of diagnostics.
+		if ( 'page_failed' === $event['stage'] && null === $failed_page ) {
+			$failed_page = wp_parse_url( $event['context']['url'], PHP_URL_PATH );
+		} elseif ( 'asset_failed' === $event['stage'] ) {
+			$missing_assets[] = wp_parse_url( $event['context']['url'], PHP_URL_PATH );
+		}
+	},
 	'max_pages'                       => MAX_PAGES + 1,
 	'fetch_mode'                      => 'internal',
 	'url_mode'                        => 'relative',
@@ -43,26 +62,37 @@ $result = ssgwp_export_static_site( $file, array(
 	'include_manifest'                => false,
 	'include_playground_admin'        => false,
 	'include_playground_source_state' => false,
-) );
+);
+try {
+	$result = ssgwp_export_static_site( $file, $options );
+} catch ( \Throwable $error ) {
+	error_log( $error->getMessage() );
+	fail_export( null !== $failed_page ? 'page' : 'render', $failed_page );
+}
+if ( null !== $failed_page ) {
+	fail_export( 'page', $failed_page );
+}
+if ( $result['pages_exported'] > MAX_PAGES ) {
+	fail_export( 'limit' );
+}
 
 $zip = new \ZipArchive();
 if ( true !== $zip->open( $file, \ZipArchive::CHECKCONS ) ) {
-	throw new \RuntimeException( 'Could not read the generated ZIP.' );
+	fail_export( 'archive' );
 }
 $has_home = false !== $zip->locateName( 'index.html' );
+$files = $zip->numFiles;
 $zip->close();
 if ( ! $has_home ) {
-	throw new \RuntimeException( 'StillPress could not render the homepage.' );
+	fail_export( 'page', '/' );
 }
 
-foreach ( $result['progress'] as $event ) {
-	if ( 'page_failed' === $event['stage'] ) {
-		throw new \RuntimeException( $event['message'] );
-	}
-}
-if ( $result['pages_exported'] > MAX_PAGES ) {
-	throw new \RuntimeException( 'Too many pages. The limit including archives is ' . MAX_PAGES . '.' );
-}
+// Keep structured diagnostics separate from the public archive and PHP's debug log.
+write_report( array(
+	'pages'         => $result['pages_exported'],
+	'files'         => $files,
+	'missingAssets' => array_values( array_unique( $missing_assets ) ),
+) );
 
 header( 'Content-Type: application/zip' );
 header( 'Content-Length: ' . filesize( $file ) );
@@ -70,12 +100,21 @@ $stream = fopen( $file, 'rb' );
 while ( ! feof( $stream ) ) {
 	$chunk = fread( $stream, 65536 );
 	if ( false === $chunk ) {
-		throw new \RuntimeException( 'Could not read the generated ZIP.' );
+		fail_export( 'archive' );
 	}
 	echo $chunk;
 	flush();
 }
 fclose( $stream );
+
+function fail_export( $code, $path = null ) {
+	write_report( array( 'error' => $code, 'path' => $path ) );
+	exit( 1 );
+}
+
+function write_report( $report ) {
+	file_put_contents( getenv( 'EXPORT_DIRECTORY' ) . '/report.json', wp_json_encode( $report ) );
+}
 
 function remove_dynamic_features() {
 	// These scripts only work inside the Playground iframe.

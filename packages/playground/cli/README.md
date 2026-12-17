@@ -256,8 +256,9 @@ wp-playground-cli export-static --auto-mount=./wordpress \
 ```
 
 Extract the ZIP and serve its contents from a static web server. The exporter
-downloads a pinned version of StillPress from GitHub and renders public pages
-locally, including posts and archives. Links are relative. External resources
+uses the bundled StillPress runtime to render public pages, posts and archives
+locally. A failed page stops the export and preserves any previous ZIP. Missing
+linked files produce warnings. Links are relative. External resources
 still use their original URLs. WordPress features such as search and form
 processing need a server. Keep a separate backup for editing or restoring the site.
 

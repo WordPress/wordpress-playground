@@ -1,0 +1,70 @@
+diff --git a/static-site-generator/includes/class-static-exporter.php b/static-site-generator/includes/class-static-exporter.php
+index 1e3dde8..d76a751 100644
+--- a/static-site-generator/includes/class-static-exporter.php
++++ b/static-site-generator/includes/class-static-exporter.php
+@@ -25,0 +26,3 @@ final class SSGWP_Static_Exporter {
++	/** @var array<string,bool> Exported files that already contain static URLs. */
++	private $rewritten_paths = array();
++
+@@ -112,0 +116 @@ final class SSGWP_Static_Exporter {
++		$this->rewritten_paths      = array();
+@@ -230,0 +235 @@ final class SSGWP_Static_Exporter {
++			$this->rewritten_paths[ $target_path ] = true;
+@@ -3787,0 +3793,5 @@ final class SSGWP_Static_Exporter {
++			// A direct query by ID bypasses WordPress's permalink parsing.
++			if ( false !== strpos( $post->post_content, '<!--nextpage-->' ) ) {
++				$query_args['page'] = $this->get_content_page( $post, $path, $_GET );
++			}
++
+@@ -3816,0 +3827,22 @@ final class SSGWP_Static_Exporter {
++	/**
++	 * Resolve the page of a split post without mistaking a numeric slug for a page.
++	 *
++	 * @param WP_Post $post  Published post.
++	 * @param string  $path Requested URL path.
++	 * @param array   $args Parsed URL query.
++	 * @return int
++	 */
++	private function get_content_page( $post, $path, $args ) {
++		if ( isset( $args['page'] ) && is_scalar( $args['page'] ) ) {
++			return max( 1, (int) $args['page'] );
++		}
++
++		$base = trailingslashit( wp_parse_url( get_permalink( $post ), PHP_URL_PATH ) );
++		if ( 0 !== strpos( $path, $base ) ) {
++			return 1;
++		}
++
++		$suffix = untrailingslashit( substr( $path, strlen( $base ) ) );
++		return ctype_digit( $suffix ) ? max( 1, (int) $suffix ) : 1;
++	}
++
+@@ -4078,5 +4110,3 @@ final class SSGWP_Static_Exporter {
+-		$this->warnings[] = sprintf(
+-			'Could not copy linked asset %1$s: %2$s.',
+-			$url,
+-			$reason
+-		);
++		$warning = sprintf( 'Could not copy linked asset %1$s: %2$s.', $url, $reason );
++		$this->warnings[] = $warning;
++		$this->report_progress( 'asset_failed', $warning, array( 'url' => $url, 'error' => $reason ) );
+@@ -4448 +4478,7 @@ final class SSGWP_Static_Exporter {
+-			$content  = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
++			// Generated HTML and previously processed assets already contain static URLs.
++			// Treating them as source URLs again would encode percent signs twice.
++			if ( isset( $this->rewritten_paths[ $relative ] ) ) {
++				continue;
++			}
++			$this->rewritten_paths[ $relative ] = true;
++			$content = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+diff --git a/static-site-generator/includes/class-url-rewriter.php b/static-site-generator/includes/class-url-rewriter.php
+index 0378115..f7468e0 100644
+--- a/static-site-generator/includes/class-url-rewriter.php
++++ b/static-site-generator/includes/class-url-rewriter.php
+@@ -2469,0 +2470,6 @@ final class SSGWP_URL_Rewriter {
++		// Page filenames contain literal percent escapes. Static hosts decode a URL
++		// once before lookup, so escape the percent signs in links, not in ZIP entries.
++		if ( 'page' === $kind ) {
++			$web_path = str_replace( '%', '%25', $web_path );
++		}
++

@@ -227,6 +227,8 @@ The Dock’s static download and CLI `export-static` command use `exportStaticSi
 from `@wp-playground/tools`. Keep public HTML separate from portable site backups.
 Consume the ZIP into a temporary destination and publish it only after validation.
 The [example](examples/static-site-generator/README.md) checks both entry points.
+Rebuild the [bundled StillPress runtime](packages/playground/tools/src/static-site/README.md)
+from its pinned source and patch when changing the exporter’s PHP dependencies.
 
 ### Blueprint System
 
