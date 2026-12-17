@@ -124,12 +124,12 @@ This generates a `php.wasm.map` file and copies the source files needed for debu
 The build script translates these options into compiler flags in the [PHP Dockerfile](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/Dockerfile):
 -->
 
-| फ्लॅग          | उद्देश                                                                                     | प्लेग्राउंड तो केव्हा वापरते                                                |
-| -------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `-O0`          | अंतिम WebAssembly आणि JavaScript आउटपुटचे ऑप्टिमायझेशन बंद करतो.                           | `WITH_DEBUG=yes` किंवा `WITH_SOURCEMAPS=yes`, डीफॉल्ट `-O3` च्या जागी.     |
-| `-g2`          | अंतिम मॉड्यूलमध्ये DWARF माहिती न ठेवता फंक्शन्सची नावे आणि वाचता येणारा JavaScript ठेवतो. | दोन्हीपैकी कोणताही डीबग पर्याय सक्षम नसताना Node.js बिल्ड्समध्ये.           |
-| `-g3`          | सोर्स-स्तरावरील डीबगिंगसाठी DWARF माहिती ठेवतो.                                            | `WITH_DEBUG=yes` किंवा `WITH_SOURCEMAPS=yes`.                              |
-| `-gsource-map` | कंपायलरच्या डीबग माहितीवरून WebAssembly सोर्स मॅप तयार करतो.                               | `WITH_SOURCEMAPS=yes`.                                                     |
+| फ्लॅग          | उद्देश                                                                                     | प्लेग्राउंड तो केव्हा वापरते                                           |
+| -------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `-O0`          | अंतिम WebAssembly आणि JavaScript आउटपुटचे ऑप्टिमायझेशन बंद करतो.                           | `WITH_DEBUG=yes` किंवा `WITH_SOURCEMAPS=yes`, डीफॉल्ट `-O3` च्या जागी. |
+| `-g2`          | अंतिम मॉड्यूलमध्ये DWARF माहिती न ठेवता फंक्शन्सची नावे आणि वाचता येणारा JavaScript ठेवतो. | दोन्हीपैकी कोणताही डीबग पर्याय सक्षम नसताना Node.js बिल्ड्समध्ये.      |
+| `-g3`          | सोर्स-स्तरावरील डीबगिंगसाठी DWARF माहिती ठेवतो.                                            | `WITH_DEBUG=yes` किंवा `WITH_SOURCEMAPS=yes`.                          |
+| `-gsource-map` | कंपायलरच्या डीबग माहितीवरून WebAssembly सोर्स मॅप तयार करतो.                               | `WITH_SOURCEMAPS=yes`.                                                 |
 
 <!--
 | Flag           | Purpose                                                                                                | When Playground uses it                                                 |

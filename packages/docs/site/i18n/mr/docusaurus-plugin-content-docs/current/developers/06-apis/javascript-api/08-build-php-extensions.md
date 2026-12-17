@@ -300,16 +300,16 @@ needs Docker and Node. A typical GitHub Actions job:
 
 - uses: actions/setup-node@v4
   with:
-    node-version: '24'
+      node-version: '24'
 
 - name: Build the extension matrix
   run: |
-    npx --yes @php-wasm/compile-extension \
-      --source ./my-extension \
-      --name my_extension \
-      --php-versions 8.0,8.1,8.2,8.3,8.4,8.5 \
-      --jobs 1 \
-      --out ./dist/my-extension
+      npx --yes @php-wasm/compile-extension \
+        --source ./my-extension \
+        --name my_extension \
+        --php-versions 8.0,8.1,8.2,8.3,8.4,8.5 \
+        --jobs 1 \
+        --out ./dist/my-extension
 ```
 
 हेल्पर सामायिक बेस इमेज एकदाच बिल्ड करतो, आणि मग प्रत्येक PHP आवृत्तीसाठी एक Docker बिल्ड समांतरपणे चालवतो. डीफॉल्टनुसार ही मर्यादा CPU कोर्सच्या संख्येइतकी असते, आणि `--jobs` वेगळी मर्यादा ठरवतो. होस्टेड रनर्सवरील समांतर बिल्ड्सना वारंवार apt-mirror च्या अस्थिरतेचा फटका बसतो, म्हणून हे उदाहरण प्रत्येक आवृत्तीचे बिल्ड एकावेळी एक चालवण्यासाठी `--jobs 1` देते. आपण PHP आवृत्त्या GitHub Actions जॉब मॅट्रिक्समध्ये विभागल्यास, त्या जॉबवर `strategy.max-parallel: 1` सुद्धा सेट करा.

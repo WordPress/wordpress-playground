@@ -23,8 +23,7 @@ Imagine the following code:
 -->
 
 ```html
-<button onclick="for(let i=0;i<100000000;i++) {}">Freeze the page</button>
-<input type="text" />
+<button onclick="for(let i=0;i<100000000;i++) {}">Freeze the page</button> <input type="text" />
 ```
 
 आपण ते बटण क्लिक करताच ब्राउझर गोठेल आणि आपल्याला इनपुटमध्ये टाइप करता येणार नाही. ब्राउझर्स असेच काम करतात. for loop असो वा PHP सर्व्हर, जड कामे चालवल्यास युजर इंटरफेस मंदावतो.

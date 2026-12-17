@@ -112,13 +112,9 @@ self.addEventListener('fetch', (event) => {
 
 	// A same-origin link on a scoped page, such as /blog, loses the
 	// scope. Redirect it to the scoped URL so the next click keeps it.
-	const referrer = event.request.referrer
-		? new URL(event.request.referrer)
-		: null;
+	const referrer = event.request.referrer ? new URL(event.request.referrer) : null;
 	if (referrer && referrer.origin === url.origin && isURLScoped(referrer)) {
-		event.respondWith(
-			Response.redirect(setURLScope(url, getURLScope(referrer)), 307)
-		);
+		event.respondWith(Response.redirect(setURLScope(url, getURLScope(referrer)), 307));
 	}
 });
 ```

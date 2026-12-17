@@ -24,9 +24,7 @@ The generated JavaScript module is not meant for direct use. Instead, it can be 
 
 ```js
 // In Node.js:
-const php = new PHP(
-	await loadNodeRuntime('8.0', { emscriptenOptions: { processId: 1 } })
-);
+const php = new PHP(await loadNodeRuntime('8.0', { emscriptenOptions: { processId: 1 } }));
 ```
 
 ```js

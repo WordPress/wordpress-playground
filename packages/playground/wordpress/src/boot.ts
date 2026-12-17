@@ -68,9 +68,10 @@ export interface BootRequestHandlerOptions {
 	onPHPInstanceCreated?: PHPInstanceCreatedHook;
 	maxPhpInstances?: number;
 	/**
-	 * PHP SAPI name to be returned by get_sapi_name(). Overriding
-	 * it is useful for running programs that check for this value,
-	 * e.g. WP-CLI
+	 * PHP SAPI name to be returned by php_sapi_name().
+	 *
+	 * @deprecated PHP reports `wasm` for requests and `cli` for
+	 * `php.cli()`. Run command-line programs through `php.cli()` instead.
 	 */
 	sapiName?: string;
 	/**
@@ -427,6 +428,20 @@ export async function bootRequestHandler(options: BootRequestHandlerOptions) {
 		const php = new PHP(runtimeId);
 		if (options.sapiName) {
 			php.setSapiName(options.sapiName);
+			/**
+			 * The Query Monitor plugin short-circuits in the CLI SAPI. The constant
+			 * disables that CLI detection for a consumer that still passes
+			 * `sapiName: 'cli'`.
+			 *
+			 * @deprecated PHP reports `wasm` for requests and `cli` for `php.cli()`.
+			 * Delete this constant together with the `sapiName` option.
+			 *
+			 * @see https://github.com/WordPress/sqlite-database-integration/pull/212
+			 * @see https://github.com/WordPress/sqlite-database-integration/pull/215
+			 */
+			if (options.sapiName === 'cli') {
+				php.defineConstant('QM_TESTS', true);
+			}
 		}
 		if (requestHandler) {
 			php.requestHandler = requestHandler;

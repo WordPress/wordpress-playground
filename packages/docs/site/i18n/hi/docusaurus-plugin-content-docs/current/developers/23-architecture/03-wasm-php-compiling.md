@@ -106,12 +106,12 @@ npx nx recompile-php:jspi php-wasm-web -- --PHP_VERSION=8.4 --WITH_SOURCEMAPS=ye
 | `-gsource-map` | Generates a WebAssembly source map from compiler debug information.                                    | `WITH_SOURCEMAPS=yes`.                                                  |
 -->
 
-| फ़्लैग | काम | Playground इसे कब इस्तेमाल करता है |
-| --- | --- | --- |
-| `-O0` | फ़ाइनल WebAssembly और JavaScript आउटपुट का ऑप्टिमाइज़ेशन बंद करता है। | `WITH_DEBUG=yes` या `WITH_SOURCEMAPS=yes` होने पर, डिफ़ॉल्ट `-O3` की जगह। |
-| `-g2` | फ़ाइनल मॉड्यूल में DWARF जानकारी रखे बिना फ़ंक्शन के नाम और पढ़ने लायक JavaScript रखता है। | Node.js बिल्ड में, जब कोई भी डीबग विकल्प चालू न हो। |
-| `-g3` | सोर्स-लेवल डीबगिंग के लिए DWARF जानकारी रखता है। | `WITH_DEBUG=yes` या `WITH_SOURCEMAPS=yes`। |
-| `-gsource-map` | कंपाइलर की डीबग जानकारी से WebAssembly सोर्स मैप बनाता है। | `WITH_SOURCEMAPS=yes`। |
+| फ़्लैग         | काम                                                                                        | Playground इसे कब इस्तेमाल करता है                                        |
+| -------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `-O0`          | फ़ाइनल WebAssembly और JavaScript आउटपुट का ऑप्टिमाइज़ेशन बंद करता है।                      | `WITH_DEBUG=yes` या `WITH_SOURCEMAPS=yes` होने पर, डिफ़ॉल्ट `-O3` की जगह। |
+| `-g2`          | फ़ाइनल मॉड्यूल में DWARF जानकारी रखे बिना फ़ंक्शन के नाम और पढ़ने लायक JavaScript रखता है। | Node.js बिल्ड में, जब कोई भी डीबग विकल्प चालू न हो।                       |
+| `-g3`          | सोर्स-लेवल डीबगिंग के लिए DWARF जानकारी रखता है।                                           | `WITH_DEBUG=yes` या `WITH_SOURCEMAPS=yes`।                                |
+| `-gsource-map` | कंपाइलर की डीबग जानकारी से WebAssembly सोर्स मैप बनाता है।                                 | `WITH_SOURCEMAPS=yes`।                                                    |
 
 <!-- See the [Emscripten compiler reference](https://emscripten.org/docs/tools_reference/emcc.html) for details on these flags. -->
 

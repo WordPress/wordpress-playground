@@ -29,8 +29,8 @@ Unfortunately, the Service Worker cannot directly communicate with the relevant 
 
 स्कोप्समुळे प्रत्येक ब्राउझर टॅब पुढील गोष्टी करू शकतो:
 
--   बाहेर जाणाऱ्या HTTP रिक्वेस्ट्सवर एक युनिक टॅब id लावणे
--   वेगळा id असलेले कोणतेही `BroadcastChannel` मेसेजेस दुर्लक्षित करणे
+- बाहेर जाणाऱ्या HTTP रिक्वेस्ट्सवर एक युनिक टॅब id लावणे
+- वेगळा id असलेले कोणतेही `BroadcastChannel` मेसेजेस दुर्लक्षित करणे
 
 <!--
 Scopes enable each browser tab to:
@@ -41,8 +41,8 @@ Scopes enable each browser tab to:
 
 तांत्रिकदृष्ट्या, स्कोप म्हणजे `PHPRequestHandler.absoluteUrl` मध्ये समाविष्ट केलेली एक स्ट्रिंग. उदाहरणार्थ:
 
--   **स्कोप नसलेल्या ॲपमध्ये**, `/wp-login.php` हे `http://localhost:8778/wp-login.php` येथे उपलब्ध असेल
--   **स्कोप असलेल्या ॲपमध्ये**, `/wp-login.php` हे `http://localhost:8778/scope:96253/wp-login.php` येथे उपलब्ध असेल
+- **स्कोप नसलेल्या ॲपमध्ये**, `/wp-login.php` हे `http://localhost:8778/wp-login.php` येथे उपलब्ध असेल
+- **स्कोप असलेल्या ॲपमध्ये**, `/wp-login.php` हे `http://localhost:8778/scope:96253/wp-login.php` येथे उपलब्ध असेल
 
 <!--
 Technically, a scope is a string included in the `PHPRequestHandler.absoluteUrl`. For example:
@@ -65,12 +65,7 @@ A worker thread initiated with a scoped `absoluteUrl` is said to be **scoped**:
 
 ```js
 import { setURLScope } from '@php-wasm/scopes';
-import {
-	exposeAPI,
-	PHP,
-	PHPRequestHandler,
-	PHPWorker,
-} from '@php-wasm/universal';
+import { exposeAPI, PHP, PHPRequestHandler, PHPWorker } from '@php-wasm/universal';
 import { loadWebRuntime } from '@php-wasm/web';
 
 // Don't use the absoluteUrl directly:

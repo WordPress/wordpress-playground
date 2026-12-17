@@ -127,9 +127,7 @@ On the first visit, let Playground install WordPress in memory, then mount OPFS 
 		scope: siteName,
 		blueprint: { login: true, landingPage: '/wp-admin/' },
 		mounts: hasSavedSite ? [mount] : [],
-		wordpressInstallMode: hasSavedSite
-			? 'install-from-existing-files-if-needed'
-			: 'download-and-install',
+		wordpressInstallMode: hasSavedSite ? 'install-from-existing-files-if-needed' : 'download-and-install',
 	});
 
 	if (!hasSavedSite) {

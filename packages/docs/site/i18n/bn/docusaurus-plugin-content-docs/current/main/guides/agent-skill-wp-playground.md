@@ -123,11 +123,11 @@ After a manual install, verify that the skill directory exists for your agent:
 
 এটি `blueprint`-সহ সব স্কিল নিচের ডিরেক্টরিগুলোতে কপি করে:
 
--   VS Code / GitHub Copilot-এর জন্য `.github/skills/`
--   Claude Code-এর জন্য `.claude/skills/`
--   Cursor-এর জন্য `.cursor/skills/`
--   Antigravity এবং Gemini CLI-এর জন্য `.agents/skills/`
--   Codex-এর জন্য `.codex/skills/`
+- VS Code / GitHub Copilot-এর জন্য `.github/skills/`
+- Claude Code-এর জন্য `.claude/skills/`
+- Cursor-এর জন্য `.cursor/skills/`
+- Antigravity এবং Gemini CLI-এর জন্য `.agents/skills/`
+- Codex-এর জন্য `.codex/skills/`
 
 ম্যানুয়াল ইনস্টলের পর আপনার এজেন্টের জন্য স্কিল ডিরেক্টরিটি তৈরি হয়েছে কি না তা যাচাই করুন:
 
@@ -330,10 +330,10 @@ Your coding agent reads the files it needs before generating commands, ensuring 
 
 wp-playground স্কিল হলো কিছু Markdown ফাইলের সমষ্টি, যা আপনার অনুরোধ Playground-সম্পর্কিত প্যাটার্নের সাথে মিললে কোডিং এজেন্ট নিজের কনটেক্সটে লোড করে। এই স্কিলে রয়েছে:
 
--   **SKILL.md** — রাউটিং পদ্ধতি: এটি আপনার প্রয়োজনীয় ওয়ার্কফ্লো শনাক্ত করে এবং শুধু প্রাসঙ্গিক রেফারেন্সটি লোড করে, পাশাপাশি গার্ডরেইল, যাচাইকরণ ধাপ এবং ব্যর্থতার ধরনগুলোও এতে থাকে।
--   **references/cli.md** — `@wp-playground/cli` দিয়ে লোকালি চালানো: সার্ভার, মাউন্ট, ব্লুপ্রিন্ট চালানো, স্ন্যাপশট এবং ভার্সন পরিবর্তন।
--   **references/debugging.md** — Xdebug সেটআপ, পাথ ম্যাপিং, লগ এবং আটকে যাওয়া CLI রান।
--   **references/website.md** — playground.wordpress.net-এ শুধুমাত্র ব্রাউজার-ভিত্তিক ওয়ার্কফ্লো, যেমন ব্লুপ্রিন্ট URL এবং শেয়ার লিংক।
+- **SKILL.md** — রাউটিং পদ্ধতি: এটি আপনার প্রয়োজনীয় ওয়ার্কফ্লো শনাক্ত করে এবং শুধু প্রাসঙ্গিক রেফারেন্সটি লোড করে, পাশাপাশি গার্ডরেইল, যাচাইকরণ ধাপ এবং ব্যর্থতার ধরনগুলোও এতে থাকে।
+- **references/cli.md** — `@wp-playground/cli` দিয়ে লোকালি চালানো: সার্ভার, মাউন্ট, ব্লুপ্রিন্ট চালানো, স্ন্যাপশট এবং ভার্সন পরিবর্তন।
+- **references/debugging.md** — Xdebug সেটআপ, পাথ ম্যাপিং, লগ এবং আটকে যাওয়া CLI রান।
+- **references/website.md** — playground.wordpress.net-এ শুধুমাত্র ব্রাউজার-ভিত্তিক ওয়ার্কফ্লো, যেমন ব্লুপ্রিন্ট URL এবং শেয়ার লিংক।
 
 কোনো খোলা Playground সাইটের সাথে একটি এজেন্ট কী কী উপায়ে কাজ করতে পারে তা `references/webmcp.md`, `references/mcp.md` এবং `references/sites-api.md` ফাইলে আলোচনা করা হয়েছে। ব্লুপ্রিন্টের গঠন, স্টেপ এবং ব্লুপ্রিন্ট লেখার নিয়ম আলাদা `blueprint` স্কিলে থাকে, যা ব্লুপ্রিন্ট-সংক্রান্ত যেকোনো কাজের জন্য wp-playground স্কিল ব্যবহার করে।
 
@@ -351,6 +351,6 @@ wp-playground স্কিল হলো কিছু Markdown ফাইলের
 - [Playground documentation](/) — Full reference for APIs, architecture, and advanced configuration
 -->
 
--   [প্লাগইন ডেভেলপারদের জন্য WordPress Playground](/guides/for-plugin-developers) — Playground ব্যবহার করে প্লাগইন প্রদর্শন এবং ডেভেলপ করুন
--   [থিম ডেভেলপারদের জন্য WordPress Playground](/guides/for-theme-developers) — Playground ব্যবহার করে থিম তৈরি এবং ডেমো দেখান
--   [Playground ডকুমেন্টেশন](/) — API, আর্কিটেকচার এবং উন্নত কনফিগারেশনের পূর্ণাঙ্গ রেফারেন্স
+- [প্লাগইন ডেভেলপারদের জন্য WordPress Playground](/guides/for-plugin-developers) — Playground ব্যবহার করে প্লাগইন প্রদর্শন এবং ডেভেলপ করুন
+- [থিম ডেভেলপারদের জন্য WordPress Playground](/guides/for-theme-developers) — Playground ব্যবহার করে থিম তৈরি এবং ডেমো দেখান
+- [Playground ডকুমেন্টেশন](/) — API, আর্কিটেকচার এবং উন্নত কনফিগারেশনের পূর্ণাঙ্গ রেফারেন্স

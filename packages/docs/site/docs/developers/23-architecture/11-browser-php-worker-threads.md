@@ -11,8 +11,7 @@ PHP always runs in a [web worker](https://developer.mozilla.org/en-US/docs/Web/A
 Imagine the following code:
 
 ```html
-<button onclick="for(let i=0;i<100000000;i++) {}">Freeze the page</button>
-<input type="text" />
+<button onclick="for(let i=0;i<100000000;i++) {}">Freeze the page</button> <input type="text" />
 ```
 
 As soon as you click that button the browser will freeze and you won't be able to type in the input. That's just how browsers work. Whether it's a for loop or a PHP server, running intensive tasks slows down the user interface.

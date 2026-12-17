@@ -15,7 +15,7 @@ const currentDirPath =
 		: path.dirname(fileURLToPath(import.meta.url));
 const dependencyFilename = path.join(currentDirPath, '8_2_36', 'php_8_2.wasm');
 export { dependencyFilename };
-export const dependenciesTotalSize = 23069954;
+export const dependenciesTotalSize = 23069953;
 const phpVersionString = '8.2.36';
 export function init(RuntimeName, PHPLoader) {
 	// The rest of the code comes from the built php.js file and esm-suffix.js

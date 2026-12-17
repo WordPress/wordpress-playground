@@ -15,9 +15,9 @@ description: Compare index.html e remote.html no WordPress Playground e saiba qu
 -   The [Query API](../query-api/) is exclusively provided by `index.html`, independent of the WordPress Playground JavaScript API.
 -   The [JavaScript API](../javascript-api/) is exclusively provided by `remote.html`. Only that file can be used as an "endpoint" for the `PlaygroundClient` class. -->
 
--   `index.html` usa o cliente da API do WordPress Playground para controlar o "endpoint" que é o `remote.html`.
--   A [Query API](../query-api/) é fornecida exclusivamente por `index.html`, independente da API JavaScript do WordPress Playground.
--   A [API JavaScript](../javascript-api/) é fornecida exclusivamente por `remote.html`. Apenas esse arquivo pode ser usado como "endpoint" para a classe `PlaygroundClient`.
+- `index.html` usa o cliente da API do WordPress Playground para controlar o "endpoint" que é o `remote.html`.
+- A [Query API](../query-api/) é fornecida exclusivamente por `index.html`, independente da API JavaScript do WordPress Playground.
+- A [API JavaScript](../javascript-api/) é fornecida exclusivamente por `remote.html`. Apenas esse arquivo pode ser usado como "endpoint" para a classe `PlaygroundClient`.
 
 <!-- Here's a bit more about each of these files: -->
 
@@ -36,10 +36,10 @@ O `remote.html` executa e renderiza o WordPress e também expõe uma API para qu
 -   Initiating PHP in a WebWorker and registering a ServiceWorker for HTTP requests.
 -   Listening to the `message` event from the parent window and executing the appropriate code command. -->
 
--   Carregar a versão adequada do php.wasm, a build WebAssembly do PHP.
--   Carregar a versão correta do WordPress para interação do usuário.
--   Iniciar o PHP em um WebWorker e registrar um ServiceWorker para requisições HTTP.
--   Ouvir o evento `message` da janela pai e executar o comando de código apropriado.
+- Carregar a versão adequada do php.wasm, a build WebAssembly do PHP.
+- Carregar a versão correta do WordPress para interação do usuário.
+- Iniciar o PHP em um WebWorker e registrar um ServiceWorker para requisições HTTP.
+- Ouvir o evento `message` da janela pai e executar o comando de código apropriado.
 
 <!-- That last part is how the public API works. The parent window (`index.html`) sends a message to the `iframe` (`remote.html`) with a command and arguments, and the `iframe` then executes that command and sends the result back with another message. -->
 

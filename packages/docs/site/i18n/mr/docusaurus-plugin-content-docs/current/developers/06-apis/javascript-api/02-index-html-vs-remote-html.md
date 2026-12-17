@@ -12,9 +12,9 @@ slug: /developers/apis/javascript-api/-html-vs-remote-html
 
 [playground.wordpress.net](https://playground.wordpress.net/) दोन वेगवेगळ्या HTML फाईल्सद्वारे दोन स्वतंत्र API उपलब्ध करून देते: `remote.html` आणि `index.html`. त्यांची कार्ये आणि त्यांच्यातील फरक यांचा हा आढावा:
 
--   `index.html` हे `remote.html` ह्या "एंडपॉइंट" ला नियंत्रित करण्यासाठी वर्डप्रेस प्लेग्राउंड API क्लायंट वापरते.
--   [Query API](../query-api/) फक्त `index.html` पुरवते, आणि ते वर्डप्रेस प्लेग्राउंड JavaScript API पासून स्वतंत्र आहे.
--   [JavaScript API](../javascript-api/) फक्त `remote.html` पुरवते. `PlaygroundClient` क्लाससाठी "एंडपॉइंट" म्हणून फक्त हीच फाईल वापरता येते.
+- `index.html` हे `remote.html` ह्या "एंडपॉइंट" ला नियंत्रित करण्यासाठी वर्डप्रेस प्लेग्राउंड API क्लायंट वापरते.
+- [Query API](../query-api/) फक्त `index.html` पुरवते, आणि ते वर्डप्रेस प्लेग्राउंड JavaScript API पासून स्वतंत्र आहे.
+- [JavaScript API](../javascript-api/) फक्त `remote.html` पुरवते. `PlaygroundClient` क्लाससाठी "एंडपॉइंट" म्हणून फक्त हीच फाईल वापरता येते.
 
 <!--
 [playground.wordpress.net](https://playground.wordpress.net/) exposes two distinct APIs through two separate HTML files: `remote.html` and `index.html`. Here's an overview of their functions and differences:
@@ -38,10 +38,10 @@ Here's a bit more about each of these files:
 
 `remote.html` वर्डप्रेस चालवते आणि रेंडर करते, तसेच डेव्हलपर्सना ते नियंत्रित करता यावे यासाठी एक API ही उपलब्ध करून देते. महत्त्वाचे म्हणजे, `remote.html` ब्राउझर UI किंवा आवृत्ती बदलण्याचे पर्याय यांसारखे कोणतेही UI एलिमेंट्स रेंडर करत नाही. त्यात फक्त वर्डप्रेस असते. `remote.html` ची मुख्य कार्ये अशी आहेत:
 
--   PHP चा WebAssembly बिल्ड असलेल्या php.wasm ची योग्य आवृत्ती लोड करणे.
--   युजरच्या वापरासाठी वर्डप्रेसची योग्य आवृत्ती लोड करणे.
--   WebWorker मध्ये PHP सुरू करणे आणि HTTP रिक्वेस्ट्ससाठी ServiceWorker नोंदवणे.
--   पॅरेंट विंडोकडून येणाऱ्या `message` इव्हेंटकडे लक्ष ठेवणे आणि योग्य कोड कमांड चालवणे.
+- PHP चा WebAssembly बिल्ड असलेल्या php.wasm ची योग्य आवृत्ती लोड करणे.
+- युजरच्या वापरासाठी वर्डप्रेसची योग्य आवृत्ती लोड करणे.
+- WebWorker मध्ये PHP सुरू करणे आणि HTTP रिक्वेस्ट्ससाठी ServiceWorker नोंदवणे.
+- पॅरेंट विंडोकडून येणाऱ्या `message` इव्हेंटकडे लक्ष ठेवणे आणि योग्य कोड कमांड चालवणे.
 
 <!--
 `remote.html` runs and renders WordPress and also exposes an API for developers to control it. Importantly, `remote.html` does not render any UI elements, such as browser UI or version switchers. It's just WordPress. The primary functions of `remote.html` are:

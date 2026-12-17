@@ -27,8 +27,8 @@ Service Worker बीच में रोकी गई HTTP रिक्वे�
 -   Ignore any `BroadcastChannel` messages with a different id
 -->
 
--   बाहर जाने वाली HTTP रिक्वेस्ट पर एक यूनिक टैब id लगा सकता है
--   किसी दूसरी id वाले `BroadcastChannel` मैसेज को अनदेखा कर सकता है
+- बाहर जाने वाली HTTP रिक्वेस्ट पर एक यूनिक टैब id लगा सकता है
+- किसी दूसरी id वाले `BroadcastChannel` मैसेज को अनदेखा कर सकता है
 
 <!-- Technically, a scope is a string included in the `PHPRequestHandler.absoluteUrl`. For example: -->
 
@@ -39,8 +39,8 @@ Service Worker बीच में रोकी गई HTTP रिक्वे�
 -   In a **scoped app**, `/wp-login.php` would be available at `http://localhost:8778/scope:96253/wp-login.php`
 -->
 
--   **बिना स्कोप वाले ऐप** में, `/wp-login.php` यहाँ मिलेगा: `http://localhost:8778/wp-login.php`
--   **स्कोप वाले ऐप** में, `/wp-login.php` यहाँ मिलेगा: `http://localhost:8778/scope:96253/wp-login.php`
+- **बिना स्कोप वाले ऐप** में, `/wp-login.php` यहाँ मिलेगा: `http://localhost:8778/wp-login.php`
+- **स्कोप वाले ऐप** में, `/wp-login.php` यहाँ मिलेगा: `http://localhost:8778/scope:96253/wp-login.php`
 
 <!-- The service worker is aware of this concept and will attach the `/scope:` found in the request URL to the related `BroadcastChannel` communication. -->
 
@@ -52,12 +52,7 @@ Service Worker इस कॉन्सेप्ट को जानता है,
 
 ```js
 import { setURLScope } from '@php-wasm/scopes';
-import {
-	exposeAPI,
-	PHP,
-	PHPRequestHandler,
-	PHPWorker,
-} from '@php-wasm/universal';
+import { exposeAPI, PHP, PHPRequestHandler, PHPWorker } from '@php-wasm/universal';
 import { loadWebRuntime } from '@php-wasm/web';
 
 // Don't use the absoluteUrl directly:

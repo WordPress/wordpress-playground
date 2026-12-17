@@ -132,10 +132,7 @@ https://playground.wordpress.net/?filebrowser=wp-content/plugins/my-plugin/index
 यह उदाहरण पहले से इंस्टॉल किए गए Gutenberg प्लगइन के साथ Playground एम्बेड करता है और पोस्ट एडिटर खोलता है।
 
 ```html
-<iframe
-	src="https://playground.wordpress.net/?plugin=gutenberg&url=/wp-admin/post-new.php&mode=seamless"
->
-</iframe>
+<iframe src="https://playground.wordpress.net/?plugin=gutenberg&url=/wp-admin/post-new.php&mode=seamless"> </iframe>
 ```
 
 Dock का **Files** पैन खोलने के लिए इस URL का उपयोग करें।

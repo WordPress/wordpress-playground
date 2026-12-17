@@ -85,10 +85,7 @@ For example, the following code embeds a Playground with a preinstalled Gutenber
 Por exemplo, o código a seguir incorpora um Playground com o plugin Gutenberg pré-instalado e abre o editor de posts:
 
 ```html
-<iframe
-	src="https://playground.wordpress.net/?plugin=gutenberg&url=/wp-admin/post-new.php&mode=seamless"
->
-</iframe>
+<iframe src="https://playground.wordpress.net/?plugin=gutenberg&url=/wp-admin/post-new.php&mode=seamless"> </iframe>
 ```
 
 <!--

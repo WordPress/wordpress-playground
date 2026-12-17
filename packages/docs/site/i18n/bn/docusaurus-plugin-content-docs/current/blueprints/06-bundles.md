@@ -49,10 +49,10 @@ Blueprint bundles can be distributed in various formats:
 - An inline JavaScript object with the relevant files inlined
 -->
 
--   একটি শীর্ষ-স্তরের `blueprint.json` ফাইল এবং অতিরিক্ত রিসোর্স সহ একটি ZIP ফাইল
--   একটি git রিপোজিটরির ভিতরে একটি ডিরেক্টরি যেখানে `blueprint.json` অন্যান্য রিসোর্সের পাশাপাশি থাকে
--   আপনার কম্পিউটারে একটি লোকাল ডিরেক্টরি
--   প্রাসঙ্গিক ফাইল ইনলাইন করা একটি ইনলাইন JavaScript অবজেক্ট
+- একটি শীর্ষ-স্তরের `blueprint.json` ফাইল এবং অতিরিক্ত রিসোর্স সহ একটি ZIP ফাইল
+- একটি git রিপোজিটরির ভিতরে একটি ডিরেক্টরি যেখানে `blueprint.json` অন্যান্য রিসোর্সের পাশাপাশি থাকে
+- আপনার কম্পিউটারে একটি লোকাল ডিরেক্টরি
+- প্রাসঙ্গিক ফাইল ইনলাইন করা একটি ইনলাইন JavaScript অবজেক্ট
 
 <!--
 ## Using Blueprint Bundles
@@ -100,9 +100,9 @@ Playground CLI `--blueprint=` অপশনের মাধ্যমে ব্ল
 - A URL to a remote Blueprint bundle (http:// or https://)
 -->
 
--   একটি ব্লুপ্রিন্ট বান্ডেল ধারণকারী একটি লোকাল ডিরেক্টরির পাথ
--   একটি ব্লুপ্রিন্ট বান্ডেল ধারণকারী একটি লোকাল ZIP ফাইলের পাথ
--   একটি রিমোট ব্লুপ্রিন্ট বান্ডেলের একটি URL (http:// বা https://)
+- একটি ব্লুপ্রিন্ট বান্ডেল ধারণকারী একটি লোকাল ডিরেক্টরির পাথ
+- একটি ব্লুপ্রিন্ট বান্ডেল ধারণকারী একটি লোকাল ZIP ফাইলের পাথ
+- একটি রিমোট ব্লুপ্রিন্ট বান্ডেলের একটি URL (http:// বা https://)
 
 <!--
 For example:
@@ -220,10 +220,10 @@ In this example, the Blueprint references several bundled resources:
 - A WXR content file at `/content/sample-content.wxr`
 -->
 
--   `/bundled-text-file.txt` এ একটি টেক্সট ফাইল
--   `/theme.zip` এ একটি থিম ZIP ফাইল
--   `/plugin.zip` এ একটি প্লাগইন ZIP ফাইল
--   `/content/sample-content.wxr` এ একটি WXR কন্টেন্ট ফাইল
+- `/bundled-text-file.txt` এ একটি টেক্সট ফাইল
+- `/theme.zip` এ একটি থিম ZIP ফাইল
+- `/plugin.zip` এ একটি প্লাগইন ZIP ফাইল
+- `/content/sample-content.wxr` এ একটি WXR কন্টেন্ট ফাইল
 
 <!--
 ### Creating a ZIP Bundle

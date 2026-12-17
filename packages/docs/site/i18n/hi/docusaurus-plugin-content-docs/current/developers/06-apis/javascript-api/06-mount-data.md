@@ -111,9 +111,7 @@ Origin Private File System (OPFS) ब्राउज़र द्वारा �
 		scope: siteName,
 		blueprint: { login: true, landingPage: '/wp-admin/' },
 		mounts: hasSavedSite ? [mount] : [],
-		wordpressInstallMode: hasSavedSite
-			? 'install-from-existing-files-if-needed'
-			: 'download-and-install',
+		wordpressInstallMode: hasSavedSite ? 'install-from-existing-files-if-needed' : 'download-and-install',
 	});
 
 	if (!hasSavedSite) {

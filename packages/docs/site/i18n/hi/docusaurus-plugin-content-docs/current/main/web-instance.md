@@ -264,8 +264,8 @@ Dock को एक फ़्लोटिंग पैनल या पूरी 
 | ![The default floating Dock](/img/dock/dock-overview.webp) | ![The full-width Dock layout](/img/dock/dock-full-width.webp) |
 -->
 
-| फ़्लोटिंग | पूरी चौड़ाई |
-| --- | --- |
+| फ़्लोटिंग                                                                                                                                                           | पूरी चौड़ाई                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![डिफ़ॉल्ट फ़्लोटिंग Dock](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/dock-overview.webp) | ![पूरी चौड़ाई वाला Dock लेआउट](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/dock-full-width.webp) |
 
 <!--
