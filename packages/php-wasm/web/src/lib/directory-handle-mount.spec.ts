@@ -526,6 +526,12 @@ describe('saved symlinks', () => {
 		await expect(mount.flush()).rejects.toThrow('Incomplete write');
 		expect(close).toHaveBeenCalledOnce();
 		php.mv('/site/asset.css', '/site/new.css');
+		const target = await root.getFileHandle('new.css', { create: true });
+		vi.spyOn(target, 'createWritable').mockRejectedValueOnce(
+			new Error('Quota exceeded')
+		);
+		await expect(mount.flush()).rejects.toThrow('Quota exceeded');
+		expect(root.files.has('asset.css')).toBe(true);
 		await mount.unmount();
 		expect(root.files.has('asset.css')).toBe(false);
 		expect(decode(root.files.get('new.css')!.bytes)).toBe('style');

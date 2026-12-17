@@ -140,7 +140,7 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 
 	// A mapped version number alone cannot distinguish full and minified builds.
 	// Older saved sites have unknown provenance and still need verification.
-	protected usingFullWordPressRelease = false;
+	private fullReleaseAssets?: Map<string, number>;
 
 	unmounts: Record<string, () => any> = createNullPrototypeRecord();
 	private opfsMounts: Record<string, DirectoryHandleMount> =
@@ -434,6 +434,23 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 		return requestHandler;
 	}
 
+	/** Record original core file sizes before plugins and Blueprint steps can edit them. */
+	protected recordFullReleaseAssets(php: PHP) {
+		const sizes = new Map<string, number>();
+		const visit = (dir: string) => {
+			for (const path of php.listFiles(dir, { prependPath: true })) {
+				if (php.isDir(path)) {
+					visit(path);
+				} else if (!path.endsWith('.php')) {
+					sizes.set(path, php.readFileAsBuffer(path).byteLength);
+				}
+			}
+		};
+		visit(joinPaths(php.documentRoot, 'wp-includes'));
+		visit(joinPaths(php.documentRoot, 'wp-admin'));
+		this.fullReleaseAssets = sizes;
+	}
+
 	/**
 	 * Finish WordPress startup and identify static files omitted from minified builds.
 	 *
@@ -490,7 +507,7 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 			'wordpress-remote-asset-paths'
 		);
 		if (
-			!this.usingFullWordPressRelease &&
+			!this.fullReleaseAssets &&
 			wpStaticAssetsDir !== undefined &&
 			!primaryPhp.fileExists(remoteAssetListPath)
 		) {
@@ -646,8 +663,18 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 
 	/** Verify existing assets and return possible partial writes for user review. */
 	async verifyStaticAssets(): Promise<string[]> {
-		if (this.usingFullWordPressRelease) {
-			return [];
+		if (this.fullReleaseAssets) {
+			const php = await this.requestHandler!.getPrimaryPhp();
+			const incomplete: string[] = [];
+			for (const [path, size] of this.fullReleaseAssets) {
+				if (
+					!php.isFile(path) ||
+					php.readFileAsBuffer(path).byteLength < size
+				) {
+					incomplete.push(path);
+				}
+			}
+			return incomplete;
 		}
 		return backfillStaticFilesRemovedFromMinifiedBuild(
 			this.__internal_getPHP()!,

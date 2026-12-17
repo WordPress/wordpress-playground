@@ -584,6 +584,20 @@ describe('normalizeFilesystemOperations()', () => {
 			])
 		).toEqual(expected);
 	});
+	it('can replay a hydrated write on a peer without the old file name', () => {
+		const journal = normalizeFilesystemOperations([
+			{ operation: 'WRITE', path: '/old', nodeType: 'file' },
+			{
+				operation: 'RENAME',
+				path: '/old',
+				toPath: '/new',
+				nodeType: 'file',
+			},
+		]);
+		expect(journal).toEqual([
+			{ operation: 'WRITE', path: '/new', nodeType: 'file' },
+		]);
+	});
 	it('Normalizes CREATE and RENAME to a single CREATE (file)', () => {
 		expect(
 			normalizeFilesystemOperations([

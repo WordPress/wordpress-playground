@@ -143,6 +143,7 @@ export class PlaygroundWorkerEndpointBlueprints extends PlaygroundWorkerEndpoint
 			// Only tar.zst descriptors opt into the streaming extractor's file-count
 			// parity check. Custom URLs and wordpress.org ZIPs skip it.
 			let expectedBundleFileCount: number | undefined;
+			let pristineFullRelease = false;
 			let skipWordPressBundleDatabase = false;
 			if (
 				resolvedWordPressInstallMode === 'download-and-install' &&
@@ -193,8 +194,9 @@ export class PlaygroundWorkerEndpointBlueprints extends PlaygroundWorkerEndpoint
 					const normalizedVersion = normalizeWordPressVersion(
 						this.requestedWordPressVersion!
 					);
-					// The official release ZIP contains its own styles and scripts.
-					this.usingFullWordPressRelease = true;
+					// Extraction preserves existing files on a mount, so only a clean
+					// release install gives us a trusted baseline for offline export.
+					pristineFullRelease = mounts.length === 0;
 					const wpOrgUrl = `https://wordpress.org/wordpress-${normalizedVersion}.zip`;
 					const downloadUrl = corsProxyUrl
 						? `${corsProxyUrl}${wpOrgUrl}`
@@ -314,6 +316,11 @@ export class PlaygroundWorkerEndpointBlueprints extends PlaygroundWorkerEndpoint
 					.then((r) => r.arrayBuffer())
 					.then((b) => new File([b], 'sqlite.zip')),
 				hooks: {
+					beforeDatabaseSetup(php) {
+						if (pristineFullRelease) {
+							endpoint.recordFullReleaseAssets(php);
+						}
+					},
 					async beforeWordPressFiles(php: PHP) {
 						for (const mount of mounts) {
 							await endpoint.mountOpfsIntoPhp(php, mount);

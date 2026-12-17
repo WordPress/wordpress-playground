@@ -498,8 +498,8 @@ async function copyMemfsTreeToOpfs(
  * Writes the current MEMFS bytes at a saved file's path.
  *
  * Journal entries store paths, not file contents. A file may have moved or
- * disappeared by the time replay reads it. Any MEMFS read failure leaves the
- * OPFS file untouched; write failures still reject for the caller to retry.
+ * disappeared by the time replay reads it. Skip a vanished file. Other read
+ * or write failures reject so that a rename cannot discard the old copy.
  */
 async function overwriteOpfsFile(
 	opfsParent: FileSystemDirectoryHandle,
@@ -512,8 +512,13 @@ async function overwriteOpfsFile(
 		buffer = FS.readFile(memfsPath, {
 			encoding: 'binary',
 		});
-	} catch {
-		// File was removed, ignore
+	} catch (error) {
+		if (
+			FSHelpers.fileExists(FS, memfsPath) &&
+			FS.isFile(FS.lstat(memfsPath).mode)
+		) {
+			throw error;
+		}
 		return;
 	}
 
@@ -857,7 +862,10 @@ export function journalFSEventsToOpfs(
 		const journalEntries = [...journal];
 		journal.splice(0, journalEntries.length);
 
-		const compressedJournal = normalizeFilesystemOperations(journalEntries);
+		const compressedJournal = normalizeFilesystemOperations(
+			journalEntries,
+			{ preserveFileRenames: true }
+		);
 		let processedEntryCount = 0;
 		try {
 			// @TODO This is way too slow in practice, we need to batch the
@@ -1049,41 +1057,25 @@ class OpfsRewriter {
 						// A previous attempt already completed the removal.
 					}
 				} else {
-					/**
-					 * Delete the old file and creating a new one.
-					 *
-					 * We cannot use the OPFS move() method here. Imagine pulling from
-					 * a Git repository – each pulled object is first buffered in a
-					 * file called ".tmp" and then renamed to its final name. However,
-					 * the WRITE operation does not store the written bytes, only the
-					 * path.
-					 *
-					 * By the time the filesystem journal is flushed, we cannot
-					 * assume that the "rename from" path still contains the same bytes
-					 * as it did when the WRITE operation was executed. Therefore, it's
-					 * safer to delete the old file and create a new one.
-					 *
-					 * It is still possible that the new file was already deleted
-					 * or renamed to another location. That's fine. A later stage
-					 * of replaying the journal will take care of that.
-					 *
-					 * Ideally, PHP.wasm would not use journaling at all, but
-					 * a native WASMFS layer for handling OPFS.
-					 *
-					 * See https://github.com/WordPress/wordpress-playground/pull/1878
-					 * for more details.
-					 */
-					try {
-						await opfsParent.removeEntry(name);
-					} catch {
-						// If the directory already doesn't exist, it's fine
-					}
+					// The journal stores paths, not bytes. Write the current destination
+					// first so a failed close cannot erase the last saved copy.
 					await overwriteOpfsFile(
 						opfsTargetParent,
 						basename(opfsTargetPath),
 						this.php[__private__dont__use].FS,
 						entry.toPath
 					);
+					if (opfsPath !== opfsTargetPath) {
+						try {
+							await opfsParent.removeEntry(name);
+						} catch (error) {
+							if (
+								(error as DOMException).name !== 'NotFoundError'
+							) {
+								throw error;
+							}
+						}
+					}
 				}
 			}
 		} catch (e) {

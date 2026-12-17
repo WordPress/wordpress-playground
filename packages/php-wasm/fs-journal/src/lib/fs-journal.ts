@@ -474,11 +474,13 @@ function normalizePath(path: string) {
  * rewrite the journal to reflect the current file location. Only then
  * will the hydrateUpdateFileOps() function be able to do its job.
  *
- * @param journal The original journal.
+ * @param input The original journal.
+ * @param options Keep file moves for local replay that reads the final file from MEMFS.
  * @returns The normalized journal.
  */
 export function normalizeFilesystemOperations(
-	input: FilesystemOperation[]
+	input: FilesystemOperation[],
+	options: { preserveFileRenames?: boolean } = {}
 ): FilesystemOperation[] {
 	let journal = input;
 	while (true) {
@@ -575,14 +577,20 @@ export function normalizeFilesystemOperations(
 				) {
 					if (latter.operation === 'RENAME') {
 						if (formerType === 'same_node') {
-							// A WRITE can update a pre-existing file. Keep its move so
-							// replay removes the old name. Only a CREATE in this batch
-							// lets us omit the rename and create the target directly.
+							// OPFS replays a file move from the final MEMFS bytes and must
+							// clean up the old name. Sync peers only receive hydrated writes
+							// and may have already moved or replaced the original file.
+							if (
+								options.preserveFileRenames &&
+								latter.nodeType === 'file'
+							) {
+								substitutions[j] = [];
+								continue;
+							}
+							// Creating a node and then renaming it is equivalent to creating
+							// it in the new location.
 							substitutions[j] = [];
 							substitutions[i] = [
-								...(former.operation === 'WRITE'
-									? [latter]
-									: []),
 								{
 									...former,
 									path: latter.toPath,
