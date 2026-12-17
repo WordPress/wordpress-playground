@@ -639,6 +639,14 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 		);
 	}
 
+	/** Verify existing assets and return possible partial writes for user review. */
+	async verifyStaticAssets() {
+		return backfillStaticFilesRemovedFromMinifiedBuild(
+			this.__internal_getPHP()!,
+			'export'
+		);
+	}
+
 	async hasCachedStaticFilesRemovedFromMinifiedBuild() {
 		return await hasCachedStaticFilesRemovedFromMinifiedBuild(
 			this.__internal_getPHP()!

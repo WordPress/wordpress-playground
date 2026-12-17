@@ -542,7 +542,14 @@ async function writeOpfsFile(
 				await opfsFile.createSyncAccessHandle();
 	try {
 		await writer.truncate(0);
-		await writer.write(buffer);
+		const written = await writer.write(buffer);
+		// Sync access handles can report a partial write without throwing. Keep
+		// this operation pending so journal replay retries it before later writes.
+		if (typeof written === 'number' && written !== buffer.byteLength) {
+			throw new Error(
+				`Incomplete write to ${name}: ${written} of ${buffer.byteLength} bytes`
+			);
+		}
 	} catch (error) {
 		// A failed write can leave the stream errored. Closing it would hide
 		// the useful cause (for example, exceeded storage quota) behind a TypeError.

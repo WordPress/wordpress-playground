@@ -12,7 +12,7 @@ index 9058dbf..050d936 100644
 +			// WordPress asset mappings have already decoded the URL once.
 +			$segments[] = rawurlencode( $segment );
 diff --git a/static-site-generator/includes/class-static-exporter.php b/static-site-generator/includes/class-static-exporter.php
-index 1e3dde8..cb4af0e 100644
+index 1e3dde8..991f24f 100644
 --- a/static-site-generator/includes/class-static-exporter.php
 +++ b/static-site-generator/includes/class-static-exporter.php
 @@ -25,0 +26,3 @@ final class SSGWP_Static_Exporter {
@@ -56,22 +56,26 @@ index 1e3dde8..cb4af0e 100644
 +
 @@ -3762,0 +3779 @@ final class SSGWP_Static_Exporter {
 +			http_response_code( 200 );
-@@ -3787,0 +3805,5 @@ final class SSGWP_Static_Exporter {
+@@ -3787,0 +3805,9 @@ final class SSGWP_Static_Exporter {
 +			// A direct query by ID bypasses WordPress's permalink parsing.
 +			if ( false !== strpos( $post->post_content, '<!--nextpage-->' ) ) {
 +				$query_args['page'] = $this->get_content_page( $post, $path, $_GET );
++				if ( $query_args['page'] > 1 + substr_count( $post->post_content, '<!--nextpage-->' ) ) {
++					$this->restore_request_state( $snapshot );
++					return new WP_Error( 'ssgwp_http_status', 'HTTP 404' );
++				}
 +			}
 +
-@@ -3797 +3819,2 @@ final class SSGWP_Static_Exporter {
+@@ -3797 +3823,2 @@ final class SSGWP_Static_Exporter {
 -			$html = ob_get_clean();
 +			$status = http_response_code();
 +			$html   = ob_get_clean();
-@@ -3809,0 +3833,4 @@ final class SSGWP_Static_Exporter {
+@@ -3809,0 +3837,4 @@ final class SSGWP_Static_Exporter {
 +		if ( $status >= 400 ) {
 +			return new WP_Error( 'ssgwp_http_status', sprintf( 'HTTP %d', $status ) );
 +		}
 +
-@@ -3816,0 +3844,22 @@ final class SSGWP_Static_Exporter {
+@@ -3816,0 +3848,22 @@ final class SSGWP_Static_Exporter {
 +	/**
 +	 * Resolve the page of a split post without mistaking a numeric slug for a page.
 +	 *
@@ -94,45 +98,45 @@ index 1e3dde8..cb4af0e 100644
 +		return ctype_digit( $suffix ) ? max( 1, (int) $suffix ) : 1;
 +	}
 +
-@@ -3900,0 +3950 @@ final class SSGWP_Static_Exporter {
+@@ -3900,0 +3954 @@ final class SSGWP_Static_Exporter {
 +			'http_status'     => http_response_code() ?: 200,
-@@ -3909,0 +3960 @@ final class SSGWP_Static_Exporter {
+@@ -3909,0 +3964 @@ final class SSGWP_Static_Exporter {
 +		http_response_code( $snapshot['http_status'] );
-@@ -4006 +4057,4 @@ final class SSGWP_Static_Exporter {
+@@ -4006 +4061,4 @@ final class SSGWP_Static_Exporter {
 -		if ( isset( $this->linked_assets_copied[ $target_path ] ) ) {
 +		$source = $this->map_url_to_local_file( $url );
 +
 +		if ( null === $source ) {
 +			$this->warn_linked_asset_not_copied( $url, 'no matching local file was found' );
-@@ -4010,4 +4064,2 @@ final class SSGWP_Static_Exporter {
+@@ -4010,4 +4068,2 @@ final class SSGWP_Static_Exporter {
 -		$this->linked_assets_copied[ $target_path ] = true;
 -		$target = trailingslashit( $output_dir ) . $target_path;
 -
 -		if ( file_exists( $target ) ) {
 +		if ( ! $this->is_exportable_asset_file( $source, $this->is_source_map_asset_url( $url ), true ) ) {
 +			$this->warn_linked_asset_not_copied( $url, 'the local file is not exportable' );
-@@ -4017 +4069,4 @@ final class SSGWP_Static_Exporter {
+@@ -4017 +4073,4 @@ final class SSGWP_Static_Exporter {
 -		$source = $this->map_url_to_local_file( $url );
 +		if ( null !== $this->allow_linked_asset && ! call_user_func( $this->allow_linked_asset, $source, $url ) ) {
 +			$this->warn_linked_asset_not_copied( $url, 'publication denied by site policy' );
 +			return false;
 +		}
-@@ -4019,2 +4074,4 @@ final class SSGWP_Static_Exporter {
+@@ -4019,2 +4078,4 @@ final class SSGWP_Static_Exporter {
 -		if ( null === $source ) {
 -			$this->warn_linked_asset_not_copied( $url, 'no matching local file was found' );
 +		if ( isset( $this->linked_assets_copied[ $target_path ] ) ) {
 +			if ( $this->linked_assets_copied[ $target_path ] !== $source ) {
 +				throw new Exception( 'Conflicting linked assets for ' . $target_path );
 +			}
-@@ -4024,2 +4081,3 @@ final class SSGWP_Static_Exporter {
+@@ -4024,2 +4085,3 @@ final class SSGWP_Static_Exporter {
 -		if ( ! $this->is_exportable_asset_file( $source, $this->is_source_map_asset_url( $url ), true ) ) {
 -			$this->warn_linked_asset_not_copied( $url, 'the local file is not exportable' );
 +		$target = trailingslashit( $output_dir ) . $target_path;
 +		if ( file_exists( $target ) ) {
 +			$this->warn_linked_asset_not_copied( $url, 'the export path is already in use' );
-@@ -4028,0 +4087 @@ final class SSGWP_Static_Exporter {
+@@ -4028,0 +4091 @@ final class SSGWP_Static_Exporter {
 +		$this->linked_assets_copied[ $target_path ] = $source;
-@@ -4078,5 +4137,3 @@ final class SSGWP_Static_Exporter {
+@@ -4078,5 +4141,3 @@ final class SSGWP_Static_Exporter {
 -		$this->warnings[] = sprintf(
 -			'Could not copy linked asset %1$s: %2$s.',
 -			$url,
@@ -141,7 +145,7 @@ index 1e3dde8..cb4af0e 100644
 +		$warning = sprintf( 'Could not copy linked asset %1$s: %2$s.', $url, $reason );
 +		$this->warnings[] = $warning;
 +		$this->report_progress( 'asset_failed', $warning, array( 'url' => $url, 'error' => $reason ) );
-@@ -4448 +4505,7 @@ final class SSGWP_Static_Exporter {
+@@ -4448 +4509,7 @@ final class SSGWP_Static_Exporter {
 -			$content  = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 +			// Generated HTML and previously processed assets already contain static URLs.
 +			// Treating them as source URLs again would encode percent signs twice.
@@ -151,13 +155,34 @@ index 1e3dde8..cb4af0e 100644
 +			$this->rewritten_paths[ $relative ] = true;
 +			$content = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 diff --git a/static-site-generator/includes/class-url-rewriter.php b/static-site-generator/includes/class-url-rewriter.php
-index 0378115..a6f6b58 100644
+index 0378115..b7946ef 100644
 --- a/static-site-generator/includes/class-url-rewriter.php
 +++ b/static-site-generator/includes/class-url-rewriter.php
-@@ -2477,0 +2478,3 @@ final class SSGWP_URL_Rewriter {
+@@ -29,0 +30,3 @@ final class SSGWP_URL_Rewriter {
++	/** @var array|null Hold structured URLs until the generic text passes finish. */
++	private $rewritten_urls;
++
+@@ -113,0 +117,3 @@ final class SSGWP_URL_Rewriter {
++		// A quoted CSS url() or HTML attribute would otherwise be rewritten again
++		// as a generic string, adding another layer of percent encoding.
++		$this->rewritten_urls = array();
+@@ -124,0 +131,2 @@ final class SSGWP_URL_Rewriter {
++		$placeholders         = $this->rewritten_urls;
++		$this->rewritten_urls = null;
+@@ -134 +142 @@ final class SSGWP_URL_Rewriter {
+-			'content' => $content,
++			'content' => strtr( $content, $placeholders ),
+@@ -2477,0 +2486,3 @@ final class SSGWP_URL_Rewriter {
 +		// Static hosts decode once before looking up a literal percent-encoded ZIP entry.
 +		$output = str_replace( '%', '%25', $output );
 +
-@@ -2499 +2502 @@ final class SSGWP_URL_Rewriter {
+@@ -2485,0 +2497,6 @@ final class SSGWP_URL_Rewriter {
++		if ( null !== $this->rewritten_urls ) {
++			$key = '#__SSGWP_REWRITTEN_URL_' . count( $this->rewritten_urls ) . '__';
++			$this->rewritten_urls[ $key ] = $output;
++			return $key;
++		}
++
+@@ -2499 +2516 @@ final class SSGWP_URL_Rewriter {
 -		$path = trim( rawurldecode( $path ), '/' );
 +		$path = trim( $path, '/' );

@@ -42,7 +42,7 @@ describe('worker-utils', () => {
 
 		await expect(
 			backfillStaticFilesRemovedFromMinifiedBuild(undefined as any)
-		).resolves.toBeUndefined();
+		).resolves.toEqual([]);
 	});
 
 	it('retries an interrupted asset extraction without losing a user file', async () => {
@@ -61,7 +61,13 @@ describe('worker-utils', () => {
 			writeFile: (name: string, data: string) => files.set(name, data),
 			mkdir: vi.fn(),
 			rmdir: vi.fn(),
-			listFiles: () => ['custom.css', 'core.css'],
+			unlink: (path: string) => files.delete(path),
+			listFiles: (path: string) =>
+				[
+					'custom.css',
+					'core.css',
+					'wordpress-remote-asset-paths',
+				].filter((name) => files.has(joinPaths(path, name))),
 			isDir: () => false,
 			mv(from: string, to: string) {
 				files.set(to, files.get(from)!);
@@ -83,6 +89,10 @@ describe('worker-utils', () => {
 				}
 			)
 			.mockImplementation((php: PHP, _: File, destination: string) => {
+				php.writeFile(
+					joinPaths(destination, 'wordpress-remote-asset-paths'),
+					'core.css'
+				);
 				php.writeFile(joinPaths(destination, 'core.css'), 'complete');
 				php.writeFile(joinPaths(destination, 'custom.css'), 'default');
 			});
@@ -106,6 +116,34 @@ describe('worker-utils', () => {
 			expect(files.get('/wordpress/core.css')).toBe('complete');
 			expect(files.get('/wordpress/custom.css')).toBe('edited');
 			expect(files.get(marker)).toBe('');
+			// A legacy site can have a cleared list and an incomplete saved asset.
+			files.set('/wordpress/core.css', 'comp');
+			await expect(
+				backfillStaticFilesRemovedFromMinifiedBuild(php, 'export')
+			).resolves.toEqual(['/wordpress/core.css']);
+			expect(files.get('/wordpress/core.css')).toBe('comp');
+
+			// A failed boot-time list fetch leaves no marker. Verification must
+			// fail offline and recover the missing file once the pack is available.
+			files.delete(marker);
+			files.delete('/wordpress/core.css');
+			vi.stubGlobal(
+				'fetch',
+				async () => new Response('', { status: 503 })
+			);
+			await expect(
+				backfillStaticFilesRemovedFromMinifiedBuild(php, 'export')
+			).rejects.toThrow('503');
+			vi.stubGlobal('fetch', async () => new Response('archive'));
+			await expect(
+				backfillStaticFilesRemovedFromMinifiedBuild(php, 'export')
+			).resolves.toEqual([]);
+			expect(files.get('/wordpress/core.css')).toBe('complete');
+			for (const [, , staging] of unzipFile.mock.calls) {
+				expect(php.rmdir).toHaveBeenCalledWith(staging, {
+					recursive: true,
+				});
+			}
 		} finally {
 			vi.doUnmock('@wp-playground/common');
 		}

@@ -50,20 +50,30 @@ Check the orange sun, theme styles and navigation on desktop and mobile.
 
 ## Export an existing Playground backup from the CLI
 
-The CLI renders pages in PHP without opening an HTTP listener.
-Extract a trusted Playground backup into a disposable directory named
-`backup`. WordPress can write to mounted files during startup. Use the
-`siteUrl` value from `backup/playground-export.json` so absolute image and page
-URLs in the database are recognized as local. Replace the example URL below.
+The CLI renders pages in PHP without opening an HTTP listener. To preserve
+the backup's table prefix and permalinks, mount the whole installation and
+skip the installer.
+
+Use a trusted Dock backup named `wordpress-playground.zip`. Download the
+[matching WordPress release](https://wordpress.org/download/releases/) as
+`wordpress.zip`. Run these commands from the repository root. They extract
+core without its default content, then add the backup's `wp-config.php`,
+`wp-content` and database. WordPress may write to this disposable copy.
 
 ```sh
+work=$(mktemp -d)
+unzip -q wordpress.zip -x 'wordpress/wp-content/*' -d "$work"
+unzip -q wordpress-playground.zip -d "$work/wordpress"
+url=$(node -p "require(process.argv[1]).siteUrl" "$work/wordpress/playground-export.json")
 npm exec -- nx run playground-cli:unbuilt-jspi export-static \
-  --mount-before-install=./backup/wp-content:/wordpress/wp-content \
-  --site-url=https://wpsandbox.wordpress.net/scope:example \
+  --mount-before-install="$work/wordpress:/wordpress" \
+  --wordpress-install-mode=do-not-attempt-installing \
+  --site-url="$url" \
   --outfile=static-site.zip
 ```
 
-Keep the backup directory outside the files you publish.
+The original site URL makes absolute image and page links recognizable as
+local. Keep the backup and working directory outside the files you publish.
 
 ## Limits and warnings
 
@@ -89,9 +99,10 @@ Review the ZIP before publishing. Sites with additional restrictions can
 return `false` from the `playground_static_export_allow_asset` filter, which
 receives the default decision, local file path and asset URL.
 
-If a browser download was interrupted, check the Playground logs. An empty
-or truncated WordPress asset can block export. Restore the file or remove it
-after backing up any edits, then reload the Playground to retry.
+Before a browser export, Playground checks WordPress files against the
+matching asset pack, which may require a download. If a file looks truncated,
+continue only if the change was intentional. Otherwise, back up your edits,
+restore or remove the affected file and retry the export.
 
 External resources such as Gravatar keep their original URLs. Search, comment
 submission and checkout need a server. Check forms and plugin output before

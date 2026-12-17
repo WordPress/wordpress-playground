@@ -502,6 +502,32 @@ describe('saved symlinks', () => {
 		).toEqual({ '/old': 'missing', '/latest': '.' });
 	});
 
+	it('retries a short synchronous write before acknowledging the flush', async () => {
+		php.mkdir('/site');
+		const root = new MemoryDirectoryHandle('root');
+		const file = await root.getFileHandle('asset.css', { create: true });
+		const write = vi.fn().mockReturnValueOnce(2).mockReturnValue(5);
+		const close = vi.fn();
+		Object.assign(file, {
+			createWritable: undefined,
+			createSyncAccessHandle: async () => ({
+				truncate: vi.fn(),
+				write,
+				close,
+			}),
+		});
+		const mount = journalFSEventsToOpfs(
+			php,
+			root as unknown as FileSystemDirectoryHandle,
+			'/site'
+		);
+		php.writeFile('/site/asset.css', 'style');
+		await expect(mount.flush()).rejects.toThrow('Incomplete write');
+		expect(close).toHaveBeenCalledOnce();
+		await mount.unmount();
+		expect(write).toHaveBeenCalledTimes(2);
+	});
+
 	it('keeps completed link changes when a later file write fails', async () => {
 		php.mkdir('/site');
 		php.writeFile('/site/file', 'old');

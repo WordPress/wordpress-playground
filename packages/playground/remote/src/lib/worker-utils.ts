@@ -44,12 +44,9 @@ import { getLoadedWordPressVersion } from '@wp-playground/wordpress';
  *
  * ## Prevent backfilling if assets are already available
  *
- * Running this function twice, or running it on a non-minified build will have no effect.
- *
- * The backfilling only runs when a non-empty `wordpress-remote-asset-paths` file
- * exists. When one is missing, we're not running a minified build. When one is empty,
- * it means the backfilling process was already done – this function empties the file
- * after the backfilling is done.
+ * Background downloads only run when the remote asset list is nonempty.
+ * For export, verify against the archive even if an older site lost the list
+ * or cleared it after a partial write. A failed download must block publication.
  *
  * ### Downloading assets during backfill
  *
@@ -63,10 +60,16 @@ import { getLoadedWordPressVersion } from '@wp-playground/wordpress';
  * By skipping existing files, we ensure that the backfill process doesn't overwrite any user
  * changes.
  */
-export async function backfillStaticFilesRemovedFromMinifiedBuild(php?: PHP) {
+export async function backfillStaticFilesRemovedFromMinifiedBuild(
+	php?: PHP,
+	mode: 'background' | 'export' = 'background'
+): Promise<string[]> {
 	if (!php?.requestHandler) {
+		if (mode === 'export') {
+			throw new Error('No PHP request handler available');
+		}
 		logger.warn('No PHP request handler available');
-		return;
+		return [];
 	}
 
 	try {
@@ -74,22 +77,19 @@ export async function backfillStaticFilesRemovedFromMinifiedBuild(php?: PHP) {
 			php.requestHandler.documentRoot,
 			'wordpress-remote-asset-paths'
 		);
-
-		if (
-			!php.fileExists(remoteAssetListPath) ||
-			php.readFileAsText(remoteAssetListPath) === ''
-		) {
-			return;
+		const hasList = php.fileExists(remoteAssetListPath);
+		const pending =
+			hasList && php.readFileAsText(remoteAssetListPath) !== '';
+		if (!pending && mode === 'background') {
+			return [];
 		}
 
 		const staticAssetsUrl = await getWordPressStaticZipUrl(php);
 		if (!staticAssetsUrl) {
-			return;
+			// Custom builds without a Playground asset pack contain their own assets.
+			return [];
 		}
 
-		// We don't have the WordPress assets cached yet. Let's fetch them and cache them without
-		// awaiting the response. We're awaiting the backfillStaticFilesRemovedFromMinifiedBuild()
-		// call in the web app and we don't want to block the initial load on this download.
 		const response = await fetch(staticAssetsUrl);
 
 		// We have the WordPress assets already cached, let's unzip them and finish.
@@ -112,24 +112,39 @@ export async function backfillStaticFilesRemovedFromMinifiedBuild(php?: PHP) {
 				'wordpress-static.zip'
 			);
 			await unzipFile(php, archive, staging);
+			// The package can include the list itself. An empty installed list is
+			// intentional and must never be treated as a truncated asset.
+			const packagedList = joinPaths(
+				staging,
+				'wordpress-remote-asset-paths'
+			);
+			if (php.fileExists(packagedList)) {
+				php.unlink(packagedList);
+			}
 			const incomplete = installMissingAssets(
 				php,
 				staging,
 				php.requestHandler.documentRoot,
 				'.asset-' + crypto.randomUUID()
 			);
-			if (incomplete.length) {
+			if (incomplete.length && mode === 'background') {
 				throw new Error(
 					`Restore or remove incomplete WordPress assets before retrying: ${incomplete.join(', ')}`
 				);
 			}
+			if (pending || !hasList) {
+				php.writeFile(remoteAssetListPath, '');
+			}
+			return incomplete;
 		} finally {
 			php.rmdir(staging, { recursive: true });
 		}
-		// Clear the remote asset list to indicate that the assets are downloaded.
-		php.writeFile(remoteAssetListPath, '');
 	} catch (e) {
+		if (mode === 'export') {
+			throw e;
+		}
 		logger.warn('Failed to download WordPress assets', e);
+		return [];
 	}
 }
 
@@ -152,8 +167,8 @@ function installMissingAssets(
 			);
 		} else if (php.fileExists(to)) {
 			// A browser can close after storage creates the file but before it writes
-			// all the bytes. Keep the pending marker for a strict prefix, including
-			// an empty file. Never overwrite what could also be a deliberate edit.
+			// all the bytes. Report a strict prefix for review, including an empty
+			// file. Never overwrite what could also be a deliberate edit.
 			const existing = php.readFileAsBuffer(to);
 			const expected = php.readFileAsBuffer(from);
 			if (

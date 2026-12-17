@@ -163,11 +163,17 @@ test(
 			require '/wordpress/wp-load.php';
 			$private = wp_insert_post(array('post_title' => 'Hidden', 'post_status' => 'private'));
 			wp_mkdir_p(WP_CONTENT_DIR . '/uploads');
+			$original = WP_CONTENT_DIR . '/uploads/cat-scaled.png';
+			file_put_contents($original, 'Original');
+			$cat = wp_insert_attachment(array('post_title' => 'Cat', 'post_status' => 'inherit'), $original);
+			wp_update_attachment_metadata($cat, array(
+				'sizes' => array('medium' => array('file' => 'cat-300x200.png')),
+			));
 			$html = 'Gallery test';
-			foreach (array('a b.png', 'a+b.png', 'private.png', 'unregistered.png') as $name) {
+			foreach (array('a b.png', 'a+b.png', 'private.png', 'unregistered.png', 'cat-300x200.png') as $name) {
 				$path = WP_CONTENT_DIR . '/uploads/' . $name;
 				file_put_contents($path, $name);
-				if ('unregistered.png' !== $name) {
+				if ('unregistered.png' !== $name && 'cat-300x200.png' !== $name) {
 					wp_insert_attachment(array(
 						'post_title' => $name,
 						'post_status' => 'inherit',
@@ -206,7 +212,7 @@ test(
 		assert(gallery);
 		const [path, html] = gallery;
 		const document = JSDOM.fragment(html);
-		for (const name of ['a b.png', 'a+b.png']) {
+		for (const name of ['a b.png', 'a+b.png', 'cat-300x200.png']) {
 			const src = document
 				.querySelector(`img[alt="${name}"]`)
 				?.getAttribute('src');

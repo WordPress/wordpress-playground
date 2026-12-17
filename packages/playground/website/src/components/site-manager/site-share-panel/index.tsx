@@ -80,7 +80,9 @@ export function SiteSharePanel() {
 		try {
 			if (kind === 'static') {
 				const summary = await downloadStaticSite(playground);
-				setDownloadState({ status: 'exported', summary });
+				setDownloadState(
+					summary ? { status: 'exported', summary } : undefined
+				);
 			} else {
 				await downloadPlaygroundAsZip(playground);
 				setDownloadState(undefined);

@@ -131,15 +131,14 @@ function can_publish_asset( $source, $url ) {
 	}
 
 	// Playground cannot evaluate a source server's access rules.
-	$dir = dirname( $source );
-	while ( \SSGWP_Path_Utils::is_path_inside_directory( $dir, ABSPATH ) ) {
+	// WP_CONTENT_DIR can live outside the WordPress installation.
+	for ( $dir = dirname( $source ); dirname( $dir ) !== $dir; $dir = dirname( $dir ) ) {
 		if ( is_file( $dir . '/.htaccess' ) || is_file( $dir . '/web.config' ) ) {
 			return false;
 		}
-		if ( $dir === dirname( $dir ) ) {
+		if ( untrailingslashit( ABSPATH ) === $dir ) {
 			break;
 		}
-		$dir = dirname( $dir );
 	}
 
 	$uploads = wp_get_upload_dir();
@@ -163,26 +162,15 @@ function can_publish_asset( $source, $url ) {
 function is_public_media( $source, $uploads ) {
 	$base_url = trailingslashit( $uploads['baseurl'] );
 	$id       = attachment_url_to_postid( $base_url . _wp_relative_upload_path( $source ) );
-	$attached = $source;
-
-	// WordPress stores generated sizes in the original attachment's metadata.
-	if ( ! $id ) {
-		$attached = preg_replace( '/-\d+x\d+(?=\.[^.]+$)/', '', $source );
-		if ( $attached === $source ) {
+	if ( $id ) {
+		if ( get_attached_file( $id, true ) !== $source ) {
 			return false;
 		}
-		$id = attachment_url_to_postid( $base_url . _wp_relative_upload_path( $attached ) );
+	} else {
+		$id = find_image_size_attachment( $source );
 		if ( ! $id ) {
 			return false;
 		}
-		$metadata = wp_get_attachment_metadata( $id );
-		if ( ! in_array( wp_basename( $source ), array_column( $metadata['sizes'] ?? array(), 'file' ), true ) ) {
-			return false;
-		}
-	}
-
-	if ( get_attached_file( $id, true ) !== $attached ) {
-		return false;
 	}
 	$media = get_post( $id );
 	if ( ! $media || 'attachment' !== $media->post_type
@@ -196,6 +184,31 @@ function is_public_media( $source, $uploads ) {
 
 	$parent = get_post( $media->post_parent );
 	return $parent && is_post_publicly_viewable( $parent ) && ! post_password_required( $parent );
+}
+
+// The original may be cat-scaled.jpg even when a thumbnail is named cat-300x200.jpg.
+function find_image_size_attachment( $source ) {
+	$name = basename( $source );
+	$ids  = get_posts( array(
+		'post_type'      => 'attachment',
+		'post_status'    => 'inherit',
+		'fields'         => 'ids',
+		'posts_per_page' => -1,
+		'meta_key'       => '_wp_attachment_metadata',
+		'meta_value'     => $name,
+		'meta_compare'   => 'LIKE',
+	) );
+	foreach ( $ids as $id ) {
+		$attached = get_attached_file( $id, true );
+		if ( ! $attached || dirname( $attached ) !== dirname( $source ) ) {
+			continue;
+		}
+		$metadata = wp_get_attachment_metadata( $id, true );
+		if ( in_array( $name, array_column( $metadata['sizes'] ?? array(), 'file' ), true ) ) {
+			return $id;
+		}
+	}
+	return 0;
 }
 
 function remove_dynamic_features() {
