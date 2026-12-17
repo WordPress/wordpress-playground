@@ -223,12 +223,10 @@ Local MCP transfers the archive through a single-use, write-only loopback route 
 returns a private file path. WebMCP requests a browser download. Keep archive bytes
 out of tool results and bind each export to the site selected when the call starts.
 
-The Dock’s static download and CLI `export-static` command use `exportStaticSite`
-from `@wp-playground/tools`. Keep public HTML separate from portable site backups.
-Consume the ZIP into a temporary destination and publish it only after validation.
-The [example](examples/static-site-generator/README.md) checks both entry points.
-Rebuild the [bundled StillPress runtime](packages/playground/tools/src/static-site/README.md)
-from its pinned source and patch when changing the exporter’s PHP dependencies.
+The Dock and CLI use `exportStaticSite` from `@wp-playground/tools`. Keep the
+static ZIP separate from the editable backup. Validate it before replacing
+the output file or starting a download. See the [example](examples/static-site-generator/README.md)
+and [StillPress rebuild instructions](packages/playground/tools/src/static-site/README.md).
 
 ### Blueprint System
 

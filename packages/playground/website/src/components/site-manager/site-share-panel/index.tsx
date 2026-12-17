@@ -1,4 +1,5 @@
 import { logger } from '@php-wasm/logger';
+import { removeURLScope } from '@php-wasm/scopes';
 import { Button, Icon } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import {
@@ -26,6 +27,10 @@ import { Spinner } from '../../spinner';
 import css from './style.module.css';
 
 type Download = 'backup' | 'static';
+type DownloadState =
+	| { status: 'pending'; kind: Download }
+	| { status: 'failed'; kind: Download; message: string }
+	| { status: 'exported'; summary: StaticSiteSummary };
 type CopyStatus = 'idle' | 'copied' | 'failed';
 
 // The export form pulls in the GitHub/storage stack, so load it only when the
@@ -34,18 +39,17 @@ const GitHubExportForm = lazy(
 	() => import('../../../github/github-export-form/form')
 );
 
-/**
- * Offers a backup, a static site, the original setup URL, or a GitHub export.
- */
 export function SiteSharePanel() {
 	const activeSite = useActiveSite();
 	const playground = usePlaygroundClient();
 	const offline = useAppSelector((state) => state.ui.offline);
 	const dispatch = useAppDispatch();
-	const [downloading, setDownloading] = useState<Download | null>(null);
-	const [backupFailed, setBackupFailed] = useState(false);
-	const [staticError, setStaticError] = useState('');
-	const [summary, setSummary] = useState<StaticSiteSummary>();
+	const [downloadState, setDownloadState] = useState<DownloadState>();
+	const downloading =
+		downloadState?.status === 'pending' && downloadState.kind;
+	const failure = downloadState?.status === 'failed' && downloadState;
+	const summary =
+		downloadState?.status === 'exported' && downloadState.summary;
 	const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
 	const showGitHubExport = useAppSelector(
 		(state) => state.ui.shareExportOpen
@@ -72,25 +76,28 @@ export function SiteSharePanel() {
 			return;
 		}
 
-		setDownloading(kind);
-		setBackupFailed(false);
-		setStaticError('');
-		setSummary(undefined);
+		setDownloadState({ status: 'pending', kind });
 		try {
 			if (kind === 'static') {
-				setSummary(await downloadStaticSite(playground));
+				const summary = await downloadStaticSite(playground);
+				setDownloadState({ status: 'exported', summary });
 			} else {
 				await downloadPlaygroundAsZip(playground);
+				setDownloadState(undefined);
 			}
 		} catch (error) {
 			logger.error(`Failed to download Playground ${kind} ZIP`, error);
-			if (kind === 'static') {
-				setStaticError(staticExportErrorMessage(error));
-			} else {
-				setBackupFailed(true);
-			}
-		} finally {
-			setDownloading(null);
+			setDownloadState({
+				status: 'failed',
+				kind,
+				message:
+					kind === 'static'
+						? staticExportErrorMessage(error)
+						: __(
+								'Could not prepare the backup. Try again.',
+								'playground-website'
+							),
+			});
 		}
 	}
 
@@ -179,7 +186,7 @@ export function SiteSharePanel() {
 					</h3>
 					<p className={css.hint}>
 						{__(
-							'Saves everything as it is right now — files, database, and your edits — to a .zip you can re-import later.',
+							'Download your files and database as a ZIP you can import into Playground to keep editing.',
 							'playground-website'
 						)}
 					</p>
@@ -194,12 +201,9 @@ export function SiteSharePanel() {
 								? __('Preparing .zip…', 'playground-website')
 								: __('Download as .zip', 'playground-website')}
 						</Button>
-						{backupFailed && (
+						{failure && failure.kind === 'backup' && (
 							<p className={css.error} role="alert">
-								{__(
-									'Unable to prepare the .zip download. Please try again.',
-									'playground-website'
-								)}
+								{failure.message}
 							</p>
 						)}
 					</div>
@@ -216,7 +220,7 @@ export function SiteSharePanel() {
 					</h3>
 					<p className={css.hint}>
 						{__(
-							'Download public pages and posts as HTML with their images, styles, and scripts. The ZIP excludes the database.',
+							'Download public pages and posts as HTML with linked images, styles, and scripts. This ZIP has no database.',
 							'playground-website'
 						)}
 					</p>
@@ -229,9 +233,9 @@ export function SiteSharePanel() {
 							{__('Download static .zip', 'playground-website')}
 						</Button>
 					</div>
-					{staticError && (
+					{failure && failure.kind === 'static' && (
 						<p className={css.error} role="alert">
-							{staticError}
+							{failure.message}
 						</p>
 					)}
 					{summary && (
@@ -259,7 +263,7 @@ export function SiteSharePanel() {
 									</summary>
 									<ul>
 										{summary.missingAssets.map((path) => (
-											<li key={path}>{path}</li>
+											<li key={path}>{sitePath(path)}</li>
 										))}
 									</ul>
 								</details>
@@ -362,10 +366,10 @@ function staticExportErrorMessage(error: unknown) {
 				return sprintf(
 					/* translators: %s is the path of a page that could not be rendered. */
 					__(
-						'Could not render %s. Check that the page is public and the link works.',
+						'Could not export %s. Check the link and make sure the page is public.',
 						'playground-website'
 					),
-					error.path
+					sitePath(error.path ?? '/')
 				);
 			case 'assets':
 				return __(
@@ -403,4 +407,11 @@ function staticExportErrorMessage(error: unknown) {
 		'Could not generate the static site. Check the Playground logs for errors.',
 		'playground-website'
 	);
+}
+
+// The browser routes requests through a temporary scope that is absent from the exported site.
+function sitePath(path: string) {
+	const url = new URL(window.location.origin);
+	url.pathname = path;
+	return removeURLScope(url).pathname;
 }

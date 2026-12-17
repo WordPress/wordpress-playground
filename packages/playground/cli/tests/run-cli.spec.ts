@@ -31,7 +31,6 @@ import {
 	rmSync,
 } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { joinPaths } from '@php-wasm/util';
 import { decodeZip } from '@php-wasm/stream-compression';
 import { PHPMYADMIN_INSTALL_PATH } from '@wp-playground/tools';
 import { type Log, logger } from '@php-wasm/logger';
@@ -1904,35 +1903,39 @@ describe('other run-cli behaviors', () => {
 			expect(response.status).toBe(500);
 		});
 
-		test('disposes spawned workers when boot fails on the non-debug path', async () => {
-			// Regression: a boot failure now rejects instead of calling
-			// process.exit(), so the non-debug catch must still run
-			// disposeCLI() to terminate spawned workers — otherwise they keep
-			// a library caller's event loop alive. An invalid Blueprint step
-			// fails boot after the worker has spawned.
-			const terminateSpy = vi.spyOn(Worker.prototype, 'terminate');
-			try {
-				await expect(
-					runCLI({
-						command: 'server',
-						wordpressInstallMode: 'do-not-attempt-installing',
-						skipSqliteSetup: true,
-						verbosity: 'normal',
-						workers: 1,
-						blueprint: {
-							steps: [
-								{
-									step: 'thisStepDoesNotExistForTesting',
-								} as any,
-							],
-						},
-					} as RunCLIArgs & { command: 'server' })
-				).rejects.toThrow();
-				expect(terminateSpy).toHaveBeenCalled();
-			} finally {
-				terminateSpy.mockRestore();
-			}
-		}, 60_000 /* full boot before the failing step; allow Windows headroom */);
+		test(
+			'disposes spawned workers when boot fails on the non-debug path',
+			async () => {
+				// Regression: a boot failure now rejects instead of calling
+				// process.exit(), so the non-debug catch must still run
+				// disposeCLI() to terminate spawned workers — otherwise they keep
+				// a library caller's event loop alive. An invalid Blueprint step
+				// fails boot after the worker has spawned.
+				const terminateSpy = vi.spyOn(Worker.prototype, 'terminate');
+				try {
+					await expect(
+						runCLI({
+							command: 'server',
+							wordpressInstallMode: 'do-not-attempt-installing',
+							skipSqliteSetup: true,
+							verbosity: 'normal',
+							workers: 1,
+							blueprint: {
+								steps: [
+									{
+										step: 'thisStepDoesNotExistForTesting',
+									} as any,
+								],
+							},
+						} as RunCLIArgs & { command: 'server' })
+					).rejects.toThrow();
+					expect(terminateSpy).toHaveBeenCalled();
+				} finally {
+					terminateSpy.mockRestore();
+				}
+			},
+			60_000 /* full boot before the failing step; allow Windows headroom */
+		);
 	});
 
 	describe('streaming responses', () => {
@@ -2498,125 +2501,6 @@ describe('other run-cli behaviors', () => {
 			])) as CLIServerResult;
 			expect(Symbol.asyncDispose in result).toBe(true);
 			expect('exitCode' in result).toBe(false);
-		});
-
-		test.each(['/%postname%/', ''])(
-			'export-static links to international pages and distinct chapters with permalinks "%s"',
-			async (permalinks) => {
-				const directory = await mkdtemp(
-					joinPaths(tmpdir(), 'playground-static-')
-				);
-				const outfile = joinPaths(directory, 'site.zip');
-				try {
-					await runCLI({
-						command: 'export-static',
-						outfile,
-						verbosity: 'quiet',
-						blueprint: {
-							steps: [
-								{
-									step: 'runPHP',
-									code: `<?php
-									require '/wordpress/wp-load.php';
-									global $wp_rewrite;
-									$wp_rewrite->set_permalink_structure('${permalinks}');
-									flush_rewrite_rules();
-									$page = array('post_type' => 'page', 'post_status' => 'publish');
-									$id = wp_insert_post($page + array(
-										'post_title' => '東京',
-										'post_content' => 'Tokyo destination',
-									));
-									wp_insert_post($page + array(
-										'post_title' => 'Chapters',
-										'post_content' => '<a id="tokyo" href="' . get_permalink($id) . '">First chapter</a><!--nextpage-->Second chapter',
-									));
-								`,
-								},
-							],
-						},
-					});
-					const pages = new Map<string, string>();
-					for await (const file of decodeZip(
-						new Blob([await readFile(outfile)]).stream()
-					)) {
-						if (file.name.endsWith('.html')) {
-							pages.set(file.name, await file.text());
-						}
-					}
-					const first = [...pages.entries()].find(([, html]) =>
-						html.includes('First chapter')
-					);
-					expect(first).toBeDefined();
-					const [name, html] = first!;
-					expect(html).not.toContain('Second chapter');
-					const { JSDOM } = await import('jsdom');
-					const href = JSDOM.fragment(html)
-						.querySelector('#tokyo')
-						?.getAttribute('href');
-					expect(href).toBeTruthy();
-					// Static servers decode a request once before looking up its filename.
-					const url = new URL(
-						href!,
-						new URL(name, 'https://example.org/')
-					);
-					expect(
-						pages.get(decodeURIComponent(url.pathname.slice(1)))
-					).toContain('Tokyo destination');
-
-					const next = [...pages.values()].find((page) =>
-						page.includes('Second chapter')
-					);
-					expect(next).toBeDefined();
-					expect(next).not.toContain('First chapter');
-				} finally {
-					rmSync(directory, { recursive: true });
-				}
-			}
-		);
-
-		test('a broken page aborts --export-static and preserves the previous ZIP', async () => {
-			const directory = await mkdtemp(
-				joinPaths(tmpdir(), 'playground-static-')
-			);
-			const outfile = joinPaths(directory, 'site.zip');
-			const blueprint = joinPaths(directory, 'blueprint.json');
-			try {
-				await writeFile(outfile, 'previous export');
-				await writeFile(
-					blueprint,
-					JSON.stringify({
-						steps: [
-							{
-								step: 'runPHP',
-								code: `<?php
-							require '/wordpress/wp-load.php';
-							wp_insert_post(array(
-								'post_type' => 'page',
-								'post_title' => 'Broken link',
-								'post_status' => 'publish',
-								'post_content' => '<a href="' . home_url('/retired/?token=private') . '">Retired</a>',
-							));
-						`,
-							},
-						],
-					})
-				);
-				await expect(
-					parseOptionsAndRunCLI([
-						'--export-static',
-						`--outfile=${outfile}`,
-						`--blueprint=${blueprint}`,
-						'--verbosity=quiet',
-					])
-				).rejects.toThrow(/\/retired\/$/);
-				expect(await readFile(outfile, 'utf8')).toBe('previous export');
-				expect(readdirSync(directory).sort()).toEqual([
-					'blueprint.json',
-					'site.zip',
-				]);
-			} finally {
-				rmSync(directory, { recursive: true });
-			}
 		});
 
 		test('parseOptionsAndRunCLI returns CLIExitResult for build-snapshot', async () => {

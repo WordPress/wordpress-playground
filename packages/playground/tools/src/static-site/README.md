@@ -1,19 +1,17 @@
-# StillPress runtime
+# Update the StillPress runtime
 
-The website and CLI load `stillpress.zip` on demand. It contains six PHP
-source files from Adam Zieliński’s [StillPress 0.1.0](https://github.com/adamziel/wp-extensions/tree/a51d4b0081bbab0a45b157b49f9d699c86ca5179/static-site-generator)
-(GPL-2.0-or-later). Both entry points can render without fetching executable
-code from GitHub.
+The website and CLI load `stillpress.zip` on demand. It contains six PHP files
+from [StillPress 0.1.0](https://github.com/adamziel/wp-extensions/tree/a51d4b0081bbab0a45b157b49f9d699c86ca5179/static-site-generator)
+by Adam Zieliński, licensed under GPL-2.0-or-later.
 
-`stillpress.patch` fixes links to percent-encoded filenames, preserves the
-requested page of split posts, and reports missing linked assets. Once these
-changes land upstream, update the pinned revision in the script and drop the
-corresponding patch hunks. When the patch is empty, remove the patch and the
-`git apply` step.
+`stillpress.patch` fixes links to percent-encoded filenames, renders each part
+of a split post and reports missing assets. When upstream includes a fix,
+update `REVISION` in `bundle-stillpress.py` and remove that part of the patch.
+Remove the patch and the `git apply` step once upstream includes all three fixes.
 
-To rebuild from the repository root, point the script at a clone of
-[wp-extensions](https://github.com/adamziel/wp-extensions) containing the pinned
-commit. The script reads committed files, ignoring local edits.
+To verify the checked-in ZIP, run these commands from the repository root.
+Use a clone of [wp-extensions](https://github.com/adamziel/wp-extensions) that
+contains the pinned commit. The script ignores uncommitted changes.
 
 ```sh
 python3 packages/playground/tools/src/static-site/bundle-stillpress.py /path/to/wp-extensions

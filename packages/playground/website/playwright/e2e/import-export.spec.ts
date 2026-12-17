@@ -1,5 +1,6 @@
 import { BlobReader, TextWriter, ZipReader } from '@zip.js/zip.js';
-import { readFile, stat } from 'node:fs/promises';
+import { openAsBlob } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { test, expect } from '../playground-fixtures';
 import type { WebsitePage } from '../website-page';
 
@@ -50,10 +51,9 @@ test('static export downloads public HTML and reports missing assets without que
 		.filter({ hasText: 'missing.png' });
 	await expect(status).toContainText('/wp-content/uploads/missing.png');
 	await expect(status).not.toContainText('token=private');
+	await expect(status).not.toContainText('/scope:');
 
-	const zip = new ZipReader(
-		new BlobReader(new Blob([Uint8Array.from(await readFile(path))]))
-	);
+	const zip = new ZipReader(new BlobReader(await openAsBlob(path)));
 	try {
 		const entries = await zip.getEntries();
 		const gallery = entries.find(

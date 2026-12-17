@@ -1,17 +1,29 @@
 # Export a Playground as a static site
 
-Use **Export → Export a static site → Download static .zip** in the Playground
-Dock to render the current site's public pages. Extract the ZIP and serve its
-contents from a static host. Relative links work at the domain root or under a
-path such as `/portfolio/`.
+In the Dock, open **Export** and choose **Download static .zip**. Extract the
+ZIP on a static host. Relative links work at the domain root and under a path
+such as `/portfolio/`.
 
-**Keep an editable backup separately.** The regular **Download a copy** action
-includes the WordPress database. Only publish the reviewed static files.
+Use **Download a copy** to keep editing in WordPress. That ZIP contains the
+database. Keep it private.
 
-## Try it from source
+## Try the example
 
-From the repository root, use the Node version in `.nvmrc` and install the
-workspace dependencies. Run the example with the CLI.
+The [Blueprint](blueprint.json) creates a public page, a private page, a draft
+and two uploads. The pages link to an orange sun. The other upload has no links.
+
+Run `nvm use` in the repository root. On a fresh checkout, run `npm ci`.
+
+### Website
+
+Run `npm run dev`. In a second terminal, run this command and open the URL it
+prints. Wait for **Lisbon portfolio**, then download the static ZIP.
+
+```sh
+node -e "const bp = require('./examples/static-site-generator/blueprint.json'); console.log('http://127.0.0.1:5400/website-server/?storage=temp#' + encodeURIComponent(JSON.stringify(bp)))"
+```
+
+### CLI
 
 ```sh
 npm exec -- nx run playground-cli:unbuilt-jspi export-static \
@@ -19,21 +31,22 @@ npm exec -- nx run playground-cli:unbuilt-jspi export-static \
   --outfile=static-site.zip
 ```
 
-To try the same example on the website, start `npm run dev` and launch
-the [Blueprint](blueprint.json) in a temporary Playground. The Blueprint
-creates a published page, a private page, a draft, a linked image, and an
-unlinked upload. You can edit the site and export again without reinstalling
-anything.
+### Check either ZIP
 
-Check either download using local PHP with the ZIP extension.
+Set `archive` to the ZIP path. The check requires PHP with the ZIP extension.
+It verifies the public page and image and rejects private content, drafts,
+unlinked uploads, PHP files and the database.
 
 ```sh
-php examples/static-site-generator/tests/smoke.php static-site.zip
+archive=static-site.zip
+php examples/static-site-generator/tests/smoke.php "$archive"
+preview=$(mktemp -d)
+unzip -q "$archive" -d "$preview/portfolio"
+python3 -m http.server 8080 --bind 127.0.0.1 --directory "$preview"
 ```
 
-Serve the extracted files over HTTP and follow the Garden link. Confirm that
-the image, theme styles, and navigation work. The draft, private content,
-unlinked upload, PHP files, and database should be absent.
+Open [the preview](http://127.0.0.1:8080/portfolio/) and follow **Garden publish**.
+Check the orange sun, theme styles and navigation on desktop and mobile.
 
 ## Export an existing Playground backup from the CLI
 
@@ -51,19 +64,19 @@ npm exec -- nx run playground-cli:unbuilt-jspi export-static \
 
 Keep the backup directory outside the files you publish.
 
-## What gets exported
+## Limits and warnings
 
-The CLI and website use the same [bundled StillPress runtime](../../packages/playground/tools/src/static-site/README.md).
-Deactivate an existing copy of StillPress before exporting. The browser may
-need a connection to finish downloading WordPress styles and scripts.
+The website and CLI use [StillPress](../../packages/playground/tools/src/static-site/README.md)
+and require WordPress 6.5 or later. Deactivate StillPress if you installed it
+on the site. The browser may need to download WordPress styles and scripts.
 
-If a page fails to render, check the reported path and fix any broken links.
-The CLI leaves an existing ZIP in place. If only linked files are missing,
-the export completes with a list of paths to check before publishing.
+StillPress renders the site as a signed-out visitor. The limit is 10,000 pages,
+including posts and archives. Large sites may run out of memory sooner.
 
-The exporter renders as a signed-out visitor and follows linked local assets.
-The limit is 10,000 pages, including posts and archives. Available memory can
-limit larger exports. Remote resources such as Gravatar remain external.
-Search, comment submission, and other features that require a running WordPress
-server cannot work on a static host. Check plugin-generated content and forms
-before publishing.
+A broken page stops the export. Check the reported link and make sure the page
+is public. The CLI keeps the previous ZIP. If a local file is missing, the
+export finishes and lists the missing path.
+
+External resources such as Gravatar keep their original URLs. Search, comment
+submission and checkout need a server. Check forms and plugin output before
+publishing.

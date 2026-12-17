@@ -236,31 +236,30 @@ with `extension=` or `zend_extension=` in php.ini:
 
 ## Export a static site
 
-Run a Blueprint and write the resulting public site to a ZIP.
+Run a Blueprint and export its public pages, posts and archives as HTML.
 
 ```sh
 wp-playground-cli export-static --blueprint=./blueprint.json --outfile=./site.zip
 ```
 
-You can also use `--export-static` as the first argument. The output defaults to
-`static-site.zip` in the current directory. Use the same Blueprint or mount options
-as `server` to supply the site. Without them the command boots a fresh WordPress.
-A successful export replaces the output file.
+You can also use `--export-static` as the first argument. The default output is
+`static-site.zip` in the current directory. Without a Blueprint or a mount,
+the command exports a fresh WordPress installation.
 
-For an existing WordPress installation, supply the original site URL so links
-in saved posts and images match the site even when the CLI uses a different port.
+For an existing site, pass its original URL so the exporter can identify local
+images and links in saved posts.
 
 ```sh
 wp-playground-cli export-static --auto-mount=./wordpress \
   --site-url=https://example.com --outfile=./site.zip
 ```
 
-Extract the ZIP and serve its contents from a static web server. The exporter
-uses the bundled StillPress runtime to render public pages, posts and archives
-locally. A failed page stops the export and preserves any previous ZIP. Missing
-linked files produce warnings. Links are relative. External resources
-still use their original URLs. WordPress features such as search and form
-processing need a server. Keep a separate backup for editing or restoring the site.
+The CLI replaces the output file only after it validates the ZIP. A broken
+page stops the export. Missing local assets produce warnings.
+
+Extract the ZIP and serve the files over HTTP. Local links are relative.
+External resources keep their original URLs. Search and forms need a server.
+Keep a separate backup if you want to edit the site later.
 
 ## Need some help with the CLI?
 
