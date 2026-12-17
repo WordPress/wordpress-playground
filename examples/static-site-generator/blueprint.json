@@ -1,0 +1,47 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Static site generator",
+		"description": "Download public WordPress pages and their assets for static hosting with StillPress.",
+		"author": "WordPress Playground"
+	},
+	"login": true,
+	"landingPage": "/wp-admin/tools.php?page=playground-static-site",
+	"steps": [
+		{
+			"step": "writeFiles",
+			"writeToPath": "/wordpress/wp-content/plugins/playground-static-site/stillpress/includes",
+			"filesTree": {
+				"resource": "git:directory",
+				"url": "https://github.com/adamziel/wp-extensions",
+				"ref": "a51d4b0081bbab0a45b157b49f9d699c86ca5179",
+				"refType": "commit",
+				"path": "static-site-generator/includes"
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/plugins/playground-static-site/stillpress/static-site-generator.php",
+			"data": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/adamziel/wp-extensions/a51d4b0081bbab0a45b157b49f9d699c86ca5179/static-site-generator/static-site-generator.php"
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/plugins/playground-static-site/export.php",
+			"data": {
+				"resource": "bundled",
+				"path": "export.php"
+			}
+		},
+		{
+			"step": "activatePlugin",
+			"pluginPath": "playground-static-site/export.php"
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php if ( defined( 'PLAYGROUND_STATIC_EXPORT' ) && PLAYGROUND_STATIC_EXPORT ) { require '/wordpress/wp-load.php'; Playground\\StaticSite\\export_site( '/exports/static-site.zip' ); }"
+		}
+	]
+}
