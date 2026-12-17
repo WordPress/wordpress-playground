@@ -37,7 +37,8 @@ export class StaticSiteExportError extends Error {
  */
 export async function exportStaticSite<T>(
 	php: UniversalPHP,
-	consume: (archive: ReadableStream<Uint8Array>) => Promise<T>
+	consume: (archive: ReadableStream<Uint8Array>) => Promise<T>,
+	options: { confirmedShortAssets?: boolean } = {}
 ): Promise<{ archive: T; summary: StaticSiteSummary }> {
 	const wpLoad = joinPaths(await php.documentRoot, 'wp-load.php');
 	if (!(await php.fileExists(wpLoad))) {
@@ -54,6 +55,9 @@ export async function exportStaticSite<T>(
 			env: {
 				WP_LOAD_PATH: wpLoad,
 				EXPORT_DIRECTORY: directory,
+				CONFIRMED_SHORT_ASSETS: options.confirmedShortAssets
+					? '1'
+					: '0',
 				// WordPress uses the request scheme when it generates theme and core asset URLs.
 				HTTPS: (await php.absoluteUrl).startsWith('https://')
 					? 'on'

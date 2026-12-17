@@ -15,7 +15,7 @@ if ( version_compare( get_bloginfo( 'version' ), '6.5', '<' ) ) {
 
 // The browser backfills core styles and scripts after the first page load.
 $pending = ABSPATH . 'wordpress-remote-asset-paths';
-if ( is_file( $pending ) && filesize( $pending ) > 0 ) {
+if ( is_file( $pending ) && filesize( $pending ) > 0 && '1' !== getenv( 'CONFIRMED_SHORT_ASSETS' ) ) {
 	fail_export( 'assets' );
 }
 

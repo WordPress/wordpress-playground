@@ -502,9 +502,10 @@ describe('saved symlinks', () => {
 		).toEqual({ '/old': 'missing', '/latest': '.' });
 	});
 
-	it('retries a short synchronous write before acknowledging the flush', async () => {
+	it('removes the old name after a short write and a rename before retry', async () => {
 		php.mkdir('/site');
 		const root = new MemoryDirectoryHandle('root');
+		php.writeFile('/site/asset.css', 'old');
 		const file = await root.getFileHandle('asset.css', { create: true });
 		const write = vi.fn().mockReturnValueOnce(2).mockReturnValue(5);
 		const close = vi.fn();
@@ -524,8 +525,10 @@ describe('saved symlinks', () => {
 		php.writeFile('/site/asset.css', 'style');
 		await expect(mount.flush()).rejects.toThrow('Incomplete write');
 		expect(close).toHaveBeenCalledOnce();
+		php.mv('/site/asset.css', '/site/new.css');
 		await mount.unmount();
-		expect(write).toHaveBeenCalledTimes(2);
+		expect(root.files.has('asset.css')).toBe(false);
+		expect(decode(root.files.get('new.css')!.bytes)).toBe('style');
 	});
 
 	it('keeps completed link changes when a later file write fails', async () => {

@@ -575,10 +575,14 @@ export function normalizeFilesystemOperations(
 				) {
 					if (latter.operation === 'RENAME') {
 						if (formerType === 'same_node') {
-							// Creating a node and then renaming it is equivalent to creating
-							// it in the new location.
+							// A WRITE can update a pre-existing file. Keep its move so
+							// replay removes the old name. Only a CREATE in this batch
+							// lets us omit the rename and create the target directly.
 							substitutions[j] = [];
 							substitutions[i] = [
+								...(former.operation === 'WRITE'
+									? [latter]
+									: []),
 								{
 									...former,
 									path: latter.toPath,

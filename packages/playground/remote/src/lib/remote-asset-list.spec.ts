@@ -71,6 +71,15 @@ it.each([404, 500])(
 	}
 );
 
+it('can export an official full release offline even when its version has an asset pack', async () => {
+	const fetch = vi.fn().mockRejectedValue(new Error('Offline'));
+	vi.stubGlobal('fetch', fetch);
+	const { endpoint } = await createEndpointFixture();
+	await endpoint.recoverAssetList(new Set(), true);
+	await expect(endpoint.verifyStaticAssets()).resolves.toEqual([]);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
 async function createEndpointFixture() {
 	vi.stubGlobal('caches', { open: vi.fn(async () => ({})) });
 	let savedList: string | undefined;
@@ -94,7 +103,8 @@ async function createEndpointFixture() {
 		async boot() {}
 
 		/** Run the post-boot asset recovery without downloading a PHP runtime. */
-		async recoverAssetList(paths: Set<string>) {
+		async recoverAssetList(paths: Set<string>, fullRelease = false) {
+			this.usingFullWordPressRelease = fullRelease;
 			return this.finalizeAfterBoot(handler, false, paths);
 		}
 	}

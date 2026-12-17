@@ -132,7 +132,9 @@ export async function backfillStaticFilesRemovedFromMinifiedBuild(
 					`Restore or remove incomplete WordPress assets before retrying: ${incomplete.join(', ')}`
 				);
 			}
-			if (pending || !hasList) {
+			// A decision to include a suspected partial file applies only to
+			// this download. It cannot certify the saved installation.
+			if (!incomplete.length && (pending || !hasList)) {
 				php.writeFile(remoteAssetListPath, '');
 			}
 			return incomplete;

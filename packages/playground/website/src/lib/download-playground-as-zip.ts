@@ -37,10 +37,13 @@ export async function downloadStaticSite(playground: PlaygroundClient) {
 	) {
 		return;
 	}
-	const { archive, summary } = await exportStaticSite(playground, (stream) =>
-		new Response(stream, {
-			headers: { 'Content-Type': 'application/zip' },
-		}).blob()
+	const { archive, summary } = await exportStaticSite(
+		playground,
+		(stream) =>
+			new Response(stream, {
+				headers: { 'Content-Type': 'application/zip' },
+			}).blob(),
+		{ confirmedShortAssets: incomplete.length > 0 }
 	);
 	saveAs(archive, 'static-site.zip');
 	return summary;

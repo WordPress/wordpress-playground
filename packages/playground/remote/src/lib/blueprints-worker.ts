@@ -193,6 +193,8 @@ export class PlaygroundWorkerEndpointBlueprints extends PlaygroundWorkerEndpoint
 					const normalizedVersion = normalizeWordPressVersion(
 						this.requestedWordPressVersion!
 					);
+					// The official release ZIP contains its own styles and scripts.
+					this.usingFullWordPressRelease = true;
 					const wpOrgUrl = `https://wordpress.org/wordpress-${normalizedVersion}.zip`;
 					const downloadUrl = corsProxyUrl
 						? `${corsProxyUrl}${wpOrgUrl}`

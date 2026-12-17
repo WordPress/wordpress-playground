@@ -111,6 +111,10 @@ describe('worker-utils', () => {
 				expect(files.get('/wordpress/core.css')).toBe(saved);
 				expect(files.get(marker)).toBeTruthy();
 			}
+			await expect(
+				backfillStaticFilesRemovedFromMinifiedBuild(php, 'export')
+			).resolves.toEqual(['/wordpress/core.css']);
+			expect(files.get(marker)).toBeTruthy();
 			files.delete('/wordpress/core.css');
 			await backfillStaticFilesRemovedFromMinifiedBuild(php);
 			expect(files.get('/wordpress/core.css')).toBe('complete');

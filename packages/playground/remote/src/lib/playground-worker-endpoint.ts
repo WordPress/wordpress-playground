@@ -138,6 +138,10 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 	 */
 	loadedWordPressVersion: string | undefined;
 
+	// A mapped version number alone cannot distinguish full and minified builds.
+	// Older saved sites have unknown provenance and still need verification.
+	protected usingFullWordPressRelease = false;
+
 	unmounts: Record<string, () => any> = createNullPrototypeRecord();
 	private opfsMounts: Record<string, DirectoryHandleMount> =
 		createNullPrototypeRecord();
@@ -486,6 +490,7 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 			'wordpress-remote-asset-paths'
 		);
 		if (
+			!this.usingFullWordPressRelease &&
 			wpStaticAssetsDir !== undefined &&
 			!primaryPhp.fileExists(remoteAssetListPath)
 		) {
@@ -640,7 +645,10 @@ export abstract class PlaygroundWorkerEndpoint extends PHPWorker {
 	}
 
 	/** Verify existing assets and return possible partial writes for user review. */
-	async verifyStaticAssets() {
+	async verifyStaticAssets(): Promise<string[]> {
+		if (this.usingFullWordPressRelease) {
+			return [];
+		}
 		return backfillStaticFilesRemovedFromMinifiedBuild(
 			this.__internal_getPHP()!,
 			'export'
