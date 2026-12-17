@@ -8,6 +8,7 @@ Original frontmatter:
 title: Using the WordPress Playground Agent Skill
 description: Install and use the wp-playground agent skill to automate WordPress Playground workflows with your coding agent.
 
+
 <!-- # Using the WordPress Playground Agent Skill -->
 
 # WordPress Playground एजंट स्किल वापरणे {#using-the-wordpress-playground-agent-skill}
