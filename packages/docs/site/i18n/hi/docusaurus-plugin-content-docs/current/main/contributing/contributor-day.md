@@ -206,24 +206,6 @@ npm run dev
 npx @wp-playground/cli@latest server --auto-mount
 ```
 
-<!-- #### Test a Gutenberg PR with Playground in the browser -->
-
-#### ब्राउज़र में Playground से Gutenberg PR का परीक्षण करें {#test-a-gutenberg-pr-with-playground-in-the-browser}
-
-<!-- You don’t need a [local development environment](/developers/local-development/) to test Gutenberg PRs—use Playground to do it directly in the browser. -->
-
-Gutenberg PR का परीक्षण करने के लिए आपको [लोकल डेवलपमेंट एनवायरनमेंट](/developers/local-development/) की ज़रूरत नहीं है। Playground से सीधे ब्राउज़र में परीक्षण करें।
-
-<!--
-1. Copy the ID of the PR you’d like to test (pick one from the [list of open Pull Requests](https://github.com/WordPress/gutenberg/pulls)).
-2. Open Playground’s [Gutenberg PR Previewer](https://playground.wordpress.net/gutenberg.html) and paste the ID you copied.
-3. Once you click **Go**, Playground will verify the PR is valid and open a new tab with the relevant PR, allowing you to review the proposed changes.
--->
-
-1. जिस PR का आप परीक्षण करना चाहते हैं, उसकी ID कॉपी करें ([खुले पुल रिक्वेस्ट की सूची](https://github.com/WordPress/gutenberg/pulls) में से कोई एक चुनें)।
-2. Playground का [Gutenberg PR Previewer](https://playground.wordpress.net/gutenberg.html) खोलें और कॉपी की गई ID पेस्ट करें।
-3. **Go** पर क्लिक करते ही Playground जाँचेगा कि PR सही है, और उस PR के साथ एक नया टैब खोलेगा, जिसमें आप प्रस्तावित बदलावों की समीक्षा कर सकते हैं।
-
 <!-- ## Translate WordPress Plugins with Playground in the browser -->
 
 ## ब्राउज़र में Playground से WordPress प्लगइन्स का अनुवाद करें {#translate-wordpress-plugins-with-playground-in-the-browser}

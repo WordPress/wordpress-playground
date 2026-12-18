@@ -59,12 +59,6 @@ Testing pull requests is one of the most exciting use cases for the Playground p
 পুল রিকোয়েস্ট টেস্ট করা প্লেগ্রাউন্ড প্রজেক্টের সবচেয়ে উত্তেজনাপূর্ণ ব্যবহারের ক্ষেত্রেগুলোর মধ্যে একটি। প্লেগ্রাউন্ডের মাধ্যমে আপনি গিটহাবে ওয়ার্ডপ্রেস সম্পর্কিত প্রজেক্টের প্রতিটি পুল রিকোয়েস্টে একটি লাইভ প্রিভিউ লিঙ্ক চালু করতে পারেন যাতে ডেভেলপাররা সেই পুল রিকোয়েস্টের কোডের প্রভাব সরাসরি দেখতে পান। এ সম্পর্কে আরও পড়ুন [প্লেগ্রাউন্ডের সাহায্যে ওয়ার্ডপ্রেস কোর পুল রিকোয়েস্ট প্রিভিউ করুন](https://wptavern.com/preview-wordpress-core-pull-requests-with-playground#:~:text=Previewing%20WordPress%20Pull%20Requests%20requires,testing%20and%20team%20workflows%20difficult.) এই লিঙ্কে।
 
 <!--
-There are some public implementations of this use case such as [WordPress Core PR previewer](https://playground.wordpress.net/wordpress.html) and [Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). Users can input the PR number or URL to be redirected to a WordPress instance, powered by Playground, where the changes from the PR are applied.
--->
-
-এই ব্যবহারের ক্ষেত্রের কিছু পাবলিক ইমপ্লিমেন্টেশন রয়েছে যেমন [ওয়ার্ডপ্রেস কোর পিআর প্রিভিউয়ার](https://playground.wordpress.net/wordpress.html) এবং [গুটেনবার্গ পিআর প্রিভিউয়ার](https://playground.wordpress.net/gutenberg.html)। ব্যবহারকারীরা পিআর নম্বর বা ইউআরএল ইনপুট দিতে পারেন, যা তাদের প্লেগ্রাউন্ড চালিত একটি ওয়ার্ডপ্রেস ইনস্ট্যান্সে রিডাইরেক্ট করবে, যেখানে পিআর-এর পরিবর্তনগুলো কার্যকর থাকবে।
-
-<!--
 You can add automated PR preview buttons to your own plugin or theme repository using the WordPress Playground PR Preview GitHub Action. When someone opens a pull request, the action automatically adds a button that launches a configured WordPress instance with the changes ready to test. For detailed setup instructions and advanced configurations, see the [Adding PR Preview Buttons with GitHub Actions](/guides/github-action-pr-preview) guide.
 -->
 

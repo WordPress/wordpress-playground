@@ -1,139 +1,51 @@
 import { test, expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
 
-async function submit(page: Page, value: string) {
-	await page.locator('#pr-number').fill(value);
-	await page.locator('#submit').click();
+for (const [path, destination] of [
+	['wordpress.html?pr=16534', 'wordpress-develop/pull/16534'],
+	[
+		'gutenberg.html?pr=https://github.com/WordPress/gutenberg/pull/78937/files',
+		'gutenberg/pull/78937',
+	],
+]) {
+	test(`${path} redirects to the GitHub conversation`, async ({ page }) => {
+		await page.route('https://github.com/**', (route) =>
+			route.fulfill({ body: 'GitHub', contentType: 'text/html' })
+		);
+		await page.clock.install();
+		await page.goto('./' + path);
+		const url = 'https://github.com/WordPress/' + destination;
+		await expect(page.getByRole('link')).toHaveAttribute('href', url);
+		await page.clock.runFor(15000);
+		await expect(page).toHaveURL(url);
+	});
 }
 
-test('wordpress.html: pasting a Gutenberg PR URL points to the Gutenberg previewer', async ({
+test('Only a valid submission starts a redirect and cancelling clears the previous timer', async ({
 	page,
 }) => {
+	await page.clock.install();
 	await page.goto('./wordpress.html');
-	await submit(page, 'https://github.com/WordPress/gutenberg/pull/78937');
-	await expect(
-		page.getByRole('link', { name: 'Gutenberg PR previewer' })
-	).toHaveAttribute('href', './gutenberg.html');
-});
-
-test('wordpress.html: non-PR input shows a wordpress-develop-specific error', async ({
-	page,
-}) => {
-	await page.goto('./wordpress.html');
-	await submit(page, 'not-a-pr');
-	await expect(page.locator('#error')).toHaveText(
-		'Please enter a valid wordpress-develop PR number or URL.'
+	const input = page.getByRole('textbox');
+	await page.clock.runFor(15000);
+	await input.fill('https://example.com/pull/123');
+	await input.press('Enter');
+	await expect(page.getByRole('alert')).toBeVisible();
+	await page.clock.runFor(15000);
+	await input.fill(' 16815 ');
+	await input.press('Enter');
+	const link = page.getByRole('link');
+	await expect(link).toHaveAttribute(
+		'href',
+		'https://github.com/WordPress/wordpress-develop/pull/16815'
 	);
-});
-
-test('wordpress.html: malformed wordpress-develop PR URL shows a validation error', async ({
-	page,
-}) => {
-	await page.goto('./wordpress.html');
-	await submit(
-		page,
-		'https://github.com/WordPress/wordpress-develop/pull/not-a-number'
+	await page.getByRole('button', { name: 'Stay here' }).click();
+	await page.clock.runFor(15000);
+	await input.fill(
+		'https://github.com/WordPress/wordpress-develop/pull/16938'
 	);
-	await expect(page.locator('#error')).toHaveText(
-		'Please enter a valid wordpress-develop PR number or URL.'
+	await input.press('Enter');
+	await expect(link).toHaveAttribute(
+		'href',
+		'https://github.com/WordPress/wordpress-develop/pull/16938'
 	);
-});
-
-test('wordpress.html: a numeric PR is forwarded to plugin-proxy', async ({
-	page,
-}) => {
-	let capturedUrl = '';
-	await page.route('**/plugin-proxy.php*', (route) => {
-		capturedUrl = route.request().url();
-		return route.fulfill({
-			status: 400,
-			contentType: 'application/json',
-			body: JSON.stringify({ error: 'artifact_expired' }),
-		});
-	});
-	await page.goto('./wordpress.html');
-	await submit(page, '12345');
-	await expect(page.locator('#error')).toContainText('artifact has expired');
-	expect(capturedUrl).toContain('repo=wordpress-develop');
-	expect(capturedUrl).toContain('pr=12345');
-});
-
-test('wordpress.html: whitespace around the PR value is trimmed', async ({
-	page,
-}) => {
-	let capturedUrl = '';
-	await page.route('**/plugin-proxy.php*', (route) => {
-		capturedUrl = route.request().url();
-		return route.fulfill({
-			status: 400,
-			contentType: 'application/json',
-			body: JSON.stringify({ error: 'artifact_expired' }),
-		});
-	});
-	await page.goto('./wordpress.html');
-	await submit(page, '  12345\n');
-	await expect(page.locator('#error')).toContainText('artifact has expired');
-	expect(capturedUrl).toContain('pr=12345');
-});
-
-test('gutenberg.html: pasting a wordpress-develop PR URL points to the WordPress previewer', async ({
-	page,
-}) => {
-	await page.goto('./gutenberg.html');
-	await submit(
-		page,
-		'https://github.com/WordPress/wordpress-develop/pull/9999'
-	);
-	await expect(
-		page.getByRole('link', { name: 'WordPress PR previewer' })
-	).toHaveAttribute('href', './wordpress.html');
-});
-
-test('gutenberg.html: non-PR input shows a gutenberg-specific error', async ({
-	page,
-}) => {
-	await page.goto('./gutenberg.html');
-	await submit(page, 'oh-no');
-	await expect(page.locator('#error')).toHaveText(
-		'Please enter a valid gutenberg PR number or URL.'
-	);
-});
-
-test('gutenberg.html: malformed Gutenberg PR URL shows a validation error', async ({
-	page,
-}) => {
-	await page.goto('./gutenberg.html');
-	await submit(
-		page,
-		'https://github.com/WordPress/gutenberg/pull/not-a-number'
-	);
-	await expect(page.locator('#error')).toHaveText(
-		'Please enter a valid gutenberg PR number or URL.'
-	);
-});
-
-test('gutenberg.html: ?pr= URL param is extracted before reaching plugin-proxy', async ({
-	page,
-}) => {
-	let capturedUrl = '';
-	await page.route('**/plugin-proxy.php*', (route) => {
-		capturedUrl = route.request().url();
-		return route.fulfill({
-			status: 400,
-			contentType: 'application/json',
-			body: JSON.stringify({ error: 'no_ci_runs' }),
-		});
-	});
-	await page.goto(
-		'./gutenberg.html?pr=' +
-			encodeURIComponent(
-				'https://github.com/WordPress/gutenberg/pull/78937'
-			)
-	);
-	await expect(page.locator('#error')).toContainText(
-		'GitHub CI did not finish building the PR 78937 yet'
-	);
-	expect(capturedUrl).toContain('repo=gutenberg');
-	expect(capturedUrl).toContain('pr=78937');
-	expect(capturedUrl).not.toContain('github.com');
 });
