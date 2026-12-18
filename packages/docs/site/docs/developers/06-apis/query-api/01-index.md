@@ -62,6 +62,11 @@ For example, the following code embeds a Playground with a preinstalled Gutenber
 <iframe src="https://playground.wordpress.net/?plugin=gutenberg&url=/wp-admin/post-new.php&mode=seamless"> </iframe>
 ```
 
+To edit a remote Blueprint, combine `blueprint-url` with `overlay=blueprint`.
+For example, [open Coffee Shop in the Blueprint editor](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fwordpress%2Fblueprints%2Ftrunk%2Fblueprints%2Fbrewcommerce%2Fblueprint.json&overlay=blueprint).
+Playground resolves bundled files such as `./theme.zip` relative to the URL of `blueprint.json`.
+Closing the editor removes `overlay` and keeps `blueprint-url` in the address bar.
+
 To open the Dock’s **Files** pane, use:
 
 ```text

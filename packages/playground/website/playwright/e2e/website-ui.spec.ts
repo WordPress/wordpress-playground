@@ -1703,6 +1703,43 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		).toBeVisible();
 	});
 
+	for (const storage of ['default', 'temp']) {
+		test(`reruns a linked Blueprint with an edited relative resource (${storage})`, async ({
+			baseURL,
+			website,
+			wordpress,
+		}) => {
+			const blueprintUrl = new URL(
+				'test-fixtures/blueprint/blueprint-with-bundled-resources.json',
+				baseURL
+			);
+			const url = new URL('./', baseURL);
+			url.searchParams.set('blueprint-url', blueprintUrl.href);
+			if (storage === 'temp') {
+				url.searchParams.set('storage', 'temp');
+			}
+			const { page } = website;
+			await website.goto(`${url.href}&overlay=blueprint`);
+			const pane = page.getByRole('dialog', { name: 'Blueprint pane' });
+			const editor = pane.locator('.cm-content');
+			await expect(editor).toContainText('./text_file.txt');
+			await expect(wordpress.locator('body')).toContainText(
+				'PREFACE TO PYGMALION'
+			);
+
+			await page.keyboard.press('Escape');
+			await expect(page).toHaveURL(url.href);
+			await website.openDockPane('Current Blueprint', 'Blueprint pane');
+			await pane.getByRole('button', { name: 'text_file.txt' }).click();
+			await expect(editor).toContainText('PREFACE TO PYGMALION');
+			await editor.fill('Edited bundled text');
+			await pane.getByTestId('run-blueprint').click();
+			await expect(wordpress.locator('body')).toContainText(
+				'Edited bundled text'
+			);
+		});
+	}
+
 	test('should edit a Blueprint for an autosaved Playground and run it in a new Playground', async ({
 		website,
 		wordpress,
