@@ -534,9 +534,14 @@ export abstract class FetchResource extends Resource<File> {
 		this.progress?.setCaption(this.caption);
 		const url = this.getURL();
 		try {
+			// The latest plugin URL can cache a redirect to an older version.
+			const download = new URL(url, 'http://example.com');
+			const isLatestPlugin =
+				download.hostname === 'downloads.wordpress.org' &&
+				/^\/plugin\/[^/]+\.latest-stable\.zip$/.test(download.pathname);
 			let response = await fetchWithCorsProxy(
 				url,
-				undefined,
+				isLatestPlugin ? { cache: 'reload' } : undefined,
 				this.corsProxy,
 				await this.playground?.absoluteUrl
 			);
