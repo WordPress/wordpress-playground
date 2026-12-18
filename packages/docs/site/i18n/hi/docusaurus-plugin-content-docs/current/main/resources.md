@@ -18,12 +18,16 @@ Playground से जुड़े कुछ टूल तक आसानी स
 <ul id="list-resources-redirections">
 <li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/"><strong>playground.wordpress.net/</strong></a> → Playground instance</li>
 <li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/builder">playground.wordpress.net<strong>/builder</strong></a> → Playground Blueprints Builder</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/wordpress">playground.wordpress.net<strong>/wordpress</strong></a> → Playground PR viewer for WordPress</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/gutenberg">playground.wordpress.net<strong>/gutenberg</strong></a> → Playground PR viewer for Gutenberg</li>
 </ul>
 -->
 
 <ul id="list-resources-redirections">
 <li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/"><strong>playground.wordpress.net/</strong></a> → Playground इंस्टेंस</li>
 <li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/builder">playground.wordpress.net<strong>/builder</strong></a> → Playground Blueprints Builder</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/wordpress">playground.wordpress.net<strong>/wordpress</strong></a> → WordPress के लिए Playground PR व्यूअर</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/gutenberg">playground.wordpress.net<strong>/gutenberg</strong></a> → Gutenberg के लिए Playground PR व्यूअर</li>
 </ul>
 
 </div>
@@ -56,9 +60,11 @@ Playground से जुड़े कुछ टूल तक आसानी स
 - [WordPress Playground for VS Code](https://marketplace.visualstudio.com/items?itemName=WordPressPlayground.wordpress-playground)
 - Live Translations: [App](https://translate.wordpress.org/projects/wp-plugins/friends/dev/pl/default/playground/), [announcement](https://make.wordpress.org/polyglots/2023/04/19/wp-translation-playground/), [more details](https://make.wordpress.org/polyglots/2023/05/08/translate-live-updates-to-the-translation-playground/)
 - [Interactive code block](https://wordpress.org/plugins/interactive-code-block/) which powers the [HTML Tag Processor tutorial](https://adamadam.blog/2023/02/16/how-to-modify-html-in-a-php-wordpress-plugin-using-the-new-tag-processor-api/) and the [Playground JS API tutorial](https://wordpress.github.io/wordpress-playground/developers/apis/javascript-api/)
+- [Gutenberg Pull Request previewer](https://playground.wordpress.net/gutenberg.html)
 - [GraphQL REPL](https://www.wpgraphql.com/2023/06/15/announcing-the-wpgraphql-repl)
 - [Blocknotes](https://twitter.com/adamzielin/status/1669478239771799552) – the first ever iOS app running WordPress on your phone
 - [Plugin demos on wp.org](https://gist.github.com/adamziel/0fe3ffc1fb5202a907a87d055ee37135) – a user script that adds a "demo" tab to plugin pages on WordPress.org
+- [WordPress Pull Request previewer](https://playground.wordpress.net/wordpress.html)
 - [Synchronization between two Playgrounds](https://playground.wordpress.net/demos/sync.html)
 - [Time Travel](https://playground.wordpress.net/demos/time-traveling.html)
 - [WP-CLI](https://playground.wordpress.net/demos/wp-cli.html)
@@ -69,9 +75,11 @@ Playground से जुड़े कुछ टूल तक आसानी स
 - [VS Code के लिए WordPress Playground](https://marketplace.visualstudio.com/items?itemName=WordPressPlayground.wordpress-playground)
 - लाइव अनुवाद: [ऐप](https://translate.wordpress.org/projects/wp-plugins/friends/dev/pl/default/playground/), [घोषणा](https://make.wordpress.org/polyglots/2023/04/19/wp-translation-playground/), [ज़्यादा जानकारी](https://make.wordpress.org/polyglots/2023/05/08/translate-live-updates-to-the-translation-playground/)
 - [Interactive code block](https://wordpress.org/plugins/interactive-code-block/), जिससे [HTML Tag Processor ट्यूटोरियल](https://adamadam.blog/2023/02/16/how-to-modify-html-in-a-php-wordpress-plugin-using-the-new-tag-processor-api/) और [Playground JS API ट्यूटोरियल](https://wordpress.github.io/wordpress-playground/developers/apis/javascript-api/) चलते हैं
+- [Gutenberg पुल रिक्वेस्ट प्रीव्यूअर](https://playground.wordpress.net/gutenberg.html)
 - [GraphQL REPL](https://www.wpgraphql.com/2023/06/15/announcing-the-wpgraphql-repl)
 - [Blocknotes](https://twitter.com/adamzielin/status/1669478239771799552): आपके फ़ोन पर WordPress चलाने वाला पहला iOS ऐप
 - [wp.org पर प्लगइन डेमो](https://gist.github.com/adamziel/0fe3ffc1fb5202a907a87d055ee37135): एक यूज़र स्क्रिप्ट जो WordPress.org पर प्लगइन पेजों में "demo" टैब जोड़ती है
+- [WordPress पुल रिक्वेस्ट प्रीव्यूअर](https://playground.wordpress.net/wordpress.html)
 - [दो Playground के बीच सिंक](https://playground.wordpress.net/demos/sync.html)
 - [टाइम ट्रैवल](https://playground.wordpress.net/demos/time-traveling.html)
 - [WP-CLI](https://playground.wordpress.net/demos/wp-cli.html)

@@ -34,3 +34,47 @@ button {
 	text-decoration: underline;
 	cursor: pointer;
 }
+
+#logo {
+	width: 4rem;
+	display: block;
+}
+
+label {
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+#createFields {
+	display: flex;
+	gap: 0.5rem;
+	margin-top: 0.25rem;
+}
+
+input,
+#submit {
+	border-radius: 4px;
+	font: inherit;
+	padding: 0.5rem 0.75rem;
+}
+
+input {
+	flex: 1;
+	min-width: 0;
+	border: 1px solid #757575;
+}
+
+#submit {
+	background: #3858e9;
+	color: white;
+	text-decoration: none;
+}
+
+#submit:hover {
+	background: #1d35b4;
+}
+
+#error {
+	color: #b32d2e;
+	font-size: 1rem;
+}
