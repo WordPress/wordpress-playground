@@ -1411,7 +1411,6 @@ function lowerFonts(
 			const token = materializeFontSource(
 				definition,
 				`${fontPath}.source`,
-				slug,
 				steps,
 				fontFiles,
 				fileIndex++,
@@ -1459,7 +1458,6 @@ function lowerFonts(
 									| BlueprintV2FileDataReference
 									| BlueprintV2FileDataReference[],
 								`${fontPath}.font_families[${familyIndex}].font_family_settings.fontFace[${faceIndex}].src`,
-								(settings['slug'] as string) || slug,
 								steps,
 								fontFiles,
 								() => fileIndex++,
@@ -1531,7 +1529,6 @@ function lowerWriteFilesStep(
 function materializeFontFaceSource(
 	source: BlueprintV2FileDataReference | BlueprintV2FileDataReference[],
 	sourcePath: string,
-	slug: string,
 	steps: StepDefinition[],
 	fontFiles: Record<string, JsonObject>,
 	nextIndex: () => number,
@@ -1542,7 +1539,6 @@ function materializeFontFaceSource(
 			materializeFontSource(
 				item,
 				`${sourcePath}[${index}]`,
-				slug,
 				steps,
 				fontFiles,
 				nextIndex(),
@@ -1553,7 +1549,6 @@ function materializeFontFaceSource(
 	return materializeFontSource(
 		source,
 		sourcePath,
-		slug,
 		steps,
 		fontFiles,
 		nextIndex(),
@@ -1568,7 +1563,6 @@ function materializeFontFaceSource(
 function materializeFontSource(
 	source: BlueprintV2FileDataReference,
 	sourcePath: string,
-	slug: string,
 	steps: StepDefinition[],
 	fontFiles: Record<string, JsonObject>,
 	index: number,
