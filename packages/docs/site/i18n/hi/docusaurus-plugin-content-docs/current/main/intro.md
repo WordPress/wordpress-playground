@@ -165,14 +165,14 @@ WordPress Playground एक ओपन-सोर्स प्रोजेक्�
 <!--
 ## Using Playground with AI assistants
 
-WordPress Playground is designed to work with AI coding agents and AI-powered tools. It runs entirely client-side in WebAssembly — no authentication, no backend required, and isolated to the browser with no persistent side effects outside the sandbox — making it a safe, reliable environment for AI-generated demos and prototypes.
+WordPress Playground is designed to work with AI coding agents and AI-powered tools. In the browser, it runs entirely client-side in WebAssembly, with no authentication and no backend required. The browser instance is isolated, with no persistent side effects outside the sandbox, which makes it a safe, reliable environment for AI-generated demos and prototypes. The Playground CLI works differently: when an agent runs `server --auto-mount`, the CLI mounts your local project into the site, so the site works on your real files.
 
 - **[Using Playground with AI agents](/guides/agent-skill-wp-playground)** — Install the `wp-playground` skill for Claude Code, Cursor, Gemini CLI, GitHub Copilot, and other coding agents. Describe what you need; the agent runs the commands.
 - **[AI-readable site index](https://playground.wordpress.net/llms.txt)** — Machine-readable summary of Playground's capabilities, APIs, and docs in `llms.txt` format.
 - **[AGENTS.md](https://github.com/WordPress/wordpress-playground/blob/trunk/AGENTS.md)** — Guidance for AI coding agents contributing to this codebase.
 -->
 
-WordPress Playground को AI कोडिंग एजेंट और AI से चलने वाले टूल के साथ काम करने के लिए बनाया गया है। यह पूरी तरह क्लाइंट-साइड पर WebAssembly में चलता है। इसके लिए न ऑथेंटिकेशन चाहिए, न बैकएंड, और यह ब्राउज़र के अंदर ही रहता है, यानी सैंडबॉक्स के बाहर इसका कोई स्थायी असर नहीं होता। इसलिए यह AI से बने डेमो और प्रोटोटाइप के लिए एक सुरक्षित और भरोसेमंद एनवायरनमेंट है।
+WordPress Playground को AI कोडिंग एजेंट और AI से चलने वाले टूल के साथ काम करने के लिए बनाया गया है। ब्राउज़र में यह पूरी तरह क्लाइंट-साइड पर WebAssembly में चलता है, और इसके लिए न ऑथेंटिकेशन चाहिए, न बैकएंड। ब्राउज़र वाला इंस्टेंस अलग-थलग रहता है, यानी सैंडबॉक्स के बाहर इसका कोई स्थायी असर नहीं होता। इसलिए यह AI से बने डेमो और प्रोटोटाइप के लिए एक सुरक्षित और भरोसेमंद एनवायरनमेंट है। Playground CLI अलग तरह से काम करता है: जब एजेंट `server --auto-mount` चलाता है, तो CLI आपके लोकल प्रोजेक्ट को साइट में माउंट कर देता है, इसलिए साइट आपकी असली फ़ाइलों पर काम करती है।
 
 - **[AI एजेंट के साथ Playground का उपयोग](/guides/agent-skill-wp-playground)**: Claude Code, Cursor, Gemini CLI, GitHub Copilot और दूसरे कोडिंग एजेंट के लिए `wp-playground` स्किल स्थापित करें। बताएँ कि आपको क्या चाहिए; एजेंट आदेश चलाता है।
 - **[AI के पढ़ने लायक साइट इंडेक्स](https://playground.wordpress.net/llms.txt)**: `llms.txt` प्रारूप में Playground की सुविधाओं, API और दस्तावेज़ीकरण का मशीन के पढ़ने लायक सारांश।

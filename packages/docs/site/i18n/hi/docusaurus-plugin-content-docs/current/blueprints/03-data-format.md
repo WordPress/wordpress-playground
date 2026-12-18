@@ -303,12 +303,14 @@ Playground reads this initial step before booting WordPress and preloads core tr
 for installation. The new site uses the translated WordPress default title, “My Site,”
 and WordPress creates its sample post, page, comment, and category in that language.
 The step still runs afterward to download translations for installed plugins and themes.
+With PHP `5.2`, Playground skips this preload, so WordPress installs in US English with the title “My WordPress Website.”
 A short code such as `es` selects an available WordPress locale. If the requested core translation is unavailable, the Blueprint continues. A new site starts in US English and an existing site keeps its current language.
 Comments and disabled steps before `setSiteLanguage` are ignored.
 -->
 
 Playground वर्डप्रेस को बूट करने से पहले यह शुरुआती स्टेप पढ़ता है और स्थापना के लिए कोर अनुवाद पहले से लोड कर लेता है। नई साइट को वर्डप्रेस के डिफ़ॉल्ट शीर्षक “My Site” का अनुवाद मिलता है, और वर्डप्रेस अपनी नमूना पोस्ट, पृष्ठ, टिप्पणी और श्रेणी उसी भाषा में बनाता है।
 इसके बाद भी यह स्टेप चलता है, ताकि स्थापित प्लगइन और थीम के अनुवाद डाउनलोड हो सकें।
+PHP `5.2` पर Playground कोर अनुवाद पहले से लोड नहीं करता, इसलिए वर्डप्रेस अमेरिकी अंग्रेज़ी में “My WordPress Website” शीर्षक के साथ स्थापित होता है।
 छोटा कोड, जैसे `es`, कोई उपलब्ध वर्डप्रेस लोकेल चुनता है। अगर माँगा गया कोर अनुवाद उपलब्ध नहीं है, तो ब्लूप्रिंट चलता रहता है। नई साइट अमेरिकी अंग्रेज़ी में शुरू होती है और मौजूदा साइट अपनी मौजूदा भाषा में रहती है।
 टिप्पणियाँ और बंद किए गए स्टेप, अगर `setSiteLanguage` से पहले हों, तो अनदेखे किए जाते हैं।
 
