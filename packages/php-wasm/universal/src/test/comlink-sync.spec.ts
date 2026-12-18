@@ -1,5 +1,25 @@
 import { MessageChannel, Worker as NodeWorker } from 'worker_threads';
-import { NodeSABSyncReceiveMessageTransport } from '../lib/comlink-sync';
+import {
+	expose,
+	nodeEndpoint,
+	NodeSABSyncReceiveMessageTransport,
+	wrap,
+} from '../lib/comlink-sync';
+
+it('identifies a missing method in the error received by the remote caller', async () => {
+	const { port1, port2 } = new MessageChannel();
+	try {
+		expose({}, nodeEndpoint(port1));
+		const api = wrap<{ missingMethod(): void }>(nodeEndpoint(port2));
+		await expect(api.missingMethod()).rejects.toMatchObject({
+			name: 'TypeError',
+			message: expect.stringContaining('missingMethod'),
+		});
+	} finally {
+		port1.close();
+		port2.close();
+	}
+});
 
 // Node.js < 23 does not support TypeScript and won't run this test.
 const nodeVersion = parseInt(process.version.slice(1).split('.')[0], 10);
