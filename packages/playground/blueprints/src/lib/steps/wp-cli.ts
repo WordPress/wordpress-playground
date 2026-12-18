@@ -202,7 +202,7 @@ This will ensure your code works reliably regardless of the current working dire
 
 		// Set the argv global.
 		$GLOBALS['argv'] = array_merge([
-		  "/tmp/wp-cli.phar",
+		  ${phpVar(wpCliPath)},
 		  "--path=${documentRoot}",
 		  "--require=${wpCliOverridesPath}"
 		], ${phpVar(argsWithRewrittenPaths)});

@@ -313,14 +313,16 @@ function compileBlueprintJson(
 	 * Also, wp-cli should only be downloaded if it's not already present.
 	 *
 	 * The enableMultisite step uses wp-cli to convert the site to a multisite.
-	 * The wp-cli step itself depends on WP-CLI.
+	 * A wp-cli step with its own binary needs no default download.
 	 */
 	const indexOfStepThatDependsOnWpCli =
 		blueprint.steps?.findIndex(
 			(step) =>
 				typeof step === 'object' &&
-				step?.step &&
-				['wp-cli', 'enableMultisite'].includes(step.step)
+				(step?.step === 'enableMultisite' ||
+					(step?.step === 'wp-cli' &&
+						(step.wpCliPath ?? defaultWpCliPath) ===
+							defaultWpCliPath))
 		) ?? -1;
 	if (
 		blueprint?.extraLibraries?.includes('wp-cli') ||
