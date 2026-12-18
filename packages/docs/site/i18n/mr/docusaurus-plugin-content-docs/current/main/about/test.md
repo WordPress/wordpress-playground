@@ -54,12 +54,6 @@ But you can also test [more elaborate configurations using blueprints](https://d
 Testing pull requests is one of the most exciting use cases for the Playground project. With Playground, you can enable a Live preview link on each Pull Request of a WordPress-related project in GitHub so that developers can see in action the effects of code in that Pull Request. Read more about this at [Preview WordPress Core Pull Requests with Playground](https://wptavern.com/preview-wordpress-core-pull-requests-with-playground#:~:text=Previewing%20WordPress%20Pull%20Requests%20requires,testing%20and%20team%20workflows%20difficult.).
 -->
 
-ह्या वापर-प्रकरणाच्या काही सार्वजनिक अंमलबजावण्या उपलब्ध आहेत, जसे की [वर्डप्रेस कोअर पीआर प्रिव्ह्यूअर](https://playground.wordpress.net/wordpress.html) आणि [गुटेनबर्ग पीआर प्रिव्ह्यूअर](https://playground.wordpress.net/gutenberg.html). वापरकर्ते पीआर क्रमांक किंवा URL टाकून प्लेग्राउंडवर चालणाऱ्या वर्डप्रेस इन्स्टन्सवर जाऊ शकतात, जिथे त्या पीआर मधील बदल लागू केलेले असतात.
-
-<!--
-There are some public implementations of this use case such as [WordPress Core PR previewer](https://playground.wordpress.net/wordpress.html) and [Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). Users can input the PR number or URL to be redirected to a WordPress instance, powered by Playground, where the changes from the PR are applied.
--->
-
 आपण वर्डप्रेस प्लेग्राउंड पीआर प्रिव्ह्यू गिटहब ॲक्शन वापरून आपल्या स्वतःच्या प्लगईन किंवा थिम रिपॉझिटरीमध्ये स्वयंचलित पीआर प्रिव्ह्यू बटणे जोडू शकता. कोणी पुल रिक्वेस्ट उघडली की, हे ॲक्शन आपोआप एक बटण जोडते, जे बदल तपासण्यासाठी तयार असलेला कॉनफिग्युर केलेला वर्डप्रेस इन्स्टन्स सुरू करते. सविस्तर सेटअप सूचना आणि प्रगत कॉनफिग्युरेशन्ससाठी [गिटहब ॲक्शन्ससह पीआर प्रिव्ह्यू बटणे जोडणे](/guides/github-action-pr-preview) हे मार्गदर्शक पाहा.
 
 <!--

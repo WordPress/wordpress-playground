@@ -157,9 +157,9 @@ Você pode automatizar esse processo usando a [Ação do GitHub para gerar links
 
 </div>
 
-<!-- Loading a `.zip` file is another alternative for previewing your project. See the [live example of Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). -->
+<!-- Loading a `.zip` file is another alternative for previewing your project. -->
 
-Carregar um arquivo `.zip` é outra alternativa para visualizar seu projeto. Veja o [exemplo ao vivo do visualizador de PR do Gutenberg](https://playground.wordpress.net/gutenberg.html).
+Carregar um arquivo `.zip` é outra alternativa para visualizar seu projeto.
 
 <!-- To use Playground as a PR previewer, you need: -->
 

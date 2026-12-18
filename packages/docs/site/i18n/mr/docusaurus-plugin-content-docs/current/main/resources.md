@@ -17,8 +17,6 @@ description: वर्डप्रेस प्लेग्राउंडबद
 <ul id="list-resources-redirections">
 <li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/"><strong>playground.wordpress.net/</strong></a> → प्लेग्राउंड इन्स्टन्स</li>
 <li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/builder">playground.wordpress.net<strong>/builder</strong></a> → प्लेग्राउंड ब्लूप्रिंट्स बिल्डर</li>
-<li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/wordpress">playground.wordpress.net<strong>/wordpress</strong></a> → वर्डप्रेससाठी प्लेग्राउंड PR व्ह्युअर</li>
-<li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/gutenberg">playground.wordpress.net<strong>/gutenberg</strong></a> → गुटेनबर्गसाठी प्लेग्राउंड PR व्ह्युअर</li>
 </ul>
 
 </div>
@@ -31,8 +29,6 @@ There's a set of redirections in place to make it easier the access to some of t
 <ul id="list-resources-redirections">
 <li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/"><strong>playground.wordpress.net/</strong></a> → Playground instance</li>
 <li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/builder">playground.wordpress.net<strong>/builder</strong></a> → Playground Blueprints Builder</li>
-<li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/wordpress">playground.wordpress.net<strong>/wordpress</strong></a> → Playground PR viewer for WordPress</li>
-<li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/gutenberg">playground.wordpress.net<strong>/gutenberg</strong></a> → Playground PR viewer for Gutenberg</li>
 </ul>
 
 </div>
@@ -69,11 +65,9 @@ There's a set of redirections in place to make it easier the access to some of t
 - [VS Code साठी वर्डप्रेस प्लेग्राउंड](https://marketplace.visualstudio.com/items?itemName=WordPressPlayground.wordpress-playground)
 - लाईव्ह ट्रान्सलेशन्स: [ॲप](https://translate.wordpress.org/projects/wp-plugins/friends/dev/pl/default/playground/), [घोषणा](https://make.wordpress.org/polyglots/2023/04/19/wp-translation-playground/), [अधिक तपशील](https://make.wordpress.org/polyglots/2023/05/08/translate-live-updates-to-the-translation-playground/)
 - [Interactive code block](https://wordpress.org/plugins/interactive-code-block/), जो [HTML Tag Processor ट्युटोरियल](https://adamadam.blog/2023/02/16/how-to-modify-html-in-a-php-wordpress-plugin-using-the-new-tag-processor-api/) आणि [प्लेग्राउंड JS API ट्युटोरियल](https://wordpress.github.io/wordpress-playground/developers/apis/javascript-api/) चालवतो
-- [गुटेनबर्ग पुल रिक्वेस्ट प्रिव्ह्युअर](https://playground.wordpress.net/gutenberg.html)
 - [GraphQL REPL](https://www.wpgraphql.com/2023/06/15/announcing-the-wpgraphql-repl)
 - [Blocknotes](https://twitter.com/adamzielin/status/1669478239771799552) – आपल्या फोनवर वर्डप्रेस चालवणारे पहिलेवहिले iOS ॲप
 - [wp.org वरील प्लगईन डेमो](https://gist.github.com/adamziel/0fe3ffc1fb5202a907a87d055ee37135) – WordPress.org वरील प्लगईन पृष्ठांवर "demo" टॅब जोडणारी यूजर स्क्रिप्ट
-- [वर्डप्रेस पुल रिक्वेस्ट प्रिव्ह्युअर](https://playground.wordpress.net/wordpress.html)
 - [दोन प्लेग्राउंड्समधील सिंक्रोनायझेशन](https://playground.wordpress.net/demos/sync.html)
 - [टाइम ट्रॅव्हल](https://playground.wordpress.net/demos/time-traveling.html)
 - [WP-CLI](https://playground.wordpress.net/demos/wp-cli.html)
@@ -84,11 +78,9 @@ There's a set of redirections in place to make it easier the access to some of t
 - [WordPress Playground for VS Code](https://marketplace.visualstudio.com/items?itemName=WordPressPlayground.wordpress-playground)
 - Live Translations: [App](https://translate.wordpress.org/projects/wp-plugins/friends/dev/pl/default/playground/), [announcement](https://make.wordpress.org/polyglots/2023/04/19/wp-translation-playground/), [more details](https://make.wordpress.org/polyglots/2023/05/08/translate-live-updates-to-the-translation-playground/)
 - [Interactive code block](https://wordpress.org/plugins/interactive-code-block/) which powers the [HTML Tag Processor tutorial](https://adamadam.blog/2023/02/16/how-to-modify-html-in-a-php-wordpress-plugin-using-the-new-tag-processor-api/) and the [Playground JS API tutorial](https://wordpress.github.io/wordpress-playground/developers/apis/javascript-api/)
-- [Gutenberg Pull Request previewer](https://playground.wordpress.net/gutenberg.html)
 - [GraphQL REPL](https://www.wpgraphql.com/2023/06/15/announcing-the-wpgraphql-repl)
 - [Blocknotes](https://twitter.com/adamzielin/status/1669478239771799552) – the first ever iOS app running WordPress on your phone
 - [Plugin demos on wp.org](https://gist.github.com/adamziel/0fe3ffc1fb5202a907a87d055ee37135) – a user script that adds a "demo" tab to plugin pages on WordPress.org
-- [WordPress Pull Request previewer](https://playground.wordpress.net/wordpress.html)
 - [Synchronization between two Playgrounds](https://playground.wordpress.net/demos/sync.html)
 - [Time Travel](https://playground.wordpress.net/demos/time-traveling.html)
 - [WP-CLI](https://playground.wordpress.net/demos/wp-cli.html)

@@ -188,28 +188,6 @@ npm run dev
 npx @wp-now/wp-now start
 ```
 
-#### ブラウザで Playground を使って Gutenberg の PR をテストする
-
-<!--
-#### Test a Gutenberg PR with Playground in the browser
--->
-
-Gutenberg の PR をテストするのにローカル開発環境は必要ありません。Playground を使用してブラウザ内で直接テストできます。
-
-<!--
-You don’t need a local development environment to test Gutenberg PRs—use Playground to do it directly in the browser.
--->
-
-1. テストしたい PR の ID をコピーします（[オープンなプルリクエストのリスト](https://github.com/WordPress/gutenberg/pulls)から 1 つ選択します）。
-2. Playground の [Gutenberg PR プレビューアー](https://playground.wordpress.net/gutenberg.html)を開き、コピーした ID を貼り付けます。
-3. **Go** をクリックすると、Playground は PR の有効性を検証し、関連する PR を含む新しいタブを開きます。提案された変更内容を確認できます。
-
-<!--
-1. Copy the ID of the PR you’d like to test (pick one from the [list of open Pull Requests](https://github.com/WordPress/gutenberg/pulls)).
-2. Open Playground’s [Gutenberg PR Previewer](https://playground.wordpress.net/gutenberg.html) and paste the ID you copied.
-3. Once you click **Go**, Playground will verify the PR is valid and open a new tab with the relevant PR, allowing you to review the proposed changes.
--->
-
 ## ブラウザの Playground で WordPress プラグインを翻訳する
 
 <!--

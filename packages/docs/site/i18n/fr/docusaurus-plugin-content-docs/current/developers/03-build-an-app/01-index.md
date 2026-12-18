@@ -147,10 +147,6 @@ Vous pouvez prévisualiser le code du dépôt de deux manières : directement av
 
 `git:directory` ne nécessite aucune configuration CI. L’utilisation d’une URL .zip directe offre de meilleures performances car Playground télécharge un seul fichier, mais nécessite une configuration CI.
 
-<!-- See the [live example of Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). -->
-
-Voir l’[exemple en direct du prévisualiseur de PR Gutenberg](https://playground.wordpress.net/gutenberg.html).
-
 <!-- To use Playground as a PR previewer, you need: -->
 
 Pour utiliser Playground comme prévisualiseur de PR, vous avez besoin :

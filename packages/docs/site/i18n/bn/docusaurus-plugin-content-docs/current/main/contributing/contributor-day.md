@@ -273,28 +273,6 @@ npx @wp-playground/cli@latest server --auto-mount
 ```
 
 <!--
-#### Test a Gutenberg PR with Playground in the browser
--->
-
-#### ব্রাউজারে প্লেগ্রাউন্ড দিয়ে একটি গুটেনবার্গ PR টেস্ট করুন
-
-<!--
-You don't need a [local development environment](/developers/local-development/) to test Gutenberg PRs—use Playground to do it directly in the browser.
--->
-
-গুটেনবার্গ PR টেস্ট করতে আপনার [লোকাল ডেভেলপমেন্ট এনভায়রনমেন্ট](/developers/local-development/) প্রয়োজন নেই—সরাসরি ব্রাউজারে এটি করতে প্লেগ্রাউন্ড ব্যবহার করুন।
-
-<!--
-1. Copy the ID of the PR you'd like to test (pick one from the [list of open Pull Requests](https://github.com/WordPress/gutenberg/pulls)).
-2. Open Playground's [Gutenberg PR Previewer](https://playground.wordpress.net/gutenberg.html) and paste the ID you copied.
-3. Once you click **Go**, Playground will verify the PR is valid and open a new tab with the relevant PR, allowing you to review the proposed changes.
--->
-
-1. আপনি যে PR টেস্ট করতে চান তার ID কপি করুন ([ওপেন পুল রিকোয়েস্টের তালিকা](https://github.com/WordPress/gutenberg/pulls) থেকে একটি বেছে নিন)।
-2. প্লেগ্রাউন্ডের [গুটেনবার্গ PR প্রিভিউয়ার](https://playground.wordpress.net/gutenberg.html) ওপেন করুন এবং আপনার কপি করা ID পেস্ট করুন।
-3. আপনি **Go** ক্লিক করলে, প্লেগ্রাউন্ড যাচাই করবে PR বৈধ কিনা এবং প্রাসঙ্গিক PR সহ একটি নতুন ট্যাব ওপেন করবে, যা আপনাকে প্রস্তাবিত পরিবর্তনগুলো রিভিউ করতে দেবে।
-
-<!--
 ## Translate WordPress Plugins with Playground in the browser
 -->
 

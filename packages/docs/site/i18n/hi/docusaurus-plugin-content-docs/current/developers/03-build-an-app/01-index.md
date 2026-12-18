@@ -168,9 +168,9 @@ This is called [Query API](/developers/apis/query-api/) and you can learn more a
 
 </div>
 
-<!-- Loading a `.zip` file is another alternative for previewing your project. See the [live example of Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). -->
+<!-- Loading a `.zip` file is another alternative for previewing your project. -->
 
-अपने प्रोजेक्ट का प्रीव्यू देखने का दूसरा तरीका `.zip` फ़ाइल लोड करना है। [Gutenberg PR प्रीव्यूअर का लाइव उदाहरण](https://playground.wordpress.net/gutenberg.html) देखें।
+अपने प्रोजेक्ट का प्रीव्यू देखने का दूसरा तरीका `.zip` फ़ाइल लोड करना है।
 
 <!-- To use Playground as a PR previewer, you need: -->
 

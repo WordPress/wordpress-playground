@@ -19,8 +19,6 @@ There's a set of redirections in place to make it easier the access to some of t
 <ul id="list-resources-redirections">
 <li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/"><strong>playground.wordpress.net/</strong></a> → Playground instance</li>
 <li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/builder">playground.wordpress.net<strong>/builder</strong></a> → Playground Blueprints Builder</li>
-<li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/wordpress">playground.wordpress.net<strong>/wordpress</strong></a> → Playground PR viewer for WordPress</li>
-<li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/gutenberg">playground.wordpress.net<strong>/gutenberg</strong></a> → Playground PR viewer for Gutenberg</li>
 </ul>
 
 </div>
@@ -35,8 +33,6 @@ Playground に関連するいくつかのツールへのアクセスを容易に
 <ul id="list-resources-redirections">
 <li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/"><strong>playground.wordpress.net/</strong></a> → Playground インスタンス</li>
 <li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/builder">playground.wordpress.net<strong>/builder</strong></a> → Playground ブループリント ビルダー</li>
-<li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/wordpress">playground.wordpress.net<strong>/wordpress</strong></a> → WordPress 用 Playground PR プレビューアー</li>
-<li><a target="_blank" rel="noopener noreferrer" href="https://playground.wordpress.net/gutenberg">playground.wordpress.net<strong>/gutenberg</strong></a> → Gutenberg 用 Playground PR プレビューアー</li>
 </ul>
 
 </div>
@@ -67,11 +63,9 @@ Playground に関連するいくつかのツールへのアクセスを容易に
 - [WordPress Playground for VS Code](https://marketplace.visualstudio.com/items?itemName=WordPressPlayground.wordpress-playground)
 - Live Translations: [App](https://translate.wordpress.org/projects/wp-plugins/friends/dev/pl/default/playground/), [announcement](https://make.wordpress.org/polyglots/2023/04/19/wp-translation-playground/), [more details](https://make.wordpress.org/polyglots/2023/05/08/translate-live-updates-to-the-translation-playground/)
 - [Interactive code block](https://wordpress.org/plugins/interactive-code-block/) which powers the [HTML Tag Processor tutorial](https://adamadam.blog/2023/02/16/how-to-modify-html-in-a-php-wordpress-plugin-using-the-new-tag-processor-api/) and the [Playground JS API tutorial](https://wordpress.github.io/wordpress-playground/developers/apis/javascript-api/)
-- [Gutenberg Pull Request previewer](https://playground.wordpress.net/gutenberg.html)
 - [GraphQL REPL](https://www.wpgraphql.com/2023/06/15/announcing-the-wpgraphql-repl)
 - [Blocknotes](https://twitter.com/adamzielin/status/1669478239771799552) – the first ever iOS app running WordPress on your phone
 - [Plugin demos on wp.org](https://gist.github.com/adamziel/0fe3ffc1fb5202a907a87d055ee37135) – a user script that adds a "demo" tab to plugin pages on WordPress.org
-- [WordPress Pull Request previewer](https://playground.wordpress.net/wordpress.html)
 - [Synchronization between two Playgrounds](https://playground.wordpress.net/demos/sync.html)
 - [Time Travel](https://playground.wordpress.net/demos/time-traveling.html)
 - [WP-CLI](https://playground.wordpress.net/demos/wp-cli.html)
@@ -84,11 +78,9 @@ Playground に関連するいくつかのツールへのアクセスを容易に
 - [VS Code 用 WordPress Playground](https://marketplace.visualstudio.com/items?itemName=WordPressPlayground.wordpress-playground)
 - ライブ翻訳: [アプリ](https://translate.wordpress.org/projects/wp-plugins/friends/dev/pl/default/playground/), [アナウンス](https://make.wordpress.org/polyglots/2023/04/19/wp-translation-playground/), [詳細](https://make.wordpress.org/polyglots/2023/05/08/translate-live-updates-to-the-translation-playground/)
 - [インタラクティブコードブロック](https://wordpress.org/plugins/interactive-code-block/)は、[HTML Tag Processor チュートリアル](https://adamadam.blog/2023/02/16/how-to-modify-html-in-a-php-wordpress-plugin-using-the-new-tag-processor-api/)と[Playground JS API チュートリアル](https://wordpress.github.io/wordpress-playground/developers/apis/javascript-api/)を支えています
-- [Gutenberg Pull Request プレビューアー](https://playground.wordpress.net/gutenberg.html)
 - [GraphQL REPL](https://www.wpgraphql.com/2023/06/15/announcing-the-wpgraphql-repl)
 - [Blocknotes](https://twitter.com/adamzielin/status/1669478239771799552) – スマートフォンで WordPress を実行する初の iOS アプリ
 - [wp.org のプラグインデモ](https://gist.github.com/adamziel/0fe3ffc1fb5202a907a87d055ee37135) – WordPress.org のプラグインページに「デモ」タブを追加するユーザースクリプト
-- [WordPress Pull Request プレビューアー](https://playground.wordpress.net/wordpress.html)
 - [2 つの Playground 間の同期](https://playground.wordpress.net/demos/sync.html)
 - [タイムトラベル](https://playground.wordpress.net/demos/time-traveling.html)
 - [WP-CLI](https://playground.wordpress.net/demos/wp-cli.html)

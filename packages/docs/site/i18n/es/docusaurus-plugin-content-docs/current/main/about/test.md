@@ -59,12 +59,6 @@ Testing pull requests is one of the most exciting use cases for the Playground p
 Probar pull requests es uno de los casos de uso más emocionantes del proyecto Playground. Con Playground, puedes habilitar un enlace de vista previa en vivo en cada pull request de un proyecto relacionado con WordPress en GitHub, para que los desarrolladores puedan ver en acción los efectos del código de esa pull request. Lee más sobre esto en [Preview WordPress Core Pull Requests with Playground](https://wptavern.com/preview-wordpress-core-pull-requests-with-playground#:~:text=Previewing%20WordPress%20Pull%20Requests%20requires,testing%20and%20team%20workflows%20difficult.) (en inglés).
 
 <!--
-There are some public implementations of this use case such as [WordPress Core PR previewer](https://playground.wordpress.net/wordpress.html) and [Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). Users can input the PR number or URL to be redirected to a WordPress instance, powered by Playground, where the changes from the PR are applied.
--->
-
-Existen algunas implementaciones públicas de este caso de uso, como el [previsualizador de PR de WordPress Core](https://playground.wordpress.net/wordpress.html) y el [previsualizador de PR de Gutenberg](https://playground.wordpress.net/gutenberg.html). Los usuarios pueden introducir el número o la URL del PR para ser redirigidos a una instancia de WordPress, impulsada por Playground, donde se aplican los cambios del PR.
-
-<!--
 You can add automated PR preview buttons to your own plugin or theme repository using the WordPress Playground PR Preview GitHub Action. When someone opens a pull request, the action automatically adds a button that launches a configured WordPress instance with the changes ready to test. For detailed setup instructions and advanced configurations, see the [Adding PR Preview Buttons with GitHub Actions](/guides/github-action-pr-preview) guide.
 -->
 
