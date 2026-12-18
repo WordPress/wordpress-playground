@@ -1,5 +1,5 @@
 const link = document.querySelector('main a');
-const pr = new URLSearchParams(location.search).get('pr')?.trim() || '';
+const pr = new URLSearchParams(window.location.search).get('pr')?.trim() || '';
 const pullUrl = new URL('pull/', link.href).href;
 const prNumber = /^\d+$/.test(pr)
 	? pr
@@ -22,7 +22,7 @@ const timer = setInterval(() => {
 	countdown.textContent = seconds;
 	if (!seconds) {
 		clearInterval(timer);
-		location.replace(link.href);
+		window.location.replace(link.href);
 	}
 }, 1000);
 
