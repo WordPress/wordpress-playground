@@ -1,3 +1,4 @@
+import { createProgressTranslator } from '../progress-translations';
 import type { StepHandler } from '.';
 
 /**
@@ -37,7 +38,10 @@ export const login: StepHandler<LoginStep> = async (
 	{ username = 'admin' } = {},
 	progress
 ) => {
-	progress?.tracker.setCaption(progress?.initialCaption || 'Logging in');
+	const __ = progress?.translate ?? createProgressTranslator();
+	progress?.tracker.setCaption(
+		progress?.initialCaption || __('Logging in', 'playground-website')
+	);
 
 	// TODO: Make defineConstant apply to all workers
 	await playground.defineConstant('PLAYGROUND_AUTO_LOGIN_AS_USER', username);

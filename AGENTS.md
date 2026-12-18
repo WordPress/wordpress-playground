@@ -473,6 +473,14 @@ catalogs and their locale manifest are also generated and ignored. Deployment do
 languages at least 90% translated before building; local `i18n-download --locale=<locale>`
 bypasses that threshold for the selected language.
 
+Progress captions share the website's loaded Jed catalog through the optional
+`startPlaygroundWeb.progressTranslations` startup option. Client and worker translators
+are scoped to each Playground; Blueprint compilers accept an optional `translate`
+callback. Translate literal templates before formatting dynamic values, and preserve
+caller-provided captions. The initial remote caption travels as plain text in the
+`progress-caption` iframe parameter. POT extraction includes website, client, remote,
+Blueprints, and WordPress boot sources; test fixtures and declaration files are excluded.
+
 ### Reprint Client Asset
 
 The website's `sync-reprint` target verifies and downloads the selected Reprint client

@@ -1,3 +1,5 @@
+import type * as BlueprintsModule from '@wp-playground/blueprints';
+import type * as UniversalModule from '@php-wasm/universal';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProgressTracker } from '@php-wasm/progress';
 import { BlueprintsV2Handler } from './blueprints-v2-handler';
@@ -26,11 +28,13 @@ vi.mock('@php-wasm/logger', () => ({
 	logger: {},
 }));
 
-vi.mock('@php-wasm/universal', () => ({
+vi.mock('@php-wasm/universal', async (importOriginal) => ({
+	...(await importOriginal<typeof UniversalModule>()),
 	consumeAPI: mocks.consumeAPI,
 }));
 
-vi.mock('@wp-playground/blueprints', () => ({
+vi.mock('@wp-playground/blueprints', async (importOriginal) => ({
+	...(await importOriginal<typeof BlueprintsModule>()),
 	compileBlueprintForExecution: mocks.compileBlueprintForExecution,
 	isBlueprintBundle: (blueprint: unknown) =>
 		!!blueprint &&
