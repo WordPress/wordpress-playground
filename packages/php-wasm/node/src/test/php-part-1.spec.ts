@@ -5,6 +5,7 @@ import {
 	sandboxedSpawnHandlerFactory,
 	setPhpIniEntries,
 	type SpawnedPHP,
+	type SpawnHandler,
 	SupportedPHPVersions,
 } from '@php-wasm/universal';
 import { createSpawnHandler, phpVar } from '@php-wasm/util';
@@ -648,6 +649,25 @@ phpLoaderOptions.forEach((options) => {
 				}
 			});
 
+			it('releases its pipes when a write-mode popen fails to start', async () => {
+				await php.setSpawnHandler(() => {
+					throw Object.assign(new Error('spawn EINVAL'), {
+						syscall: 'spawn',
+						code: 'EINVAL',
+					});
+				});
+				const result = await php.run({
+					code: `<?php
+						$before = scandir('/proc/self/fd');
+						$stream = @popen('my tool', 'w');
+						echo json_encode([$stream === false, $before, scandir('/proc/self/fd')]);
+					`,
+				});
+				const [failed, before, after] = result.json;
+				expect(failed).toBe(true);
+				expect(after).toEqual(before);
+			});
+
 			it('concurrent popen("w") calls use correct PIDs', async () => {
 				try {
 					const result = await php.run({
@@ -730,6 +750,68 @@ phpLoaderOptions.forEach((options) => {
 		});
 
 		describe('proc_open()', () => {
+			it('passes array arguments literally to the Node spawn handler', async () => {
+				const result = await php.run({
+					code: `<?php
+						$proc = proc_open(['printf', '<%s>', 'two words', ''], [1 => ['pipe', 'w']], $pipes);
+						echo stream_get_contents($pipes[1]);
+						fclose($pipes[1]);
+						echo proc_close($proc);
+					`,
+				});
+				expect(result.text).toBe('<two words><>0');
+			});
+
+			it('preserves shell quoting when routing to a command-specific handler', async () => {
+				const command = 'printf "<%s>" "$LABEL" "two words" ""';
+				const handler = vi.fn<SpawnHandler>(spawn as any);
+				php.setCommandSpawnHandler('printf', handler);
+				const result = await php.run({
+					code: `<?php
+						$proc = proc_open(${phpVar(command)},
+							[1 => ['pipe', 'w']], $pipes, null, ['LABEL' => 'sample']);
+						echo stream_get_contents($pipes[1]);
+						fclose($pipes[1]);
+						proc_close($proc);
+					`,
+				});
+				expect(result.text).toBe('<sample><two words><>');
+				expect(handler).toHaveBeenCalledWith(
+					command,
+					[],
+					expect.objectContaining({ shell: true })
+				);
+			});
+
+			it('tells the generic handler which PHP calls require a shell', async () => {
+				const handler = createSpawnHandler(async (_, processApi) => {
+					await Promise.resolve();
+					processApi.exit(0);
+				});
+				const recordSpawn = vi.fn<SpawnHandler>(handler);
+				await php.setSpawnHandler(recordSpawn);
+				await php.run({
+					code: `<?php
+						proc_close(proc_open(['my tool'], [], $pipes));
+						proc_close(proc_open('my tool', [], $pipes));
+						pclose(popen('my tool', 'r'));
+						exec('my tool');
+					`,
+				});
+				expect(
+					recordSpawn.mock.calls.map(([command, args, options]) => [
+						command,
+						args,
+						options?.shell,
+					])
+				).toEqual([
+					['my tool', [], false],
+					['my tool', [], true],
+					['my tool', [], true],
+					['my tool', [], true],
+				]);
+			});
+
 			it('closes child stdin when descriptor 0 is omitted', async () => {
 				let stdinFinished = false;
 				const handler = createSpawnHandler(
@@ -1318,30 +1400,13 @@ phpLoaderOptions.forEach((options) => {
 			);
 
 			it('Gives access to command and arguments when array type is used in proc_open', async () => {
-				let command = '';
-				let args: string[] = [];
-				php.setSpawnHandler((cmd, argc) => {
-					command = cmd;
-					args = argc;
-					return {
-						stdout: {
-							on: () => {},
-						},
-						stderr: {
-							on: () => {},
-						},
-						stdin: {
-							write: () => {},
-							end: () => {},
-						},
-						on: (evt: string, callback: () => void) => {
-							if (evt === 'spawn') {
-								callback();
-							}
-						},
-						kill: () => {},
-					} as any;
-				});
+				const handler = vi.fn<SpawnHandler>(
+					createSpawnHandler(async (_, processApi) => {
+						await Promise.resolve();
+						processApi.exit(0);
+					})
+				);
+				await php.setSpawnHandler(handler);
 				await php.run({
 					code: `<?php
 
@@ -1355,9 +1420,17 @@ phpLoaderOptions.forEach((options) => {
 
 						proc_open( $command, $descriptorspec, $pipes );`,
 				});
-				expect(command).toEqual('lorem');
-				expect(args.toString()).toEqual(
-					'ipsum,dolor,sit,amet,consectetur,adipiscing'
+				expect(handler).toHaveBeenCalledWith(
+					'lorem',
+					[
+						'ipsum',
+						'dolor',
+						'sit',
+						'amet',
+						'consectetur',
+						'adipiscing',
+					],
+					expect.objectContaining({ shell: false })
 				);
 			});
 
@@ -1652,11 +1725,66 @@ phpLoaderOptions.forEach((options) => {
 				expect(result.text).toEqual('""');
 			}, 10000);
 
+			it('reports a synchronous host spawn error to PHP', async () => {
+				await php.setSpawnHandler(() => {
+					throw Object.assign(new Error('spawn EINVAL'), {
+						syscall: 'spawn',
+						code: 'EINVAL',
+					});
+				});
+				const result = await php.run({
+					code: `<?php
+						$before = scandir('/proc/self/fd');
+						$proc = @proc_open(['my tool'], [0 => ['pipe', 'r'], 3 => ['pipe', 'w']], $pipes);
+						$message = error_get_last()['message'];
+						echo json_encode([$proc, $message, $before, scandir('/proc/self/fd')]);
+					`,
+				});
+				const [proc, message, before, after] = result.json;
+				expect(proc).toBe(false);
+				expect(message).toBe(
+					'proc_open(): proc_open() failed - Invalid argument'
+				);
+				expect(after).toEqual(before);
+			});
+
+			it('releases pipes when a handler signals spawn without a PID', async () => {
+				const child = Object.assign(new EventEmitter(), {
+					stdin: Object.assign(new EventEmitter(), {
+						write: vi.fn(),
+						end: vi.fn(),
+					}),
+					stdout: new PassThrough(),
+					stderr: new PassThrough(),
+				});
+				await php.setSpawnHandler(() => {
+					setImmediate(() => child.emit('spawn'));
+					return child;
+				});
+
+				const result = await php.run({
+					code: `<?php
+						$before = scandir('/proc/self/fd');
+						$proc = @proc_open(['my tool'], [['pipe', 'r'], ['pipe', 'w']], $pipes);
+						$message = error_get_last()['message'];
+						echo json_encode([$proc, $message, $before, scandir('/proc/self/fd')]);
+					`,
+				});
+				const [proc, message, before, after] = result.json;
+				expect(proc).toBe(false);
+				expect(message).toBe(
+					'proc_open(): proc_open() failed - No child process'
+				);
+				expect(after).toEqual(before);
+				expect(child.stdout.listenerCount('data')).toBe(0);
+			});
+
 			it('reports the spawn error when the process never starts', async () => {
 				php.setSpawnHandler(spawn as any);
 
 				const result = await php.run({
 					code: `<?php
+					$before = scandir('/proc/self/fd');
 					$descriptorspec = array(
 						1 => array("pipe","w")
 					);
@@ -1666,13 +1794,17 @@ phpLoaderOptions.forEach((options) => {
 						$pipes,
 						"/nonexistent-foo"
 					);
-					echo json_encode(array($proc, error_get_last()['message']));
+					$message = error_get_last()['message'];
+					echo json_encode([$proc, $message, $before, scandir('/proc/self/fd')]);
 					`,
 				});
 
-				expect(result.text).toEqual(
-					'[false,"proc_open(): proc_open() failed - No such file or directory"]'
+				const [proc, message, before, after] = result.json;
+				expect(proc).toBe(false);
+				expect(message).toBe(
+					'proc_open(): proc_open() failed - No such file or directory'
 				);
+				expect(after).toEqual(before);
 			});
 		});
 

@@ -5,6 +5,12 @@ import { WritablePolyfill, type WriteCallback } from './writable-polyfill';
 type Listener = (...args: any[]) => any;
 
 export interface ProcessOptions {
+	/**
+	 * PHP sets this to true for a shell command line and false for an executable
+	 * with literal arguments. When omitted, createSpawnHandler() splits a string
+	 * command only if it receives no separate arguments.
+	 */
+	shell?: boolean;
 	cwd?: string;
 	env?: Record<string, string>;
 }
@@ -39,13 +45,13 @@ export function createSpawnHandler(
 		const processApi = new ProcessApi(childProcess);
 		// Give PHP a chance to register listeners
 		setTimeout(async () => {
-			let commandArray = [];
-			if (argsArray.length) {
-				commandArray = [command as string, ...argsArray];
-			} else if (typeof command === 'string') {
-				commandArray = splitShellCommand(command);
-			} else if (Array.isArray(command)) {
+			let commandArray: string[];
+			if (Array.isArray(command)) {
 				commandArray = command;
+			} else if (typeof command === 'string') {
+				commandArray = isShellCommand(argsArray, options)
+					? splitShellCommand(command)
+					: [command, ...argsArray];
 			} else {
 				throw new Error('Invalid command ', command);
 			}
@@ -87,6 +93,13 @@ export function createSpawnHandler(
 		});
 		return childProcess;
 	};
+}
+
+export function isShellCommand(
+	args: string[],
+	options: ProcessOptions
+): boolean {
+	return args.length === 0 && options.shell !== false;
 }
 
 export class ProcessApi extends EventEmitterPolyfill {
