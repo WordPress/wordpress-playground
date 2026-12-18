@@ -19,22 +19,6 @@ import semver from 'semver';
 import { config } from './config';
 
 /**
- * Follow the WordPress version guidelines to compute
- * the version to be used By default, increase the "minor"
- * number but if we reach 9, bump to the next major.
- *
- * @param version Current version.
- * @return Next Major Version.
- */
-function getNextMajorVersion(version: string): string {
-	const [major, minor] = version.split('.').map(Number);
-	if (minor === 9) {
-		return `${major + 1}.0.0`;
-	}
-	return `${major}.${minor + 1}.0`;
-}
-
-/**
  * Returns a promise resolving to pull requests by a given milestone ID.
  *
  * @param octokit Initialized Octokit REST client.
@@ -601,22 +585,6 @@ const createOmitByTitlePrefix =
 
 /**
  * Higher-order function which returns a normalization function to omit by issue
- * label matching any of the given label names.
- *
- * @param labels Label names from which to determine if given entry
- *                          should be omitted.
- *
- * @return Normalization function.
- */
-const createOmitByLabel =
-	(labels: string[]): WPChangelogNormalization =>
-	(text, issue) =>
-		issue.labels.some((label) => labels.includes(label.name))
-			? undefined
-			: text;
-
-/**
- * Higher-order function which returns a normalization function to omit by issue
  * label starting with any of the given prefixes
  *
  * @param prefixes Label prefixes from which to determine if given entry
@@ -819,7 +787,7 @@ async function fetchAllPullRequests(
 	octokit: Octokit,
 	settings: WPChangelogSettings
 ): Promise<IssuesListForRepoResponseItem[]> {
-	const { owner, repo, version, unreleased } = settings;
+	const { owner, repo, version } = settings;
 
 	let forTag = version;
 	if (forTag && !forTag.startsWith('v')) {
@@ -1205,7 +1173,6 @@ export {
 	reword,
 	capitalizeAfterColonSeparatedPrefix,
 	createOmitByTitlePrefix,
-	createOmitByLabel,
 	createOmitByLabelPrefix,
 	addTrailingPeriod,
 	escapeMarkdownAndHtml,

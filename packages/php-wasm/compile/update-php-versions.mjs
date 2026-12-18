@@ -1,16 +1,5 @@
 #!/usr/bin/env node
 
-/**
- * Script to automatically update PHP version numbers in supported-php-versions.mjs
- *
- * This script fetches the latest release information from multiple sources:
- * - PHP.watch API for comprehensive version data
- * - phpreleases.com API as fallback
- * - Direct GitHub API for php/php-src releases
- *
- * Usage: node tools/update-php-versions.mjs
- */
-
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -23,23 +12,6 @@ const SUPPORTED_VERSIONS_FILE = path.resolve(
 	__dirname,
 	'../supported-php-versions.mjs'
 );
-
-/**
- * Fetch data from a URL with error handling
- */
-async function fetchJSON(url, description = '') {
-	try {
-		console.log(`Fetching ${description || url}...`);
-		const response = await fetch(url);
-		if (!response.ok) {
-			throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-		}
-		return await response.json();
-	} catch (error) {
-		console.warn(`Failed to fetch from ${url}: ${error.message}`);
-		return null;
-	}
-}
 
 /**
  * Fetch latest version data from GitHub API
@@ -126,22 +98,6 @@ function compareVersions(a, b) {
 	}
 
 	return 0;
-}
-
-/**
- * Merge version data from multiple sources, preferring more recent/reliable sources
- */
-function mergeVersionData(...sources) {
-	const merged = {};
-
-	// Merge all sources, later sources take precedence
-	for (const source of sources) {
-		if (source) {
-			Object.assign(merged, source);
-		}
-	}
-
-	return merged;
 }
 
 /**
@@ -273,17 +229,16 @@ export const phpVersions = [`;
 }
 
 /**
- * Main function
+ * Refreshes supported-php-versions.mjs from stable php/php-src tags on GitHub.
+ * The PHP build calls this when the version list is more than a day old.
  */
 export async function updatePHPVersions() {
 	console.log('🔄 Updating PHP versions...\n');
 
-	// Fetch version data from multiple sources
-	console.log('📡 Fetching version data from APIs...');
 	const latestVersions = await fetchFromGitHub();
 
 	if (Object.keys(latestVersions).length === 0) {
-		console.error('❌ Failed to fetch version data from any source');
+		console.error('❌ No stable PHP releases found in the GitHub tags');
 		process.exit(1);
 	}
 
