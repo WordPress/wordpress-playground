@@ -502,6 +502,41 @@ describe('saved symlinks', () => {
 		).toEqual({ '/old': 'missing', '/latest': '.' });
 	});
 
+	it('removes the old name after a short write and a rename before retry', async () => {
+		php.mkdir('/site');
+		const root = new MemoryDirectoryHandle('root');
+		php.writeFile('/site/asset.css', 'old');
+		const file = await root.getFileHandle('asset.css', { create: true });
+		const write = vi.fn().mockReturnValueOnce(2).mockReturnValue(5);
+		const close = vi.fn();
+		Object.assign(file, {
+			createWritable: undefined,
+			createSyncAccessHandle: async () => ({
+				truncate: vi.fn(),
+				write,
+				close,
+			}),
+		});
+		const mount = journalFSEventsToOpfs(
+			php,
+			root as unknown as FileSystemDirectoryHandle,
+			'/site'
+		);
+		php.writeFile('/site/asset.css', 'style');
+		await expect(mount.flush()).rejects.toThrow('Incomplete write');
+		expect(close).toHaveBeenCalledOnce();
+		php.mv('/site/asset.css', '/site/new.css');
+		const target = await root.getFileHandle('new.css', { create: true });
+		vi.spyOn(target, 'createWritable').mockRejectedValueOnce(
+			new Error('Quota exceeded')
+		);
+		await expect(mount.flush()).rejects.toThrow('Quota exceeded');
+		expect(root.files.has('asset.css')).toBe(true);
+		await mount.unmount();
+		expect(root.files.has('asset.css')).toBe(false);
+		expect(decode(root.files.get('new.css')!.bytes)).toBe('style');
+	});
+
 	it('keeps completed link changes when a later file write fails', async () => {
 		php.mkdir('/site');
 		php.writeFile('/site/file', 'old');
