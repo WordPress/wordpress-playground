@@ -31,8 +31,13 @@
 				frame.id = 'wp';
 				frame.allow = `loopback-network ${window.location.origin}`;
 				frame.title = 'Remote WordPress site';
+				// allow-popups-to-escape-sandbox lets checkout and OAuth popups
+				// load responses that send Cross-Origin-Opener-Policy. Those
+				// popups are not sandboxed, so one that keeps window.opener can
+				// navigate this tab. Leaving out allow-top-navigation does not
+				// stop that. The risk is accepted so those popups can load.
 				frame.sandbox =
-					'allow-same-origin allow-scripts allow-popups allow-forms allow-downloads allow-modals';
+					'allow-same-origin allow-scripts allow-popups allow-forms allow-downloads allow-modals allow-popups-to-escape-sandbox';
 				frame.addEventListener('load', () => {
 					let href = frame.src;
 					try {
