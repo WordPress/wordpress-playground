@@ -18,21 +18,21 @@ import TOCInline from '@theme/TOCInline';
 
 <!-- This page will guide you through each of these. Oh, and if you're a visual learner – here's a video. Some interface details in the video predate the Dock; follow the written steps below for the current UI. -->
 
-यह पेज इनमें से हर काम में आपका मार्गदर्शन करेगा। और अगर आप देखकर बेहतर सीखते हैं, तो यह रहा एक वीडियो। वीडियो में इंटरफ़ेस की कुछ बातें Dock के आने से पहले की हैं, इसलिए मौजूदा UI के लिए नीचे लिखे चरणों का पालन करें।
+यह पृष्ठ इनमें से हर काम में आपका मार्गदर्शन करेगा। और अगर आप देखकर बेहतर सीखते हैं, तो यह रहा एक वीडियो। वीडियो में इंटरफ़ेस की कुछ बातें Dock के आने से पहले की हैं, इसलिए मौजूदा UI के लिए नीचे लिखे चरणों का पालन करें।
 
 <iframe width="752" height="423.2" title="WordPress Playground के साथ शुरुआत" src="https://video.wordpress.com/v/3UBIXJ9S?autoPlay=false&amp;height=1080&amp;width=1920&amp;fill=true" class="editor-media-modal-detail__preview is-video" allowFullScreen></iframe>
 
 <!-- ## Start a new WordPress site -->
 
-## नई WordPress साइट शुरू करें {#start-a-new-wordpress-site}
+## नई वर्डप्रेस साइट शुरू करें {#start-a-new-wordpress-site}
 
 <!-- Open the [official demo on playground.wordpress.net](https://playground.wordpress.net/) to start WordPress in your browser. -->
 
-अपने ब्राउज़र में WordPress शुरू करने के लिए [playground.wordpress.net पर आधिकारिक डेमो](https://playground.wordpress.net/) खोलें।
+अपने ब्राउज़र में वर्डप्रेस शुरू करने के लिए [playground.wordpress.net पर आधिकारिक डेमो](https://playground.wordpress.net/) खोलें।
 
 <!-- You can create pages, upload plugins, install themes, import content, and do most things you would do on a regular WordPress site. -->
 
-आप पेज बना सकते हैं, प्लगइन अपलोड कर सकते हैं, थीम इंस्टॉल कर सकते हैं, सामग्री आयात कर सकते हैं, और वे ज़्यादातर काम कर सकते हैं जो आप किसी सामान्य WordPress साइट पर करते हैं।
+आप पृष्ठ बना सकते हैं, प्लगइन अपलोड कर सकते हैं, थीम स्थापित कर सकते हैं, सामग्री आयात कर सकते हैं, और वे ज़्यादातर काम कर सकते हैं जो आप किसी सामान्य वर्डप्रेस साइट पर करते हैं।
 
 <!--
 When browser storage is available, new Playgrounds are autosaved. You can find
@@ -40,7 +40,7 @@ up to five recent autosaves in **Your Playgrounds** from the Dock. If you need a
 site that is discarded on refresh, open Playground with `?storage=temp`.
 -->
 
-जब ब्राउज़र स्टोरेज उपलब्ध होता है, तो नए Playground अपने-आप सहेजे जाते हैं। Dock में **Your Playgrounds** से आप हाल के अधिकतम पाँच ऑटोसेव देख सकते हैं। अगर आपको ऐसी साइट चाहिए जो रिफ़्रेश करने पर हट जाए, तो Playground को `?storage=temp` के साथ खोलें।
+जब ब्राउज़र स्टोरेज उपलब्ध होता है, तो नए Playground अपने-आप सेव होते हैं। Dock में **Your Playgrounds** से आप हाल के अधिकतम पाँच ऑटोसेव देख सकते हैं। अगर आपको ऐसी साइट चाहिए जो रिफ़्रेश करने पर हट जाए, तो Playground को `?storage=temp` के साथ खोलें।
 
 <div class="callout callout-info">
 
@@ -55,7 +55,7 @@ you can store the Playground permanently, export it as a ZIP, or start over
 from **New Playground**.
 -->
 
-Playground आपके ब्राउज़र में ही लोकल रूप से चलता है। जब तक आप **Export to GitHub** जैसा कोई विकल्प नहीं चुनते, यह आपकी साइट को कहीं अपलोड नहीं करता। काम पूरा होने पर आप Playground को स्थायी रूप से सहेज सकते हैं, उसे ZIP के रूप में निर्यात कर सकते हैं, या **New Playground** से फिर से शुरू कर सकते हैं।
+Playground आपके ब्राउज़र में ही लोकल रूप से चलता है। जब तक आप **Export to GitHub** जैसा कोई विकल्प नहीं चुनते, यह आपकी साइट को कहीं अपलोड नहीं करता। काम पूरा होने पर आप Playground को स्थायी रूप से सेव कर सकते हैं, उसे ZIP के रूप में निर्यात कर सकते हैं, या **New Playground** से फिर से शुरू कर सकते हैं।
 
 </div>
 
@@ -69,19 +69,19 @@ Playground आपके ब्राउज़र में ही लोकल �
 
 <!-- To save a few clicks, you can preinstall plugins or themes from the WordPress plugin directory by adding a `plugin` or `theme` parameter to the URL. For example, to install the coblocks plugin, you can use this URL: -->
 
-कुछ क्लिक बचाने के लिए, आप URL में `plugin` या `theme` पैरामीटर जोड़कर WordPress प्लगइन डायरेक्टरी से प्लगइन या थीम पहले से इंस्टॉल कर सकते हैं। उदाहरण के लिए, coblocks प्लगइन इंस्टॉल करने के लिए आप यह URL इस्तेमाल कर सकते हैं:
+कुछ क्लिक बचाने के लिए, आप यूआरएल में `plugin` या `theme` पैरामीटर जोड़कर वर्डप्रेस प्लगइन डायरेक्टरी से प्लगइन या थीम पहले से स्थापित कर सकते हैं। उदाहरण के लिए, coblocks प्लगइन स्थापित करने के लिए आप यह यूआरएल इस्तेमाल कर सकते हैं:
 
 https://playground.wordpress.net/?plugin=coblocks
 
 <!-- Or this URL to preinstall the `pendant` theme: -->
 
-या `pendant` थीम पहले से इंस्टॉल करने के लिए यह URL:
+या `pendant` थीम पहले से स्थापित करने के लिए यह यूआरएल:
 
 https://playground.wordpress.net/?theme=pendant
 
 <!-- In case you would like to install multiple themes and plugins, it is possible to repeat the `theme` or `plugin` parameters: -->
 
-अगर आप कई थीम और प्लगइन इंस्टॉल करना चाहते हैं, तो `theme` या `plugin` पैरामीटर को दोहराया जा सकता है:
+अगर आप कई थीम और प्लगइन स्थापित करना चाहते हैं, तो `theme` या `plugin` पैरामीटर को दोहराया जा सकता है:
 
 https://playground.wordpress.net/?theme=pendant&theme=acai
 
@@ -97,14 +97,14 @@ https://playground.wordpress.net/?plugin=coblocks&plugin=friends&theme=pendant
 
 <!-- ## Store a Playground in browser storage -->
 
-## Playground को ब्राउज़र स्टोरेज में सहेजें {#store-a-playground-in-browser-storage}
+## Playground को ब्राउज़र स्टोरेज में सेव करें {#store-a-playground-in-browser-storage}
 
 <!--
 Click the **Autosaved** or **Unsaved** status in the Dock to open **Store
-permanently**, then choose **Save in browser storage**.
+permanently**, choose **Save in browser storage**, and click **Save**.
 -->
 
-**Store permanently** खोलने के लिए Dock में **Autosaved** या **Unsaved** स्टेटस पर क्लिक करें, फिर **Save in browser storage** चुनें।
+**Store permanently** खोलने के लिए Dock में **Autosaved** या **Unsaved** स्टेटस पर क्लिक करें, **Save in browser storage** चुनें और **Save** पर क्लिक करें।
 
 ![Store permanently पैन, जिसमें ब्राउज़र स्टोरेज चुना गया है](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/store-permanently-browser.webp)
 
@@ -114,7 +114,7 @@ appear there, but Playground keeps up to five recent autosaves. Store a
 Playground permanently when you want to keep it beyond the autosave lifecycle.
 -->
 
-ब्राउज़र में सहेजा गया Playground **Your Playgrounds** में दिखता है। ऑटोसेव भी वहीं दिखते हैं, लेकिन Playground हाल के अधिकतम पाँच ऑटोसेव ही रखता है। अगर आप किसी Playground को ऑटोसेव की इस सीमा से आगे भी रखना चाहते हैं, तो उसे स्थायी रूप से सहेजें।
+ब्राउज़र में सेव किया गया Playground **Your Playgrounds** में दिखता है। ऑटोसेव भी वहीं दिखते हैं, लेकिन Playground हाल के अधिकतम पाँच ऑटोसेव ही रखता है। अगर आप किसी Playground को ऑटोसेव की इस सीमा से आगे भी रखना चाहते हैं, तो उसे स्थायी रूप से सेव करें।
 
 <!-- Browser storage still belongs to the browser. Export a ZIP when you need a file you can move, archive, or restore later. -->
 
@@ -154,11 +154,11 @@ Dock से **New Playground** खोलें, **Import zip** चुनें �
 
 <!-- ## Use a specific WordPress or PHP version -->
 
-## कोई खास WordPress या PHP संस्करण इस्तेमाल करें {#use-a-specific-wordpress-or-php-version}
+## कोई खास वर्डप्रेस या PHP संस्करण इस्तेमाल करें {#use-a-specific-wordpress-or-php-version}
 
 <!-- Open **Site Settings** from the Dock to choose WordPress, PHP, language, multisite, and networking options. -->
 
-WordPress, PHP, भाषा, मल्टीसाइट और नेटवर्किंग विकल्प चुनने के लिए Dock से **Site Settings** खोलें।
+वर्डप्रेस, PHP, भाषा, मल्टीसाइट और नेटवर्किंग विकल्प चुनने के लिए Dock से **Site Settings** खोलें।
 
 ![Site Settings पैन](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/dock-site-settings.webp)
 
@@ -170,7 +170,7 @@ WordPress, PHP, भाषा, मल्टीसाइट और नेटवर
 
 <!-- Compatibility testing with so many WordPress and PHP versions was always a pain. WordPress Playground makes this process effortless – use it to your advantage! -->
 
-इतने सारे WordPress और PHP संस्करणों के साथ संगतता परीक्षण करना हमेशा मुश्किल रहा है। WordPress Playground इस काम को बेहद आसान बना देता है, इसका पूरा फ़ायदा उठाएँ!
+इतने सारे वर्डप्रेस और PHP संस्करणों के साथ संगतता परीक्षण करना हमेशा मुश्किल रहा है। WordPress Playground इस काम को बेहद आसान बना देता है, इसका पूरा फ़ायदा उठाएँ!
 
 </div>
 
@@ -189,7 +189,7 @@ WordPress, PHP, भाषा, मल्टीसाइट और नेटवर
 
 <!-- Use `php=next` to preview the next PHP version built from the php-src development branch. For example, see the [PHP 8.6 feature preview](https://playground.wordpress.net/php-8-6.html). -->
 
-php-src की डेवलपमेंट ब्रांच से बने अगले PHP संस्करण को आज़माने के लिए `php=next` का उपयोग करें। उदाहरण के लिए, [PHP 8.6 फ़ीचर प्रीव्यू](https://playground.wordpress.net/php-8-6.html) देखें।
+php-src की डेवलपमेंट ब्रांच से बने अगले PHP संस्करण को आज़माने के लिए `php=next` का उपयोग करें। उदाहरण के लिए, [PHP 8.6 की सुविधाओं का प्रीव्यू](https://playground.wordpress.net/php-8-6.html) देखें।
 
 <!-- To learn more about preparing content for demos, see the [providing content for your demo guide](/guides/providing-content-for-your-demo). -->
 
@@ -213,7 +213,7 @@ php-src की डेवलपमेंट ब्रांच से बने �
 
 <!-- You can import a WordPress export file by uploading a WXR file in [/wp-admin/](https://playground.wordpress.net/?url=/wp-admin/import.php). -->
 
-आप [/wp-admin/](https://playground.wordpress.net/?url=/wp-admin/import.php) में WXR फ़ाइल अपलोड करके WordPress की निर्यात फ़ाइल आयात कर सकते हैं।
+आप [/wp-admin/](https://playground.wordpress.net/?url=/wp-admin/import.php) में WXR फ़ाइल अपलोड करके वर्डप्रेस की निर्यात फ़ाइल आयात कर सकते हैं।
 
 <!-- You can also use [JSON Blueprints](/blueprints). See [getting started with Blueprints](/blueprints/getting-started) to learn more. -->
 
@@ -221,7 +221,7 @@ php-src की डेवलपमेंट ब्रांच से बने �
 
 <!-- This is different from restoring a Playground ZIP. A WXR file imports WordPress content into an existing site. A Playground ZIP restores files and the database into a new Playground. -->
 
-यह Playground ZIP को पुनर्स्थापित करने से अलग है। WXR फ़ाइल किसी मौजूदा साइट में WordPress सामग्री आयात करती है। Playground ZIP फ़ाइलों और डेटाबेस को एक नए Playground में पुनर्स्थापित करता है।
+यह Playground ZIP को पुनर्स्थापित करने से अलग है। WXR फ़ाइल किसी मौजूदा साइट में वर्डप्रेस सामग्री आयात करती है। Playground ZIP फ़ाइलों और डेटाबेस को एक नए Playground में पुनर्स्थापित करता है।
 
 <!-- ## Build apps with WordPress Playground -->
 
@@ -229,7 +229,7 @@ php-src की डेवलपमेंट ब्रांच से बने �
 
 <!-- WordPress Playground is programmable, which means you can [build WordPress apps](https://developer.wordpress.org/playground/developers/build-an-app/), set up plugin demos, and even use it as a zero-setup [local development environment](/developers/local-development/). -->
 
-WordPress Playground को प्रोग्राम किया जा सकता है, यानी आप [WordPress ऐप बना सकते हैं](https://developer.wordpress.org/playground/developers/build-an-app/), प्लगइन डेमो तैयार कर सकते हैं, और इसे बिना किसी सेटअप वाले [लोकल डेवलपमेंट एनवायरनमेंट](/developers/local-development/) के रूप में भी इस्तेमाल कर सकते हैं।
+WordPress Playground को प्रोग्राम किया जा सकता है, यानी आप [वर्डप्रेस ऐप बना सकते हैं](https://developer.wordpress.org/playground/developers/build-an-app/), प्लगइन डेमो तैयार कर सकते हैं, और इसे बिना किसी सेटअप वाले [लोकल डेवलपमेंट एनवायरनमेंट](/developers/local-development/) के रूप में भी इस्तेमाल कर सकते हैं।
 
 <!-- To learn more about developing with WordPress Playground, check out the [development quick start](https://developer.wordpress.org/playground/developers/build-an-app/) section. -->
 
