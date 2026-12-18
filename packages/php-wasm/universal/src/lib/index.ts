@@ -67,13 +67,22 @@ export {
 	LEGACY_PHP_INI_PATH,
 } from './legacy-php-ini';
 export {
+	createOpenSslConfigPreRunStep,
+	DEFAULT_OPENSSL_CONF_CONTENT,
+	DEFAULT_OPENSSL_CONF_PATH,
+} from './openssl-config';
+export {
 	MountStillActiveError,
 	PHP,
 	__private__dont__use,
 	PHPExecutionFailureError,
 } from './php';
 export type { MountHandler, UnmountFunction } from './php';
-export { loadPHPRuntime, popLoadedRuntime } from './load-php-runtime';
+export {
+	loadPHPRuntime,
+	normalizePreRunHooks,
+	popLoadedRuntime,
+} from './load-php-runtime';
 export { phpEventStdinTransfer } from '@php-wasm/util';
 export type {
 	PHPEventWithStdinTransfer,
@@ -83,6 +92,7 @@ export type { Emscripten } from './emscripten-types';
 export type {
 	DataModule,
 	EmscriptenOptions,
+	EmscriptenPreRunHook,
 	PHPLoaderModule,
 	PHPRuntime,
 	PHPRuntimeId,
