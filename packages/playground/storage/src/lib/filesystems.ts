@@ -211,10 +211,12 @@ export class ZipFilesystem implements ReadableFilesystemBackend {
 		return new ZipFilesystem(zipReader);
 	}
 
-	static fromArrayBuffer(arrayBuffer: ArrayBuffer): ZipFilesystem {
-		const zipReader = new ZipReader(
-			new BlobReader(new Blob([arrayBuffer]))
-		);
+	/**
+	 * Accepts a Uint8Array, such as a Node.js Buffer, so that callers don't pass
+	 * its `.buffer`. That allocation may be shared and larger than the ZIP.
+	 */
+	static fromArrayBuffer(bytes: ArrayBuffer | Uint8Array): ZipFilesystem {
+		const zipReader = new ZipReader(new BlobReader(new Blob([bytes])));
 		return new ZipFilesystem(zipReader);
 	}
 

@@ -126,7 +126,7 @@ describe('Blueprints', () => {
 	it('should compile and run a zip-based blueprint', async () => {
 		// Load the real zip file from the test directory
 		const zipPath = path.resolve(__dirname, '../fixtures/blueprint.zip');
-		const zipData = fs.readFileSync(zipPath).buffer;
+		const zipData = fs.readFileSync(zipPath);
 		const zipBundle = ZipFilesystem.fromArrayBuffer(zipData);
 		const compiledBlueprint = await compileBlueprintV1(zipBundle);
 

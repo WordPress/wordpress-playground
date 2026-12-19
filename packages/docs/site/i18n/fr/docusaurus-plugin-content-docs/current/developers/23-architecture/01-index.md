@@ -1,6 +1,7 @@
 ---
 title: Architecture
 slug: /developers/architecture
+description: Découvrez comment PHP en WebAssembly, les API et les outils de compilation de Nx s’articulent dans WordPress Playground.
 ---
 
 <!-- title: Architecture -->

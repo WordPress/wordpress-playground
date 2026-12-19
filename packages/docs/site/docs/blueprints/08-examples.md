@@ -11,7 +11,7 @@ import BlueprintExample from '@site/src/components/Blueprints/BlueprintExample.m
 
 <div class="callout callout-tip">
 
-Check the [Blueprints Gallery](https://github.com/WordPress/blueprints/blob/trunk/GALLERY.md) to explore real-world code examples of using WordPress Playground to launch a WordPress site with a variety of setups.
+Check the [Blueprints Gallery](https://wordpress.github.io/blueprints/) to explore real-world code examples of using WordPress Playground to launch a WordPress site with a variety of setups.
 
 </div>
 
@@ -40,7 +40,7 @@ Let's see some cool things you can do with Blueprints.
 
 ## The `meta` object
 
-The optional `meta` object provides descriptive information about your Blueprint. While it doesn't affect how the Blueprint executes, this information is crucial for display purposes in galleries, Blueprint selectors, and integrated tools like [WordPress Studio](https://developer.wordpress.com/studio/) and [Blueprints Gallery](https://wordpress.github.io/blueprints/).
+The optional `meta` object provides descriptive information about your Blueprint. While it doesn't affect how the Blueprint executes, this information is crucial for display purposes in galleries, Blueprint selectors, and integrated tools like [WordPress Studio](https://wordpress.studio/) and [Blueprints Gallery](https://wordpress.github.io/blueprints/).
 
 ### Properties
 
@@ -308,7 +308,9 @@ Here's an example of a Blueprint that uses bundled resources from a Blueprint bu
 				"resource": "bundled",
 				"path": "/my-theme.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "installPlugin",
@@ -316,7 +318,9 @@ Here's an example of a Blueprint that uses bundled resources from a Blueprint bu
 				"resource": "bundled",
 				"path": "/my-plugin.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "writeFile",

@@ -62,7 +62,7 @@ export async function resolveBlueprint({
 	switch (extension) {
 		case '.zip':
 			return ZipFilesystem.fromArrayBuffer(
-				fs.readFileSync(blueprintPath).buffer as ArrayBuffer
+				fs.readFileSync(blueprintPath)
 			);
 		case '.json': {
 			const blueprintText = fs.readFileSync(blueprintPath, 'utf-8');

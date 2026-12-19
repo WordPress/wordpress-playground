@@ -175,6 +175,35 @@ describe('BlueprintsV1Handler', () => {
 		expect(progressTracker.pipe).not.toHaveBeenCalled();
 	});
 
+	it('passes inferred pre-install steps to WordPress boot before running normal steps', async () => {
+		mocks.resolveRuntimeConfiguration.mockResolvedValue({
+			phpVersion: '8.4',
+			wpVersion: 'latest',
+			intl: false,
+			networking: false,
+			preInstallSteps: [{ step: 'setSiteLanguage', language: 'de_DE' }],
+		});
+		const iframe = createIframe();
+		const handler = new BlueprintsV1Handler({
+			iframe,
+			remoteUrl: 'http://example.com/remote.html',
+			blueprint: {
+				steps: [{ step: 'setSiteLanguage', language: 'de_DE' }],
+			},
+		});
+		await handler.bootPlayground(iframe, createProgressTracker());
+		expect(mocks.playground.boot).toHaveBeenCalledWith(
+			expect.objectContaining({
+				preInstallSteps: [
+					{ step: 'setSiteLanguage', language: 'de_DE' },
+				],
+			})
+		);
+		expect(mocks.playground.boot.mock.invocationCallOrder[0]).toBeLessThan(
+			mocks.runBlueprintV1Steps.mock.invocationCallOrder[0]
+		);
+	});
+
 	it('passes query API PHP extension requests to the runtime', async () => {
 		mocks.resolveRuntimeConfiguration.mockResolvedValue({
 			phpVersion: '8.4',

@@ -33,7 +33,7 @@ test.describe('Playground ZIP import', { tag: '@storage' }, () => {
 		await expect(wordpress.locator('body')).not.toContainText(siteTitle);
 
 		await website.openDockPane('New Playground');
-		await website.page.getByRole('tab', { name: 'Import zip' }).click();
+		await website.page.getByRole('tab', { name: 'Import .zip' }).click();
 		await website.page
 			.locator('input[type="file"][accept*=".zip"]')
 			.setInputFiles(zipPath);

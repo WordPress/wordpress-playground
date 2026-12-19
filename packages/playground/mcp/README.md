@@ -72,6 +72,14 @@ For a staging deployment, use that origin instead:
 }
 ```
 
+## Export a running site
+
+On the Playground website, `playground_export_zip` exports the active site in the same format as the Dock’s ZIP download. It works while the site is temporary, with browser saving disabled, or after a save. The archive contains user-owned files in `wp-content` (including the SQLite database, media, plugins and themes), `wp-config.php`, and `playground-export.json` with the source site URL. Treat it as a private site backup. It can contain unpublished content, account data and credentials.
+
+- **Local MCP.** Call `playground_list_sites`, then pass an active `siteId` to `playground_export_zip`. The browser transfers the ZIP to the local bridge. The tool returns `{ siteId, path, bytes }` after the file has been written. The absolute path belongs to the machine running the MCP server. Each call creates a private directory in its OS temporary directory. The caller owns the completed file and can move it or remove it and its directory when finished. Failed transfers are discarded.
+- **WebMCP.** Call `playground_export_zip` with `{}` in the top-level Playground tab. It requests a browser download and returns `{ siteId, status: "download_requested", filename, bytes }`. The browser controls the destination and may prompt or block the download. Check the browser’s downloads or use a client that can capture its download event. A client with only WebMCP access receives the suggested filename and size. Download completion and the local path are available through the browser’s download facilities.
+- **Website JavaScript.** `await window.playgroundSites.exportZip()` returns an `application/zip` `File` for the running site. Pass an expected site slug to reject a call if a different site is active. Call `await window.playgroundSites.isReady()` first when starting a site.
+
 ## How it works
 
 ```
@@ -171,7 +179,7 @@ The MCP bridge runs locally and is only accessible from your machine — connect
 
 ## Available tools
 
-**Site management**: `playground_get_website_url`, `playground_list_sites`, `playground_open_site_in_new_tab`, `playground_rename_site`, `playground_save_in_browser`
+**Site management**: `playground_export_zip`, `playground_get_website_url`, `playground_list_sites`, `playground_open_site_in_new_tab`, `playground_rename_site`, `playground_save_in_browser`
 
 **Code execution**: `playground_execute_php`, `playground_request`
 

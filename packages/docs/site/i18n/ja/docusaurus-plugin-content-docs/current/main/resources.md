@@ -75,7 +75,6 @@ Playground に関連するいくつかのツールへのアクセスを容易に
 - [Synchronization between two Playgrounds](https://playground.wordpress.net/demos/sync.html)
 - [Time Travel](https://playground.wordpress.net/demos/time-traveling.html)
 - [WP-CLI](https://playground.wordpress.net/demos/wp-cli.html)
-- [PHP implementation of Blueprints](https://playground.wordpress.net/demos/php-blueprints.html)
 -->
 
 ## WordPress Playground で構築されたアプリ {#apps-built-with-wordpress-playground}
@@ -93,7 +92,6 @@ Playground に関連するいくつかのツールへのアクセスを容易に
 - [2 つの Playground 間の同期](https://playground.wordpress.net/demos/sync.html)
 - [タイムトラベル](https://playground.wordpress.net/demos/time-traveling.html)
 - [WP-CLI](https://playground.wordpress.net/demos/wp-cli.html)
-- [Blueprints の PHP 実装](https://playground.wordpress.net/demos/php-blueprints.html)
 
 <!--
 ## Reading materials
@@ -128,6 +126,7 @@ Playground に関連するいくつかのツールへのアクセスを容易に
 - [Running WordPress directly from the JavaScript code with runCLI (2025)](https://wordpress.tv/2025/10/22/running-wordpress-directly-from-the-javascript-code-with-runcli/) by Fellyph Cintra
 - [WordPress Playground Block code editor theme support (2024)](https://wordpress.tv/2024/10/05/wordpress-playground-block-code-editor-theme-support/) by Jonathan Bossenger
 - [Submitting an enhancement to the WordPress Playground Block (2024)](https://wordpress.tv/2024/09/06/submitting-an-enhancement-to-the-wordpress-playground-block/) by Jonathan Bossenger
+- [Why would a WordPress user need to run a local site? (2024)](https://wordpress.tv/2024/08/21/why-would-a-wordpress-user-need-to-run-a-local-site/) by Wes Theron
 - [Testing WP Playground in VS Code (2024)](https://wordpress.tv/2024/04/25/testing-wp-playground-in-vs-code/) by Jonathan Bossenger
 - [Testing WP Playground with wp-now (2024)](https://wordpress.tv/2024/04/04/testing-wp-playground-with-wp-now/) by Jonathan Bossenger
 - [How to start using WordPress Playground (2023)](https://wordpress.tv/2023/06/26/how-to-start-using-wordpress-playground/) by Adam Zielinski
@@ -137,6 +136,7 @@ Playground に関連するいくつかのツールへのアクセスを容易に
 
 ### WordCamp talks
 
+- [Desenvolvimento agêntico com WordPress Playground (in Portuguese) (2026)](https://wordpress.tv/2026/11/30/desenvolvimento-agentico-com-wordpress-playground/) by Fellyph Cintra
 - [Discover How WordPress Playground is Transforming the WordPress Ecosystem (2026)](https://wordpress.tv/2026/07/24/discover-how-wordpress-playground-is-transforming-the-wordpress-ecosystem/) by Berislav Grgicak
 - [What’s new in WordPress Playground? (2026)](https://wordpress.tv/2026/06/05/whats-new-in-wordpress-playground/) by Fellyph Cintra
 - [Revolucionando WordPress: Innovaciones de IA que transforman tu trabajo diario (in Spanish) (2026)](https://wordpress.tv/2026/05/25/revolucionando-wordpress-innovaciones-de-ia-que-transforman-tu-trabajo-diario/) by Evan Tobiessen
@@ -194,6 +194,7 @@ Playground に関連するいくつかのツールへのアクセスを容易に
 - [runCLI で JavaScript コードから直接 WordPress を実行する (2025)](https://wordpress.tv/2025/10/22/running-wordpress-directly-from-the-javascript-code-with-runcli/) Fellyph Cintra
 - [WordPress Playground Block コードエディターテーマサポート (2024)](https://wordpress.tv/2024/10/05/wordpress-playground-block-code-editor-theme-support/) Jonathan Bossenger
 - [WordPress Playground Block の機能強化を提案する (2024)](https://wordpress.tv/2024/09/06/submitting-an-enhancement-to-the-wordpress-playground-block/) Jonathan Bossenger
+- [WordPress ユーザーがローカル環境でサイトを動かすのはなぜか (英語) (2024)](https://wordpress.tv/2024/08/21/why-would-a-wordpress-user-need-to-run-a-local-site/) Wes Theron
 - [VS Code で WordPress Playground をテストする (2024)](https://wordpress.tv/2024/04/25/testing-wp-playground-in-vs-code/) Jonathan Bossenger
 - [wp-now で WordPress Playground をテストする (2024)](https://wordpress.tv/2024/04/04/testing-wp-playground-with-wp-now/) Jonathan Bossenger
 - [WordPress Playground の使い始め方 (2023)](https://wordpress.tv/2023/06/26/how-to-start-using-wordpress-playground/) Adam Zielinski
@@ -203,6 +204,7 @@ Playground に関連するいくつかのツールへのアクセスを容易に
 
 ### WordCamp の講演 {#wordcamp-talks}
 
+- [WordPress Playground で AI エージェントを活用した開発 (ポルトガル語) (2026)](https://wordpress.tv/2026/11/30/desenvolvimento-agentico-com-wordpress-playground/) Fellyph Cintra
 - [WordPress Playground が WordPress エコシステムを変える方法 (2026)](https://wordpress.tv/2026/07/24/discover-how-wordpress-playground-is-transforming-the-wordpress-ecosystem/) Berislav Grgicak
 - [WordPress Playground の新機能 (2026)](https://wordpress.tv/2026/06/05/whats-new-in-wordpress-playground/) Fellyph Cintra
 - [WordPress に革命を起こす、日々の仕事を変える AI の革新 (スペイン語) (2026)](https://wordpress.tv/2026/05/25/revolucionando-wordpress-innovaciones-de-ia-que-transforman-tu-trabajo-diario/) Evan Tobiessen

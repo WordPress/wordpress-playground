@@ -1,3 +1,4 @@
+import { wordPressSiteUrl } from '@wp-playground/remote/config';
 import {
 	memo,
 	useCallback,
@@ -27,7 +28,10 @@ import {
 	useAppDispatch,
 	useAppSelector,
 } from '../../lib/state/redux/store';
-import { removeClientInfo } from '../../lib/state/redux/slice-clients';
+import {
+	removeClientInfo,
+	selectClientInfoBySiteSlug,
+} from '../../lib/state/redux/slice-clients';
 import { bootSiteClient } from '../../lib/state/redux/boot-site-client';
 import {
 	markSiteMigrationApplied,
@@ -75,6 +79,7 @@ import {
 	MY_APPS_MIGRATION,
 	hasMyAppsPlugin,
 } from '../../lib/personalwp/my-apps';
+import { useBrowserRefreshShortcut } from '../../lib/hooks/use-browser-refresh-shortcut';
 // @ts-ignore
 import { corsProxyUrl } from 'virtual:cors-proxy-url';
 
@@ -2397,6 +2402,9 @@ export const JustViewport = function JustViewport({
 	const internalIframeRef = useRef<HTMLIFrameElement>(null);
 	const iframeRef = externalIframeRef || internalIframeRef;
 	const site = useAppSelector((state) => selectSiteBySlug(state, siteSlug))!;
+	const clientInfo = useAppSelector((state) =>
+		selectClientInfoBySiteSlug(state, siteSlug)
+	);
 
 	const dispatch = useAppDispatch();
 	const runtimeConfigString = JSON.stringify(
@@ -2430,11 +2438,17 @@ export const JustViewport = function JustViewport({
 	const errorDetails = useAppSelector(selectActiveSiteErrorDetails);
 	const activeSiteSlug = useAppSelector((state) => state.ui.activeSite?.slug);
 	const showOverlay = error && activeSiteSlug === siteSlug;
+	useBrowserRefreshShortcut({
+		client: clientInfo?.client,
+		enabled: activeSiteSlug === siteSlug,
+		iframeRef,
+	});
 
 	return (
 		<>
 			<iframe
 				key={siteSlug}
+				allow={`loopback-network 'self' ${wordPressSiteUrl}`}
 				title="WordPress Playground wrapper (the actual WordPress site is in another, nested iframe)"
 				className={classNames('playground-viewport', css.fullSize, {
 					[css.viewportLoading]: isLoading,

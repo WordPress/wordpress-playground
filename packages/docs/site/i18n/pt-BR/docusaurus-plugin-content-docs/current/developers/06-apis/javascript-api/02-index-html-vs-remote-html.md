@@ -1,5 +1,6 @@
 ---
 slug: /developers/apis/javascript-api/-html-vs-remote-html
+description: Compare index.html e remote.html no WordPress Playground e saiba quando usar a Query API ou o cliente da API JavaScript.
 ---
 
 <!-- # `remote.html` vs `index.html` -->

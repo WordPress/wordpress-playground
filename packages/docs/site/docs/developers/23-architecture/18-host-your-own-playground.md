@@ -1,4 +1,6 @@
 ---
+title: Self-hosting WordPress Playground
+description: Host WordPress Playground on your domain. Deploy the standalone build, configure NGINX, and bundle plugins or test data.
 slug: /developers/architecture/host-your-own-playground
 ---
 
@@ -16,7 +18,7 @@ Self-hosting Playground gives you full control, but requires understanding a few
 
 - **Initial setup complexity**: Building and deploying Playground involves multiple steps. Allow time for troubleshooting during your first deployment.
 - **Static file hosting**: Playground is primarily static files (HTML, JS, WASM) with minimal server-side requirements.
-- **Browser-based execution**: All WordPress processing happens in the user's browser via WebAssembly—your server only delivers files.
+- **Browser-based execution**: All WordPress processing happens in the user's browser via WebAssembly. Your server only delivers files.
 
 ### Performance considerations
 
@@ -55,8 +57,11 @@ Or dynamically loaded by passing the remote URL to the [Playground Client](/deve
 ```ts
 import { startPlaygroundWeb } from '@wp-playground/client';
 
+const iframe = document.createElement('iframe');
+document.body.append(iframe);
+
 const client = await startPlaygroundWeb({
-	iframe: document.getElementById('wp'),
+	iframe,
 	remoteUrl: `https://my-playground.com/remote.html`,
 });
 ```
@@ -69,18 +74,34 @@ connects your app to an already hosted browser runtime. The
 `@wp-playground/cli` npm package runs WordPress locally with Node.js. Neither
 installs the browser website and its Dock.
 
-The [Deploy Playground website workflow](https://github.com/WordPress/wordpress-playground/actions/workflows/deploy-website.yml)
-produces a temporary artifact for the public deployment. It expires, and the
-build is configured to render WordPress on `wpsandbox.wordpress.net`. Use the
-source build below for another domain, even if the artifact is still available.
-Running the deploy workflow in a fork without the deployment secrets skips
-the build, too.
+### Download the standalone build
+
+Sign in to GitHub and open a recent successful run of the
+[Deploy Playground website workflow](https://github.com/WordPress/wordpress-playground/actions/workflows/deploy-website.yml).
+Download `playground-website` from **Artifacts**. Unzip the download, then extract
+`wasm-wordpress-net.tar.gz`. Serve the contents of
+`dist/packages/playground/wasm-wordpress-net` as your site root.
+
+The standalone build uses root-relative asset paths and serves the Playground app
+and WordPress from the same origin (except when served from
+`playground.localhost`, where WordPress is served from `wp.playground.localhost`,
+so your server must serve that hostname too). For a public instance that runs
+untrusted plugins or Blueprints, WordPress scripts can read saved files on the app
+origin. Use a separate WordPress origin to reduce exposure, as described in the
+[split-origin deployment guide](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website-deployment/wordpress-frame/README.md).
+If the artifact has expired or you need custom build settings,
+[build locally](#build-locally).
+
+The workflow builds the artifact only on `trunk` and requires the deployment
+secrets. Manual runs require an authorized maintainer or the GitHub Actions bot.
 
 ### Build locally
 
-Create a shallow clone of the Playground repository or your own fork. To pin
-the Playground source to a specific version, replace `trunk` with a release
-tag. The tag does not make the build reproducible: the build downloads
+Create a shallow clone of the Playground repository or your own fork. The
+command below uses the latest development source on `trunk`. To pin the
+Playground source to a specific version, replace `trunk` with a tag from the
+[releases page](https://github.com/WordPress/wordpress-playground/releases).
+The tag does not make the build reproducible: the build downloads
 `wp-cli.phar` from the `wp-cli/builds` repository's `gh-pages` branch, which
 can change between builds.
 
@@ -94,20 +115,30 @@ Enter the `wordpress-playground` directory.
 cd wordpress-playground
 ```
 
-Use the Node.js version in `.nvmrc`, install the locked dependencies, and
-build the website:
+Use the Node.js version in `.nvmrc`. The commands below require
+[nvm](https://github.com/nvm-sh/nvm#installing-and-updating) to be installed.
+`nvm install` installs and activates the required Node.js version. If you use
+another version manager, install and activate the version in `.nvmrc` with it
+instead. Then install the locked dependencies:
 
 ```sh
-nvm use
+nvm install
 npm ci
-npm run build:website
 ```
 
-Leave `PLAYGROUND_APP_ORIGIN` and `VITE_WORDPRESS_SITE_URL` unset to serve
+Before building, leave `PLAYGROUND_APP_ORIGIN` and `VITE_WORDPRESS_SITE_URL` unset to serve
 the Playground app and its WordPress pages from the same origin. For a public
 instance that runs untrusted plugins or Blueprints, use a separate WordPress
 origin to reduce exposure. This does not fully protect saved files or native
 directory handles. See the [split-origin deployment guide](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website-deployment/wordpress-frame/README.md).
+
+For a same-origin build, run the following in a POSIX-compatible shell, such
+as Bash or Zsh:
+
+```sh
+unset PLAYGROUND_APP_ORIGIN VITE_WORDPRESS_SITE_URL
+npm run build:website
+```
 
 This command internally runs the `nx` task `build:wasm-wordpress-net`. It copies the built assets from packages `remote` and `website` into a new folder at the following path:
 
@@ -121,6 +152,31 @@ This builds the files you serve. It does not make every Playground feature
 independent of external services. For example, production builds use the
 project's CORS proxy for requests that the browser cannot make directly,
 unless you set `CORS_PROXY_URL` at build time.
+
+### Verify the local build
+
+With PHP installed, run this command from the `wordpress-playground`
+directory to serve the built files locally:
+
+```sh
+php -S localhost:9999 -t dist/packages/playground/wasm-wordpress-net
+```
+
+Open [http://localhost:9999/](http://localhost:9999/) in your browser. Confirm that:
+
+1. The WordPress welcome page and Playground Dock appear.
+2. Entering `/wp-admin/` in the Dock's address field opens the WordPress Dashboard.
+3. The WordPress iframe URL, inspected with your browser's developer tools,
+   starts with `http://localhost:9999/scope:`. The app and WordPress should use
+   the same scheme, hostname, and port, rather than `wpsandbox.wordpress.net`.
+
+Stop the server with `Ctrl+C`. This server is for local verification only.
+Use HTTPS when deploying to a public domain; service workers can run over
+HTTP on loopback addresses such as `127.0.0.1`.
+
+When reporting a test result, include the output of `git rev-parse HEAD`,
+`node --version`, and `npm --version`, along with the browser version and
+the command used to serve the files.
 
 ## Summary of included files
 
@@ -185,37 +241,62 @@ To rebuild the WordPress builds after customizing the `Dockerfile`, run the foll
 npm run rebuild:wordpress-builds
 ```
 
+This builds the WordPress releases bundled with Playground. `trunk` (also called `nightly`) is not built here: Playground downloads it from GitHub as it is, so it doesn't get your `Dockerfile` changes.
+
 To rebuild the website to include the custom WordPress builds, follow the instructions [here](#build-locally).
 
 ### Install plugins
 
 Here's an example of installing plugins for the data bundle.
 
-Before the section titled `Strip whitespaces from PHP files`.
+Add it to the `php` stage (`FROM php:8.0-cli AS php`), after the `COPY --from=emscripten` line and before the section titled `Strip whitespaces from PHP files`. That image includes `curl` but not `unzip`, so the example installs `unzip` first. `set -eu` stops the build if a download or an extraction fails.
 
 ```docker
 # === Preinstall plugins ===
 
-RUN cd wordpress/wp-content/mu-plugins && \
-    # Install plugins
+# The php:8.0-cli image includes curl but not unzip.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends unzip && \
+    rm -rf /var/lib/apt/lists/*
+
+# Download each plugin, extract it, and create its entry file in the mu-plugins root.
+RUN set -eu; \
+    mkdir -p wordpress/wp-content/mu-plugins; \
+    cd wordpress/wp-content/mu-plugins; \
     for plugin_name in example-plugin-1 example-plugin-2; do \
-      curl -L https://downloads.wordpress.org/plugin/{$plugin_name}.latest-stable.zip -o {$plugin_name}.zip && \
-      unzip $plugin_file && \
-      rm $plugin_file && \
-      # Create entry file in mu-plugins root
-      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > $plugin_name.php; \
-    done;
+      curl -fL "https://downloads.wordpress.org/plugin/$plugin_name.latest-stable.zip" -o "$plugin_name.zip"; \
+      unzip -q "$plugin_name.zip"; \
+      rm "$plugin_name.zip"; \
+      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > "$plugin_name.php"; \
+    done
 ```
+
+The loader line assumes each plugin's main file has the same name as its folder, such as `example-plugin-1/example-plugin-1.php`. Some plugins use another name: Hello Dolly's main file is `hello-dolly/hello.php`. For those, change the `require_once` path to the plugin's main file.
 
 You can download plugins from URLs other than the WordPress plugin directory, or use Git to pull them from elsewhere.
 
-It's also possible to copy from a local folder. For example, before `RUN`:
+It's also possible to copy from a local folder. For example, before the second `RUN`:
 
 ```
 COPY ./build-assets/*.zip /root/
 ```
 
 Then put the plugin zip files in `build-assets`. In this case, you may want to add their paths to `.gitignore`.
+
+`COPY` only puts the ZIP files in `/root`. To install them, extract them in the plugin `RUN` instead of downloading them. Name each ZIP after the plugin's folder (for example, rename `my-private-plugin.1.2.zip` to `my-private-plugin.zip`), because the loop uses that name for the archive, the folder, and the loader. The `test -f` line stops the build if the main file isn't where the loader expects it:
+
+```docker
+RUN set -eu; \
+    mkdir -p wordpress/wp-content/mu-plugins; \
+    cd wordpress/wp-content/mu-plugins; \
+    for plugin_name in my-private-plugin; do \
+      unzip -q "/root/$plugin_name.zip"; \
+      test -f "$plugin_name/$plugin_name.php"; \
+      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > "$plugin_name.php"; \
+    done
+```
+
+If a plugin's main file has another name, such as Hello Dolly's `hello-dolly/hello.php`, use that path in both the `test -f` line and the `require_once` line. Otherwise `test -f` checks a file that doesn't exist and stops the build.
 
 ### Import content
 

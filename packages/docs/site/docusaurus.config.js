@@ -2,8 +2,7 @@
 // Note: type annotations allow type checking and IDEs autocompletion
 
 const path = require('path');
-const lightCodeTheme = require('prism-react-renderer/themes/github');
-const darkCodeTheme = require('prism-react-renderer/themes/dracula');
+const { themes: prismThemes } = require('prism-react-renderer');
 const typedoc = require('../../../typedoc.js');
 const redirections = require('./redirections.js');
 
@@ -38,7 +37,18 @@ const config = {
 	i18n: {
 		defaultLocale: 'en',
 		path: 'i18n',
-		locales: ['en', 'bn', 'es', 'fr', 'ja', 'pt-br', 'tl', 'gu'],
+		locales: [
+			'en',
+			'bn',
+			'es',
+			'fr',
+			'ja',
+			'pt-br',
+			'tl',
+			'gu',
+			'hi',
+			'mr',
+		],
 		localeConfigs: {
 			en: {
 				label: 'English',
@@ -72,22 +82,19 @@ const config = {
 				label: 'ગુજરાતી',
 				path: 'gu',
 			},
+			hi: {
+				label: 'हिन्दी',
+				path: 'hi',
+			},
+			mr: {
+				label: 'मराठी',
+				path: 'mr',
+			},
 		},
 	},
-	themes: ['@docusaurus/theme-live-codeblock'],
 	plugins: [
 		'./plugins/docusaurus-dedupe-aliases.js',
 		getDocusaurusPluginTypedocApiConfig(),
-		[
-			'@docusaurus/plugin-ideal-image',
-			{
-				quality: 70,
-				max: 1030, // max resized image's size.
-				min: 640, // min resized image's size. If the original is lower, use that size.
-				steps: 2, // the max number of images generated between min and max (inclusive)
-				disableInDev: false,
-			},
-		],
 		[
 			'@docusaurus/plugin-client-redirects',
 			{
@@ -244,8 +251,8 @@ const config = {
 				copyright: `Copyright © ${new Date().getFullYear()} WordPress Playground, Inc. Built with Docusaurus.`,
 			},
 			prism: {
-				theme: lightCodeTheme,
-				darkTheme: darkCodeTheme,
+				theme: prismThemes.github,
+				darkTheme: prismThemes.dracula,
 			},
 		}),
 };

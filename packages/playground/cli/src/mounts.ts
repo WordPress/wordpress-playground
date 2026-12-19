@@ -77,9 +77,10 @@ export function parseMountDirArguments(mounts: string[]): Mount[] {
 export async function mountResources(php: PHP, mounts: Mount[]) {
 	for (const mount of mounts) {
 		try {
+			const followSymlinks = mount.followSymlinks ?? !mount.autoMounted;
 			await php.mount(
 				mount.vfsPath,
-				createNodeFsMountHandler(mount.hostPath)
+				createNodeFsMountHandler(mount.hostPath, { followSymlinks })
 			);
 		} catch (error) {
 			// Wrap the raw mount failure with the offending paths and a
@@ -122,7 +123,8 @@ export function expandAutoMounts(args: RunCLIArgs): RunCLIArgs {
 	if (typeof args.autoMount !== 'string') {
 		return args;
 	}
-	const path = args.autoMount;
+	const path = fs.realpathSync(args.autoMount);
+	const followSymlinks = args.followSymlinks === true;
 
 	const mount = [...(args.mount || [])];
 	const mountBeforeInstall = [...(args['mount-before-install'] || [])];
@@ -143,6 +145,7 @@ export function expandAutoMounts(args: RunCLIArgs): RunCLIArgs {
 			hostPath: path,
 			vfsPath,
 			autoMounted: true,
+			followSymlinks,
 		});
 		newArgs['additional-blueprint-steps'].push({
 			step: 'activatePlugin',
@@ -155,6 +158,7 @@ export function expandAutoMounts(args: RunCLIArgs): RunCLIArgs {
 			hostPath: path,
 			vfsPath,
 			autoMounted: true,
+			followSymlinks,
 		});
 		newArgs['additional-blueprint-steps'].push({
 			step: 'activateTheme',
@@ -165,6 +169,7 @@ export function expandAutoMounts(args: RunCLIArgs): RunCLIArgs {
 		 * Mount each wp-content file and directory individually.
 		 */
 		const files = fs.readdirSync(path);
+
 		for (const file of files) {
 			/**
 			 * WordPress already ships with the wp-content/index.php file
@@ -174,10 +179,18 @@ export function expandAutoMounts(args: RunCLIArgs): RunCLIArgs {
 			if (file === 'index.php') {
 				continue;
 			}
+			const hostPath = join(path, file);
+
+			if (!followSymlinks && fs.lstatSync(hostPath).isSymbolicLink()) {
+				throw new Error(
+					`Auto-mount does not follow the symlink ${hostPath}. Use --follow-symlinks to mount its target.`
+				);
+			}
 			mount.push({
-				hostPath: join(path, file),
+				hostPath,
 				vfsPath: `/wordpress/wp-content/${file}`,
 				autoMounted: true,
+				followSymlinks,
 			});
 		}
 		newArgs['additional-blueprint-steps'].push(ACTIVATE_FIRST_THEME_STEP);
@@ -186,6 +199,7 @@ export function expandAutoMounts(args: RunCLIArgs): RunCLIArgs {
 			hostPath: path,
 			vfsPath: '/wordpress',
 			autoMounted: true,
+			followSymlinks,
 		});
 		// @TODO: If overriding another mode, throw an error or print a warning.
 		newArgs.mode = 'apply-to-existing-site';

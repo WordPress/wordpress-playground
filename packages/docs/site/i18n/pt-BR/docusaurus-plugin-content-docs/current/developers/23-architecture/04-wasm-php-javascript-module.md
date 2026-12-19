@@ -1,5 +1,6 @@
 ---
 title: Módulo JavaScript PHP.js
+description: Entenda como o módulo php.js carrega o PHP em WebAssembly e executa código PHP com JavaScript no navegador e no Node.js.
 ---
 
 <!-- title: PHP.js JavaScript module -->

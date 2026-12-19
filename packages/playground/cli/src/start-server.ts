@@ -5,6 +5,7 @@ import type { Request, Response } from 'express';
 import express from 'express';
 import type { IncomingMessage, Server, ServerResponse } from 'http';
 import type { AddressInfo } from 'net';
+import { isIPv4, isIPv6 } from 'net';
 import { Readable } from 'stream';
 import { pipeline } from 'stream/promises';
 import type { RunCLIServer } from './run-cli';
@@ -14,6 +15,11 @@ const exec = promisify(execCb);
 
 export interface ServerOptions {
 	port: number;
+	/**
+	 * The URL WordPress uses for the site. The server answers to the
+	 * hostname of this URL, besides `localhost` and IP addresses.
+	 */
+	siteUrl?: string;
 	onBind: (
 		server: Server,
 		port: number
@@ -22,6 +28,12 @@ export interface ServerOptions {
 	 * Handler for requests. Always returns StreamedPHPResponse.
 	 */
 	handleRequest: (request: PHPRequest) => Promise<StreamedPHPResponse>;
+	/**
+	 * Make the forwarded port public when running in GitHub Codespaces.
+	 * Codespaces ports are private by default, so only the codespace owner
+	 * can reach them.
+	 */
+	codespacesPublicPort?: boolean;
 }
 
 export function isPortInUse(port: number): Promise<boolean> {
@@ -41,6 +53,9 @@ export async function startServer(
 	options: ServerOptions
 ): Promise<RunCLIServer | number | void> {
 	const app = express();
+	const siteHostname = options.siteUrl
+		? new URL(options.siteUrl).hostname
+		: undefined;
 
 	const server = await new Promise<
 		Server<typeof IncomingMessage, typeof ServerResponse>
@@ -58,6 +73,14 @@ export async function startServer(
 	});
 
 	app.use('/', async (req, res) => {
+		if (!isAllowedHost(req.headers.host, siteHostname)) {
+			res.statusCode = 403;
+			res.end(
+				'Forbidden: unexpected Host header. ' +
+					'Pass --site-url to serve another hostname.'
+			);
+			return;
+		}
 		try {
 			const phpRequest: PHPRequest = {
 				url: req.url,
@@ -80,11 +103,18 @@ export async function startServer(
 	const address = server.address();
 	const port = (address! as AddressInfo).port;
 
-	// Codespaces ports default to private, breaking CORS.
-	// Publish once the tunnel is ready.
+	// Codespaces ports default to private. Publishing one exposes the site to
+	// anyone with the URL, so only do it on request.
 	const codespaceName = process.env['CODESPACE_NAME'];
 	if (codespaceName) {
-		setCodespacesPortPublic(port, codespaceName);
+		if (options.codespacesPublicPort) {
+			setCodespacesPortPublic(port, codespaceName);
+		} else {
+			logger.log(
+				`Playground does not change the visibility of port ${port}. To make it public, run: ` +
+					`gh codespace ports visibility ${port}:public -c ${codespaceName}`
+			);
+		}
 	}
 
 	try {
@@ -103,6 +133,33 @@ export async function startServer(
 		}
 		throw error;
 	}
+}
+
+/**
+ * Tells whether the Host header names this server.
+ *
+ * A web page can point its own domain name at 127.0.0.1 (DNS rebinding) and
+ * then read every response as same-origin. Its requests still carry that
+ * domain name in the Host header, so the server only answers to hostnames
+ * it expects. An IP address is always expected because DNS rebinding needs
+ * a domain name. The port is ignored because port forwarding may change it.
+ */
+function isAllowedHost(
+	hostHeader: string | undefined,
+	siteHostname: string | undefined
+): boolean {
+	if (!hostHeader) return false;
+
+	let hostname: string;
+	try {
+		hostname = new URL(`http://${hostHeader}`).hostname;
+	} catch {
+		return false;
+	}
+
+	const isIpAddress = isIPv4(hostname) || isIPv6(hostname.slice(1, -1));
+
+	return isIpAddress || hostname === 'localhost' || hostname === siteHostname;
 }
 
 /**

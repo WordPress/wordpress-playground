@@ -1086,6 +1086,93 @@ phpLoaderOptions.forEach((options) => {
 				const response3 = await php.cli(['php', '-r', 'echo "Hello";']);
 				expect(await response3.stdoutText).toBe('Hello');
 			});
+
+			it('should rotate the runtime for a php.cli() call made during a php.runStream() rotation', async () => {
+				const recreateRuntimeSpy = vi.fn(() =>
+					loadNodeRuntime(phpVersion as any, options)
+				);
+				php.enableRuntimeRotation({
+					recreateRuntime: recreateRuntimeSpy,
+				});
+				// The first php.cli() call schedules a rotation for the next call.
+				const response = await php.cli(['php', '-r', 'echo "Hello";']);
+				expect(await response.stdoutText).toBe('Hello');
+
+				// Rotation re-applies every mount after it exits the old runtime.
+				// This mount handler calls php.cli() once, at that exact moment.
+				let isMounted = false;
+				let cliResponse: ReturnType<PHP['cli']> | undefined;
+				php.mkdir('/cli-during-rotation');
+				await php.mount('/cli-during-rotation', () => {
+					if (isMounted) {
+						cliResponse ??= php.cli(['php', '-r', 'echo "Hello";']);
+					}
+					isMounted = true;
+					return () => {};
+				});
+
+				const response2 = await php.runStream({
+					code: `<?php echo "Hello";`,
+				});
+				expect(await response2.stdoutText).toBe('Hello');
+
+				const response3 = await cliResponse!;
+				expect(await response3.stdoutText).toBe('Hello');
+				expect(recreateRuntimeSpy).toHaveBeenCalledTimes(2);
+			});
+
+			it('should release the semaphore when php.cli() fails to rotate the runtime', async () => {
+				const recreateRuntime = vi
+					.fn(() => loadNodeRuntime(phpVersion as any, options))
+					.mockRejectedValueOnce(new Error('foo'));
+				php.enableRuntimeRotation({ recreateRuntime });
+				// The first php.cli() call schedules a rotation for the next call.
+				const response = await php.cli(['php', '-r', 'echo "Hello";']);
+				expect(await response.stdoutText).toBe('Hello');
+
+				await expect(
+					php.cli(['php', '-r', 'echo "Hello";'])
+				).rejects.toThrow('foo');
+
+				const response2 = await php.runStream({
+					code: `<?php echo "Hello";`,
+				});
+				expect(await response2.stdoutText).toBe('Hello');
+			});
+
+			it('should not leave an unhandled rejection when the php.cli() exit code rejects', async () => {
+				const unhandledRejections: unknown[] = [];
+				const onUnhandledRejection = (error: unknown) => {
+					unhandledRejections.push(error);
+				};
+				process.on('unhandledRejection', onUnhandledRejection);
+
+				const originalPhp = php[__private__dont__use];
+				const originalCcall = originalPhp.ccall.bind(originalPhp);
+				vi.spyOn(originalPhp, 'ccall').mockImplementation(
+					(...args: any[]) => {
+						if (args[0] === 'run_cli') {
+							throw new Error('foo');
+						}
+						return originalCcall(...args);
+					}
+				);
+
+				try {
+					const response = await php.cli([
+						'php',
+						'-r',
+						'echo "Hello";',
+					]);
+					await expect(response.exitCode).rejects.toThrow('foo');
+					// Node reports unhandled rejections after the microtask queue drains.
+					await new Promise((resolve) => setTimeout(resolve));
+				} finally {
+					process.off('unhandledRejection', onUnhandledRejection);
+				}
+
+				expect(unhandledRejections).toEqual([]);
+			});
 		});
 
 		describe('Response parsing', { skip }, () => {

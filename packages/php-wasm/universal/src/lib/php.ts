@@ -1706,11 +1706,11 @@ export class PHP implements Disposable {
 			return this.subProcess(argv, options);
 		}
 
+		const release = await this.semaphore.acquire();
+
 		if (this.#phpWasmInitCalled) {
 			this.#rotationOptions.needsRotating = true;
 		}
-
-		const release = await this.semaphore.acquire();
 
 		return await this.#executeWithErrorHandling(() => {
 			const env = options.env || {};
@@ -1732,10 +1732,16 @@ export class PHP implements Disposable {
 				async: true,
 			});
 		})
-			.then((response) => {
-				response.exitCode.finally(release);
-				return response;
-			})
+			.then(
+				(response) => {
+					response.finished.finally(release);
+					return response;
+				},
+				(error) => {
+					release();
+					throw error;
+				}
+			)
 			.finally(() => {
 				this.#rotationOptions.needsRotating = true;
 			});

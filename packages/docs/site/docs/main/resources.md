@@ -42,7 +42,6 @@ There's a set of redirections in place to make it easier the access to some of t
 - [Synchronization between two Playgrounds](https://playground.wordpress.net/demos/sync.html)
 - [Time Travel](https://playground.wordpress.net/demos/time-traveling.html)
 - [WP-CLI](https://playground.wordpress.net/demos/wp-cli.html)
-- [PHP implementation of Blueprints](https://playground.wordpress.net/demos/php-blueprints.html)
 
 ## Reading materials
 
@@ -66,6 +65,7 @@ There's a set of redirections in place to make it easier the access to some of t
 - [Running WordPress directly from the JavaScript code with runCLI (2025)](https://wordpress.tv/2025/10/22/running-wordpress-directly-from-the-javascript-code-with-runcli/) by Fellyph Cintra
 - [WordPress Playground Block code editor theme support (2024)](https://wordpress.tv/2024/10/05/wordpress-playground-block-code-editor-theme-support/) by Jonathan Bossenger
 - [Submitting an enhancement to the WordPress Playground Block (2024)](https://wordpress.tv/2024/09/06/submitting-an-enhancement-to-the-wordpress-playground-block/) by Jonathan Bossenger
+- [Why would a WordPress user need to run a local site? (2024)](https://wordpress.tv/2024/08/21/why-would-a-wordpress-user-need-to-run-a-local-site/) by Wes Theron
 - [Testing WP Playground in VS Code (2024)](https://wordpress.tv/2024/04/25/testing-wp-playground-in-vs-code/) by Jonathan Bossenger
 - [Testing WP Playground with wp-now (2024)](https://wordpress.tv/2024/04/04/testing-wp-playground-with-wp-now/) by Jonathan Bossenger
 - [How to start using WordPress Playground (2023)](https://wordpress.tv/2023/06/26/how-to-start-using-wordpress-playground/) by Adam Zielinski
@@ -75,6 +75,7 @@ There's a set of redirections in place to make it easier the access to some of t
 
 ### WordCamp talks
 
+- [Desenvolvimento agêntico com WordPress Playground (in Portuguese) (2026)](https://wordpress.tv/2026/11/30/desenvolvimento-agentico-com-wordpress-playground/) by Fellyph Cintra
 - [Discover How WordPress Playground is Transforming the WordPress Ecosystem (2026)](https://wordpress.tv/2026/07/24/discover-how-wordpress-playground-is-transforming-the-wordpress-ecosystem/) by Berislav Grgicak
 - [What’s new in WordPress Playground? (2026)](https://wordpress.tv/2026/06/05/whats-new-in-wordpress-playground/) by Fellyph Cintra
 - [Revolucionando WordPress: Innovaciones de IA que transforman tu trabajo diario (in Spanish) (2026)](https://wordpress.tv/2026/05/25/revolucionando-wordpress-innovaciones-de-ia-que-transforman-tu-trabajo-diario/) by Evan Tobiessen

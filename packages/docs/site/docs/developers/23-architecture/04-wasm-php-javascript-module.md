@@ -1,5 +1,6 @@
 ---
 title: PHP.js JavaScript module
+description: See how php.js loads WebAssembly, initializes the PHP runtime, and exposes it to JavaScript in web browsers and Node.js.
 ---
 
 ### PHP.js JavaScript module
@@ -16,15 +17,19 @@ export const dependenciesTotalSize = 5644199;
 export const dependencyFilename = 'php.wasm';
 
 // Run Emscripten's generated module:
-export default function (jsEnv, emscriptenModuleArgs) {}
+export function init(RuntimeName, PHPLoader) {}
 ```
 
 The generated JavaScript module is not meant for direct use. Instead, it can be consumed through the `PHP` class:
 
 ```js
 // In Node.js:
-const php = new PHP(await loadNodeRuntime('8.0'));
+const php = new PHP(
+	await loadNodeRuntime('8.0', { emscriptenOptions: { processId: 1 } })
+);
+```
 
+```js
 // On the web:
 const php = new PHP(await loadWebRuntime('8.0'));
 ```

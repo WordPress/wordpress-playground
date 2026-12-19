@@ -1,5 +1,5 @@
 import { connectWordPressOrigin } from './connect-wordpress-origin';
-import { wordPressSiteUrl } from './config';
+import { wordPressSiteUrl, usesMultiReleaseDirectoryLayout } from './config';
 import type { MessageListener } from '@php-wasm/universal';
 import { streamToPort } from '@php-wasm/universal';
 import type { SyncProgressCallback } from '@php-wasm/web';
@@ -55,7 +55,12 @@ function getWorkerUrl(): string {
 	return workerUrl + '';
 }
 
-export const serviceWorkerUrl = new URL(serviceWorkerPath, origin);
+// A worker controls only paths below its own URL, so static releases register the
+// root /sw.js loader, which imports this release's worker.
+export const serviceWorkerUrl = new URL(
+	usesMultiReleaseDirectoryLayout ? '/sw.js' : serviceWorkerPath,
+	origin
+);
 
 // Prevent Vite from hot-reloading this file – it would
 // cause bootPlaygroundRemote() to register another web worker
@@ -721,6 +726,7 @@ export async function bootPlaygroundRemote() {
 		phpRemoteApi,
 		phpWorkerApi
 	);
+	setupBrowserRefreshShortcut(() => reloadWordPressFrame(phpRemoteApi));
 
 	/*
 	 * An assertion to make sure Playground Client is compatible
@@ -849,9 +855,13 @@ async function captureSiteThumbnailFromWordPress({
 		const onLoad = () => {
 			clearTimeout(timeout);
 			timeout = setTimeout(onTimeout, SITE_THUMBNAIL_RENDER_TIMEOUT_MS);
+			// Static releases serve the same files on the WordPress host. Load the
+			// renderer from there: module scripts and workers need same-origin URLs.
 			const moduleUrl = new URL(
 				siteThumbnailModuleUrl,
-				document.location.href
+				usesMultiReleaseDirectoryLayout
+					? frontPageOrigin
+					: document.location.href
 			);
 			// The marker lets the service worker distinguish this app asset
 			// from a path inside the scoped WordPress site.
@@ -888,6 +898,54 @@ async function captureSiteThumbnailFromWordPress({
 
 function getOrigin(url: string) {
 	return new URL(url, 'https://example.com').origin;
+}
+
+function setupBrowserRefreshShortcut(reload: () => Promise<void>) {
+	window.addEventListener(
+		'keydown',
+		(event) => {
+			if (!isBrowserRefreshShortcut(event)) {
+				return;
+			}
+
+			event.preventDefault();
+			event.stopPropagation();
+			void reload().catch((error) => logger.error(error));
+		},
+		true
+	);
+}
+
+async function reloadWordPressFrame(playground: PHPRemoteApi) {
+	const url = new URL(
+		await playground.getCurrentURL(),
+		'https://example.com'
+	);
+	// A fragment-only change does not reload the document, so drop it.
+	url.hash = '';
+	await playground.goTo(url.pathname + url.search);
+}
+
+function isBrowserRefreshShortcut(
+	event: Pick<
+		KeyboardEvent,
+		| 'altKey'
+		| 'ctrlKey'
+		| 'defaultPrevented'
+		| 'isComposing'
+		| 'key'
+		| 'metaKey'
+		| 'repeat'
+	>
+): boolean {
+	return (
+		!event.defaultPrevented &&
+		!event.altKey &&
+		!event.isComposing &&
+		!event.repeat &&
+		event.key.toLowerCase() === 'r' &&
+		(event.metaKey || event.ctrlKey)
+	);
 }
 
 /**

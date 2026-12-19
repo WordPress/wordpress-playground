@@ -1,6 +1,7 @@
 ---
 title: Playground CLI
 slug: /developers/local-development/wp-playground-cli
+description: Crie um site local com o Playground CLI. Defina as versões do WordPress e do PHP, carregue um plugin e use um Blueprint.
 ---
 
 <!--
@@ -452,7 +453,9 @@ npx @wp-playground/cli@latest start --reset
 ## Command and Arguments
 -->
 
-## Comando e argumentos
+<a id="comando-e-argumentos"></a>
+
+## Comando e argumentos {#command-and-arguments}
 
 <!--
 Playground CLI is simple, configurable, and unopinionated. You can set it up according
@@ -506,6 +509,7 @@ O comando `server` suporta os seguintes argumentos opcionais:
 - `--internal-cookie-store`: Enable internal cookie handling. When enabled, Playground will manage cookies internally using an HttpCookieStore that persists cookies across requests. When disabled, cookies are handled externally (e.g., by a browser in Node.js environments). Defaults to false.
 - `--phpmyadmin[=<path>]`: Install phpMyAdmin for database management. The phpMyAdmin URL will be printed after boot. Optionally specify a custom URL path (default: `/phpmyadmin`).
 - `--xdebug`: Enable Xdebug. Defaults to false.
+- `--php-extension=<manifest>`: Load a PHP.wasm extension manifest before PHP starts. Accepts local paths, `file:` URLs, and HTTP(S) URLs. Can be used multiple times.
 - `--experimental-devtools`: Enable experimental browser development tools. Defaults to false.
 - `--experimental-unsafe-ide-integration=<ide>`: Set up the Xdebug integration on VS Code (`vscode`) and PhpStorm (`phpstorm`).
 - `--experimental-multi-worker=<number>`: Enable experimental multi-worker support which requires a `/wordpress` directory backed by a real filesystem. Pass a positive number to specify the number of workers to use. Otherwise, defaults to the number of CPUs minus 1.
@@ -533,6 +537,7 @@ O comando `server` suporta os seguintes argumentos opcionais:
 - `--internal-cookie-store`: Habilita o gerenciamento interno de cookies. Quando habilitado, o Playground gerencia cookies internamente com HttpCookieStore que persiste cookies entre requisições. Quando desabilitado, os cookies são tratados externamente (ex.: pelo navegador em ambientes Node.js). Padrão: false.
 - `--phpmyadmin[=<path>]`: Instala phpMyAdmin para gerenciamento do banco. A URL do phpMyAdmin será exibida após a inicialização. Opcionalmente especifique um caminho de URL customizado (padrão: `/phpmyadmin`).
 - `--xdebug`: Habilita Xdebug. Padrão: false.
+- `--php-extension=<manifest>`: Carrega o manifesto de uma extensão PHP.wasm antes de iniciar o PHP. Aceita caminhos locais e URLs com `file:`, `http:` ou `https:`. Você pode usar essa opção mais de uma vez.
 - `--experimental-devtools`: Habilita ferramentas de desenvolvimento experimentais no navegador. Padrão: false.
 - `--experimental-unsafe-ide-integration=<ide>`: Configura a integração Xdebug no VS Code (`vscode`) e PhpStorm (`phpstorm`).
 - `--experimental-multi-worker=<number>`: Habilita suporte experimental a múltiplos workers, que exige um diretório `/wordpress` em um sistema de arquivos real. Passe um número positivo para o número de workers; caso contrário, padrão é número de CPUs menos 1.
@@ -550,6 +555,75 @@ With the flag `--follow-symlinks`, the following symlinks will expose files outs
 Com a flag `--follow-symlinks`, symlinks podem expor arquivos fora dos diretórios montados ao Playground e podem representar risco de segurança.
 
 </div>
+
+<!--
+### Loading PHP.wasm extensions
+-->
+
+### Como carregar extensões PHP.wasm {#loading-phpwasm-extensions}
+
+<!--
+Playground CLI can load external PHP.wasm extensions before PHP starts. Pass a
+manifest produced by `@php-wasm/compile-extension`, or a published manifest such
+as the SQLite Database Integration native parser:
+-->
+
+A CLI do Playground pode carregar extensões PHP.wasm externas antes de iniciar
+o PHP. Informe o caminho de um manifesto gerado pelo `@php-wasm/compile-extension`
+ou a URL de um manifesto publicado, como o do analisador nativo do plugin
+SQLite Database Integration.
+
+```bash
+npx @wp-playground/cli@latest server \
+	--php=8.5 \
+	--php-extension=https://wordpress.github.io/sqlite-database-integration/wp_mysql_parser-wasm-extension/latest/manifest.json \
+	--blueprint=https://wordpress.github.io/sqlite-database-integration/blueprint.json
+```
+
+<!--
+For local development, point the flag at a local manifest:
+-->
+
+Para desenvolver localmente, indique o caminho do manifesto no seu computador.
+
+```bash
+npx @wp-playground/cli@latest server \
+	--php=8.4 \
+	--php-extension=./dist/wp_mysql_parser/manifest.json
+```
+
+<!--
+`--php-extension` is repeatable. The manifest selects the `.so` artifact
+matching the active PHP version and can also stage sidecar files, `.ini`
+settings, and environment variables before startup.
+-->
+
+Para carregar várias extensões, repita a opção `--php-extension`. O manifesto
+indica qual arquivo `.so` corresponde à versão ativa do PHP. Ele também pode
+especificar arquivos auxiliares, configurações `.ini` e variáveis de ambiente
+que a CLI prepara antes de iniciar o PHP.
+
+<!--
+External extensions are JSPI side modules. If your Node.js build does not expose
+JSPI, the CLI rejects the extension request during startup. Use a Node.js build
+with JSPI support when testing custom extensions locally.
+-->
+
+As extensões externas são módulos auxiliares que dependem de JSPI. Se a sua
+instalação do Node.js não oferecer suporte a JSPI, a CLI rejeitará a solicitação
+de carregamento da extensão durante a inicialização. Para testar extensões
+personalizadas localmente, use uma versão do Node.js com suporte a JSPI.
+
+<!--
+See [Loading PHP extensions](/developers/apis/javascript-api/php-extensions)
+and
+[Building PHP extensions](/developers/apis/javascript-api/build-php-extensions)
+for manifest format, compiler helpers, and dependency notes.
+-->
+
+Consulte [Como carregar extensões PHP](/developers/apis/javascript-api/php-extensions)
+e [Como compilar extensões PHP](/developers/apis/javascript-api/build-php-extensions)
+para conhecer o formato do manifesto, as ferramentas de compilação e as dependências.
 
 <!--
 ## Need some help with the CLI?

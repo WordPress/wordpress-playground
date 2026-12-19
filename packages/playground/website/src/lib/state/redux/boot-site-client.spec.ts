@@ -14,6 +14,7 @@ import { logBlueprintEvents } from '../../tracking';
 import { shouldShowGitHubAuthModal } from '../../../github/git-auth-helpers';
 import { registerSiteFirstBootInitializer } from './site-first-boot-initializer';
 import clientsReducer from './slice-clients';
+import { getPendingPHPExtensionApproval } from '../../php-extension-approval';
 
 vi.mock('@wp-playground/client', () => ({
 	startPlaygroundWeb: vi.fn(),
@@ -127,6 +128,58 @@ describe('bootSiteClient', () => {
 		})(dispatch, () => state);
 
 		expect(dispatch).not.toHaveBeenCalled();
+	});
+
+	it('does not start a site whose boot ends while its PHP extensions await approval', async () => {
+		const site: SiteInfo = {
+			...createSite('foo', { loadedFromStorage: true }),
+			originalUrlParams: {
+				searchParams: {
+					'php-extension': ['https://foo.test/bar/manifest.json'],
+				},
+			},
+		};
+		const state = createState(site);
+		const dispatch = createDispatch(state);
+		const abortController = new AbortController();
+
+		const boot = bootSiteClient('foo', document.createElement('iframe'), {
+			signal: abortController.signal,
+		})(dispatch, () => state);
+		await vi.waitFor(() =>
+			expect(getPendingPHPExtensionApproval()).toBeDefined()
+		);
+		abortController.abort();
+		await boot;
+
+		expect(startPlaygroundWeb).not.toHaveBeenCalled();
+	});
+
+	it('denies an open PHP extension approval when a replacement boot ends early', async () => {
+		const site: SiteInfo = {
+			...createSite('foo', { loadedFromStorage: true }),
+			originalUrlParams: {
+				searchParams: {
+					'php-extension': ['https://foo.test/bar/manifest.json'],
+				},
+			},
+		};
+		const state = createState(site);
+		const dispatch = createDispatch(state);
+		const iframe = document.createElement('iframe');
+
+		const boot = bootSiteClient('foo', iframe, {
+			signal: new AbortController().signal,
+		})(dispatch, () => state);
+		await vi.waitFor(() =>
+			expect(getPendingPHPExtensionApproval()).toBeDefined()
+		);
+		await bootSiteClient('bar', iframe, {
+			signal: new AbortController().signal,
+		})(dispatch, () => state);
+
+		expect(getPendingPHPExtensionApproval()).toBeUndefined();
+		await boot;
 	});
 
 	it('finishes pending OPFS resets before booting the site', async () => {
@@ -470,12 +523,13 @@ describe('bootSiteClient', () => {
 		);
 	});
 
-	it('replays live auto-login constants after a saved site finishes its initial OPFS copy', async () => {
+	it('replays the auto-login constant but not the network transport flag on a saved site', async () => {
 		const firstPlayground = createPlaygroundClient({
 			fileExists: vi.fn(async () => true),
 			readFileAsText: vi.fn(async () =>
 				JSON.stringify({
 					PLAYGROUND_AUTO_LOGIN_AS_USER: 'admin',
+					USE_FETCH_FOR_REQUESTS: true,
 				})
 			),
 		});
@@ -500,6 +554,7 @@ describe('bootSiteClient', () => {
 					.playgroundDefinedConstants
 			).toEqual({
 				PLAYGROUND_AUTO_LOGIN_AS_USER: 'admin',
+				USE_FETCH_FOR_REQUESTS: true,
 			})
 		);
 		expect(opfsSiteStorage!.update).toHaveBeenCalledWith('auto-login', {
@@ -507,6 +562,7 @@ describe('bootSiteClient', () => {
 				initialOpfsSyncPending: false,
 				playgroundDefinedConstants: {
 					PLAYGROUND_AUTO_LOGIN_AS_USER: 'admin',
+					USE_FETCH_FOR_REQUESTS: true,
 				},
 			}),
 		});
@@ -523,9 +579,9 @@ describe('bootSiteClient', () => {
 		expect(startPlaygroundWeb).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				blueprint: expect.objectContaining({
-					constants: expect.objectContaining({
+					constants: {
 						PLAYGROUND_AUTO_LOGIN_AS_USER: 'admin',
-					}),
+					},
 				}),
 			})
 		);

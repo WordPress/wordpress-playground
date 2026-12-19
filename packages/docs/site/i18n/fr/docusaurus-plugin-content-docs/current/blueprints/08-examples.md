@@ -13,9 +13,9 @@ import BlueprintExample from '@site/src/components/Blueprints/BlueprintExample.m
 
 <div class="callout callout-tip">
 
-Consultez la [Galerie de Blueprints](https://github.com/WordPress/blueprints/blob/trunk/GALLERY.md) pour découvrir des exemples de code réels utilisant WordPress Playground pour lancer un site WordPress avec une variété de configurations.
+Consultez la [Galerie de Blueprints](https://wordpress.github.io/blueprints/) pour découvrir des exemples de code réels utilisant WordPress Playground pour lancer un site WordPress avec une variété de configurations.
 
-<!-- Check the [Blueprints Gallery](https://github.com/WordPress/blueprints/blob/trunk/GALLERY.md) to explore real-world code examples of using WordPress Playground to launch a WordPress site with a variety of setups. -->
+<!-- Check the [Blueprints Gallery](https://wordpress.github.io/blueprints/) to explore real-world code examples of using WordPress Playground to launch a WordPress site with a variety of setups. -->
 
 </div>
 
@@ -50,9 +50,9 @@ Voyons quelques-unes des choses intéressantes que vous pouvez faire avec les Bl
 
 <!-- ## The `meta` object -->
 
-L’objet optionnel `meta` fournit des informations descriptives sur votre Blueprint. Bien qu’il n’affecte pas l’exécution du Blueprint, ces informations sont cruciales pour l’affichage dans les galeries, les sélecteurs de Blueprint et les outils intégrés tels que [WordPress Studio](https://developer.wordpress.com/studio/) et la [Galerie de Blueprints](https://wordpress.github.io/blueprints/).
+L’objet optionnel `meta` fournit des informations descriptives sur votre Blueprint. Bien qu’il n’affecte pas l’exécution du Blueprint, ces informations sont cruciales pour l’affichage dans les galeries, les sélecteurs de Blueprint et les outils intégrés tels que [WordPress Studio](https://wordpress.studio/) et la [Galerie de Blueprints](https://wordpress.github.io/blueprints/).
 
-<!-- The optional `meta` object provides descriptive information about your Blueprint. While it doesn't affect how the Blueprint executes, this information is crucial for display purposes in galleries, Blueprint selectors, and integrated tools like [WordPress Studio](https://developer.wordpress.com/studio/) and [Blueprints Gallery](https://wordpress.github.io/blueprints/). -->
+<!-- The optional `meta` object provides descriptive information about your Blueprint. While it doesn't affect how the Blueprint executes, this information is crucial for display purposes in galleries, Blueprint selectors, and integrated tools like [WordPress Studio](https://wordpress.studio/) and [Blueprints Gallery](https://wordpress.github.io/blueprints/). -->
 
 ### Propriétés
 
@@ -366,7 +366,9 @@ Voici un exemple de Blueprint qui utilise des ressources groupées à partir d�
 				"resource": "bundled",
 				"path": "/my-theme.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "installPlugin",
@@ -374,7 +376,9 @@ Voici un exemple de Blueprint qui utilise des ressources groupées à partir d�
 				"resource": "bundled",
 				"path": "/my-plugin.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "writeFile",
@@ -390,16 +394,19 @@ Voici un exemple de Blueprint qui utilise des ressources groupées à partir d�
 
 Ce lot de Blueprint serait un fichier zip contenant les fichiers suivants :
 
-<!-- This Blueprint bundle would be zip file containing the following files: -->
+<!--
+This Blueprint bundle would be zip file containing the following files:
+
+- `/blueprint.json` - The blueprint declaration outlined above
+- `/my-theme.zip` - A theme package
+- `/my-plugin.zip` - A plugin package
+- `/assets/custom-page.html` - A custom HTML file
+-->
 
 - `/blueprint.json` - La déclaration du blueprint décrite ci-dessus
-    <!-- - `/blueprint.json` - The blueprint declaration outlined above -->
 - `/my-theme.zip` - Un paquet de thème
-    <!-- - `/my-theme.zip` - A theme package -->
 - `/my-plugin.zip` - Un paquet d’extension
-    <!-- - `/my-plugin.zip` - A plugin package -->
 - `/assets/custom-page.html` - Un fichier HTML personnalisé
-    <!-- - `/assets/custom-page.html` - A custom HTML file -->
 
 Vous pouvez utiliser ce lot Blueprint en :
 

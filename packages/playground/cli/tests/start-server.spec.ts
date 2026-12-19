@@ -1,14 +1,37 @@
-import { describe, it, expect, vi, type Mock } from 'vitest';
+import {
+	describe,
+	it,
+	expect,
+	vi,
+	beforeEach,
+	afterEach,
+	type Mock,
+} from 'vitest';
 import http from 'http';
 import { pipeline } from 'stream/promises';
 import { StreamedPHPResponse } from '@php-wasm/universal';
 import { startServer } from '../src/start-server';
 import { logger } from '@php-wasm/logger';
 import type StreamPromisesModule from 'stream/promises';
+import type * as ChildProcess from 'child_process';
+import { exec } from 'child_process';
 
 vi.mock('@php-wasm/logger', () => ({
-	logger: { error: vi.fn() },
+	logger: { error: vi.fn(), log: vi.fn() },
 }));
+
+vi.mock('child_process', async (importOriginal) => {
+	const actual = await importOriginal<typeof ChildProcess>();
+	return {
+		...actual,
+		exec: vi.fn((_command, callback) => {
+			if (typeof callback === 'function') {
+				callback(null as any, '' as any, '' as any);
+			}
+			return {} as any;
+		}),
+	};
+});
 
 vi.mock('stream/promises', async (importOriginal) => {
 	const actual = await importOriginal<typeof StreamPromisesModule>();
@@ -16,6 +39,51 @@ vi.mock('stream/promises', async (importOriginal) => {
 });
 
 describe('startServer', () => {
+	describe('in GitHub Codespaces', () => {
+		beforeEach(() => {
+			vi.stubEnv('CODESPACE_NAME', 'test-codespace');
+			vi.mocked(exec).mockClear();
+		});
+
+		afterEach(() => {
+			vi.unstubAllEnvs();
+		});
+
+		async function startAndClose(codespacesPublicPort?: boolean) {
+			const result = await startServer({
+				port: 0,
+				codespacesPublicPort,
+				handleRequest: async () => {
+					throw new Error('Unexpected request');
+				},
+				async onBind(server, port) {
+					return { server, port } as any;
+				},
+			});
+			const { server, port } = result as any;
+			server.close();
+			return port as number;
+		}
+
+		it('keeps the forwarded port private by default', async () => {
+			await startAndClose();
+
+			expect(exec).not.toHaveBeenCalledWith(
+				expect.stringMatching(/ports visibility .*:public/),
+				expect.anything()
+			);
+		});
+
+		it('makes the forwarded port public when asked to', async () => {
+			const port = await startAndClose(true);
+
+			expect(exec).toHaveBeenCalledWith(
+				`gh codespace ports visibility ${port}:public -c test-codespace`,
+				expect.anything()
+			);
+		});
+	});
+
 	it('closes the randomly assigned port when onBind throws', async () => {
 		const expectedError = new Error('onBind failed');
 		let boundServer: http.Server | undefined;
@@ -51,6 +119,81 @@ describe('startServer', () => {
 				});
 			}
 		}
+	});
+
+	describe('Host header', () => {
+		const requestStatusForHost = async (host: string, siteUrl?: string) => {
+			const handleRequest = vi.fn(async () =>
+				StreamedPHPResponse.forHttpCode(200)
+			);
+			const cliServer = await startServer({
+				port: 0,
+				siteUrl,
+				handleRequest,
+				async onBind(server, port) {
+					return { server, port } as any;
+				},
+			});
+			const { server, port } = cliServer as any;
+
+			try {
+				const statusCode = await new Promise<number | undefined>(
+					(resolve, reject) => {
+						http.get(
+							`http://127.0.0.1:${port}/`,
+							{ headers: { host } },
+							(res) => {
+								res.resume();
+								res.on('end', () => resolve(res.statusCode));
+							}
+						).on('error', reject);
+					}
+				);
+				return { statusCode, handled: handleRequest.mock.calls.length };
+			} finally {
+				server.close();
+			}
+		};
+
+		it.each([
+			'127.0.0.1:9400',
+			'192.168.1.5',
+			'[::1]:9400',
+			'localhost:8080',
+			'LOCALHOST',
+			'foo.example',
+			'foo.example:8443',
+		])('serves a request for the host %s', async (host) => {
+			expect(
+				await requestStatusForHost(host, 'https://foo.example')
+			).toEqual({
+				statusCode: 200,
+				handled: 1,
+			});
+		});
+
+		it.each([
+			'bar.example:9400',
+			'bar.foo.example',
+			'localhost.bar.example',
+			'127.0.0.1.bar.example',
+			'foo.example.',
+			'[',
+		])('rejects a request for the host %s', async (host) => {
+			expect(
+				await requestStatusForHost(host, 'https://foo.example')
+			).toEqual({
+				statusCode: 403,
+				handled: 0,
+			});
+		});
+
+		it('rejects a request for a domain name without a site URL', async () => {
+			expect(await requestStatusForHost('foo.example')).toEqual({
+				statusCode: 403,
+				handled: 0,
+			});
+		});
 	});
 
 	it('does not log an error when piping to a destroyed stream (ERR_STREAM_UNABLE_TO_PIPE)', async () => {

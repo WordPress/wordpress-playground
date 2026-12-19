@@ -3,6 +3,7 @@ import css from './style.module.css';
 import type { PlaygroundReduxState } from '../../lib/state/redux/store';
 import { useAppDispatch, useAppSelector } from '../../lib/state/redux/store';
 import { useEffect, useState, useRef, lazy, Suspense } from 'react';
+import { __ } from '@wordpress/i18n';
 import { GitHubOAuthGuardModal } from '../../github/github-oauth-guard';
 import {
 	GitHubExportSessionProvider,
@@ -24,6 +25,8 @@ import { GitHubPrivateRepoAuthModal } from '../github-private-repo-auth-modal';
 import { BlueprintUrlModal } from '../blueprint-url-modal';
 import { ModalLoadingFallback } from '../modal-loading-fallback';
 import { Dock } from '../dock';
+import { PHPExtensionApprovalModal } from '../php-extension-approval-modal';
+import { usePendingPHPExtensionApproval } from '../../lib/php-extension-approval';
 import '../../lib/oai-annotations';
 import classNames from 'classnames';
 
@@ -115,7 +118,10 @@ export function Layout() {
 							className={classNames(css.previewDismiss, {
 								[css.previewDismissVisible]: dockPaneIsOpen,
 							})}
-							aria-label="Close Playground tools"
+							aria-label={__(
+								'Close Playground tools',
+								'playground-website'
+							)}
 							aria-hidden={dockPaneIsOpen ? undefined : true}
 							tabIndex={dockPaneIsOpen ? 0 : -1}
 							disabled={paneCloseBlocked}
@@ -153,6 +159,17 @@ function Modals() {
 	const currentModal = useAppSelector(
 		(state: PlaygroundReduxState) => state.ui.activeModal
 	);
+	const phpExtensionApproval = usePendingPHPExtensionApproval();
+
+	// A WordPress modal closes the modal that was open before it. The approval
+	// renders in place of the other modals, so they open again after the answer.
+	if (phpExtensionApproval) {
+		return (
+			<PHPExtensionApprovalModal
+				manifestUrls={phpExtensionApproval.manifestUrls}
+			/>
+		);
+	}
 
 	if (currentModal === modalSlugs.LOG) {
 		return <LogModal />;

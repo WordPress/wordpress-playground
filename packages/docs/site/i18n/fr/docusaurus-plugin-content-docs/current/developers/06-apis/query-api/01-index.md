@@ -1,36 +1,33 @@
 ---
+title: Configurer WordPress Playground avec une URL (Query API)
 sidebar_position: 5
 slug: /developers/apis/query-api
-description: Cette page décrit la Query API de WordPress Playground pour configurer une instance WP via des paramètres d’URL.
+description: Utilisez la Query API pour partager une URL de WordPress Playground qui définit les versions de WordPress et de PHP, installe des extensions ou des thèmes ou charge un Blueprint.
 ---
 
 <!--
-# Query API
+# Configure WordPress Playground with a URL (Query API)
 -->
 
-# API de requête (Query API)
+# Configurer WordPress Playground avec une URL (Query API)
 
 <!--
-WordPress Playground exposes a simple API that you can use to configure the Playground in the browser.
+Use a URL to open WordPress Playground with a specific setup. Add query parameters to choose a WordPress or PHP version, install a plugin or theme, or load a Blueprint. Share that URL so someone else can start with the same configuration.
 -->
 
-WordPress Playground expose une API simple pour configurer l’instance Playground dans le navigateur.
+Utilisez une URL pour ouvrir WordPress Playground avec une configuration précise. Ajoutez des paramètres de requête à l’URL pour choisir la version de WordPress ou de PHP, installer une extension ou un thème, ou charger un Blueprint. Partagez cette URL pour que d’autres personnes puissent démarrer avec la même configuration.
 
 <!--
-It works by passing configuration options as query parameters to the Playground URL. For example, to install the pendant theme, you would use the following URL:
+When you open [https://playground.wordpress.net/?theme=pendant](https://playground.wordpress.net/?theme=pendant), Playground installs and activates the Pendant theme and logs you in as an administrator.
 -->
 
-Elle fonctionne en passant des options de configuration sous forme de paramètres de requête dans l’URL Playground. Par exemple, pour installer le thème "pendant", utilisez l’URL suivante :
-
-```text
-https://playground.wordpress.net/?theme=pendant
-```
+Lorsque vous ouvrez [https://playground.wordpress.net/?theme=pendant](https://playground.wordpress.net/?theme=pendant), Playground installe et active le thème Pendant et vous connecte en tant qu’administrateur.
 
 <!--
-You can go ahead and try it out. The Playground will automatically install the theme and log you in as an admin. You may even embed this URL in your website using an `<iframe>` tag:
+You can also embed Playground on your website using the same URL in an `<iframe>`.
 -->
 
-Vous pouvez l’essayer tout de suite. Playground installera automatiquement le thème et vous connectera en tant qu’administrateur. Vous pouvez également intégrer cette URL à votre site avec une balise `<iframe>` :
+Vous pouvez aussi intégrer Playground à votre site en utilisant la même URL dans une balise `<iframe>`.
 
 ```html
 <iframe src="https://playground.wordpress.net/?theme=pendant"></iframe>
@@ -40,7 +37,9 @@ Vous pouvez l’essayer tout de suite. Playground installera automatiquement le 
 ## Available options
 -->
 
-## Options disponibles
+<a id="options-disponibles"></a>
+
+## Options disponibles {#available-options}
 
 | Option             | Valeur par défaut     | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -58,7 +57,7 @@ Vous pouvez l’essayer tout de suite. Playground installera automatiquement le 
 | `import-site`      |                       | Importe les fichiers du site et la base de données depuis une archive ZIP indiquée par une URL.                                                                                                                                                                                                                                                                                                                                                                       |
 | `import-wxr`       |                       | Importe le contenu du site depuis un fichier WXR indiqué par une URL. Utilise l’extension WordPress Importer. l’administrateur par défaut doit être connecté.                                                                                                                                                                                                                                                                                                         |
 | `site-slug`        |                       | Sélectionne le site à charger depuis le stockage du navigateur. Si le site n’existe pas, l’utilisateur est invité à en enregistrer un nouveau avec le slug indiqué.                                                                                                                                                                                                                                                                                                   |
-| `language`         | `en_US`               | Définit la localisation de l’instance WordPress. À utiliser avec `networking=yes`, sinon WordPress ne pourra pas télécharger les traductions.                                                                                                                                                                                                                                                                                                                         |
+| `language`         | `en_US`               | Définit la langue de l’instance WordPress et de l’interface du site Playground. Utilisez un code de langue WordPress comme `de_DE` ou choisissez `browser`. Voir [Langue](#language).                                                                                                                                                                                                                                                                                 |
 | `core-pr`          |                       | Installe une PR spécifique du core sur https://github.com/WordPress/wordpress-develop. Accepte le numéro de PR. Par exemple, `core-pr=6883`.                                                                                                                                                                                                                                                                                                                          |
 | `gutenberg-pr`     |                       | Installe une PR spécifique de Gutenberg sur https://github.com/WordPress/gutenberg. Accepte le numéro de PR. Par exemple, `gutenberg-pr=65337`.                                                                                                                                                                                                                                                                                                                       |
 | `gutenberg-branch` |                       | Installe une branche spécifique depuis https://github.com/WordPress/gutenberg. Accepte le nom de branche. Par exemple, `gutenberg-branch=trunk`.                                                                                                                                                                                                                                                                                                                      |
@@ -88,6 +87,40 @@ To import files from a URL, such as a site zip package, they must be served with
 Pour importer des fichiers depuis une URL, comme une archive zip du site, ils doivent être servis avec l’en-tête `Access-Control-Allow-Origin` défini. Référence : [Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#the_http_response_headers).
 
 </div>
+
+<!--
+## Language
+
+The `language` parameter sets the locale for both the Playground website interface and the WordPress instance.
+The website uses translation catalogs bundled at build time, even with `networking=no`.
+If the requested catalog is unavailable, the interface falls back to US English (`en_US`).
+
+When `language` sets the locale for a fresh WordPress site, Playground downloads the WordPress core translations in the browser before installation, even with `networking=no`.
+Translation downloads that WordPress makes through PHP after installation need `networking=yes`. For example, WordPress uses PHP to install a language from **Settings → General → Site Language**.
+
+With `language=browser`, the Playground website checks `navigator.languages` in preference order against its bundled catalogs.
+For each preference, it tries an exact locale match before looking for a catalog for the same language.
+WordPress resolves the browser's preferences independently against its own available translations.
+Both use US English if no translation matches.
+
+[Open Playground in your browser's language](https://playground.wordpress.net/?language=browser).
+-->
+
+## Langue {#language}
+
+Le paramètre `language` définit la langue de l’interface du site Playground et de l’instance WordPress.
+Le site utilise des catalogues de traduction intégrés lors de sa génération, même avec `networking=no`.
+Si le catalogue demandé est indisponible, l’interface s’affiche en anglais américain (`en_US`).
+
+Lorsque `language` définit la langue d’un nouveau site WordPress, Playground télécharge les traductions du cœur de WordPress dans le navigateur avant l’installation, même avec `networking=no`.
+WordPress a besoin de `networking=yes` pour les téléchargements de traductions qu’il effectue via PHP après l’installation. Par exemple, WordPress utilise PHP pour installer une langue depuis **Réglages → Général → Langue du site**.
+
+Avec `language=browser`, le site Playground parcourt les langues de `navigator.languages` par ordre de préférence et les compare à ses catalogues intégrés.
+Pour chaque préférence, il cherche d’abord un catalogue pour la variante exacte, puis un catalogue pour la même langue.
+WordPress examine les préférences du navigateur séparément, en fonction de ses propres traductions disponibles.
+Si aucune traduction ne correspond, chacun utilise l’anglais américain.
+
+[Ouvrir Playground dans la langue de votre navigateur](https://playground.wordpress.net/?language=browser).
 
 <!--
 ## GitHub Export Options

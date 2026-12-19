@@ -35,9 +35,9 @@ import BlueprintExample from '@site/src/components/Blueprints/BlueprintExample.m
 
 JSON files can be tedious to write and easy to get wrong. To help with that, Playground provides a [JSON schema](https://playground.wordpress.net/blueprint-schema.json) file that you can use to get auto-completion and validation in your editor. Just set the `$schema` property to the following:
 
-```js
+```json
 {
-	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json"
 }
 ```
 
@@ -45,25 +45,28 @@ JSON files can be tedious to write and easy to get wrong. To help with that, Pla
 
 The `landingPage` property tells Playground which URL to navigate to after the Blueprint has been run. This is a great tool, especially when creating theme or plugin demos. Often, you will want to start Playground in the Site Editor or have a specific post open in the Post Editor. Make sure you use a relative path.
 
-```js
+```json
 {
-	"landingPage": "/wp-admin/site-editor.php",
+	"landingPage": "/wp-admin/site-editor.php"
 }
 ```
 
 ## Preferred versions
 
-The `preferredVersions` property declares your preferred PHP and WordPress versions. It can contain the following properties:
+If you set `preferredVersions`, include both `php` and `wp`.
 
-- `php` (string): Loads the specified PHP version. Accepts `7.4`, `8.0`, `8.1`, `8.2`, `8.3`, `8.4`, `8.5`, `latest`, or `next`. Minor versions like `7.4.1` are not supported. Use `next` to preview the next PHP version from the php-src development branch; it is currently supported by the web runtime only.
-- `wp` (string): Loads the specified WordPress version. Accepts the last seven major WordPress versions. As of April 28, 2026, that's `6.3`, `6.4`, `6.5`, `6.6`, `6.7`, `6.8`, or `6.9`. You can also use the generic values `latest`, `beta`, or `nightly` (alias `trunk`). `beta` resolves to the most recent Beta or Release Candidate of an active release cycle; `nightly`/`trunk` builds straight from the WordPress development branch.
+- Set `php` to a version string without a patch number, such as `7.4` or `8.3`. Use `latest` for the latest supported version or, in the browser, `next` to preview the PHP development build.
+- Set `wp` to a WordPress version such as `6.7`, `latest` for the latest stable release, `beta` for the latest beta or release candidate, or `trunk` (also called `nightly`) for the development build.
+    - If WordPress offers no beta or release candidate, the CLI can’t start with `beta`. Use `latest` or `trunk` instead.
+    - In the browser, set `wp` to `false` in an inline Blueprint v1 to run PHP without WordPress. The browser ignores this setting in v1 bundles.
+    - In PHP-only mode, remove steps and properties that require WordPress, such as `installPlugin` and `siteOptions`. The example above won’t compile until you remove the `login` step.
 
-```js
+```json
 {
 	"preferredVersions": {
 		"php": "8.3",
 		"wp": "6.7"
-	},
+	}
 }
 ```
 
@@ -72,12 +75,15 @@ The `preferredVersions` property declares your preferred PHP and WordPress versi
 You can use the `features` property to turn on or off certain features of the Playground instance. It can contain the following properties:
 
 - `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes.
+- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` and legacy PHP versions such as `5.2` can’t start with `intl` enabled.
+    - The CLI enables `intl` by default, even if a v1 Blueprint sets it to `false`. If the Blueprint specifies PHP `5.2`, also pass `--php 5.2`. Otherwise, the CLI selects extensions for its default PHP version and PHP `5.2` fails to start.
 
-```js
+```json
 {
 	"features": {
-		"networking": false
-	},
+		"networking": false,
+		"intl": true
+	}
 }
 ```
 
@@ -87,9 +93,9 @@ You can preload extra libraries into the Playground instance. The following libr
 
 - `wp-cli`: Enables WP-CLI support for Playground. If included, WP-CLI will be installed during boot. If not included, you will get an error message when trying to run WP-CLI commands using the JS API. WP-CLI will be installed by default if the blueprint contains any `wp-cli` steps.
 
-```js
+```json
 {
-	"extraLibraries": [ "wp-cli" ],
+	"extraLibraries": ["wp-cli"]
 }
 ```
 
@@ -97,7 +103,7 @@ You can preload extra libraries into the Playground instance. The following libr
 
 Arguably the most powerful property, `steps` allows you to configure the Playground instance with preinstalled themes, plugins, demo content, and more. The following example logs the user in with a dedicated username and password. It then installs and activates the Gutenberg plugin. [Learn more about steps](/blueprints/steps).
 
-```js
+```json
 {
 	"steps": [
 		{
@@ -111,7 +117,7 @@ Arguably the most powerful property, `steps` allows you to configure the Playgro
 				"resource": "wordpress.org/plugins",
 				"slug": "gutenberg"
 			}
-		},
+		}
 	]
 }
 ```
@@ -185,3 +191,25 @@ slug into the `resource` value, such as `"wordpress.org/plugins/woocommerce"`.
 Shorthands such as `plugins`, `login`, `siteOptions`, and `constants` are
 expanded before the `steps` array. If one action must happen before another,
 write both actions as explicit steps in the order you need.
+
+## Installing WordPress in another language
+
+In Blueprint v1, put `setSiteLanguage` before every other executable step to create a new
+site with translated starter content:
+
+```json
+{
+	"steps": [{ "step": "setSiteLanguage", "language": "de_DE" }]
+}
+```
+
+Playground reads this initial step before booting WordPress and preloads core translations
+for installation. The new site uses the translated WordPress default title, “My Site,”
+and WordPress creates its sample post, page, comment, and category in that language.
+The step still runs afterward to download translations for installed plugins and themes.
+A short code such as `es` selects an available WordPress locale. If the requested core translation is unavailable, the Blueprint continues. A new site starts in US English and an existing site keeps its current language.
+Comments and disabled steps before `setSiteLanguage` are ignored.
+
+A language step after another executable step changes the site language at its normal
+position without translating existing content. Existing sites and custom site archives
+keep their stored titles and content regardless of the step's position.

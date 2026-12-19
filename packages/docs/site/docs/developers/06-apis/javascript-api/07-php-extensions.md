@@ -54,6 +54,11 @@ The old `withIntl`, `withXdebug`, `withRedis`, and `withMemcached` options are
 still accepted where they already existed. New code should use `extensions`
 because it also supports external extensions.
 
+Each extension ships its own ini file, which PHP reads after `php.ini`. To
+change a setting an extension sets itself, such as `xdebug.mode`, pass the
+extension's ini file path to `setPhpIniEntries()` — see
+[Tracing and Profiling with Xdebug](/developers/xdebug/trace-and-profile).
+
 ## External extensions
 
 An external extension needs a WebAssembly `.so` built for the same PHP version
@@ -120,11 +125,15 @@ const php = new PHP(
 ```
 
 Node.js applies the same local-path support to direct artifact URLs and inline
-manifest `baseUrl` values.
+manifest `baseUrl` values. For an inline manifest, pass `baseUrl` as the
+manifest's own file path, such as `./dist/wp_mysql_parser/manifest.json`, or as
+a `file:` URL that ends with `/`. A plain directory path such as
+`./dist/wp_mysql_parser/` loses its trailing slash, so artifact files would
+resolve from the parent directory.
 
-External extensions are only supported when JSPI is available. Asyncify support
-is limited to the bundled extensions shipped with the PHP.wasm packages, such
-as `intl`, `xdebug`, `redis`, and `memcached`.
+External extensions are only supported when JSPI is available. Without JSPI,
+only some bundled extensions work: `intl` and `xdebug` in Node.js, and `intl`
+in the browser. `redis` and `memcached` also require JSPI.
 
 In the browser, pass an absolute URL or construct one with the base URL you want:
 
@@ -200,7 +209,7 @@ your own:
 - [SQLite Database Integration native extension](https://wordpress.github.io/sqlite-database-integration/native-extension/)
   publishes `wp_mysql_parser`, a native lexer/parser used by the SQLite
   Database Integration plugin.
-- [PHP Toolkit Native APIs WASM releases](https://wordpress.github.io/php-toolkit/wp_native_apis-wasm-extension/)
+- [PHP Toolkit Native APIs WASM releases](https://github.com/WordPress/php-toolkit/tree/gh-pages/wp_native_apis-wasm-extension)
   publishes `wp_native_apis`, an experimental extension for WordPress native
   APIs.
 

@@ -1,6 +1,7 @@
 ---
 title: Compilando PHP
 slug: /developers/architecture/wasm-php-compiling
+description: Compile PHP para WebAssembly com Docker e Emscripten. Selecione a versão do PHP e gere um binário para a web ou Node.js.
 ---
 
 <!--

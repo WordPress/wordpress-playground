@@ -39,6 +39,10 @@
 		"message": "स्थानीय विकास",
 		"description": "The label for category Local Development in sidebar developersSidebar"
 	},
+	"sidebar.developersSidebar.category.Xdebug on Playground": {
+		"message": "Playground पर Xdebug",
+		"description": "The label for category Xdebug on Playground in sidebar developersSidebar"
+	},
 	"sidebar.developersSidebar.category.Playground APIs": {
 		"message": "Playground API",
 		"description": "The label for category Playground APIs in sidebar developersSidebar"
