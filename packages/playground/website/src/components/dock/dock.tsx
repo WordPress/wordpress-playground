@@ -19,7 +19,7 @@ import { close, code, pencil, plus } from '@wordpress/icons';
 import type { DockPaneSection } from '../../lib/state/redux/slice-ui';
 import {
 	setDockOperationNotice,
-	setShareExportOpen,
+	setGitHubExportOpen,
 	setDockPaneOpen,
 	setDockPaneSection,
 } from '../../lib/state/redux/slice-ui';
@@ -61,7 +61,7 @@ import {
 	getDockOperationToastStyle,
 	getDockPaneStyle,
 } from './dock-positioning';
-import { DOCK_TOOLS, getDockTool } from './tool-registry';
+import { DOCK_TOOLS, getDockTool, getOverlaySection } from './tool-registry';
 import { useDeveloperTools } from './use-developer-tools';
 import css from './style.module.css';
 
@@ -90,7 +90,9 @@ export function Dock({
 	const updates = usePlaygroundUpdates(
 		dockPaneIsOpen && section === 'updates' && !activeSiteError
 	);
-	const shareExportOpen = useAppSelector((state) => state.ui.shareExportOpen);
+	const githubExportOpen = useAppSelector(
+		(state) => state.ui.githubExportOpen
+	);
 	const [newPlaygroundHeaderOverride, setNewPlaygroundHeaderOverride] =
 		useState<DockPaneHeaderOverride>();
 	const handleNewPlaygroundHeaderChange = useCallback(
@@ -113,7 +115,7 @@ export function Dock({
 	const isWideSection = paneCopy.layout === 'wide';
 	const isFixedHeightSection =
 		Boolean(paneCopy.fixedHeight) ||
-		(section === 'share' && shareExportOpen);
+		(section === 'export' && githubExportOpen);
 	const showSharedHeader =
 		!isEditorSection && !(section === 'transfer' && toolHidesHeader);
 	const siteSettingsVisible = dockPaneIsOpen && section === 'settings';
@@ -175,7 +177,7 @@ export function Dock({
 	const lastDockWidthRef = useRef(0);
 	const modeSwitchTimerRef = useRef<number | null>(null);
 	const closeGitHubExport = useCallback(
-		() => dispatch(setShareExportOpen(false)),
+		() => dispatch(setGitHubExportOpen(false)),
 		[dispatch]
 	);
 	const githubExportHeaderOverride = useMemo<DockPaneHeaderOverride>(
@@ -189,7 +191,7 @@ export function Dock({
 	const paneHeaderOverride =
 		section === 'new'
 			? newPlaygroundHeaderOverride
-			: section === 'share' && shareExportOpen
+			: section === 'export' && githubExportOpen
 				? githubExportHeaderOverride
 				: section === 'transfer' && toolBack
 					? { title: paneTitle, ...toolHeader }
@@ -411,17 +413,14 @@ export function Dock({
 		return () => setRecentAutosaveNudgeAnchor(null);
 	}, [isCollapsed, cornerSide, setRecentAutosaveNudgeAnchor]);
 
-	// The overlay query parameter only describes New and Playgrounds. Remove it
-	// when that requested pane closes or another Dock destination replaces it.
+	// Keep the deep link only while its requested pane is open.
 	useEffect(() => {
-		if (
-			dockPaneIsOpen &&
-			(section === 'new' || section === 'playgrounds')
-		) {
-			return;
-		}
 		const url = new URL(window.location.href);
-		if (!url.searchParams.has('overlay')) {
+		const overlay = url.searchParams.get('overlay');
+		if (
+			overlay === null ||
+			(dockPaneIsOpen && section === getOverlaySection(overlay))
+		) {
 			return;
 		}
 		url.searchParams.delete('overlay');

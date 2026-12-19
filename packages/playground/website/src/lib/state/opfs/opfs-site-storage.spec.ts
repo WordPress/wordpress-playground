@@ -1,17 +1,23 @@
 import { logger } from '@php-wasm/logger';
 import { BlobReader, TextWriter, ZipReader } from '@zip.js/zip.js';
+import {
+	copyFilesystem,
+	InMemoryFilesystemBackend,
+} from '@wp-playground/storage';
 import type { SiteMetadata } from '../redux/slice-sites';
 import type { opfsSiteStorage as exportedOpfsSiteStorage } from './opfs-site-storage';
 
 describe('opfsSiteStorage', () => {
 	let opfsRoot: MemoryDirectoryHandle;
 	let storage: NonNullable<typeof exportedOpfsSiteStorage>;
+	let persistBlueprintBundle: ReturnType<typeof vi.fn>;
 	let loadPersistedBlueprintBundle: ReturnType<typeof vi.fn>;
 	let loadPersistedBlueprintBundleFromPath: ReturnType<typeof vi.fn>;
 
 	beforeEach(async () => {
 		vi.resetModules();
 		vi.doMock('@php-wasm/logger', () => ({ logger }));
+		persistBlueprintBundle = vi.fn();
 		loadPersistedBlueprintBundle = vi.fn();
 		loadPersistedBlueprintBundleFromPath = vi.fn();
 		const activeWorkerWrites = new Set<string>();
@@ -69,6 +75,7 @@ describe('opfsSiteStorage', () => {
 		);
 		vi.doMock('./opfs-blueprint-bundle-storage', () => ({
 			BUNDLE_DIR_NAME: 'blueprint-bundle',
+			persistBlueprintBundle,
 			loadPersistedBlueprintBundle,
 			loadPersistedBlueprintBundleFromPath,
 		}));
@@ -716,6 +723,59 @@ describe('opfsSiteStorage', () => {
 		await expect(
 			storage.exportSavedSiteAsZip('missing-metadata')
 		).resolves.toBeUndefined();
+	});
+
+	it('reuses the published Blueprint when another editor prepared a stale draft', async () => {
+		Object.defineProperty(navigator, 'locks', {
+			value: {
+				request: async (
+					_name: string,
+					callback: () => Promise<unknown>
+				) => callback(),
+			},
+		});
+		const sitesRoot = await getSitesRoot(opfsRoot);
+		await writeSiteMetadata(sitesRoot, 'site-draft', 'draft', {
+			persistence: 'autosave',
+			originalBlueprint: { steps: [] },
+		});
+
+		const blueprintPath = '/blueprint.json';
+		const encode = (json: string) => new TextEncoder().encode(json);
+		const declaration = new InMemoryFilesystemBackend({
+			[blueprintPath]: encode('{"steps":[]}'),
+		});
+		const bundle = new InMemoryFilesystemBackend();
+		persistBlueprintBundle.mockImplementation(async (_directory, draft) => {
+			await copyFilesystem(draft, bundle);
+			return bundle;
+		});
+		loadPersistedBlueprintBundle.mockResolvedValue(bundle);
+
+		const first = await storage.initializeAutosaveBlueprint(
+			'draft',
+			'test-site-id',
+			declaration
+		);
+		expect(first.metadata.originalBlueprint).toBe(bundle);
+		await bundle.writeFile(
+			blueprintPath,
+			encode('{"steps":[],"landingPage":"/edited"}')
+		);
+
+		const reopened = await storage.initializeAutosaveBlueprint(
+			'draft',
+			'test-site-id',
+			declaration
+		);
+		const reopenedBundle = reopened.metadata
+			.originalBlueprint as InMemoryFilesystemBackend;
+		expect(
+			JSON.parse(await (await reopenedBundle.read(blueprintPath)).text())
+		).toEqual({
+			steps: [],
+			landingPage: '/edited',
+		});
 	});
 
 	it('loads persisted Blueprint bundles for stored bundle metadata', async () => {
