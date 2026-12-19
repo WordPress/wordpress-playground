@@ -3100,6 +3100,34 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		).toBe(true);
 	});
 
+	test('keeps an Export overlay link while activating a saved Playground', async ({
+		website,
+		browserName,
+	}) => {
+		test.skip(browserName !== 'chromium', 'This test requires OPFS.');
+		const { page } = website;
+		await website.goto(getUniqueSavedPlaygroundSetupUrl('export-link'));
+		await expect(
+			page.getByRole('button', { name: 'Autosaved', exact: true })
+		).toBeVisible({
+			timeout: 120000,
+		});
+		const site = await getActivePlaygroundSite(page);
+		const siteUrl = `./?site-slug=${encodeURIComponent(site.slug)}`;
+		const exportUrl = `${siteUrl}&overlay=export`;
+		const pane = page.getByRole('dialog', { name: 'Export pane' });
+
+		await website.goto(exportUrl);
+		await expect(pane).toBeVisible();
+		await expect(page).toHaveURL(exportUrl);
+
+		await page.reload();
+		await expect(pane).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(pane).toBeHidden();
+		await expect(page).toHaveURL(siteUrl);
+	});
+
 	test('should persist a front-page thumbnail for a saved Playground', async ({
 		website,
 		browserName,

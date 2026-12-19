@@ -553,7 +553,7 @@ export class OpfsFilesystemBackend implements WritableFilesystemBackend {
 
 	// ReadableFilesystemBackend interface
 	async read(path: string): Promise<StreamedFile> {
-		const content = await this.readFileAsBuffer(normalizePath(path));
+		const content = await this.readFileAsBuffer(path);
 		const stream = new ReadableStream({
 			start(controller) {
 				controller.enqueue(content);
@@ -746,7 +746,7 @@ export class InMemoryFilesystemBackend implements WritableFilesystemBackend {
 	}
 
 	async read(path: string): Promise<StreamedFile> {
-		const file = this.getFile(normalizePath(path));
+		const file = this.getFile(path);
 		const content = file.content;
 		const stream = new ReadableStream({
 			start(controller) {

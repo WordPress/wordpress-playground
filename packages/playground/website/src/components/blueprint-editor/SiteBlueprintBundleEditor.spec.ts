@@ -14,37 +14,27 @@ import {
 	vi,
 } from 'vitest';
 import { InMemoryFilesystemBackend } from '@wp-playground/storage';
-import type * as BlueprintBundleStorageModule from '../../lib/state/opfs/opfs-blueprint-bundle-storage';
-import type * as SliceSitesModule from '../../lib/state/redux/slice-sites';
+import type { SiteInfo } from '../../lib/state/redux/slice-sites';
+import { sitesSlice } from '../../lib/state/redux/slice-sites';
 import {
 	readSiteBlueprintJson,
 	SiteBlueprintBundleEditor,
 } from './SiteBlueprintBundleEditor';
 
-type SiteInfo = SliceSitesModule.SiteInfo;
-
 const mocks = vi.hoisted(() => ({
 	dispatch: vi.fn(),
-	persistBlueprintBundle: vi.fn(),
-	updateSiteMetadata: vi.fn(),
+	initializeAutosaveBlueprint: vi.fn(),
 }));
 
-vi.mock(
-	'../../lib/state/opfs/opfs-blueprint-bundle-storage',
-	async (importOriginal) => ({
-		...(await importOriginal<typeof BlueprintBundleStorageModule>()),
-		persistBlueprintBundle: mocks.persistBlueprintBundle,
-	})
-);
+vi.mock('../../lib/state/opfs/opfs-site-storage', () => ({
+	opfsSiteStorage: {
+		initializeAutosaveBlueprint: mocks.initializeAutosaveBlueprint,
+	},
+}));
 
 vi.mock('../../lib/state/redux/store', () => ({
 	useAppDispatch: () => mocks.dispatch,
 	useAppSelector: vi.fn(),
-}));
-
-vi.mock('../../lib/state/redux/slice-sites', async (importOriginal) => ({
-	...(await importOriginal<typeof SliceSitesModule>()),
-	updateSiteMetadata: mocks.updateSiteMetadata,
 }));
 
 vi.mock('./BlueprintBundleEditor', async () => {
@@ -93,8 +83,7 @@ describe('SiteBlueprintBundleEditor', () => {
 		document.body.append(container);
 		root = createRoot(container);
 		mocks.dispatch.mockReset();
-		mocks.persistBlueprintBundle.mockReset();
-		mocks.updateSiteMetadata.mockReset();
+		mocks.initializeAutosaveBlueprint.mockReset();
 	});
 
 	afterEach(() => {
@@ -119,44 +108,36 @@ describe('SiteBlueprintBundleEditor', () => {
 				},
 			},
 		} as SiteInfo;
-		const persistedBackend = new InMemoryFilesystemBackend();
-		const metadataAction = { type: 'update-site-metadata' };
+		const metadata = {
+			originalBlueprint: new InMemoryFilesystemBackend(),
+			originalBlueprintSource: { type: 'opfs-site' as const },
+		};
 		let finishPersistence!: () => void;
-		const persistence = new Promise<InMemoryFilesystemBackend>(
-			(resolve) => {
-				finishPersistence = () => resolve(persistedBackend);
-			}
-		);
-		mocks.persistBlueprintBundle.mockReturnValue(persistence);
-		mocks.updateSiteMetadata.mockReturnValue(metadataAction);
-		mocks.dispatch.mockResolvedValue(undefined);
+		const persistence = new Promise<SiteInfo>((resolve) => {
+			finishPersistence = () =>
+				resolve({
+					...site,
+					metadata: { ...site.metadata, ...metadata },
+				});
+		});
+		mocks.initializeAutosaveBlueprint.mockReturnValue(persistence);
 
 		await act(async () => {
 			root.render(createElement(SiteBlueprintBundleEditor, { site }));
-			await Promise.resolve();
 		});
 		await vi.waitFor(() =>
-			expect(mocks.persistBlueprintBundle).toHaveBeenCalledOnce()
+			expect(mocks.initializeAutosaveBlueprint).toHaveBeenCalledOnce()
 		);
-
-		expect(mocks.updateSiteMetadata).not.toHaveBeenCalled();
+		expect(mocks.dispatch).not.toHaveBeenCalled();
 
 		await act(async () => {
 			finishPersistence();
 			await persistence;
 		});
-		await vi.waitFor(() =>
-			expect(mocks.updateSiteMetadata).toHaveBeenCalledOnce()
-		);
 
-		expect(mocks.updateSiteMetadata).toHaveBeenCalledWith({
-			slug: site.slug,
-			changes: {
-				originalBlueprint: persistedBackend,
-				originalBlueprintSource: { type: 'opfs-site' },
-			},
-		});
 		expect(mocks.dispatch).toHaveBeenCalledOnce();
-		expect(mocks.dispatch).toHaveBeenCalledWith(metadataAction);
+		expect(mocks.dispatch).toHaveBeenCalledWith(
+			sitesSlice.actions.updateSiteMetadata({ slug: site.slug, metadata })
+		);
 	});
 });

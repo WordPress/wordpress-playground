@@ -14,6 +14,7 @@ import type {
 import type { OriginalUrlParams } from '../original-url-params';
 import { logger } from '@php-wasm/logger';
 import { joinPaths } from '@php-wasm/util';
+import type { TraversableFilesystemBackend } from '@wp-playground/storage';
 import { BlobReader, BlobWriter, ZipWriter } from '@zip.js/zip.js';
 import type { Ignore } from 'ignore';
 import ignore from 'ignore';
@@ -28,6 +29,7 @@ import {
 	BUNDLE_DIR_NAME,
 	loadPersistedBlueprintBundle,
 	loadPersistedBlueprintBundleFromPath,
+	persistBlueprintBundle,
 } from './opfs-blueprint-bundle-storage';
 import {
 	OPFS_SITES_ROOT_PATH,
@@ -186,6 +188,55 @@ class OpfsSiteStorage {
 				)
 			);
 			return updatedSite;
+		});
+	}
+
+	/**
+	 * Publishes an autosave's prepared draft only while its declaration is authoritative.
+	 * The metadata lock covers both copying and publishing, so a second editor
+	 * gets the existing bundle even if it prepared a draft from older metadata.
+	 */
+	async initializeAutosaveBlueprint(
+		slug: string,
+		siteId: string,
+		draft?: TraversableFilesystemBackend
+	): Promise<SiteInfo> {
+		return await withSiteMetadataLock(slug, async () => {
+			const siteDirName = await this.findExistingSiteDirName(slug);
+			if (!siteDirName) {
+				throw new Error(`Site with slug '${slug}' does not exist.`);
+			}
+			const directory = await this.root.getDirectoryHandle(siteDirName);
+			const site = await this.readSiteFromDirHandle(directory);
+			const metadata = site.metadata;
+			if (metadata.id !== siteId) {
+				throw new Error(`Site with slug '${slug}' was replaced.`);
+			}
+			const canPublishDraft =
+				!!navigator.locks &&
+				metadata.storage === 'opfs' &&
+				metadata.persistence === 'autosave' &&
+				!metadata.opfsSiteRemovalPending &&
+				metadata.originalBlueprintSource?.type !== 'opfs-site';
+			// Without Web Locks an unconverted declaration can still be edited in memory.
+			if (!draft || !canPublishDraft) {
+				return site;
+			}
+
+			metadata.originalBlueprint = await persistBlueprintBundle(
+				directory,
+				draft
+			);
+			metadata.originalBlueprintSource = { type: 'opfs-site' };
+			await writeOpfsFile(
+				getSiteMetadataPath(siteDirName),
+				await metadataToStoredFormat(
+					slug,
+					metadata,
+					site.originalUrlParams
+				)
+			);
+			return site;
 		});
 	}
 

@@ -62,18 +62,22 @@ export async function hasBlueprintBundle(siteSlug: string): Promise<boolean> {
  * A failed copy may leave partial files in the destination. Callers that need
  * atomic creation are responsible for removing that destination during rollback.
  *
- * @param siteSlug The site that will own the copied bundle.
+ * @param site The slug of a new site or the directory handle of an existing site.
  * @param source The bundle filesystem to copy.
  * @returns The OPFS backend containing the copied bundle.
  */
 export async function persistBlueprintBundle(
-	siteSlug: string,
+	site: string | FileSystemDirectoryHandle,
 	source: TraversableFilesystemBackend
 ): Promise<OpfsFilesystemBackend> {
-	const destination = await OpfsFilesystemBackend.fromPath(
-		getBundlePath(siteSlug),
-		true
-	);
+	const destination =
+		typeof site === 'string'
+			? await OpfsFilesystemBackend.fromPath(getBundlePath(site), true)
+			: OpfsFilesystemBackend.fromDirectoryHandle(
+					await site.getDirectoryHandle(BUNDLE_DIR_NAME, {
+						create: true,
+					})
+				);
 	await copyFilesystem(source, destination);
 	return destination;
 }

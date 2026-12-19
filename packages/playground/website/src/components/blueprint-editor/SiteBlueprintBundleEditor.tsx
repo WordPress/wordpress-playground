@@ -16,12 +16,12 @@ import {
 	useRef,
 	useState,
 } from 'react';
-import { persistBlueprintBundle } from '../../lib/state/opfs/opfs-blueprint-bundle-storage';
+import { opfsSiteStorage } from '../../lib/state/opfs/opfs-site-storage';
 import {
 	isAutosavedSite,
 	isExplicitlySavedSite,
 	type SiteInfo,
-	updateSiteMetadata,
+	sitesSlice,
 } from '../../lib/state/redux/slice-sites';
 import { useAppDispatch } from '../../lib/state/redux/store';
 import { PaneLoading } from '../pane-loading';
@@ -258,44 +258,56 @@ export const SiteBlueprintBundleEditor = forwardRef<
 		};
 
 		const bootstrap = async () => {
-			if (isAutosaved) {
-				const fs = await createFilesystemFromOriginalBlueprint(
-					site.metadata.originalBlueprint
-				);
-				if (isFilesystemBackend(site.metadata.originalBlueprint)) {
-					setFilesystemIfMounted(fs);
+			let editorSite = site;
+			if (isAutosaved && opfsSiteStorage) {
+				const originalBlueprint = site.metadata.originalBlueprint;
+				const draft = isFilesystemBackend(originalBlueprint)
+					? undefined
+					: await createFilesystemFromOriginalBlueprint(
+							originalBlueprint
+						);
+				if (cancelled) {
 					return;
 				}
 
-				// Autosaved Playgrounds keep editable Blueprint bundles beside their
-				// WordPress files. Declaration-only metadata is converted once into a
-				// per-site OPFS bundle so later edits cannot leak into another site.
-				const opfsFilesystem = new EventedFilesystem(
-					await persistBlueprintBundle(site.slug, fs.backend)
+				editorSite = await opfsSiteStorage.initializeAutosaveBlueprint(
+					site.slug,
+					site.metadata.id,
+					draft?.backend
 				);
-				// Boot may update site metadata while the bundle is copied. Merge only
-				// the bundle fields after the copy instead of restoring the SiteInfo
-				// snapshot captured when this effect started.
-				await dispatch(
-					updateSiteMetadata({
-						slug: site.slug,
-						changes: {
-							originalBlueprint: opfsFilesystem.backend,
-							originalBlueprintSource: {
-								type: 'opfs-site',
+				if (cancelled) {
+					return;
+				}
+
+				const {
+					originalBlueprint: storedBlueprint,
+					originalBlueprintSource,
+				} = editorSite.metadata;
+				if (
+					originalBlueprintSource?.type === 'opfs-site' &&
+					isFilesystemBackend(storedBlueprint)
+				) {
+					dispatch(
+						sitesSlice.actions.updateSiteMetadata({
+							slug: site.slug,
+							metadata: {
+								originalBlueprint: storedBlueprint,
+								originalBlueprintSource,
 							},
-						},
-					})
-				);
-				setFilesystemIfMounted(opfsFilesystem);
-				return;
+						})
+					);
+				} else if (draft) {
+					setFilesystemIfMounted(draft);
+					return;
+				}
 			}
 
 			setFilesystemIfMounted(
 				await createFilesystemFromOriginalBlueprint(
-					site.metadata.originalBlueprint,
+					editorSite.metadata.originalBlueprint,
 					{
-						copyFilesystemBackend: isExplicitlySaved,
+						copyFilesystemBackend:
+							isExplicitlySavedSite(editorSite),
 					}
 				)
 			);
