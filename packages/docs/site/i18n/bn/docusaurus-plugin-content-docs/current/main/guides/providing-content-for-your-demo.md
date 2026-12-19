@@ -29,17 +29,17 @@ With the [`importWxr`](/blueprints/steps#importWxr) step, you can import your ow
 [`importWxr`](/blueprints/steps#importWxr) স্টেপ দিয়ে, আপনি একটি `.xml` ফাইলের মাধ্যমে আপনার নিজস্ব কন্টেন্ট ইমপোর্ট করতে পারেন যা আগে [একটি বিদ্যমান ওয়ার্ডপ্রেস ইনস্টলেশন থেকে এক্সপোর্ট করা হয়েছে](https://wordpress.org/documentation/article/tools-export-screen/):
 
 ```json
-"steps": [
-	...,
-	{
-		"step": "importWxr",
-		"file": {
-			"resource": "url",
-			"url": "https://raw.githubusercontent.com/WordPress/blueprints/trunk/blueprints/install-activate-setup-theme-from-gh-repo/blueprint-content.xml"
+{
+	"steps": [
+		{
+			"step": "importWxr",
+			"file": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/WordPress/blueprints/trunk/blueprints/install-activate-setup-theme-from-gh-repo/blueprint-content.xml"
+			}
 		}
-	},
-	...
-]
+	]
+}
 ```
 
 [<kbd> &nbsp; Run Blueprint &nbsp; </kbd>](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-activate-setup-theme-from-gh-repo/blueprint.json) &nbsp; [<kbd> &nbsp; See <code>blueprint.json</code> &nbsp; </kbd>](https://github.com/WordPress/blueprints/blob/eb6da7dfa295a095eea2e424c0ae83a219803a8d/blueprints/install-activate-setup-theme-from-gh-repo/blueprint.json#L43)
@@ -131,31 +131,31 @@ With the [`importThemeStarterContent` step](/blueprints/steps#importThemeStarter
 [`importThemeStarterContent` স্টেপ](/blueprints/steps#importThemeStarterContent) দিয়ে আপনি যেকোনো থিমের স্টার্টার কন্টেন্ট প্রকাশ করতে পারেন এমনকি যদি সেই থিমটি প্লেগ্রাউন্ড ইনস্ট্যান্সে অ্যাক্টিভেট করা না থাকে।
 
 ```json
-
-"steps": [
-    {
-      "step": "installTheme",
-      "themeData": {
-        "resource": "wordpress.org/themes",
-        "slug": "twentytwenty"
-      }
-    },
-    {
-      "step": "installTheme",
-      "themeData": {
-        "resource": "wordpress.org/themes",
-        "slug": "twentytwentyone"
-      },
-      "options": {
-        "activate": true
-      }
-    },
-    {
-      "step": "importThemeStarterContent",
-      "themeSlug": "twentytwenty"
-    }
-  ]
-
+{
+	"steps": [
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "twentytwenty"
+			}
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "twentytwentyone"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "importThemeStarterContent",
+			"themeSlug": "twentytwenty"
+		}
+	]
+}
 ```
 
 [<kbd> &nbsp; Run Blueprint &nbsp; </kbd>](https://playground.wordpress.net/builder/builder.html#{%22steps%22:[{%22step%22:%22installTheme%22,%22themeData%22:{%22resource%22:%22wordpress.org/themes%22,%22slug%22:%22twentytwenty%22}},{%22step%22:%22installTheme%22,%22themeData%22:{%22resource%22:%22wordpress.org/themes%22,%22slug%22:%22twentytwentyone%22},%22options%22:{%22activate%22:true}},{%22step%22:%22importThemeStarterContent%22,%22themeSlug%22:%22twentytwenty%22}]})
@@ -235,7 +235,7 @@ You can also use the [`wp-cli` step](/blueprints/steps#WPCliStep) in combination
 		},
 		{
 			"step": "wp-cli",
-			"command": "wp post create --post_title='Welcome to Playground' --post_status='published' /wordpress/wp-content/postcontent.md"
+			"command": "wp post create --post_title='Welcome to Playground' --post_status='publish' /wordpress/wp-content/postcontent.md"
 		},
 		{
 			"step": "writeFile",
@@ -247,13 +247,13 @@ You can also use the [`wp-cli` step](/blueprints/steps#WPCliStep) in combination
 		},
 		{
 			"step": "wp-cli",
-			"command": "wp media import wordpress/wp-content/Select-storage-method.png --post_id=4 --title='Select your storage method' --featured_image"
+			"command": "wp media import /wordpress/wp-content/Select-storage-method.png --post_id=4 --title='Select your storage method' --featured_image"
 		}
 	]
 }
 ```
 
-[<kbd> &nbsp; Run Blueprint &nbsp; </kbd>](https://playground.wordpress.net/builder/builder.html#{%22$schema%22:%22https://playground.wordpress.net/blueprint-schema.json%22,%22meta%22:{%22title%22:%22Use%20wp-cli%20to%20add%20a%20post%20with%20image%22,%22description%22:%22Use%20wp-cli%20to%20create%20a%20post%20from%20text%20file%20with%20block%20markup%20and%20a%20featured%20image%22,%22author%22:%22bph%22,%22categories%22:[%22Content%22,%22wpcli%22]},%22landingPage%22:%22/?p=4%22,%22login%22:true,%22steps%22:[{%22step%22:%22writeFile%22,%22path%22:%22/wordpress/wp-content/postcontent.md%22,%22data%22:{%22resource%22:%22url%22,%22url%22:%22https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/wpcli-post-with-image/postcontent.md%22}},{%22step%22:%22wp-cli%22,%22command%22:%22wp%20post%20create%20--post_title='Welcome%20to%20Playground'%20--post_status='published'%20/wordpress/wp-content/postcontent.md%22},{%22step%22:%22writeFile%22,%22path%22:%22/wordpress/wp-content/Select-storage-method.png%22,%22data%22:{%22resource%22:%22url%22,%22url%22:%22https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/wpcli-post-with-image/Select-storage-method.png%22}},{%22step%22:%22wp-cli%22,%22command%22:%22wp%20media%20import%20wordpress/wp-content/Select-storage-method.png%20--post_id=4%20--title='Select%20your%20storage%20method'%20--featured_image%22}]})
+[<kbd> &nbsp; Run Blueprint &nbsp; </kbd>](https://playground.wordpress.net/builder/builder.html#%7B%22%24schema%22%3A%22https%3A%2F%2Fplayground.wordpress.net%2Fblueprint-schema.json%22%2C%22landingPage%22%3A%22%2F%3Fp%3D4%22%2C%22login%22%3Atrue%2C%22steps%22%3A%5B%7B%22step%22%3A%22writeFile%22%2C%22path%22%3A%22%2Fwordpress%2Fwp-content%2Fpostcontent.md%22%2C%22data%22%3A%7B%22resource%22%3A%22url%22%2C%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Fwordpress%2Fblueprints%2Ftrunk%2Fblueprints%2Fwpcli-post-with-image%2Fpostcontent.md%22%7D%7D%2C%7B%22step%22%3A%22wp-cli%22%2C%22command%22%3A%22wp%20post%20create%20--post_title%3D'Welcome%20to%20Playground'%20--post_status%3D'publish'%20%2Fwordpress%2Fwp-content%2Fpostcontent.md%22%7D%2C%7B%22step%22%3A%22writeFile%22%2C%22path%22%3A%22%2Fwordpress%2Fwp-content%2FSelect-storage-method.png%22%2C%22data%22%3A%7B%22resource%22%3A%22url%22%2C%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Fwordpress%2Fblueprints%2Ftrunk%2Fblueprints%2Fwpcli-post-with-image%2FSelect-storage-method.png%22%7D%7D%2C%7B%22step%22%3A%22wp-cli%22%2C%22command%22%3A%22wp%20media%20import%20%2Fwordpress%2Fwp-content%2FSelect-storage-method.png%20--post_id%3D4%20--title%3D'Select%20your%20storage%20method'%20--featured_image%22%7D%5D%7D)
 
 <!--
 <div class="callout callout-tip">

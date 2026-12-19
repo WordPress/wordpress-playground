@@ -81,12 +81,12 @@ The optional `meta` object provides descriptive information about your Blueprint
 
 ### প্রোপার্টিসমূহ {#properties}
 
-| ফিল্ড              | ধরন             | বিবরণ                                               |
-| :---------------- | :-------------- | :-------------------------------------------------- |
+| ফিল্ড             | ধরন             | বিবরণ                                                        |
+| :---------------- | :-------------- | :----------------------------------------------------------- |
 | **`title`**       | `string`        | ব্লুপ্রিন্টের জন্য একটি সংক্ষিপ্ত, মানুষের পড়ার উপযোগী নাম। |
-| **`description`** | `string`        | সেটআপটি ব্যাখ্যা করা একটি সংক্ষিপ্ত সারাংশ।             |
-| **`author`**      | `string`        | নির্মাতার নাম বা হ্যান্ডেল।                            |
-| **`categories`**  | `array<string>` | ব্লুপ্রিন্ট ফিল্টার এবং গ্রুপ করার জন্য ব্যবহৃত ট্যাগসমূহ।      |
+| **`description`** | `string`        | সেটআপটি ব্যাখ্যা করা একটি সংক্ষিপ্ত সারাংশ।                  |
+| **`author`**      | `string`        | নির্মাতার নাম বা হ্যান্ডেল।                                  |
+| **`categories`**  | `array<string>` | ব্লুপ্রিন্ট ফিল্টার এবং গ্রুপ করার জন্য ব্যবহৃত ট্যাগসমূহ।   |
 
 ```json
 {
@@ -435,7 +435,9 @@ Here's an example of a Blueprint that uses bundled resources from a Blueprint bu
 				"resource": "bundled",
 				"path": "/my-theme.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "installPlugin",
@@ -443,7 +445,9 @@ Here's an example of a Blueprint that uses bundled resources from a Blueprint bu
 				"resource": "bundled",
 				"path": "/my-plugin.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "writeFile",
