@@ -524,7 +524,7 @@ test('should keep the selected New method and its draft across Dock destinations
 	);
 });
 
-test('should keep Export feedback across Dock destinations', async ({
+test('should open Export from a deep link and keep feedback across Dock destinations', async ({
 	website,
 	context,
 	browserName,
@@ -534,8 +534,8 @@ test('should keep Export feedback across Dock destinations', async ({
 		'Firefox and WebKit do not support clipboard permissions through Playwright.'
 	);
 	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-	await website.goto('./?storage=temp');
-	await website.openDockPane('Export');
+	await website.goto('./?storage=temp&overlay=export');
+	await expect(website.page).toHaveURL(/\?storage=temp&overlay=export$/);
 	const exportPane = website.page.getByRole('dialog', {
 		name: 'Export pane',
 	});
@@ -546,6 +546,7 @@ test('should keep Export feedback across Dock destinations', async ({
 
 	await website.openDockPane('Database');
 	await expect(exportPane).not.toBeVisible();
+	await expect(website.page).toHaveURL(/\?storage=temp$/);
 	await website.openDockPane('Export');
 	await expect(
 		exportPane.getByRole('button', { name: 'Link copied' })

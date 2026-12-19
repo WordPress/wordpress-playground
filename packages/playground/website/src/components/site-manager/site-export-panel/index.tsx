@@ -5,7 +5,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { GitHubIcon } from '../../../github/github';
 import { useGitHubExportSession } from '../../../github/github-export-session';
 import { getSetupUrlFromSite } from '../../../lib/state/playground-identity';
-import { setShareExportOpen } from '../../../lib/state/redux/slice-ui';
+import { setGitHubExportOpen } from '../../../lib/state/redux/slice-ui';
 import {
 	useActiveSite,
 	useAppDispatch,
@@ -29,7 +29,7 @@ const GitHubExportForm = lazy(
  * Offers the active Playground as a zip, a reproducible setup URL, or a GitHub
  * export.
  */
-export function SiteSharePanel() {
+export function SiteExportPanel() {
 	const activeSite = useActiveSite();
 	const playground = usePlaygroundClient();
 	const offline = useAppSelector((state) => state.ui.offline);
@@ -38,7 +38,7 @@ export function SiteSharePanel() {
 	const [downloadError, setDownloadError] = useState('');
 	const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
 	const showGitHubExport = useAppSelector(
-		(state) => state.ui.shareExportOpen
+		(state) => state.ui.githubExportOpen
 	);
 	const githubExportSession = useGitHubExportSession();
 	const exportButtonRef = useRef<HTMLButtonElement>(null);
@@ -46,7 +46,7 @@ export function SiteSharePanel() {
 
 	useEffect(() => {
 		return () => {
-			dispatch(setShareExportOpen(false));
+			dispatch(setGitHubExportOpen(false));
 		};
 	}, [dispatch]);
 
@@ -102,7 +102,7 @@ export function SiteSharePanel() {
 	if (showGitHubExport) {
 		return (
 			<section
-				className={`${css.sharePanel} ${css.githubExportPanel}`}
+				className={`${css.exportPanel} ${css.githubExportPanel}`}
 				aria-label="Export to GitHub form"
 			>
 				{playground ? (
@@ -116,7 +116,7 @@ export function SiteSharePanel() {
 						<GitHubExportForm
 							className={css.githubExportForm}
 							playground={playground}
-							onClose={() => dispatch(setShareExportOpen(false))}
+							onClose={() => dispatch(setGitHubExportOpen(false))}
 							onExported={(_prUrl, formValues) =>
 								githubExportSession.recordExport(formValues)
 							}
@@ -138,7 +138,7 @@ export function SiteSharePanel() {
 	}
 
 	return (
-		<section className={css.sharePanel} aria-label="Export options">
+		<section className={css.exportPanel} aria-label="Export options">
 			<PlaygroundBootNotice
 				show={!playground}
 				message="The Playground is still loading — Download and Export to GitHub will be ready in a moment."
@@ -228,7 +228,7 @@ export function SiteSharePanel() {
 							disabled={offline || !playground}
 							onMouseEnter={preloadExportForm}
 							onFocus={preloadExportForm}
-							onClick={() => dispatch(setShareExportOpen(true))}
+							onClick={() => dispatch(setGitHubExportOpen(true))}
 						>
 							Export to GitHub
 						</Button>

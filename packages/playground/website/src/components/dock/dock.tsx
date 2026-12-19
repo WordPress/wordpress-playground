@@ -18,7 +18,7 @@ import { close, code, pencil, plus } from '@wordpress/icons';
 import type { DockPaneSection } from '../../lib/state/redux/slice-ui';
 import {
 	setDockOperationNotice,
-	setShareExportOpen,
+	setGitHubExportOpen,
 	setDockPaneOpen,
 	setDockPaneSection,
 } from '../../lib/state/redux/slice-ui';
@@ -85,7 +85,9 @@ export function Dock({
 	const activeModal = useAppSelector((state) => state.ui.activeModal);
 	const activeSiteError = useAppSelector(selectActiveSiteError);
 	const section = useAppSelector((state) => state.ui.dockPaneSection);
-	const shareExportOpen = useAppSelector((state) => state.ui.shareExportOpen);
+	const githubExportOpen = useAppSelector(
+		(state) => state.ui.githubExportOpen
+	);
 	const [newPlaygroundHeaderOverride, setNewPlaygroundHeaderOverride] =
 		useState<DockPaneHeaderOverride>();
 	const handleNewPlaygroundHeaderChange = useCallback(
@@ -108,7 +110,7 @@ export function Dock({
 	const isWideSection = paneCopy.layout === 'wide';
 	const isFixedHeightSection =
 		Boolean(paneCopy.fixedHeight) ||
-		(section === 'share' && shareExportOpen);
+		(section === 'export' && githubExportOpen);
 	const showSharedHeader =
 		!isEditorSection && !(section === 'transfer' && toolHidesHeader);
 	const siteSettingsVisible = dockPaneIsOpen && section === 'settings';
@@ -170,7 +172,7 @@ export function Dock({
 	const lastDockWidthRef = useRef(0);
 	const modeSwitchTimerRef = useRef<number | null>(null);
 	const closeGitHubExport = useCallback(
-		() => dispatch(setShareExportOpen(false)),
+		() => dispatch(setGitHubExportOpen(false)),
 		[dispatch]
 	);
 	const githubExportHeaderOverride = useMemo<DockPaneHeaderOverride>(
@@ -184,7 +186,7 @@ export function Dock({
 	const paneHeaderOverride =
 		section === 'new'
 			? newPlaygroundHeaderOverride
-			: section === 'share' && shareExportOpen
+			: section === 'export' && githubExportOpen
 				? githubExportHeaderOverride
 				: section === 'transfer' && toolBack
 					? { title: paneTitle, ...toolHeader }

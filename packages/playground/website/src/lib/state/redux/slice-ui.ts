@@ -169,7 +169,7 @@ export interface UIState {
 	siteSlugToSave?: string;
 	githubAuthRepoUrl?: string;
 	offline: boolean;
-	shareExportOpen: boolean;
+	githubExportOpen: boolean;
 	siteImportProgress?: ProgressDetails;
 	dockPaneIsOpen: boolean;
 	dockPaneSection: DockPaneSection;
@@ -219,7 +219,7 @@ const initialState: UIState = {
 			? null
 			: query.get('modal') || null,
 	offline: !navigator.onLine,
-	shareExportOpen: false,
+	githubExportOpen: false,
 	dockPaneIsOpen: false,
 	dockPaneSection: 'settings',
 };
@@ -299,8 +299,8 @@ const uiSlice = createSlice({
 				state.cloneRequested = undefined;
 			}
 		},
-		setShareExportOpen: (state, action: PayloadAction<boolean>) => {
-			state.shareExportOpen = action.payload;
+		setGitHubExportOpen: (state, action: PayloadAction<boolean>) => {
+			state.githubExportOpen = action.payload;
 		},
 		setSiteImportProgress: (
 			state,
@@ -411,7 +411,7 @@ export const {
 	clearActiveSiteError,
 	setGitHubAuthRepoUrl,
 	setOffline,
-	setShareExportOpen,
+	setGitHubExportOpen,
 	setSiteImportProgress,
 	setDockPaneOpen,
 	setDockPaneSection,

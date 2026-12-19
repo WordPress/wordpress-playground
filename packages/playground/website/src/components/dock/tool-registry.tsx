@@ -76,7 +76,7 @@ const definitions = [
 		panelClassName: css.tabContents,
 	},
 	{
-		section: 'share',
+		section: 'export',
 		label: 'Export',
 		ariaLabel: 'Export',
 		icon: <Icon icon={external} size={24} />,
