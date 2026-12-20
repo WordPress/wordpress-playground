@@ -123,6 +123,22 @@ describe('Blueprints', () => {
 		expect(php.fileExists('/tmp/wp-cli.phar')).toBe(true);
 	});
 
+	it('installs WP-CLI for an alias of the default path', async () => {
+		const wpCliPath = '/tmp//./wp-cli.phar';
+		const fetchSpy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(new Response("<?php echo 'installed';"));
+		try {
+			const blueprint = await compileBlueprintV1({
+				steps: [{ step: 'wp-cli', command: 'wp --info', wpCliPath }],
+			});
+			await blueprint.run(php);
+			expect(php.fileExists('/tmp/wp-cli.phar')).toBe(true);
+		} finally {
+			fetchSpy.mockRestore();
+		}
+	});
+
 	it('runs a custom WP-CLI binary without downloading the default one', async () => {
 		const wpCliPath = '/tmp/cached-cli.phar';
 		php.writeFile(

@@ -1,6 +1,6 @@
 import type { WordPressPreInstallStep } from '@wp-playground/wordpress';
 import { ProgressTracker } from '@php-wasm/progress';
-import { Semaphore } from '@php-wasm/util';
+import { normalizePath, Semaphore } from '@php-wasm/util';
 import type { AllPHPVersion, UniversalPHP } from '@php-wasm/universal';
 import { AllPHPVersions, LatestSupportedPHPVersion } from '@php-wasm/universal';
 import { RecommendedPHPVersion } from '@wp-playground/common';
@@ -321,8 +321,9 @@ function compileBlueprintJson(
 				typeof step === 'object' &&
 				(step?.step === 'enableMultisite' ||
 					(step?.step === 'wp-cli' &&
-						(step.wpCliPath ?? defaultWpCliPath) ===
-							defaultWpCliPath))
+						(typeof step.wpCliPath !== 'string' ||
+							normalizePath(step.wpCliPath) ===
+								defaultWpCliPath)))
 		) ?? -1;
 	if (
 		blueprint?.extraLibraries?.includes('wp-cli') ||
