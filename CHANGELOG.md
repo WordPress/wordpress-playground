@@ -4,6 +4,60 @@ All notable changes to this project are documented in this file by a CI job
 that runs on every NPM release. The file follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 format.
 
+## [v3.1.72] (2026-12-21) 
+
+### Tools
+
+
+#### PHP WebAssembly
+
+- \[Website\] Ask before loading PHP extensions from untrusted manifests\. ([#4830](https://github.com/WordPress/wordpress-playground/pull/4830))
+
+### Documentation
+
+- Add Marathi translations of the developer documentation\. ([#4971](https://github.com/WordPress/wordpress-playground/pull/4971))
+- Clarify how to configure Playground with a URL\. ([#4965](https://github.com/WordPress/wordpress-playground/pull/4965))
+- \[Docs\] Sync three Hindi pages with English and the glossary\, fix two English claims\. ([#4989](https://github.com/WordPress/wordpress-playground/pull/4989))
+- \[i18n\] Add Bengali translation for Xdebug sidebar category\. ([#4964](https://github.com/WordPress/wordpress-playground/pull/4964))
+- \[i18n\] Add Bengali translation for main\/guides\/e2e\-testing\-with\-playwright\.md\. ([#4963](https://github.com/WordPress/wordpress-playground/pull/4963))
+- \[i18n\] Add Bengali translation for main\/guides\/for\-theme\-developers\.md\. ([#4954](https://github.com/WordPress/wordpress-playground/pull/4954))
+- \[i18n\] Add Bengali translation for main\/guides\/php\-code\-snippets\.md\. ([#4962](https://github.com/WordPress/wordpress-playground/pull/4962))
+- \[i18n\] Add French translation for blueprints\/05\-steps\-shorthands\.md\. ([#4974](https://github.com/WordPress/wordpress-playground/pull/4974))
+- \[i18n\] Add French translation for blueprints\/05\-steps\.md\. ([#4994](https://github.com/WordPress/wordpress-playground/pull/4994))
+- \[i18n\] Add French translation for blueprints\/07\-json\-api\-and\-function\-api\.md\. ([#4995](https://github.com/WordPress/wordpress-playground/pull/4995))
+- \[i18n\] Add French translation for developers\/05\-local\-development\/intro\.md\. ([#4976](https://github.com/WordPress/wordpress-playground/pull/4976))
+- \[i18n\] Add French translation for developers\/06\-apis\/javascript\-api\/04\-blueprint\-json\-in\-api\-client\.md\. ([#4973](https://github.com/WordPress/wordpress-playground/pull/4973))
+- \[i18n\] Add French translation for developers\/06\-apis\/javascript\-api\/05\-blueprint\-functions\-in\-api\-client\.md\. ([#4968](https://github.com/WordPress/wordpress-playground/pull/4968))
+- \[i18n\] Add French translation for developers\/23\-architecture\/05\-wasm\-php\-filesystem\.md\. ([#4975](https://github.com/WordPress/wordpress-playground/pull/4975))
+- \[i18n\] Add French translation for developers\/23\-architecture\/12\-browser\-service\-workers\.md\. ([#4982](https://github.com/WordPress/wordpress-playground/pull/4982))
+- \[i18n\] Add French translation for developers\/23\-architecture\/14\-browser\-cross\-process\-communication\.md\. ([#4969](https://github.com/WordPress/wordpress-playground/pull/4969))
+- \[i18n\] Add French translation for developers\/23\-architecture\/15\-wordpress\.md\. ([#4979](https://github.com/WordPress/wordpress-playground/pull/4979))
+- \[i18n\] Add French translation for developers\/23\-architecture\/16\-wordpress\-database\.md\. ([#4970](https://github.com/WordPress/wordpress-playground/pull/4970))
+- \[i18n\] Add French translation for developers\/23\-architecture\/17\-browser\-wordpress\.md\. ([#4977](https://github.com/WordPress/wordpress-playground/pull/4977))
+- \[i18n\] Sync five Hindi documentation pages with English and the Hindi glossary\. ([#4987](https://github.com/WordPress/wordpress-playground/pull/4987))
+- \[i18n\] Sync the Hindi Query API page with English and the Hindi glossary\. ([#4988](https://github.com/WordPress/wordpress-playground/pull/4988))
+- \[i18n\] Translate the Architecture Universal packages page into Hindi\. ([#4983](https://github.com/WordPress/wordpress-playground/pull/4983))
+
+### PHP WebAssembly
+
+- \[CLI\] Reject requests with a foreign Host header\. ([#4733](https://github.com/WordPress/wordpress-playground/pull/4733))
+- Update seven transitive npm dependencies to address security advisories\. ([#4952](https://github.com/WordPress/wordpress-playground/pull/4952))
+- \[ php\-wasm \] Reject backslashes in NODEFS file names on Windows\. ([#4495](https://github.com/WordPress/wordpress-playground/pull/4495))
+- \[PHP\.wasm\] Preserve UTF\-8 data in multipart request bodies\. ([#4918](https://github.com/WordPress/wordpress-playground/pull/4918))
+
+### Website
+
+- Improve runtime startup error page and add copyable details\. ([#4464](https://github.com/WordPress/wordpress-playground/pull/4464))
+- Show only featured Blueprints in the New Playground gallery\. ([#4980](https://github.com/WordPress/wordpress-playground/pull/4980))
+- \[Docs\] Fix Blueprint examples and translated links\, and document the Nx built\-script executor\. ([#4972](https://github.com/WordPress/wordpress-playground/pull/4972))
+
+### Contributors
+
+The following contributors merged PRs in this release:
+
+@akirk @ekamran @fellyph @hiroshisatoy @mayankmajeji @mho22 @mountaa @mrunalkulkarni0699 @shamiulbishal
+
+
 ## [v3.1.71] (2026-12-15) 
 
 ### Documentation
