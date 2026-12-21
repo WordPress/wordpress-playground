@@ -57,17 +57,7 @@ async function showPreviewLink() {
 		if (!response.ok || !result.preview_url) {
 			throw new Error('Preview unavailable');
 		}
-		const destination = new URL(result.preview_url);
-		// Use the app on this host, including when testing a self-hosted build.
-		const local = new URL('./', window.location.href);
-		local.search = destination.search;
-		local.hash = destination.hash;
-		const params = new URLSearchParams(window.location.search);
-		for (const name of ['language', 'mode']) {
-			if (params.has(name))
-				local.searchParams.set(name, params.get(name));
-		}
-		window.location.assign(local.href);
+		window.location.assign(result.preview_url);
 	} catch {
 		error.textContent =
 			'The preview link could not be loaded. The build may still be running, or GitHub may be unavailable. Check the pull request on GitHub, or try again.';

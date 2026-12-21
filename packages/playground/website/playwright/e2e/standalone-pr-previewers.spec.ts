@@ -12,25 +12,24 @@ for (const [path, repo, number] of [
 		page,
 	}) => {
 		const blueprint = { login: true, landingPage: '/wp-admin' };
+		const previewUrl =
+			'https://playground.wordpress.net/#' +
+			encodeURIComponent(JSON.stringify(blueprint));
 		await page.route('**/plugin-proxy.php?**', (route) => {
 			const url = new URL(route.request().url());
 			expect(url.searchParams.get('repo')).toBe(repo);
 			expect(url.searchParams.get('pr')).toBe(number);
 			return route.fulfill({
 				json: {
-					preview_url:
-						'https://playground.wordpress.net/#' +
-						encodeURIComponent(JSON.stringify(blueprint)),
+					preview_url: previewUrl,
 				},
 			});
 		});
-		await page.route('**/website-server/#*', (route) =>
+		await page.route('https://playground.wordpress.net/**', (route) =>
 			route.fulfill({ body: 'Preview' })
 		);
-		// Stop app startup; this test protects discovery and navigation, not PHP boot.
-		await page.route(/\/$/, (route) => route.fulfill({ body: 'Preview' }));
 		await page.goto('./' + path);
-		await expect(page).toHaveURL(new RegExp('#'));
+		await expect(page).toHaveURL(previewUrl);
 		expect(
 			JSON.parse(decodeURIComponent(new URL(page.url()).hash.slice(1)))
 		).toEqual(blueprint);

@@ -277,21 +277,7 @@ export default function PreviewPRForm({
 					setSubmitting(false);
 					return;
 				}
-				const published = new URL(verification.previewUrl);
-				const destination = new URL('./', window.location.href);
-				destination.search = published.search;
-				destination.hash = published.hash;
-				const language = new URLSearchParams(
-					window.location.search
-				).get('language');
-				if (language) {
-					destination.searchParams.set('language', language);
-				}
-				const mode = urlParams.get('mode');
-				if (mode) {
-					destination.searchParams.set('mode', mode);
-				}
-				window.location.href = destination.href;
+				window.location.href = verification.previewUrl;
 			} catch (error) {
 				logger.error(error);
 				setFeedback({
