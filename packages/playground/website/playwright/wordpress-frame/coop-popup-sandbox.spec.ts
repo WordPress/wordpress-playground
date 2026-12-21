@@ -56,7 +56,11 @@ test.describe('COOP popup sandbox', { tag: '@storage' }, () => {
 			/allow-popups-to-escape-sandbox/
 		);
 
-		await wp.goto('/');
+		// Navigate inside the scoped WordPress document. Frame.goto('/') would resolve
+		// against the app baseURL and replace the site scope.
+		await page.evaluate(() =>
+			(window as any).playgroundSites.getClient().goTo('/')
+		);
 		const opened = page.context().waitForEvent('page');
 		await wp.locator('#coop-link').click();
 		const popup = await opened;

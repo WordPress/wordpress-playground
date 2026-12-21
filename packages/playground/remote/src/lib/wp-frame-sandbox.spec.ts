@@ -11,16 +11,16 @@ describe('sandboxForSiteThumbnailCapture', () => {
 		);
 	});
 
-	it('returns null when only popup tokens were present', () => {
+	it('returns an empty sandbox when only popup tokens were present', () => {
 		expect(
 			sandboxForSiteThumbnailCapture(
 				'allow-popups allow-popups-to-escape-sandbox'
 			)
-		).toBeNull();
+		).toBe('');
 	});
 
-	it('passes through null and empty values', () => {
+	it('preserves null (absent sandbox) and empty sandbox as distinct values', () => {
 		expect(sandboxForSiteThumbnailCapture(null)).toBeNull();
-		expect(sandboxForSiteThumbnailCapture('')).toBeNull();
+		expect(sandboxForSiteThumbnailCapture('')).toBe('');
 	});
 });

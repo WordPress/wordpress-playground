@@ -2,6 +2,9 @@
  * Popup-related sandbox tokens are only needed on the visible WordPress frame.
  * The hidden site-thumbnail iframe only renders the front page and does not open
  * checkout or OAuth windows.
+ *
+ * Returns '' when stripping leaves no tokens: an empty sandbox still restricts
+ * the frame, while null would remove the sandbox attribute entirely.
  */
 export function sandboxForSiteThumbnailCapture(
 	sandbox: string | null
@@ -18,5 +21,5 @@ export function sandboxForSiteThumbnailCapture(
 				token !== 'allow-popups-to-escape-sandbox'
 		)
 		.join(' ');
-	return stripped.length > 0 ? stripped : null;
+	return stripped;
 }

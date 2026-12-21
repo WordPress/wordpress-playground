@@ -812,7 +812,7 @@ async function captureSiteThumbnailFromWordPress({
 	iframe.style.height = '768px';
 	iframe.style.opacity = '0';
 	iframe.style.pointerEvents = 'none';
-	if (sandbox) {
+	if (sandbox !== null) {
 		iframe.setAttribute('sandbox', sandbox);
 	}
 	iframe.src = frontPageUrl;
