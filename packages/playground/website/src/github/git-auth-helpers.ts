@@ -1,4 +1,5 @@
-import { oAuthState } from './state';
+import { staticAnalyzeGitHubURL } from './analyze-github-url';
+import { approvedGitHubRepositories, oAuthState } from './state';
 
 /** Whether the URL uses a recognized GitHub hostname. */
 export function isGitHubUrl(url: string): boolean {
@@ -10,7 +11,15 @@ export function isGitHubUrl(url: string): boolean {
 }
 
 export function shouldShowGitHubAuthModal(url: string | undefined): boolean {
-	return !!url && isGitHubUrl(url);
+	return !!url && !!getGitHubRepository(url);
+}
+
+export function approveGitHubRepository(url: string) {
+	const repository = getGitHubRepository(url);
+	if (!repository) {
+		return;
+	}
+	approvedGitHubRepositories.add(repository);
 }
 
 export function createGitAuthHeaders(): (
@@ -21,7 +30,12 @@ export function createGitAuthHeaders(): (
 		// the token after it's acquired via the OAuth flow.
 		const token = oAuthState.value.token;
 
-		if (!token || !isGitHubUrl(url)) {
+		if (!token) {
+			return {};
+		}
+
+		const repository = getGitHubRepository(url);
+		if (!repository || !approvedGitHubRepositories.has(repository)) {
 			return {};
 		}
 
@@ -40,4 +54,15 @@ export function createGitAuthHeaders(): (
 			'X-Cors-Proxy-Allowed-Request-Headers': 'Authorization',
 		};
 	};
+}
+
+function getGitHubRepository(url: string): string | undefined {
+	if (!isGitHubUrl(url)) {
+		return undefined;
+	}
+	const { owner, repo, type } = staticAnalyzeGitHubURL(url);
+	if (type !== 'repo' || !owner || !repo) {
+		return undefined;
+	}
+	return `${owner}/${repo.replace(/\.git$/i, '')}`.toLowerCase();
 }
