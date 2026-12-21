@@ -144,6 +144,10 @@ describe.each(phpVersions)('PHP %s – ', async (phpVersion) => {
 			// "Invalid state: Controller is already closed" and crashed
 			// the Node host process.
 			let resolveExecution!: (value: number) => void;
+			let markRequestStarted!: () => void;
+			const requestStarted = new Promise<void>((resolve) => {
+				markRequestStarted = resolve;
+			});
 			const originalCcall = php[__private__dont__use].ccall.bind(
 				php[__private__dont__use]
 			);
@@ -159,6 +163,7 @@ describe.each(phpVersions)('PHP %s – ', async (phpVersion) => {
 					// the stream before PHP "exits".
 					return new Promise((resolve) => {
 						resolveExecution = resolve;
+						markRequestStarted();
 					});
 				}
 				return originalCcall(...args);
@@ -167,6 +172,8 @@ describe.each(phpVersions)('PHP %s – ', async (phpVersion) => {
 			const response = await php.runStream({
 				code: `<?php echo "test";`,
 			});
+			// runStream() can resolve before PHP startup reaches the request.
+			await requestStarted;
 
 			// Cancel the stdout stream — this simulates a client
 			// disconnect that destroys the HTTP response pipeline.
