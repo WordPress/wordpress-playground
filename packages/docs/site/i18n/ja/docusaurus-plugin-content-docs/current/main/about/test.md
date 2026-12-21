@@ -54,6 +54,12 @@ But you can also test [more elaborate configurations using blueprints](https://d
 Testing pull requests is one of the most exciting use cases for the Playground project. With Playground, you can enable a Live preview link on each Pull Request of a WordPress-related project in GitHub so that developers can see in action the effects of code in that Pull Request. Read more about this at [Preview WordPress Core Pull Requests with Playground](https://wptavern.com/preview-wordpress-core-pull-requests-with-playground#:~:text=Previewing%20WordPress%20Pull%20Requests%20requires,testing%20and%20team%20workflows%20difficult.).
 -->
 
+このユースケースには、[WordPress Core PR プレビューアー](https://playground.wordpress.net/wordpress.html)や [Gutenberg PR プレビューアー](https://playground.wordpress.net/gutenberg.html)など、公開実装がいくつかあります。ユーザーは PR 番号または URL を入力すると、Playground を利用した WordPress インスタンスにリダイレクトされ、PR の変更が適用されます。
+
+<!--
+There are some public implementations of this use case such as [WordPress Core PR previewer](https://playground.wordpress.net/wordpress.html) and [Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). Users can input the PR number or URL to be redirected to a WordPress instance, powered by Playground, where the changes from the PR are applied.
+-->
+
 [WP Playground PR Preview](https://github.com/vcanales/action-wp-playground-pr-preview) などの GitHub アクションを使用すると、WP Playground を利用した PR プレビューを任意のリポジトリに追加できます。例えば、この機能は[WordPress/twentytwentyfive](https://github.com/WordPress/twentytwentyfive)リポジトリで[有効化](https://github.com/WordPress/twentytwentyfive/pull/359)されています。
 
 <!--

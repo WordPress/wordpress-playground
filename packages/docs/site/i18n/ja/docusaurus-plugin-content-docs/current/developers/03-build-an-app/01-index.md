@@ -149,6 +149,12 @@ See [getting started with Blueprints](/blueprints/getting-started) to learn more
 ## Preview pull requests from your repository
 -->
 
+[Gutenberg PR プレビューアーのライブ例](https://playground.wordpress.net/gutenberg.html)をご覧ください。
+
+<!--
+See the [live example of Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html).
+-->
+
 次の場合には、プレイグラウンド を Pull Request プレビューアーとして使用できます。
 
 <!--

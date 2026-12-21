@@ -121,7 +121,11 @@ npx @wp-playground/cli@latest server --auto-mount
 
 #### Test a Gutenberg PR with Playground in the browser
 
-Enter the pull request number or URL in the [Gutenberg preview form](https://playground.wordpress.net/gutenberg.html) and select **Continue**. The page redirects you to GitHub. In the **PR meta** comment, select **Preview in WordPress Playground** if available.
+You don’t need a [local development environment](/developers/local-development/) to test Gutenberg PRs—use Playground to do it directly in the browser.
+
+1. Copy the ID of the PR you’d like to test (pick one from the [list of open Pull Requests](https://github.com/WordPress/gutenberg/pulls)).
+2. Open Playground’s [Gutenberg PR Previewer](https://playground.wordpress.net/gutenberg.html) and paste the ID you copied.
+3. Once you click **Go**, Playground will verify the PR is valid and open a new tab with the relevant PR, allowing you to review the proposed changes.
 
 ## Translate WordPress Plugins with Playground in the browser
 

@@ -121,7 +121,7 @@ You can automate this process using the [GitHub Action to generate preview links
 
 </div>
 
-Loading a `.zip` file is another alternative for previewing your project.
+Loading a `.zip` file is another alternative for previewing your project. See the [live example of Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html).
 
 To use Playground as a PR previewer, you need:
 

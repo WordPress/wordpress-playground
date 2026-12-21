@@ -203,7 +203,7 @@ You can automate this process using the [GitHub Action to generate preview links
 </div>
 
 <!--
-Loading a `.zip` file is another alternative for previewing your project.
+Loading a `.zip` file is another alternative for previewing your project. See the [live example of Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html).
 
 To use Playground as a PR previewer, you need:
 
@@ -211,7 +211,7 @@ To use Playground as a PR previewer, you need:
 - Public access to the generated `.zip` file
 -->
 
-আপনার প্রজেক্টের প্রিভিউ দেখার জন্য একটি `.zip` ফাইল লোড করা আরেকটি বিকল্প।
+আপনার প্রজেক্টের প্রিভিউ দেখার জন্য একটি `.zip` ফাইল লোড করা আরেকটি বিকল্প। [গুটেনবার্গ PR প্রিভিউয়ারের লাইভ উদাহরণ](https://playground.wordpress.net/gutenberg.html) দেখুন।
 
 PR প্রিভিউয়ার হিসেবে প্লেগ্রাউন্ড ব্যবহার করতে আপনার প্রয়োজন:
 

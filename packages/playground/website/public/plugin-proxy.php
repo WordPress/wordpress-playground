@@ -4,6 +4,7 @@ ini_set('display_errors', 0);
 
 class ApiException extends Exception {}
 class RateLimitedException extends ApiException {}
+class GitHubNotFoundException extends ApiException {}
 class PullRequestApiException extends ApiException
 {
 	private $pullRequestTitle;
@@ -253,6 +254,80 @@ class PluginDownloader
 		}
 	}
 
+	/** Finds the preview published by the repository's workflow, without guessing a build. */
+	public function findPreviewLink($repo, $pr)
+	{
+		if (!is_string($repo) || !in_array($repo, ['wordpress-develop', 'gutenberg'], true)
+			|| !is_string($pr) || !preg_match('/\A[1-9][0-9]*\z/', $pr)) {
+			throw new ApiException('invalid_pr_number');
+		}
+		$base = "https://api.github.com/repos/WordPress/$repo";
+		try {
+			$details = $this->gitHubRequest("$base/pulls/$pr")['body'];
+		} catch (GitHubNotFoundException $e) {
+			throw new ApiException('invalid_pr_number');
+		}
+		if (!isset($details->title, $details->created_at, $details->comments)) {
+			throw new ApiException('invalid_pr_number');
+		}
+		// Fetch all pages: the workflow updates an early comment, even in long conversations.
+		$comments = [];
+		for ($page = 1; $page <= max(1, ceil($details->comments / 100)); $page++) {
+			$batch = $this->gitHubRequest("$base/issues/$pr/comments?per_page=100&page=$page")['body'];
+			if (!is_array($batch)) {
+				throw new ApiException('Request failed');
+			}
+			$comments = array_merge($comments, $batch);
+		}
+		usort($comments, function ($a, $b) {
+			return strcmp($b->updated_at, $a->updated_at);
+		});
+		foreach ($comments as $comment) {
+			$marker = $repo === 'gutenberg' ? '<!-- gutenberg-pr-meta -->' : '## Test using WordPress Playground';
+			if (($comment->user->login ?? '') !== 'github-actions[bot]'
+				|| strpos($comment->body ?? '', $marker) === false) {
+				continue;
+			}
+			preg_match_all('~https://playground\.wordpress\.net/[^\s)<>]*~', $comment->body, $matches);
+			foreach ($matches[0] as $candidate) {
+				$url = html_entity_decode($candidate, ENT_QUOTES | ENT_HTML5);
+				$parts = parse_url($url);
+				// Root-only links cannot send visitors back to either standalone form.
+				if (($parts['path'] ?? '/') !== '/') {
+					continue;
+				}
+				$isPinnedPreview = false;
+				if (isset($parts['fragment'])) {
+					$blueprint = json_decode(rawurldecode($parts['fragment']), true);
+					$artifactUrls = [$blueprint['preferredVersions']['wp'] ?? null];
+					foreach ($blueprint['steps'] ?? [] as $step) {
+						$artifactUrls[] = $step['pluginData']['url'] ?? null;
+					}
+					foreach ($artifactUrls as $artifactUrl) {
+						if (!is_string($artifactUrl)) {
+							continue;
+						}
+						$artifactParts = parse_url($artifactUrl);
+						parse_str($artifactParts['query'] ?? '', $artifactQuery);
+						if (($artifactParts['scheme'] ?? '') === 'https'
+							&& ($artifactParts['host'] ?? '') === 'playground.wordpress.net'
+							&& ($artifactParts['path'] ?? '') === '/plugin-proxy.php'
+							&& strtolower($artifactQuery['org'] ?? '') === 'wordpress'
+							&& ($artifactQuery['repo'] ?? '') === $repo
+							&& ($artifactQuery['pr'] ?? '') === $pr
+							&& preg_match('/\A[1-9][0-9]*\z/', $artifactQuery['artifact-id'] ?? '')) {
+							$isPinnedPreview = true;
+						}
+					}
+				}
+				if ($isPinnedPreview) {
+					return ['preview_url' => $url, 'title' => $details->title, 'created_at' => $details->created_at];
+				}
+			}
+		}
+		throw new PullRequestApiException('preview_link_not_found', $details->title, $details->created_at);
+	}
+
 	public function streamFromGithubReleases($repo, $name)
 	{
 		$zipUrl = "https://github.com/$repo/releases/latest/download/$name";
@@ -293,6 +368,11 @@ class PluginDownloader
 		if ($response === false) {
 			if (isset($http_response_header) && isRateLimitedResponse($http_response_header)) {
 				throw new RateLimitedException('Rate limited');
+			}
+			foreach ($http_response_header ?? [] as $header) {
+				if (preg_match('/^HTTP\/\S+\s+404\b/', $header)) {
+					throw new GitHubNotFoundException('Request failed');
+				}
 			}
 			throw new ApiException('Request failed');
 		}
@@ -603,6 +683,9 @@ try {
 		$downloader->streamFromDirectory($_GET['plugin'], PluginDownloader::PLUGINS);
 	} else if (isset($_GET['theme'])) {
 		$downloader->streamFromDirectory($_GET['theme'], PluginDownloader::THEMES);
+	} else if (isset($_GET['preview-link'])) {
+		header('Content-Type: application/json');
+		echo json_encode($downloader->findPreviewLink($_GET['repo'] ?? null, $_GET['pr'] ?? null));
 	} else if (isset($_GET['artifact-id'])) {
 		$downloader->streamFromGithubArtifact(
 			$_GET['org'] ?? null,

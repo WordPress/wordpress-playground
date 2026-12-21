@@ -1,51 +1,63 @@
 import { test, expect } from '@playwright/test';
 
-for (const [path, destination] of [
-	['wordpress.html?pr=16534', 'wordpress-develop/pull/16534'],
+for (const [path, repo, number] of [
+	['wordpress.html?pr=16815', 'wordpress-develop', '16815'],
 	[
-		'gutenberg.html?pr=https://github.com/WordPress/gutenberg/pull/78937/files',
-		'gutenberg/pull/78937',
+		'gutenberg.html?pr=https://github.com/WordPress/gutenberg/pull/88721/files',
+		'gutenberg',
+		'88721',
 	],
 ]) {
-	test(`${path} redirects to the GitHub conversation`, async ({ page }) => {
-		await page.route('https://github.com/**', (route) =>
-			route.fulfill({ body: 'GitHub', contentType: 'text/html' })
+	test(`${path} opens the preview found in the PR comments`, async ({
+		page,
+	}) => {
+		const blueprint = { login: true, landingPage: '/wp-admin' };
+		await page.route('**/plugin-proxy.php?**', (route) => {
+			const url = new URL(route.request().url());
+			expect(url.searchParams.get('repo')).toBe(repo);
+			expect(url.searchParams.get('pr')).toBe(number);
+			return route.fulfill({
+				json: {
+					preview_url:
+						'https://playground.wordpress.net/#' +
+						encodeURIComponent(JSON.stringify(blueprint)),
+				},
+			});
+		});
+		await page.route('**/website-server/#*', (route) =>
+			route.fulfill({ body: 'Preview' })
 		);
-		await page.clock.install();
+		// Stop app startup; this test protects discovery and navigation, not PHP boot.
+		await page.route(/\/$/, (route) => route.fulfill({ body: 'Preview' }));
 		await page.goto('./' + path);
-		const url = 'https://github.com/WordPress/' + destination;
-		await expect(page.getByRole('link')).toHaveAttribute('href', url);
-		await page.clock.runFor(15000);
-		await expect(page).toHaveURL(url);
+		await expect(page).toHaveURL(new RegExp('#'));
+		expect(
+			JSON.parse(decodeURIComponent(new URL(page.url()).hash.slice(1)))
+		).toEqual(blueprint);
 	});
 }
 
-test('Only a valid submission starts a redirect and cancelling clears the previous timer', async ({
+test('rejects invalid input and offers GitHub when lookup fails', async ({
 	page,
 }) => {
-	await page.clock.install();
+	await page.route('**/plugin-proxy.php?**', (route) =>
+		route.fulfill({
+			status: 400,
+			json: { error: 'preview_link_not_found' },
+		})
+	);
 	await page.goto('./wordpress.html');
 	const input = page.getByRole('textbox');
-	await page.clock.runFor(15000);
 	await input.fill('https://example.com/pull/123');
 	await input.press('Enter');
 	await expect(page.getByRole('alert')).toBeVisible();
-	await page.clock.runFor(15000);
-	await input.fill(' 16815 ');
+	await input.fill('16815');
 	await input.press('Enter');
-	const link = page.getByRole('link');
-	await expect(link).toHaveAttribute(
+	await expect(page.locator('#destination')).toHaveAttribute(
 		'href',
 		'https://github.com/WordPress/wordpress-develop/pull/16815'
 	);
-	await page.getByRole('button', { name: 'Stay here' }).click();
-	await page.clock.runFor(15000);
-	await input.fill(
-		'https://github.com/WordPress/wordpress-develop/pull/16938'
-	);
-	await input.press('Enter');
-	await expect(link).toHaveAttribute(
-		'href',
-		'https://github.com/WordPress/wordpress-develop/pull/16938'
-	);
+	await expect(page.locator('#destination')).toBeVisible();
+	await expect(input).toBeEnabled();
+	await expect(page).toHaveURL(/wordpress.html$/);
 });

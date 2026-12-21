@@ -24,9 +24,8 @@
 			<h1>Gutenberg pull request previews</h1>
 			<form>
 				<p>
-					Enter a pull request number or URL. We’ll show you where to
-					find the preview, then redirect you to the pull request on
-					GitHub.
+					Enter a pull request number or URL. We’ll find the preview
+					link in its GitHub comments and open it in Playground.
 				</p>
 				<label for="pr-number">Pull request number or URL</label>
 				<div id="createFields">
@@ -38,7 +37,7 @@
 						autofocus
 						aria-describedby="error"
 					/>
-					<button type="submit" id="submit">Continue</button>
+					<button type="submit" id="submit">Preview</button>
 				</div>
 				<p id="error" role="alert" hidden>
 					Enter a Gutenberg pull request number or a GitHub pull
@@ -50,20 +49,8 @@
 					>
 				</p>
 			</form>
-			<section hidden>
-				<p>
-					In the <strong>PR meta</strong> comment on GitHub, select
-					<strong>Preview in WordPress Playground</strong> to test the
-					changes in your browser.
-				</p>
-				<p>
-					<a id="destination"></a>
-				</p>
-				<p id="redirect">
-					Redirecting in <span></span> seconds.
-					<button type="button">Stay here</button>
-				</p>
-			</section>
+			<p id="status" role="status"></p>
+			<p><a id="destination" hidden></a></p>
 		</main>
 	</body>
 </html>

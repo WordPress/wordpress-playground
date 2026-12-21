@@ -22,6 +22,8 @@ description: જાણો કે કેવી રીતે થીમ્સ, પ�
 
 પુલ રિક્વેસ્ટ્સનું ટેસ્ટિંગ પ્લેગ્રાઉન્ડ પ્રોજેક્ટના સૌથી રોમાંચક યુઝ કેસિસમાંનો એક છે. પ્લેગ્રાઉન્ડ સાથે, તમે GitHub પરના વર્ડપ્રેસ-સંબંધિત પ્રોજેક્ટની દરેક પુલ રિક્વેસ્ટ પર લાઈવ પ્રિવ્યુ લિંક સક્ષમ કરી શકો છો જેથી ડેવલપર્સ તે પુલ રિક્વેસ્ટમાંના કોડના અસરોને ક્રિયામાં જોઈ શકે. આ વિશે વધુ વાંચો [પ્લેગ્રાઉન્ડ સાથે વર્ડપ્રેસ કોર પુલ રિક્વેસ્ટ્સનું પ્રિવ્યુ જુઓ](https://wptavern.com/preview-wordpress-core-pull-requests-with-playground#:~:text=Previewing%20WordPress%20Pull%20Requests%20requires,testing%20and%20team%20workflows%20difficult.) પર.
 
+આ યુઝ કેસના કેટલાક જાહેર અમલીકરણો છે જેમ કે [વર્ડપ્રેસ કોર PR પ્રિવ્યુઅર](https://playground.wordpress.net/wordpress.html) અને [ગુટેનબર્ગ PR પ્રિવ્યુઅर](https://playground.wordpress.net/gutenberg.html). વપરાશકર્તાઓ PR નંબર અથવા URL ઇનપુટ કરી શકે છે જેથી તેમને વર્ડપ્રેસ ઇન્સ્ટન્સ પર રીડાયરેક્ટ કરવામાં આવે, જે પ્લેગ્રાઉન્ડ દ્વારા સંચાલિત છે, જ્યાં PR માંથી ફેરફારો લાગુ કરવામાં આવે છે.
+
 [WP પ્લેગ્રાઉન્ડ PR પ્રિવ્યુ](https://github.com/vcanales/action-wp-playground-pr-preview) જેવી GitHub એક્શન્સ તમને કોઈપણ રીપોઝિટરી પર WP પ્લેગ્રાઉન્ડ દ્વારા સંચાલિત PR પ્રિવ્યુઝ ઉમેરવાની મંજૂરી આપે છે. ઉદાહરણ તરીકે, આ સુવિધા [WordPress/twentytwentyfive](https://github.com/WordPress/twentytwentyfive) રીપોઝિટરીમાં [સક્ષમ કરવામાં આવી હતી](https://github.com/WordPress/twentytwentyfive/pull/359).
 
 ## તમારી સાઇટને ક્લોન કરો અને ખાનગી સેન્ડબોક્સમાં પ્રયોગ કરો.

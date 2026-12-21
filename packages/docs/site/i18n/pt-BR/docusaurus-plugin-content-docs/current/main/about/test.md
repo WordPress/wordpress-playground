@@ -49,10 +49,14 @@ Mas você também pode testar [configurações mais elaboradas usando blueprints
 <!--
 Testing pull requests is one of the most exciting use cases for the Playground project. With Playground, you can enable a Live preview link on each Pull Request of a WordPress-related project in GitHub so that developers can see in action the effects of code in that Pull Request. Read more about this at [Preview WordPress Core Pull Requests with Playground](https://wptavern.com/preview-wordpress-core-pull-requests-with-playground#:~:text=Previewing%20WordPress%20Pull%20Requests%20requires,testing%20and%20team%20workflows%20difficult.).
 
+There are some public implementations of this use case such as [WordPress Core PR previewer](https://playground.wordpress.net/wordpress.html) and [Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). Users can input the PR number or URL to be redirected to a WordPress instance, powered by Playground, where the changes from the PR are applied.
+
 GitHub actions such as [WP Playground PR Preview](https://github.com/vcanales/action-wp-playground-pr-preview) allows you to add PR previews powered by WP Playground on any repository. For example, this feature [was enabled](https://github.com/WordPress/twentytwentyfive/pull/359) in the [WordPress/twentytwentyfive](https://github.com/WordPress/twentytwentyfive) repository.
 -->
 
 Testar pull requests é um dos casos de uso mais emocionantes do projeto Playground. Com o Playground, você pode habilitar um link de visualização ao vivo em cada Pull Request de um projeto relacionado ao WordPress no GitHub para que os desenvolvedores possam ver em ação os efeitos do código nesse Pull Request. Leia mais sobre isso em [Preview WordPress Core Pull Requests with Playground](https://wptavern.com/preview-wordpress-core-pull-requests-with-playground#:~:text=Previewing%20WordPress%20Pull%20Requests%20requires,testing%20and%20team%20workflows%20difficult.).
+
+Existem algumas implementações públicas deste caso de uso, como o [WordPress Core PR previewer](https://playground.wordpress.net/wordpress.html) e o [Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). Os usuários podem inserir o número do PR ou URL para ser redirecionados para uma instância WordPress, alimentada pelo Playground, onde as alterações do PR são aplicadas.
 
 GitHub actions como [WP Playground PR Preview](https://github.com/vcanales/action-wp-playground-pr-preview) permitem adicionar visualizações de PR alimentadas pelo WP Playground em qualquer repositório. Por exemplo, este recurso [foi habilitado](https://github.com/WordPress/twentytwentyfive/pull/359) no repositório [WordPress/twentytwentyfive](https://github.com/WordPress/twentytwentyfive).
 

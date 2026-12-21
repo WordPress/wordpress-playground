@@ -190,10 +190,10 @@ Puedes automatizar este proceso usando la [Acción de GitHub para generar enlace
 </div>
 
 <!--
-Loading a `.zip` file is another alternative for previewing your project.
+Loading a `.zip` file is another alternative for previewing your project. See the [live example of Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html).
 -->
 
-Cargar un archivo `.zip` es otra alternativa para previsualizar tu proyecto.
+Cargar un archivo `.zip` es otra alternativa para previsualizar tu proyecto. Consulta el [ejemplo en vivo del previsualizador de PR de Gutenberg](https://playground.wordpress.net/gutenberg.html).
 
 <!--
 To use Playground as a PR previewer, you need:

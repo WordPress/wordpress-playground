@@ -1,8 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { useState } from 'react';
 import { Button, Notice, TextControl } from '@wordpress/components';
 import { createInterpolateElement } from '@wordpress/element';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { chevronRight, Icon, wordpress } from '@wordpress/icons';
 import css from './style.module.css';
 import gutenbergLogoUrl from './gutenberg-logo.svg';
@@ -12,23 +12,13 @@ import { InlineProgress } from '../../components/pane-loading';
 import { getActiveLanguageTag } from '../../lib/i18n';
 import type { BlueprintV1Declaration } from '@wp-playground/blueprints';
 import type { ResolvedRef } from './resolve-pr-input';
-import {
-	isWordPressPrBeforePreviewer,
-	resolvePrInput,
-} from './resolve-pr-input';
+import { resolvePrInput } from './resolve-pr-input';
 
-/**
- * Result returned by the preview proxy when asked whether a PR build exists.
- *
- * The proxy forwards operational error names as strings, so failures are not
- * restricted to the error names currently recognized by this form. Once the
- * proxy resolves a pull request, its title is preserved on both successful and
- * failed build checks so repository choices can identify the actual change.
- */
+/** PR metadata and the preview link published by the build workflow. */
 type PrVerification = {
 	title?: string;
 	openedAt?: string;
-} & ({ ok: true } | { ok: false; error: string });
+} & ({ ok: true; previewUrl: string } | { ok: false; error: string });
 
 /**
  * Associates a repository candidate with the response that classified it.
@@ -54,11 +44,11 @@ type PullRequestPreviewCardProps = {
  * User-facing state shown after the form cannot immediately open a preview.
  *
  * A title gives each message a scannable outcome while the detail explains
- * what happened and, when possible, what the user can do next. Waiting for a
- * build is a warning because the form will retry automatically; terminal
- * failures are errors.
+ * what happened and, when possible, what the user can do next. A missing
+ * preview link is a warning; lookup failures are errors.
  */
 type FormFeedback = {
+	pullRequestUrl?: string;
 	title: string;
 	message: string;
 	status: 'error' | 'warning';
@@ -84,15 +74,9 @@ const urlParams = new URLSearchParams(window.location.search);
 export const targetParams = {
 	wordpress: {
 		repo: 'wordpress-develop',
-		workflow: 'Test%20Build%20Processes',
-		artifact: 'wordpress-build-',
-		pull: 'github.com/wordpress/wordpress-develop/pull',
 	},
 	gutenberg: {
 		repo: 'gutenberg',
-		workflow: 'Build%20Gutenberg%20Plugin%20Zip',
-		artifact: 'gutenberg.zip',
-		pull: 'github.com/wordpress/gutenberg/pull',
 	},
 };
 
@@ -108,7 +92,6 @@ export default function PreviewPRForm({
 	const [repositoryMatches, setRepositoryMatches] = useState<
 		RepositoryMatch[]
 	>([]);
-	const cleanupRetryRef = useRef<() => void>(() => {});
 
 	useEffect(() => {
 		const query = new URLSearchParams(window.location.search);
@@ -125,10 +108,6 @@ export default function PreviewPRForm({
 			setValue(initialValue);
 		}
 	}, [target]);
-
-	useEffect(() => {
-		return () => cleanupRetryRef.current();
-	}, []);
 
 	const resolvedInput = resolvePrInput(value, target);
 	const isBarePrNumber =
@@ -170,7 +149,7 @@ export default function PreviewPRForm({
 	 *
 	 * Both repositories are checked concurrently. No matches produces a
 	 * combined error, one match continues directly to the preview flow, and two
-	 * matches expose a repository choice. The matching verification response
+	 * matches expose a repository choice. The matching lookup response
 	 * is preserved so continuing does not repeat the proxy request.
 	 *
 	 * A rejected request or a response that is neither a match nor a conclusive
@@ -181,8 +160,6 @@ export default function PreviewPRForm({
 	 * @returns A promise that settles after the next form state is selected.
 	 */
 	async function detectRepository(ref: string) {
-		cleanupRetryRef.current();
-		cleanupRetryRef.current = () => {};
 		setFeedback(undefined);
 		setRepositoryMatches([]);
 		setLoadingMessage(
@@ -238,95 +215,87 @@ export default function PreviewPRForm({
 		setSubmitting(false);
 	}
 
-	function renderRetryIn(retryIn: number, resolved: ResolvedRef) {
-		const retrySeconds = Math.round(retryIn / 1000);
-		setFeedback({
-			title: __('Preview build in progress', 'playground-website'),
-			message: resolved.isBranch
-				? sprintf(
-						/* translators: 1: Branch name, 2: Retry delay in seconds. */
-						_n(
-							'GitHub is still building branch %1$s. This can take 15 minutes or more. Retrying in %2$d second…',
-							'GitHub is still building branch %1$s. This can take 15 minutes or more. Retrying in %2$d seconds…',
-							retrySeconds,
-							'playground-website'
-						),
-						resolved.ref,
-						retrySeconds
-					)
-				: sprintf(
-						/* translators: 1: Pull request number, 2: Retry delay in seconds. */
-						_n(
-							'GitHub is still building PR %1$s. This can take 15 minutes or more. Retrying in %2$d second…',
-							'GitHub is still building PR %1$s. This can take 15 minutes or more. Retrying in %2$d seconds…',
-							retrySeconds,
-							'playground-website'
-						),
-						resolved.ref,
-						retrySeconds
-					),
-			status: 'warning',
-		});
-	}
-
-	function buildArtifactUrl(resolved: ResolvedRef): string {
-		const { target: repo, ref, isBranch } = resolved;
-		const refType = isBranch ? 'branch' : 'pr';
-		const proxyUrl = import.meta.env.DEV
-			? '/plugin-proxy.php'
-			: 'https://playground.wordpress.net/plugin-proxy.php';
-		// For WordPress PRs: artifact name is wordpress-build-{PR_NUMBER}
-		// For Gutenberg PRs and branches: artifact name is gutenberg.zip
-		let artifactSuffix = '';
-		if (repo === 'wordpress') {
-			// WordPress only supports PRs, not branches
-			artifactSuffix = ref;
-		}
-		return `${proxyUrl}?org=WordPress&repo=${targetParams[repo].repo}&workflow=${targetParams[repo].workflow}&artifact=${targetParams[repo].artifact}${artifactSuffix}&${refType}=${encodeURIComponent(ref)}`;
-	}
-
-	/**
-	 * Verifies a resolved reference and opens its Playground preview.
-	 *
-	 * Pull requests must have a usable preview build. Missing or incomplete
-	 * artifacts are translated into an error or a scheduled retry, depending on
-	 * their state. Gutenberg branches skip this verification because the proxy
-	 * selects the most recent run's matching artifact for the branch.
-	 *
-	 * Repository detection may provide `knownVerification`. Reusing it avoids a
-	 * duplicate request while preserving the same error and retry behavior as a
-	 * direct preview. A successful flow writes the repository reference and
-	 * Blueprint to the URL, then navigates to it.
-	 *
-	 * @param resolved Repository, reference, and reference type to preview.
-	 * @param knownVerification Response already obtained during detection.
-	 * @returns A promise that settles after navigation or form error handling.
-	 */
+	/** Opens the workflow's PR preview link, or builds a Gutenberg branch preview. */
 	async function previewPr(
 		resolved: ResolvedRef,
 		knownVerification?: PrVerification
 	) {
-		cleanupRetryRef.current();
-		cleanupRetryRef.current = () => {};
 		setFeedback(undefined);
 
 		const { target: repo, ref, isBranch } = resolved;
 		const isBareWordPressPr =
 			!inline && repo === 'wordpress' && value.trim() === ref;
 		setLoadingMessage(
-			__('Checking GitHub for a preview build…', 'playground-website')
+			__(
+				'Finding the preview link in GitHub comments…',
+				'playground-website'
+			)
 		);
 		setSubmitting(true);
 
-		// For branches, skip verification since we'll use the most recent matching artifact
-		// For PRs, verify that the specific PR build exists
 		if (!isBranch) {
-			let verification: PrVerification;
+			const pullRequestUrl = `https://github.com/WordPress/${targetParams[repo].repo}/pull/${ref}`;
 			try {
-				verification = knownVerification ?? (await verifyPr(resolved));
+				const verification =
+					knownVerification ?? (await verifyPr(resolved));
+				if (!verification.ok) {
+					if (verification.error === 'preview_link_not_found') {
+						setFeedback({
+							pullRequestUrl,
+							title: __(
+								'Preview link not available yet',
+								'playground-website'
+							),
+							message: __(
+								'The build may still be running, or this PR has an older preview comment. Open the pull request on GitHub to check its preview workflow.',
+								'playground-website'
+							),
+							status: 'warning',
+						});
+					} else if (verification.error === 'invalid_pr_number') {
+						setFeedback({
+							pullRequestUrl,
+							title: sprintf(
+								/* translators: %s: Pull request number. */
+								__("PR %s wasn't found", 'playground-website'),
+								ref
+							),
+							message: isBareWordPressPr
+								? __(
+										'If this is a Gutenberg PR, paste its full GitHub URL instead.',
+										'playground-website'
+									)
+								: __(
+										'Check the pull request number or URL and try again.',
+										'playground-website'
+									),
+							status: 'error',
+						});
+					} else {
+						throw new Error(verification.error);
+					}
+					setSubmitting(false);
+					return;
+				}
+				const published = new URL(verification.previewUrl);
+				const destination = new URL('./', window.location.href);
+				destination.search = published.search;
+				destination.hash = published.hash;
+				const language = new URLSearchParams(
+					window.location.search
+				).get('language');
+				if (language) {
+					destination.searchParams.set('language', language);
+				}
+				const mode = urlParams.get('mode');
+				if (mode) {
+					destination.searchParams.set('mode', mode);
+				}
+				window.location.href = destination.href;
 			} catch (error) {
 				logger.error(error);
 				setFeedback({
+					pullRequestUrl,
 					title: __(
 						"Playground couldn't check GitHub right now.",
 						'playground-website'
@@ -338,139 +307,8 @@ export default function PreviewPRForm({
 					status: 'error',
 				});
 				setSubmitting(false);
-				return;
 			}
-			if (!verification.ok) {
-				const { error } = verification;
-
-				if (error === 'invalid_pr_number') {
-					setFeedback({
-						title: sprintf(
-							/* translators: %s: Pull request number. */
-							__("PR %s wasn't found", 'playground-website'),
-							ref
-						),
-						message: isBareWordPressPr
-							? __(
-									'If this is a Gutenberg PR, paste its full GitHub URL instead.',
-									'playground-website'
-								)
-							: __(
-									'Check the pull request number or URL and try again.',
-									'playground-website'
-								),
-						status: 'error',
-					});
-				} else if (error === 'no_ci_runs') {
-					setFeedback({
-						title: __(
-							'Preview build not started',
-							'playground-website'
-						),
-						message: sprintf(
-							/* translators: %s: Pull request number. */
-							__(
-								"GitHub hasn't started a preview build for PR %s. Check that its preview workflow is enabled, then try again.",
-								'playground-website'
-							),
-							ref
-						),
-						status: 'error',
-					});
-				} else if (
-					error === 'artifact_not_found' ||
-					error === 'artifact_not_available'
-				) {
-					if (isWordPressPrBeforePreviewer(resolved)) {
-						setFeedback({
-							title: __('Rebase required', 'playground-website'),
-							message: sprintf(
-								/* translators: %s: Pull request number. */
-								__(
-									'PR %s predates the pull request previewer. Rebase it to create a preview build.',
-									'playground-website'
-								),
-								ref
-							),
-							status: 'error',
-						});
-					} else {
-						// For PRs, retry since we expect a specific build to complete
-						let retryIn = 30000;
-						renderRetryIn(retryIn, resolved);
-						const timerInterval = setInterval(() => {
-							retryIn -= 1000;
-							if (retryIn <= 0) {
-								retryIn = 0;
-							}
-							renderRetryIn(retryIn, resolved);
-						}, 1000);
-						const scheduledRetry = setTimeout(() => {
-							previewPr(resolved);
-						}, retryIn);
-						cleanupRetryRef.current = () => {
-							clearInterval(timerInterval);
-							clearTimeout(scheduledRetry);
-							cleanupRetryRef.current = () => {};
-						};
-					}
-				} else if (error === 'artifact_invalid') {
-					setFeedback({
-						title: __('Rebase required', 'playground-website'),
-						message: sprintf(
-							/* translators: %s: Pull request number. */
-							__(
-								'Rebase PR %s to create a valid preview build.',
-								'playground-website'
-							),
-							ref
-						),
-						status: 'error',
-					});
-				} else if (error === 'artifact_expired') {
-					setFeedback({
-						title: __(
-							'Preview build expired',
-							'playground-website'
-						),
-						message: sprintf(
-							/* translators: %s: Pull request number. */
-							__(
-								'The CI build artifact has expired for PR %s. Push a new commit, rebase, or rerun the CI job to create a fresh build.',
-								'playground-website'
-							),
-							ref
-						),
-						status: 'error',
-					});
-				} else {
-					setFeedback({
-						title: __('Preview unavailable', 'playground-website'),
-						message: isBareWordPressPr
-							? sprintf(
-									/* translators: %s: Pull request number. */
-									__(
-										"Playground treated %s as a WordPress Core PR but couldn't verify it. If this is a Gutenberg PR, paste its full GitHub URL instead.",
-										'playground-website'
-									),
-									ref
-								)
-							: sprintf(
-									/* translators: %s: Pull request number. */
-									__(
-										"PR %s couldn't be previewed. Try again later or file an issue in the WordPress Playground repository.",
-										'playground-website'
-									),
-									ref
-								),
-						status: 'error',
-					});
-					// https://github.com/WordPress/wordpress-playground/issues/new
-				}
-
-				setSubmitting(false);
-				return;
-			}
+			return;
 		}
 
 		// Redirect to the Playground site with the Blueprint to download and apply the PR/branch
@@ -574,9 +412,9 @@ export default function PreviewPRForm({
 	}
 
 	/**
-	 * Asks the preview proxy whether a resolved PR has a usable build.
+	 * Asks the proxy for the preview link published in a resolved PR’s bot comment.
 	 *
-	 * HTTP 200 is a successful verification. For other statuses, a JSON `error`
+	 * HTTP 200 with a preview URL is a successful lookup. For other statuses, a JSON `error`
 	 * string is preserved for classification and user-facing handling. A body
 	 * that cannot be parsed, or does not contain an error string, becomes
 	 * `unexpected_response`. Network failures reject the returned promise.
@@ -586,10 +424,15 @@ export default function PreviewPRForm({
 	 */
 	async function verifyPr(resolved: ResolvedRef): Promise<PrVerification> {
 		const response = await fetch(
-			buildArtifactUrl(resolved) + '&verify_only=true'
+			`${import.meta.env.DEV ? '' : 'https://playground.wordpress.net'}/plugin-proxy.php?preview-link=1&repo=${targetParams[resolved.target].repo}&pr=${resolved.ref}`
 		);
 		let json:
-			| { error?: unknown; title?: unknown; created_at?: unknown }
+			| {
+					error?: unknown;
+					title?: unknown;
+					created_at?: unknown;
+					preview_url?: unknown;
+			  }
 			| undefined;
 		try {
 			json = await response.json();
@@ -599,8 +442,13 @@ export default function PreviewPRForm({
 		const title = typeof json?.title === 'string' ? json.title : undefined;
 		const openedAt =
 			typeof json?.created_at === 'string' ? json.created_at : undefined;
-		if (response.status === 200) {
-			return { ok: true, title, openedAt };
+		if (response.status === 200 && typeof json?.preview_url === 'string') {
+			return {
+				ok: true,
+				title,
+				openedAt,
+				previewUrl: json.preview_url,
+			};
 		}
 
 		if (typeof json?.error === 'string') {
@@ -680,6 +528,19 @@ export default function PreviewPRForm({
 						/>
 					</div>
 				)}
+				{feedback?.pullRequestUrl && (
+					<a
+						href={feedback.pullRequestUrl}
+						target="_blank"
+						rel="noreferrer"
+					>
+						{__(
+							'View pull request on GitHub',
+							'playground-website'
+						)}
+					</a>
+				)}
+
 				{submitting && (
 					<div className={css.progress}>
 						<InlineProgress message={loadingMessage} />
@@ -963,10 +824,8 @@ function formatPullRequestOpenedAt(
 /**
  * Determines whether a verification response identifies a repository match.
  *
- * A usable artifact is a direct match. Build and artifact lifecycle errors
- * also count as matches because they occur only after the proxy has resolved
- * the PR in that repository; the preview flow will explain or retry that
- * state.
+ * A preview link is a direct match. A missing link also counts because the
+ * proxy has already resolved the PR in that repository.
  *
  * @param verification Response returned by the preview proxy.
  * @returns Whether the candidate should be offered as a repository match.
@@ -975,11 +834,5 @@ function isRepositoryMatch(verification: PrVerification): boolean {
 	return verification.ok || repositoryMatchErrors.has(verification.error);
 }
 
-/** Proxy errors that identify a PR even though its preview cannot be opened. */
-const repositoryMatchErrors = new Set([
-	'no_ci_runs',
-	'artifact_not_found',
-	'artifact_not_available',
-	'artifact_invalid',
-	'artifact_expired',
-]);
+/** A missing comment still identifies the PR for repository selection. */
+const repositoryMatchErrors = new Set(['preview_link_not_found']);

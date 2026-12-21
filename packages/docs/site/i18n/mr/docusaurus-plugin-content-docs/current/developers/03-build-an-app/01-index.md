@@ -212,10 +212,10 @@ You can automate this process using the [GitHub Action to generate preview links
 
 </div>
 
-`.zip` फाईल लोड करणे हा आपल्या प्रोजेक्टचे प्रिव्ह्यू पाहण्याचा दुसरा पर्याय आहे.
+`.zip` फाईल लोड करणे हा आपल्या प्रोजेक्टचे प्रिव्ह्यू पाहण्याचा दुसरा पर्याय आहे. [गटेनबर्ग पीआर प्रिव्ह्यूअरचे लाइव्ह उदाहरण](https://playground.wordpress.net/gutenberg.html) पाहा.
 
 <!--
-Loading a `.zip` file is another alternative for previewing your project.
+Loading a `.zip` file is another alternative for previewing your project. See the [live example of Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html).
 -->
 
 प्लेग्राउंडचा पीआर प्रिव्ह्यूअर म्हणून वापर करण्यासाठी आपल्याला हे लागेल:

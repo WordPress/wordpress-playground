@@ -59,7 +59,7 @@ describe('PreviewPRForm', () => {
 		const fetchMock = vi.fn((input: RequestInfo | URL) => {
 			const url = String(input);
 			const error = url.includes('repo=gutenberg')
-				? 'artifact_expired'
+				? 'preview_link_not_found'
 				: 'invalid_pr_number';
 			return Promise.resolve(verificationError(error));
 		});
@@ -72,7 +72,12 @@ describe('PreviewPRForm', () => {
 			'repo=wordpress-develop'
 		);
 		expect(String(fetchMock.mock.calls[1][0])).toContain('repo=gutenberg');
-		expect(container.textContent).toContain('artifact has expired');
+		expect(container.textContent).toContain(
+			'Preview link not available yet'
+		);
+		expect(container.querySelector('a')?.href).toBe(
+			'https://github.com/WordPress/gutenberg/pull/79908'
+		);
 	});
 
 	it('offers a repository choice when both repositories match', async () => {
@@ -196,7 +201,13 @@ describe('PreviewPRForm', () => {
 			);
 
 			const targetUrl = new URL(redirectedHref);
-			expect(targetUrl.searchParams.get('gutenberg-pr')).toBe('79908');
+			const blueprint = JSON.parse(
+				decodeURIComponent(targetUrl.hash.slice(1))
+			);
+			expect(blueprint.steps[0].pluginData.url).toBe(
+				'https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=gutenberg&artifact-id=456&pr=79908'
+			);
+			expect(targetUrl.searchParams.has('gutenberg-pr')).toBe(false);
 			expect(targetUrl.searchParams.get('language')).toBe('es_ES');
 			expect(targetUrl.searchParams.get('locale')).toBeNull();
 			expect(targetUrl.searchParams.get('blueprint-url')).toBeNull();
@@ -245,9 +256,30 @@ describe('PreviewPRForm', () => {
 	}
 
 	function verificationSuccess(title: string, openedAt: string) {
-		return new Response(JSON.stringify({ title, created_at: openedAt }), {
-			status: 200,
-			headers: { 'Content-Type': 'application/json' },
-		});
+		return new Response(
+			JSON.stringify({
+				title,
+				created_at: openedAt,
+				preview_url:
+					'https://playground.wordpress.net/#' +
+					encodeURIComponent(
+						JSON.stringify({
+							steps: [
+								{
+									step: 'installPlugin',
+									pluginData: {
+										resource: 'url',
+										url: 'https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=gutenberg&artifact-id=456&pr=79908',
+									},
+								},
+							],
+						})
+					),
+			}),
+			{
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			}
+		);
 	}
 });

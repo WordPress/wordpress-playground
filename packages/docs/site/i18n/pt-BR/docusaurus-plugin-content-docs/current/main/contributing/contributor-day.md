@@ -273,6 +273,28 @@ npx @wp-playground/cli@latest server --auto-mount
 ```
 
 <!--
+#### Test a Gutenberg PR with Playground in the browser
+-->
+
+#### Testar um PR do Gutenberg com Playground no navegador
+
+<!--
+You don't need a [local development environment](/developers/local-development/) to test Gutenberg PRs—use Playground to do it directly in the browser.
+-->
+
+Você não precisa de um [ambiente de desenvolvimento local](/developers/local-development/) para testar PRs do Gutenberg—use o Playground para fazer isso diretamente no navegador.
+
+<!--
+1. Copy the ID of the PR you'd like to test (pick one from the [list of open Pull Requests](https://github.com/WordPress/gutenberg/pulls)).
+2. Open Playground's [Gutenberg PR Previewer](https://playground.wordpress.net/gutenberg.html) and paste the ID you copied.
+3. Once you click **Go**, Playground will verify the PR is valid and open a new tab with the relevant PR, allowing you to review the proposed changes.
+-->
+
+1. Copie o ID do PR que você gostaria de testar (escolha um da [lista de Pull Requests abertos](https://github.com/WordPress/gutenberg/pulls)).
+2. Abra o [Visualizador de PRs do Gutenberg](https://playground.wordpress.net/gutenberg.html) do Playground e cole o ID que você copiou.
+3. Assim que você clicar em **Ir**, o Playground verificará se o PR é válido e abrirá uma nova aba com o PR relevante, permitindo que você revise as mudanças propostas.
+
+<!--
 ## Translate WordPress Plugins with Playground in the browser
 -->
 

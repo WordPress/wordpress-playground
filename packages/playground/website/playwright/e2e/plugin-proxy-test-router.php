@@ -2,7 +2,7 @@
 
 // Exercise the real downloader with only the GitHub transport replaced. The
 // in-process upstream server records every API request and supplies its response.
-if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/__test-github-artifact') {
+if (in_array(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), ['/__test-github-artifact', '/__test-preview-link'], true)) {
 	$query = $_GET;
 	ob_start();
 	register_shutdown_function(function () use ($query) {
@@ -19,6 +19,9 @@ if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/__test-github-artifac
 					. '&follow_location=' . ($follow_location ? '1' : '0')
 				);
 				$result = json_decode($response, true);
+				if (($result['error'] ?? '') === 'not_found') {
+					throw new GitHubNotFoundException('Request failed');
+				}
 				if (isset($result['error'])) {
 					throw new ApiException($result['error']);
 				}
@@ -29,6 +32,11 @@ if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/__test-github-artifac
 			}
 		};
 		try {
+			if (isset($_GET['preview-link'])) {
+				header('Content-Type: application/json');
+				echo json_encode($downloader->findPreviewLink($_GET['repo'] ?? null, $_GET['pr'] ?? null));
+				return;
+			}
 			$downloader->streamFromGithubArtifact(
 				$_GET['org'] ?? null,
 				$_GET['repo'] ?? null,

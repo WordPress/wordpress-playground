@@ -21,6 +21,8 @@ Ngunit maaari ka ring magsubok ng [mas komplikadong mga konfigurasyon gamit ang 
 
 Ang pagsusuri ng pull requests ay isa sa mga pinakakapana-panabik na use case para sa proyekto ng Playground. Sa Playground, maaari mong paganahin ang Live preview link sa bawat Pull Request ng isang WordPress-related na proyekto sa GitHub upang makita agad ng mga developer ang epekto ng code sa Pull Request na iyon. Basahin pa tungkol dito sa [Preview WordPress Core Pull Requests with Playground](https://wptavern.com/preview-wordpress-core-pull-requests-with-playground#:~:text=Previewing%20WordPress%20Pull%20Requests%20requires,testing%20and%20team%20workflows%20difficult.).
 
+May ilang pampublikong implementasyon ng use case na ito tulad ng [WordPress Core PR previewer](https://playground.wordpress.net/wordpress.html) at [Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). Maaaring ilagay ng user ang PR number o URL upang ire-direct sa isang WordPress instance, na pinapagana ng Playground, kung saan naiaaplay ang mga pagbabago mula sa PR.
+
 Ang GitHub actions tulad ng [WP Playground PR Preview](https://github.com/vcanales/action-wp-playground-pr-preview) ay nagpapahintulot sa iyo na magdagdag ng PR previews na pinapagana ng WP Playground sa anumang repository. Halimbawa, [na-enable ito](https://github.com/WordPress/twentytwentyfive/pull/359) sa repositoryong [WordPress/twentytwentyfive](https://github.com/WordPress/twentytwentyfive).
 
 ## I-clone ang iyong site at mag-eksperimento sa isang pribadong sandbox
