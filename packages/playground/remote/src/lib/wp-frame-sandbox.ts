@@ -12,13 +12,16 @@ export function sandboxForSiteThumbnailCapture(
 	if (!sandbox) {
 		return sandbox;
 	}
+	// HTML sandbox tokens are separated by ASCII whitespace only and compared
+	// ASCII case-insensitively. JavaScript's \s also matches characters such as
+	// U+00A0, which would merge tokens the browser treats as unrecognized.
 	const stripped = sandbox
-		.split(/\s+/)
+		.split(/[\t\n\f\r ]+/)
 		.filter(
 			(token) =>
-				token &&
-				token !== 'allow-popups' &&
-				token !== 'allow-popups-to-escape-sandbox'
+				token !== '' &&
+				token.toLowerCase() !== 'allow-popups' &&
+				token.toLowerCase() !== 'allow-popups-to-escape-sandbox'
 		)
 		.join(' ');
 	return stripped;
