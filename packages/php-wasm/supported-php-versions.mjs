@@ -6,7 +6,7 @@
  * @property {string} lastRelease
  */
 
-export const lastRefreshed = '2026-11-25T17:04:32.942Z';
+export const lastRefreshed = '2026-12-18T09:09:24.000Z';
 
 /**
  * @type {PhpVersion[]}
@@ -17,25 +17,25 @@ export const phpVersions = [
 		version: '8.5',
 		loaderFilename: 'php_8_5.js',
 		wasmFilename: 'php_8_5.wasm',
-		lastRelease: '8.5.13',
+		lastRelease: '8.5.14',
 	},
 	{
 		version: '8.4',
 		loaderFilename: 'php_8_4.js',
 		wasmFilename: 'php_8_4.wasm',
-		lastRelease: '8.4.28',
+		lastRelease: '8.4.29',
 	},
 	{
 		version: '8.3',
 		loaderFilename: 'php_8_3.js',
 		wasmFilename: 'php_8_3.wasm',
-		lastRelease: '8.3.37',
+		lastRelease: '8.3.38',
 	},
 	{
 		version: '8.2',
 		loaderFilename: 'php_8_2.js',
 		wasmFilename: 'php_8_2.wasm',
-		lastRelease: '8.2.36',
+		lastRelease: '8.2.37',
 	},
 	{
 		version: '8.1',
