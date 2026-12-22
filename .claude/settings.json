@@ -25,7 +25,6 @@
 			"Bash(*npm run release*)",
 			"Bash(*npm run deploy*)",
 			"Bash(*npx nx publish*)",
-			"Bash(*rm *)",
 			"Bash(*sudo *)",
 			"Bash(*sudo)"
 		]
