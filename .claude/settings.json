@@ -21,10 +21,12 @@
 			"WebFetch(domain:wordpress.github.io)",
 			"WebFetch(domain:nx.dev)"
 		],
-		"deny": [
+		"ask": [
 			"Bash(*npm run release*)",
 			"Bash(*npm run deploy*)",
-			"Bash(*npx nx publish*)",
+			"Bash(*npx nx publish*)"
+		],
+		"deny": [
 			"Bash(*sudo *)",
 			"Bash(*sudo)"
 		]
