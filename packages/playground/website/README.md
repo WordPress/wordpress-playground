@@ -81,23 +81,25 @@ setOAuthToken('YOUR-TOKEN');
 
 Replace `YOUR-TOKEN` with your [Personal access token](https://github.com/settings/tokens) (with repo scope).
 
-#### Pull-request preview states
+#### Testing pull-request previews locally
 
-The pull-request preview normally calls the production plugin proxy, whose
-result depends on GitHub credentials, rate limits, workflow history, and
-network availability. Start the website with deterministic preview-link lookup
-responses when testing this interface locally:
+From the repository root, use Node 24 (`nvm use`). On a fresh checkout, install
+workspace dependencies with `npm ci`. Start the development servers with the
+preview mocks enabled:
 
 ```bash
 PLAYGROUND_PR_PREVIEW_MOCKS=true npm run dev
 ```
 
-Open **New → Preview a PR**, then enter one of these reserved PR numbers:
+If a dev server is already running, stop it first: this flag is read at startup.
+Keep ports 5400 and 4400 available. Open
+<http://127.0.0.1:5400/website-server/>, select **New → Preview a PR**, and use the
+reserved numbers below. No GitHub token is needed for these mock requests.
 
 | PR number   | WordPress Core response | Gutenberg response   | Expected state                                     |
 | ----------- | ----------------------- | -------------------- | -------------------------------------------------- |
-| `900000001` | Available               | Missing              | Opens a WordPress Core preview                     |
-| `900000002` | Missing                 | Available            | Opens a Gutenberg preview                          |
+| `900000001` | Available               | Missing              | Opens a WordPress Core preview link                |
+| `900000002` | Missing                 | Available            | Opens a Gutenberg preview link                     |
 | `900000003` | Available               | Available            | Asks which repository to open                      |
 | `900000004` | Missing                 | Missing              | Reports that neither PR was found                  |
 | `900000005` | Unavailable             | Missing              | Reports that GitHub cannot be checked              |
@@ -105,10 +107,81 @@ Open **New → Preview a PR**, then enter one of these reserved PR numbers:
 | `900000007` | Missing                 | Rate limited         | Reports that GitHub cannot be checked              |
 | `900000008` | Preview link missing    | Missing              | Reports that the preview link is not available yet |
 
-Only preview-link lookups and verification requests for these numbers are mocked.
-Successful lookups return a Blueprint with a synthetic pinned artifact ID; the
-fixture does not provide a runnable build. Other PR numbers and all artifact
-downloads continue through the normal plugin proxy.
+**Available means a simulated preview link, not a runnable WordPress build.**
+The successful responses contain a synthetic artifact ID. They navigate to
+`https://playground.wordpress.net/`, where downloading that artifact will fail.
+For these scenarios, check the selected repository and destination URL; a fully
+booted WordPress site is not the expected result.
+
+Use these checks for the built-in form:
+
+1. Enter `900000003`. Confirm that Core and Gutenberg appear with different PR
+   titles. Select one and check that its destination Blueprint uses that
+   repository in the pinned `plugin-proxy.php` URL.
+2. Enter `https://github.com/WordPress/gutenberg/pull/900000002`. Confirm that the
+   form selects Gutenberg without offering a repository choice.
+3. Try `900000004` through `900000008`. Confirm the states in the table. A missing
+   preview link should offer a GitHub link for the selected repository and let
+   you try another PR without automatically navigating away.
+
+The standalone forms use the same lookup. Open these local URLs to test an
+available Core link, an available Gutenberg link, and a missing Core link:
+
+- <http://127.0.0.1:5400/website-server/wordpress.html?pr=900000001>
+- <http://127.0.0.1:5400/website-server/gutenberg.html?pr=900000002>
+- <http://127.0.0.1:5400/website-server/wordpress.html?pr=900000008>
+
+You can also open either form without `?pr=`, enter a number or full GitHub PR
+URL, and select **Preview**. An unrelated URL should show an input error.
+
+To check option passthrough, open:
+
+```text
+http://127.0.0.1:5400/website-server/gutenberg.html?pr=900000002&language=es_ES&mode=seamless&url=%2Fwp-admin%2Fedit.php&import-site=https%3A%2F%2Fexample.com%2Fsite.zip
+```
+
+After navigation, inspect the address rather than waiting for WordPress to boot.
+The destination should keep `language=es_ES` and `mode=seamless`. Decode the URL
+fragment as JSON (`JSON.parse(decodeURIComponent(location.hash.slice(1)))` in the
+browser console): `landingPage` should be `/wp-admin/edit.php`, and the first
+step should import `https://example.com/site.zip` before the existing Gutenberg
+installation step. That installation step must still use
+`repo=gutenberg&artifact-id=900000002&pr=900000002`. The archive URL is a placeholder
+for inspecting the Blueprint, not an actual site download.
+
+To check language, landing-page, and import options in the built-in form, open
+`http://127.0.0.1:5400/website-server/?language=es_ES&url=%2Fwp-admin%2Fedit.php&import-site=https%3A%2F%2Fexample.com%2Fsite.zip`,
+select **New → Preview a PR**, and enter the full Gutenberg PR URL from step 2.
+Check the destination in the same way. Leave out `mode=seamless` while opening
+the form so that the Playground navigation remains available.
+
+Only preview-link lookups and verification requests for the reserved numbers are
+mocked. Artifact downloads are not mocked. To turn the mocks off, stop the dev
+server and restart with `npm run dev`.
+
+For automated coverage, run from the repository root:
+
+```bash
+npm exec -- nx test playground-website --testFile=preview
+npm exec -- nx run playground-website:e2e:playwright -- --project=chromium standalone-pr-previewers.spec.ts plugin-proxy.spec.ts
+```
+
+The browser and HTTP tests require Chromium and PHP; see the
+[Playwright setup guide](./playwright/README.md). They cover navigation, option
+passthrough, missing links, and the real PHP lookup with controlled GitHub
+responses, including a preview comment on the second API page.
+
+Mock testing does not verify live GitHub comment discovery or download a real
+artifact. For that, use a real PR whose latest successful workflow has published
+an artifact-pinned Playground link, and compare the launched URL with that
+comment. Gutenberg requires the workflow from
+[WordPress/gutenberg#87828](https://github.com/WordPress/gutenberg/pull/87828).
+The built-in form’s unmocked requests go through Vite to the deployed
+`https://playground.wordpress.net/plugin-proxy.php`. The standalone forms request
+`plugin-proxy.php` beside their HTML page, which needs a PHP-capable server for
+live lookups; Vite alone serves those public files as static assets. Testing the
+PHP lookup in this checkout against GitHub requires an endpoint serving this
+version of the proxy, or a deployment containing it.
 
 ## Tracking
 
