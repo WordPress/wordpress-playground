@@ -1220,19 +1220,20 @@ function getSetupUrlForNewSite(
 
 /**
  * Once OPFS sites have loaded, expose the site management API on
- * `window.playgroundSites` and, when the MCP query-arg is present,
- * start the MCP bridge.
+ * `window.playgroundSites`.
  */
-startListening({
-	actionCreator: setOPFSSitesLoadingState,
-	effect: (_action, listenerApi) => {
-		listenerApi.unsubscribe();
-		window.playgroundSites = createSitesAPI(
-			listenerApi.getState,
-			listenerApi.dispatch
-		);
-	},
-});
+export function registerSiteManagementListeners() {
+	startListening({
+		actionCreator: setOPFSSitesLoadingState,
+		effect: (_action, listenerApi) => {
+			listenerApi.unsubscribe();
+			window.playgroundSites = createSitesAPI(
+				listenerApi.getState,
+				listenerApi.dispatch
+			);
+		},
+	});
+}
 
 export function useSitesAPI(): PlaygroundSitesAPI {
 	const store = useStore<PlaygroundReduxState>();
