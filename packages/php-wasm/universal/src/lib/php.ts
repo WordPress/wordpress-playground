@@ -34,6 +34,8 @@ import {
 
 const STRING = 'string';
 const NUMBER = 'number';
+/** Emscripten's error number for a broken pipe. */
+const EPIPE = 64;
 
 export const __private__dont__use = Symbol('__private__dont__use');
 
@@ -721,9 +723,19 @@ export class PHP implements Disposable {
 	 *
 	 * @see run() – a synchronous version of this method.
 	 * @param request - PHP runtime options.
+	 * @param options - Streaming options.
+	 * @param options.abortOnDisconnect - Where supported, cancelling `stdout`
+	 *        signals a client disconnect. Once PHP yields to JavaScript and
+	 *        receives the cancellation, it stops at its next response write
+	 *        unless `ignore_user_abort(true)` is active. Cancelling `stdout`
+	 *        always discards remaining output. Direct writes to `php://stdout`
+	 *        can fail without PHP recording the disconnect.
 	 * @returns A StreamedPHPResponse object.
 	 */
-	async runStream(request: PHPRunOptions): Promise<StreamedPHPResponse> {
+	async runStream(
+		request: PHPRunOptions,
+		{ abortOnDisconnect = false }: { abortOnDisconnect?: boolean } = {}
+	): Promise<StreamedPHPResponse> {
 		/*
 		 * Prevent multiple requests from running at the same time.
 		 * For example, if a request is made to a PHP file that
@@ -803,7 +815,8 @@ export class PHP implements Disposable {
 					[],
 					{ async: true }
 				);
-			}
+			},
+			{ abortOnDisconnect }
 		);
 
 		const cleanup = () => {
@@ -1069,10 +1082,12 @@ export class PHP implements Disposable {
 	 * Sets up streaming infrastructure and returns a StreamedPHPResponse.
 	 *
 	 * @param executionFn - Function that returns the exit code or a promise of exit code
+	 * @param options - Streaming options. See runStream().
 	 * @returns Promise that resolves to a StreamedPHPResponse
 	 */
 	async #executeWithErrorHandling(
-		executionFn: () => any
+		executionFn: () => any,
+		{ abortOnDisconnect = false }: { abortOnDisconnect?: boolean } = {}
 	): Promise<StreamedPHPResponse> {
 		if (
 			this.#rotationOptions.enabled &&
@@ -1117,6 +1132,12 @@ export class PHP implements Disposable {
 			closeHeadersStream();
 			if (!stdout.cancelled) {
 				stdout.controller.enqueue(chunk.slice());
+				return;
+			}
+			if (abortOnDisconnect) {
+				// PHP handles a failed write as a client disconnect.
+				// See wasm_sapi_ub_write() in php_wasm.c.
+				throw new emscriptenModule.FS.ErrnoError(EPIPE);
 			}
 		};
 
@@ -1680,12 +1701,20 @@ export class PHP implements Disposable {
 	 * longer usable and should be discarded. This is because PHP
 	 * internally cleans up all the resources and calls exit().
 	 *
-	 * @param  argv - The arguments to pass to the CLI.
-	 * @returns The exit code of the CLI session.
+	 * @param argv - The arguments to pass to the CLI.
+	 * @param options - CLI options.
+	 * @param options.abortOnDisconnect - Where supported, cancelling stdout signals a
+	 *        disconnect to PHP at its next write after it receives the cancellation.
+	 *        PHP can continue with `ignore_user_abort(true)`.
+	 * @returns The streamed response from the CLI session.
 	 */
 	async cli(
 		argv: string[],
-		options: { env?: Record<string, string>; cwd?: string } = {}
+		options: {
+			env?: Record<string, string>;
+			cwd?: string;
+			abortOnDisconnect?: boolean;
+		} = {}
 	): Promise<StreamedPHPResponse> {
 		if (basename(argv[0] ?? '') !== 'php') {
 			return this.subProcess(argv, options);
@@ -1697,26 +1726,35 @@ export class PHP implements Disposable {
 			this.#rotationOptions.needsRotating = true;
 		}
 
-		return await this.#executeWithErrorHandling(() => {
-			const env = options.env || {};
-			for (const [key, value] of Object.entries(env)) {
-				this.#setEnv(key, value);
-			}
-			// Enforce the use of the internal php.ini file.
-			argv = [argv[0], '-c', PHP_INI_PATH, ...argv.slice(1)];
-			for (const arg of argv) {
-				this[__private__dont__use].ccall(
-					'wasm_add_cli_arg',
-					null,
-					[STRING],
-					[arg]
-				);
-			}
+		return await this.#executeWithErrorHandling(
+			() => {
+				const env = options.env || {};
+				for (const [key, value] of Object.entries(env)) {
+					this.#setEnv(key, value);
+				}
+				// Enforce the use of the internal php.ini file.
+				argv = [argv[0], '-c', PHP_INI_PATH, ...argv.slice(1)];
+				for (const arg of argv) {
+					this[__private__dont__use].ccall(
+						'wasm_add_cli_arg',
+						null,
+						[STRING],
+						[arg]
+					);
+				}
 
-			return this[__private__dont__use].ccall('run_cli', null, [], [], {
-				async: true,
-			});
-		})
+				return this[__private__dont__use].ccall(
+					'run_cli',
+					null,
+					[],
+					[],
+					{
+						async: true,
+					}
+				);
+			},
+			{ abortOnDisconnect: options.abortOnDisconnect }
+		)
 			.then(
 				(response) => {
 					response.finished.finally(release);

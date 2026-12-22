@@ -38,7 +38,9 @@ export type FileNotFoundToInternalRedirect = {
 export type FileNotFoundTo404 = { type: '404' };
 
 export type FileNotFoundAction =
-	FileNotFoundToResponse | FileNotFoundToInternalRedirect | FileNotFoundTo404;
+	| FileNotFoundToResponse
+	| FileNotFoundToInternalRedirect
+	| FileNotFoundTo404;
 
 export type FileNotFoundGetActionCallback = (
 	relativePath: string
@@ -445,6 +447,10 @@ export class PHPRequestHandler implements AsyncDisposable {
 	 * This is useful for large file downloads (>2GB) that would otherwise
 	 * exceed JavaScript's Uint8Array size limits.
 	 *
+	 * Cancelling `stdout` signals a client disconnect where supported.
+	 * Once PHP yields to JavaScript and receives the cancellation, it stops at
+	 * its next response write unless `ignore_user_abort(true)` is active.
+	 *
 	 * @param request - PHP Request data.
 	 * @returns A StreamedPHPResponse.
 	 */
@@ -773,22 +779,25 @@ export class PHPRequestHandler implements AsyncDisposable {
 			headers['content-type'] = contentType;
 		}
 
-		const response = await php.runStream({
-			relativeUri: ensurePathPrefix(
-				toRelativeUrl(new URL(rewrittenRequestUrl.toString())),
-				this.#PATHNAME
-			),
-			protocol: this.#PROTOCOL,
-			method: request.method || preferredMethod,
-			$_SERVER: this.prepare_$_SERVER_superglobal(
-				originalRequestUrl,
-				rewrittenRequestUrl,
-				scriptPath
-			),
-			body,
-			scriptPath,
-			headers,
-		});
+		const response = await php.runStream(
+			{
+				relativeUri: ensurePathPrefix(
+					toRelativeUrl(new URL(rewrittenRequestUrl.toString())),
+					this.#PATHNAME
+				),
+				protocol: this.#PROTOCOL,
+				method: request.method || preferredMethod,
+				$_SERVER: this.prepare_$_SERVER_superglobal(
+					originalRequestUrl,
+					rewrittenRequestUrl,
+					scriptPath
+				),
+				body,
+				scriptPath,
+				headers,
+			},
+			{ abortOnDisconnect: true }
+		);
 
 		// Wait until the streamed response cookies arrive so they can be
 		// sent with the next request.

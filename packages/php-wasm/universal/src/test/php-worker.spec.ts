@@ -113,7 +113,10 @@ describe('PlaygroundWorkerEndpoint', () => {
 			expect(onMessage).toHaveBeenCalledWith(message);
 			expect(primaryPhp.addEventListener).toHaveBeenCalledOnce();
 			expect(primaryPhp.onMessage).toHaveBeenCalledOnce();
-			expect(primaryRun).toHaveBeenCalledWith(request);
+			expect(primaryRun).toHaveBeenCalledWith(
+				request,
+				...(method === 'runStream' ? [undefined] : [])
+			);
 			expect(acquirePHPInstance).not.toHaveBeenCalled();
 		}
 	);
@@ -152,7 +155,10 @@ describe('PlaygroundWorkerEndpoint', () => {
 			for (const usePrimaryPhp of [undefined, false]) {
 				const request = { code: "<?php echo 'hi!';", usePrimaryPhp };
 				await expect(endpoint[method](request)).resolves.toBe(response);
-				expect(pooledRun).toHaveBeenLastCalledWith(request);
+				expect(pooledRun).toHaveBeenLastCalledWith(
+					request,
+					...(method === 'runStream' ? [undefined] : [])
+				);
 			}
 			expect(primaryRun).not.toHaveBeenCalled();
 			expect(
@@ -378,8 +384,11 @@ describe('PlaygroundWorkerEndpoint', () => {
 		);
 		const request = { code: "<?php echo 'hi!';" };
 
-		await expect(endpoint.runStream(request)).resolves.toBe(response);
-		expect(streamedPhp.runStream).toHaveBeenCalledWith(request);
+		const options = { abortOnDisconnect: true };
+		await expect(endpoint.runStream(request, options)).resolves.toBe(
+			response
+		);
+		expect(streamedPhp.runStream).toHaveBeenCalledWith(request, options);
 		expect(reap).not.toHaveBeenCalled();
 
 		finish();

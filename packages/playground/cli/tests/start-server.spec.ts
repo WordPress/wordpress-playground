@@ -123,9 +123,9 @@ describe('startServer', () => {
 
 	describe('Host header', () => {
 		const requestStatusForHost = async (host: string, siteUrl?: string) => {
-			const handleRequest = vi.fn(async () =>
-				StreamedPHPResponse.forHttpCode(200)
-			);
+			const handleRequest = vi.fn(async () => ({
+				response: StreamedPHPResponse.forHttpCode(200),
+			}));
 			const cliServer = await startServer({
 				port: 0,
 				siteUrl,
@@ -251,7 +251,9 @@ describe('startServer', () => {
 
 		const cliServer = await startServer({
 			port: 0,
-			handleRequest: () => repondersForHandleRequest.shift()!(),
+			handleRequest: async () => ({
+				response: await repondersForHandleRequest.shift()!(),
+			}),
 			async onBind(server, port) {
 				return { server, port } as any;
 			},
@@ -354,7 +356,9 @@ describe('startServer', () => {
 			port: 0,
 			// Each time handleRequest is called,
 			// move on to the next responder in the list.
-			handleRequest: () => repondersForHandleRequest.shift()!(),
+			handleRequest: async () => ({
+				response: await repondersForHandleRequest.shift()!(),
+			}),
 			async onBind(server, port) {
 				return { server, port } as any;
 			},

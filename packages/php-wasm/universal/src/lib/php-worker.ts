@@ -229,10 +229,14 @@ export class PHPWorker implements LimitedPHPApi, AsyncDisposable {
 	 * `response.exitCode` instead of making this method reject.
 	 *
 	 * @param request - PHP code or script path, request metadata, and environment.
+	 * @param options - Streaming options. See `PHP.runStream()`.
 	 * @returns A streamed response whose output can be consumed incrementally.
 	 * @throws When a PHP instance cannot be acquired or the request cannot start.
 	 */
-	async runStream(request: PHPRunOptions): Promise<StreamedPHPResponse> {
+	async runStream(
+		request: PHPRunOptions,
+		options?: Parameters<PHP['runStream']>[1]
+	): Promise<StreamedPHPResponse> {
 		const state = _private.get(this)!;
 		const primaryPhp = state.php;
 		if (
@@ -241,12 +245,12 @@ export class PHPWorker implements LimitedPHPApi, AsyncDisposable {
 				(!state.requestHandler && !primaryPhp.requestHandler))
 		) {
 			this.registerWorkerListeners(primaryPhp);
-			return await primaryPhp.runStream(request);
+			return await primaryPhp.runStream(request, options);
 		}
 		const { php, reap } = await this.acquirePHPInstance();
 		let response: StreamedPHPResponse;
 		try {
-			response = await php.runStream(request);
+			response = await php.runStream(request, options);
 		} catch (error) {
 			reap();
 			throw error;
@@ -260,7 +264,7 @@ export class PHPWorker implements LimitedPHPApi, AsyncDisposable {
 	/** @inheritDoc @php-wasm/universal!/PHP.cli */
 	async cli(
 		argv: string[],
-		options?: { env?: Record<string, string> }
+		options?: Parameters<PHP['cli']>[1]
 	): Promise<StreamedPHPResponse> {
 		const state = _private.get(this)!;
 		const primaryPhp = state.php;

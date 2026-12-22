@@ -64,6 +64,81 @@ describe('PHP Worker', () => {
 		expect(received).toHaveLength(1);
 	});
 
+	it.each([true, false])(
+		'aborts a streamed request when opt-in stdout is cancelled (usePrimaryPhp: %s)',
+		async (usePrimaryPhp) => {
+			const response = await worker.runStream(
+				{
+					code: `<?php
+						register_shutdown_function(function () {
+							file_put_contents('php://stderr', connection_aborted());
+						});
+						echo 'first output';
+						flush();
+						usleep(100000);
+						echo str_repeat('x', 100000);
+					`,
+					usePrimaryPhp,
+				},
+				{ abortOnDisconnect: true }
+			);
+
+			const reader = response.stdout.getReader();
+			await reader.read();
+			await reader.cancel();
+
+			expect(await response.stderrText).toBe('1');
+			await expect(response.exitCode).resolves.toBe(0);
+		}
+	);
+
+	it.each([undefined, true])(
+		'handles cancellation of PHP CLI stdout (abortOnDisconnect: %s)',
+		async (abortOnDisconnect) => {
+			let resume!: (value: string) => void;
+			const canWrite = new Promise<string>((resolve) => {
+				resume = resolve;
+			});
+			const removeListener = worker.onMessage(() => canWrite);
+			const response = await worker.cli(
+				[
+					'php',
+					'-r',
+					`
+					register_shutdown_function(function () {
+						fwrite(STDERR, 'aborted: ' . connection_aborted());
+					});
+					echo 'first output';
+					flush();
+					post_message_to_js('wait for stdout cancellation');
+					echo str_repeat('x', 100000);
+					fwrite(STDERR, 'finished; ');
+					`,
+				],
+				{ abortOnDisconnect }
+			);
+
+			const reader = response.stdout.getReader();
+			try {
+				const first = await reader.read();
+				expect(new TextDecoder().decode(first.value)).toBe(
+					'first output'
+				);
+				await reader.cancel();
+			} finally {
+				resume('continue');
+				await removeListener();
+			}
+
+			expect(await response.stderrText).toBe(
+				abortOnDisconnect ? 'aborted: 1' : 'finished; aborted: 0'
+			);
+			await expect(response.exitCode).resolves.toBe(
+				abortOnDisconnect ? 255 : 0
+			);
+		}
+	);
+
 	it('loads configured extensions in every PHP instance acquired by the worker', async () => {
 		await worker[Symbol.asyncDispose]();
 		await handler[Symbol.asyncDispose]();
