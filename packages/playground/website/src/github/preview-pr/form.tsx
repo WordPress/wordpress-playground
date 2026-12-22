@@ -10,26 +10,19 @@ import { logger } from '@php-wasm/logger';
 import ModalButtons from '../../components/modal/modal-buttons';
 import { InlineProgress } from '../../components/pane-loading';
 import { getActiveLanguageTag } from '../../lib/i18n';
-import type { BlueprintV1Declaration } from '@wp-playground/blueprints';
 import type { ResolvedRef } from './resolve-pr-input';
 import { resolvePrInput } from './resolve-pr-input';
-import { applyPreviewOptions } from '../../../public/preview-options.js';
 
-/** PR metadata and the preview link published by the build workflow. */
-type PrVerification = {
+/** Metadata used to distinguish Core and Gutenberg PR numbers. */
+type PrDetails = {
 	title?: string;
 	openedAt?: string;
-} & ({ ok: true; previewUrl: string } | { ok: false; error: string });
+} & ({ ok: true } | { ok: false; error: string });
 
-/**
- * Associates a repository candidate with the response that classified it.
- *
- * Keeping the response allows repository detection to pass it to the preview
- * flow instead of making a second request for the selected repository.
- */
+/** PR metadata used to label repository choices before navigating. */
 type RepositoryMatch = {
 	resolved: ResolvedRef;
-	verification: PrVerification;
+	details: PrDetails;
 };
 
 type PullRequestPreviewCardProps = {
@@ -41,18 +34,11 @@ type PullRequestPreviewCardProps = {
 	onClick: () => void;
 };
 
-/**
- * User-facing state shown after the form cannot immediately open a preview.
- *
- * A title gives each message a scannable outcome while the detail explains
- * what happened and, when possible, what the user can do next. A missing
- * preview link is a warning; lookup failures are errors.
- */
+/** Input and metadata errors shown before leaving the PR selection form. */
 type FormFeedback = {
-	pullRequestUrl?: string;
 	title: string;
 	message: string;
-	status: 'error' | 'warning';
+	status: 'error';
 };
 
 interface PreviewPRFormProps {
@@ -67,8 +53,6 @@ interface PreviewPRFormProps {
 	 *  modal's right-aligned Cancel/Submit row. */
 	inline?: boolean;
 }
-
-const urlParams = new URLSearchParams(window.location.search);
 
 // This structure is from plugin-proxy.php
 // where we set allowed inputs for WordPress and Gutenberg repositories
@@ -142,7 +126,7 @@ export default function PreviewPRForm({
 			return;
 		}
 
-		await previewPr(resolvedInput.value);
+		previewPr(resolvedInput.value);
 	}
 
 	/**
@@ -150,8 +134,8 @@ export default function PreviewPRForm({
 	 *
 	 * Both repositories are checked concurrently. No matches produces a
 	 * combined error, one match continues directly to the preview flow, and two
-	 * matches expose a repository choice. The matching lookup response
-	 * is preserved so continuing does not repeat the proxy request.
+	 * matches expose a repository choice. These requests fetch metadata only;
+	 * the selected PR’s comment lookup runs during app startup.
 	 *
 	 * A rejected request or a response that is neither a match nor a conclusive
 	 * miss stops detection. In that case the form reports that GitHub could not
@@ -208,7 +192,7 @@ export default function PreviewPRForm({
 			return;
 		}
 		if (matches.length === 1) {
-			await previewPr(matches[0].resolved, matches[0].verification);
+			previewPr(matches[0].resolved);
 			return;
 		}
 
@@ -216,155 +200,32 @@ export default function PreviewPRForm({
 		setSubmitting(false);
 	}
 
-	/** Opens the workflow's PR preview link, or builds a Gutenberg branch preview. */
-	async function previewPr(
-		resolved: ResolvedRef,
-		knownVerification?: PrVerification
-	) {
-		setFeedback(undefined);
-
-		const { target: repo, ref, isBranch } = resolved;
-		const isBareWordPressPr =
-			!inline && repo === 'wordpress' && value.trim() === ref;
-		setLoadingMessage(
-			__(
-				'Finding the preview link in GitHub comments…',
-				'playground-website'
-			)
-		);
-		setSubmitting(true);
-
-		if (!isBranch) {
-			const pullRequestUrl = `https://github.com/WordPress/${targetParams[repo].repo}/pull/${ref}`;
-			try {
-				const verification =
-					knownVerification ?? (await verifyPr(resolved));
-				if (!verification.ok) {
-					if (verification.error === 'preview_link_not_found') {
-						setFeedback({
-							pullRequestUrl,
-							title: __(
-								'Preview link not available yet',
-								'playground-website'
-							),
-							message: __(
-								'The build may still be running, or this PR has an older preview comment. Open the pull request on GitHub to check its preview workflow.',
-								'playground-website'
-							),
-							status: 'warning',
-						});
-					} else if (verification.error === 'invalid_pr_number') {
-						setFeedback({
-							pullRequestUrl,
-							title: sprintf(
-								/* translators: %s: Pull request number. */
-								__("PR %s wasn't found", 'playground-website'),
-								ref
-							),
-							message: isBareWordPressPr
-								? __(
-										'If this is a Gutenberg PR, paste its full GitHub URL instead.',
-										'playground-website'
-									)
-								: __(
-										'Check the pull request number or URL and try again.',
-										'playground-website'
-									),
-							status: 'error',
-						});
-					} else {
-						throw new Error(verification.error);
-					}
-					setSubmitting(false);
-					return;
-				}
-				window.location.href = applyPreviewOptions(
-					verification.previewUrl,
-					new URLSearchParams(window.location.search)
-				);
-			} catch (error) {
-				logger.error(error);
-				setFeedback({
-					pullRequestUrl,
-					title: __(
-						"Playground couldn't check GitHub right now.",
-						'playground-website'
-					),
-					message: __(
-						'Check your internet connection, then try previewing the pull request again.',
-						'playground-website'
-					),
-					status: 'error',
-				});
-				setSubmitting(false);
-			}
-			return;
-		}
-
-		// Redirect to the Playground site with the Blueprint to download and apply the PR/branch
-		const blueprint: BlueprintV1Declaration = {
-			landingPage: urlParams.get('url') || '/wp-admin',
-			login: true,
-			features: {
-				networking: true,
-			},
-			steps: [],
-		};
-
-		const refParam = isBranch
-			? `${repo === 'wordpress' ? 'core' : 'gutenberg'}-branch`
-			: `${repo === 'wordpress' ? 'core' : 'gutenberg'}-pr`;
-		const urlWithPreview = new URL(
+	/** Both forms hand PR and branch URLs to the app's normal startup path. */
+	function previewPr(resolved: ResolvedRef) {
+		const destination = new URL(
 			window.location.pathname,
 			window.location.href
 		);
-		const currentParams = new URLSearchParams(window.location.search);
-		const language = currentParams.get('language');
-		if (language !== null) {
-			urlWithPreview.searchParams.set('language', language);
-		}
-
-		if (repo === 'wordpress') {
-			// [wordpress] Passthrough the mode query parameter if it exists
-			if (urlParams.has('mode')) {
-				urlWithPreview.searchParams.set(
-					'mode',
-					urlParams.get('mode') as string
-				);
+		const params = new URLSearchParams(window.location.search);
+		for (const name of ['language', 'mode', 'url', 'import-site']) {
+			if (params.has(name)) {
+				destination.searchParams.set(name, params.get(name)!);
 			}
-			urlWithPreview.searchParams.set(refParam, ref);
-		} else if (repo === 'gutenberg') {
-			// [gutenberg] If there's a import-site query parameter, pass that to the blueprint
-			try {
-				const importSite = new URL(
-					urlParams.get('import-site') as string
-				);
-				if (importSite) {
-					// Add it as the first step in the blueprint
-					blueprint.steps!.unshift({
-						step: 'importWordPressFiles',
-						wordPressFilesZip: {
-							resource: 'url',
-							url: importSite.origin + importSite.pathname,
-						},
-					});
-				}
-			} catch {
-				logger.error('Invalid import-site URL');
-			}
-			urlWithPreview.searchParams.set(refParam, ref);
 		}
-
-		urlWithPreview.hash = encodeURI(JSON.stringify(blueprint));
-		window.location.href = urlWithPreview.toString();
+		const prefix = resolved.target === 'wordpress' ? 'core' : 'gutenberg';
+		destination.searchParams.set(
+			`${prefix}-${resolved.isBranch ? 'branch' : 'pr'}`,
+			resolved.ref
+		);
+		window.location.href = destination.href;
 	}
 
 	/**
 	 * Checks which supported repositories can handle a bare PR number.
 	 *
 	 * WordPress Core and Gutenberg are queried concurrently. Responses are
-	 * divided into matches, conclusive misses, and verification failures. Only
-	 * matches are returned. A verification failure is thrown so callers do not
+	 * divided into matches, conclusive misses, and metadata failures. Only
+	 * matches are returned. A metadata failure is thrown so callers do not
 	 * misrepresent an unavailable or malformed response as a missing PR.
 	 *
 	 * @param ref Decimal pull-request number to check in both repositories.
@@ -381,30 +242,26 @@ export default function PreviewPRForm({
 		const results = await Promise.all(
 			candidates.map(async (resolved) => ({
 				resolved,
-				verification: await verifyPr(resolved),
+				details: await getPrDetails(resolved),
 			}))
 		);
-		const failedVerification = results.find(
-			({ verification }) =>
-				!verification.ok &&
-				verification.error !== 'invalid_pr_number' &&
-				!isRepositoryMatch(verification)
+		const failedDetails = results.find(
+			({ details }) =>
+				!details.ok && details.error !== 'invalid_pr_number'
 		);
-		if (failedVerification && !failedVerification.verification.ok) {
+		if (failedDetails && !failedDetails.details.ok) {
 			throw new Error(
-				`Unexpected response while checking ${failedVerification.resolved.target}: ${failedVerification.verification.error}`
+				`Unexpected response while checking ${failedDetails.resolved.target}: ${failedDetails.details.error}`
 			);
 		}
 
-		return results.filter(({ verification }) =>
-			isRepositoryMatch(verification)
-		);
+		return results.filter(({ details }) => details.ok);
 	}
 
 	/**
-	 * Asks the proxy for the preview link published in a resolved PR’s bot comment.
+	 * Fetches PR metadata without searching comments or resolving a build.
 	 *
-	 * HTTP 200 with a preview URL is a successful lookup. For other statuses, a JSON `error`
+	 * HTTP 200 identifies an existing PR. For other statuses, a JSON `error`
 	 * string is preserved for classification and user-facing handling. A body
 	 * that cannot be parsed, or does not contain an error string, becomes
 	 * `unexpected_response`. Network failures reject the returned promise.
@@ -412,16 +269,15 @@ export default function PreviewPRForm({
 	 * @param resolved Repository and PR number to verify.
 	 * @returns The successful response or the proxy's error classification.
 	 */
-	async function verifyPr(resolved: ResolvedRef): Promise<PrVerification> {
+	async function getPrDetails(resolved: ResolvedRef): Promise<PrDetails> {
 		const response = await fetch(
-			`${import.meta.env.DEV ? '' : 'https://playground.wordpress.net'}/plugin-proxy.php?preview-link=1&repo=${targetParams[resolved.target].repo}&pr=${resolved.ref}`
+			`${import.meta.env.DEV ? '' : 'https://playground.wordpress.net'}/plugin-proxy.php?pr-details=1&repo=${targetParams[resolved.target].repo}&pr=${resolved.ref}`
 		);
 		let json:
 			| {
 					error?: unknown;
 					title?: unknown;
 					created_at?: unknown;
-					preview_url?: unknown;
 			  }
 			| undefined;
 		try {
@@ -432,12 +288,11 @@ export default function PreviewPRForm({
 		const title = typeof json?.title === 'string' ? json.title : undefined;
 		const openedAt =
 			typeof json?.created_at === 'string' ? json.created_at : undefined;
-		if (response.status === 200 && typeof json?.preview_url === 'string') {
+		if (response.status === 200) {
 			return {
 				ok: true,
 				title,
 				openedAt,
-				previewUrl: json.preview_url,
 			};
 		}
 
@@ -518,19 +373,6 @@ export default function PreviewPRForm({
 						/>
 					</div>
 				)}
-				{feedback?.pullRequestUrl && (
-					<a
-						href={feedback.pullRequestUrl}
-						target="_blank"
-						rel="noreferrer"
-					>
-						{__(
-							'View pull request on GitHub',
-							'playground-website'
-						)}
-					</a>
-				)}
-
 				{submitting && (
 					<div className={css.progress}>
 						<InlineProgress message={loadingMessage} />
@@ -559,10 +401,10 @@ export default function PreviewPRForm({
 						<div className={css.repositoryChoices}>
 							{repositoryMatches.map((match) => {
 								const openedAt = formatPullRequestOpenedAt(
-									match.verification.openedAt
+									match.details.openedAt
 								);
 								const pullRequestTitle =
-									match.verification.title ||
+									match.details.title ||
 									sprintf(
 										/* translators: %s: Pull request number. */
 										__(
@@ -612,7 +454,7 @@ export default function PreviewPRForm({
 																		<time
 																			dateTime={
 																				match
-																					.verification
+																					.details
 																					.openedAt
 																			}
 																		/>
@@ -624,12 +466,9 @@ export default function PreviewPRForm({
 												)}
 											</>
 										}
-										onClick={async () => {
+										onClick={() => {
 											setRepositoryMatches([]);
-											await previewPr(
-												match.resolved,
-												match.verification
-											);
+											previewPr(match.resolved);
 										}}
 									/>
 								);
@@ -764,7 +603,7 @@ function PullRequestPreviewCard({
  * Calendar-day comparison uses local date parts rather than elapsed hours, so
  * crossing a daylight-saving boundary does not misclassify yesterday. Missing
  * or malformed timestamps are not shown, which keeps compatibility with older
- * proxy responses that returned only verification status and a title.
+ * proxy responses that returned only a status and a title.
  *
  * @param openedAt ISO 8601 timestamp returned by the preview proxy.
  * @returns A concise local description, or `undefined` when the timestamp is
@@ -810,19 +649,3 @@ function formatPullRequestOpenedAt(
 		'0'
 	)}-${String(date.getDate()).padStart(2, '0')}`;
 }
-
-/**
- * Determines whether a verification response identifies a repository match.
- *
- * A preview link is a direct match. A missing link also counts because the
- * proxy has already resolved the PR in that repository.
- *
- * @param verification Response returned by the preview proxy.
- * @returns Whether the candidate should be offered as a repository match.
- */
-function isRepositoryMatch(verification: PrVerification): boolean {
-	return verification.ok || repositoryMatchErrors.has(verification.error);
-}
-
-/** A missing comment still identifies the PR for repository selection. */
-const repositoryMatchErrors = new Set(['preview_link_not_found']);

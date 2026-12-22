@@ -32,6 +32,12 @@ if (in_array(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), ['/__test-github-
 			}
 		};
 		try {
+			if (isset($_GET['pr-details'])) {
+				$details = $downloader->getPullRequestDetails($_GET['repo'] ?? null, $_GET['pr'] ?? null);
+				header('Content-Type: application/json');
+				echo json_encode(['title' => $details->title, 'created_at' => $details->created_at]);
+				return;
+			}
 			if (isset($_GET['preview-link'])) {
 				header('Content-Type: application/json');
 				echo json_encode($downloader->findPreviewLink($_GET['repo'] ?? null, $_GET['pr'] ?? null));

@@ -1,23 +1,31 @@
+import type { BlueprintV1Declaration } from '@wp-playground/blueprints';
+import { decodeBlueprintHash } from '../../lib/state/url/decode-blueprint-hash';
+
 /** Apply preview options without replacing the workflow's pinned artifact. */
-export function applyPreviewOptions(previewUrl, params) {
+export function applyPreviewOptions(
+	previewUrl: string,
+	params: URLSearchParams
+): string {
 	const destination = new URL(previewUrl);
 	for (const name of ['language', 'mode']) {
-		if (params.has(name)) {
-			destination.searchParams.set(name, params.get(name));
+		const value = params.get(name);
+		if (value !== null) {
+			destination.searchParams.set(name, value);
 		}
 	}
 	const landingPage = params.get('url');
-	let importSite;
-	if (params.get('import-site')) {
+	let importSite: string | undefined;
+	const importSiteParam = params.get('import-site');
+	if (importSiteParam) {
 		try {
-			importSite = new URL(params.get('import-site')).href;
+			importSite = new URL(importSiteParam).href;
 		} catch {
 			// An invalid optional archive URL must not prevent the PR preview.
 		}
 	}
 	if (landingPage || importSite) {
-		const blueprint = JSON.parse(
-			decodeURIComponent(destination.hash.slice(1))
+		const blueprint: BlueprintV1Declaration = JSON.parse(
+			decodeBlueprintHash(destination.hash)
 		);
 		if (landingPage) {
 			blueprint.landingPage = landingPage;

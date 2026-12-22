@@ -1,7 +1,20 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+	await page.route('https://fonts.googleapis.com/**', (route) =>
+		route.fulfill({ body: '', contentType: 'text/css' })
+	);
+});
+
 for (const [path, repo, number] of [
 	['wordpress.html?pr=16815', 'wordpress-develop', '16815'],
+	[
+		'wordpress.html?pr=github.com/WordPress/wordpress-develop/pull/16815/files',
+		'wordpress-develop',
+		'16815',
+	],
+	['?core-pr=16815', 'wordpress-develop', '16815'],
+	['?gutenberg-pr=88721', 'gutenberg', '88721'],
 	[
 		'gutenberg.html?pr=https://github.com/WordPress/gutenberg/pull/88721/files',
 		'gutenberg',
@@ -12,11 +25,14 @@ for (const [path, repo, number] of [
 		page,
 	}) => {
 		const blueprint = { login: true, landingPage: '/wp-admin' };
+		let lookups = 0;
 		const previewUrl =
 			'https://playground.wordpress.net/#' +
 			encodeURIComponent(JSON.stringify(blueprint));
 		await page.route('**/plugin-proxy.php?**', (route) => {
+			lookups++;
 			const url = new URL(route.request().url());
+			expect(url.searchParams.get('preview-link')).toBe('1');
 			expect(url.searchParams.get('repo')).toBe(repo);
 			expect(url.searchParams.get('pr')).toBe(number);
 			return route.fulfill({
@@ -30,6 +46,7 @@ for (const [path, repo, number] of [
 		);
 		await page.goto('./' + path);
 		await expect(page).toHaveURL(previewUrl);
+		expect(lookups).toBe(1);
 		expect(
 			JSON.parse(decodeURIComponent(new URL(page.url()).hash.slice(1)))
 		).toEqual(blueprint);
@@ -97,11 +114,12 @@ test('rejects invalid input and offers GitHub when lookup fails', async ({
 	await expect(page.getByRole('alert')).toBeVisible();
 	await input.fill('16815');
 	await input.press('Enter');
-	await expect(page.locator('#destination')).toHaveAttribute(
+	await expect(
+		page.getByRole('link', { name: 'View pull request on GitHub' })
+	).toHaveAttribute(
 		'href',
 		'https://github.com/WordPress/wordpress-develop/pull/16815'
 	);
-	await expect(page.locator('#destination')).toBeVisible();
-	await expect(input).toBeEnabled();
-	await expect(page).toHaveURL(/wordpress.html$/);
+	await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+	await expect(page).toHaveURL(/core-pr=16815/);
 });

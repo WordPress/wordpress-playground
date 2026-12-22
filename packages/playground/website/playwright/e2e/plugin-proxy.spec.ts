@@ -442,6 +442,23 @@ test('reports a missing PR separately from an unavailable preview comment', asyn
 	expect(await response.json()).toEqual({ error: 'invalid_pr_number' });
 });
 
+test('repository selection fetches PR metadata without scanning comments', async ({
+	request,
+}) => {
+	const url = new URL(previewLinkUrl('gutenberg', '10'));
+	url.searchParams.delete('preview-link');
+	url.searchParams.set('pr-details', '1');
+	const response = await request.get(url.href);
+	expect(response.ok()).toBe(true);
+	expect(await response.json()).toEqual({
+		title: 'Preview change',
+		created_at: '2026-12-01T00:00:00Z',
+	});
+	expect(requestDestinations).toEqual([
+		'api.github.com /repos/WordPress/gutenberg/pulls/10',
+	]);
+});
+
 const corePreviewUrl =
 	'https://playground.wordpress.net/#' +
 	encodeURIComponent(

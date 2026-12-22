@@ -254,8 +254,8 @@ class PluginDownloader
 		}
 	}
 
-	/** Finds the preview published by the repository's workflow, without guessing a build. */
-	public function findPreviewLink($repo, $pr)
+	/** Resolves PR identity without searching workflow comments. */
+	public function getPullRequestDetails($repo, $pr)
 	{
 		if (!is_string($repo) || !in_array($repo, ['wordpress-develop', 'gutenberg'], true)
 			|| !is_string($pr) || !preg_match('/\A[1-9][0-9]*\z/', $pr)) {
@@ -270,6 +270,14 @@ class PluginDownloader
 		if (!isset($details->title, $details->created_at, $details->comments)) {
 			throw new ApiException('invalid_pr_number');
 		}
+		return $details;
+	}
+
+	/** Finds the preview published by the repository's workflow, without guessing a build. */
+	public function findPreviewLink($repo, $pr)
+	{
+		$details = $this->getPullRequestDetails($repo, $pr);
+		$base = "https://api.github.com/repos/WordPress/$repo";
 		// Fetch all pages: the workflow updates an early comment, even in long conversations.
 		$comments = [];
 		for ($page = 1; $page <= max(1, ceil($details->comments / 100)); $page++) {
@@ -683,6 +691,10 @@ try {
 		$downloader->streamFromDirectory($_GET['plugin'], PluginDownloader::PLUGINS);
 	} else if (isset($_GET['theme'])) {
 		$downloader->streamFromDirectory($_GET['theme'], PluginDownloader::THEMES);
+	} else if (isset($_GET['pr-details'])) {
+		$details = $downloader->getPullRequestDetails($_GET['repo'] ?? null, $_GET['pr'] ?? null);
+		header('Content-Type: application/json');
+		echo json_encode(['title' => $details->title, 'created_at' => $details->created_at]);
 	} else if (isset($_GET['preview-link'])) {
 		header('Content-Type: application/json');
 		echo json_encode($downloader->findPreviewLink($_GET['repo'] ?? null, $_GET['pr'] ?? null));

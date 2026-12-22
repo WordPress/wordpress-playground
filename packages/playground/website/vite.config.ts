@@ -65,7 +65,9 @@ async function setCodespacesPortPublic(port: number, codespaceName: string) {
 
 const proxy: CommonServerOptions['proxy'] = {
 	'^/plugin-proxy': {
-		target: 'https://playground.wordpress.net',
+		target:
+			process.env['PLAYGROUND_PLUGIN_PROXY_URL'] ||
+			'https://playground.wordpress.net',
 		changeOrigin: true,
 		secure: true,
 	},
@@ -530,7 +532,7 @@ export default defineConfig(({ command, mode }) => {
 /**
  * Registers deterministic PR-preview responses on the website dev server.
  *
- * The middleware intercepts lookup and `verify_only` requests for the documented
+ * The middleware intercepts metadata, lookup, and verification requests for the
  * mock PR numbers. Every other plugin-proxy request continues to the normal
  * development proxy, so enabling the mocks does not replace artifact downloads
  * or unrelated plugin-proxy features.
@@ -558,7 +560,8 @@ function registerPrPreviewMockMiddleware(server: ViteDevServer): void {
 		if (
 			!isProxyRequest ||
 			(!requestUrl.searchParams.has('verify_only') &&
-				!requestUrl.searchParams.has('preview-link'))
+				!requestUrl.searchParams.has('preview-link') &&
+				!requestUrl.searchParams.has('pr-details'))
 		) {
 			next();
 			return;
@@ -577,6 +580,15 @@ function registerPrPreviewMockMiddleware(server: ViteDevServer): void {
 
 		const result = scenario[repo];
 		const metadata = prPreviewMockMetadata[repo];
+		if (
+			requestUrl.searchParams.has('pr-details') &&
+			(result === 'available' || result === 'preview_link_not_found')
+		) {
+			res.statusCode = 200;
+			res.setHeader('Content-Type', 'application/json');
+			res.end(JSON.stringify(metadata));
+			return;
+		}
 		if (result === 'available') {
 			res.statusCode = 200;
 			res.setHeader('Content-Type', 'application/json');

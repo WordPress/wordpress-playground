@@ -55,29 +55,49 @@ describe('PreviewPRForm', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('checks both repositories before resolving a bare PR number', async () => {
-		const fetchMock = vi.fn((input: RequestInfo | URL) => {
-			const url = String(input);
-			const error = url.includes('repo=gutenberg')
-				? 'preview_link_not_found'
-				: 'invalid_pr_number';
-			return Promise.resolve(verificationError(error));
+	it('checks only PR metadata before redirecting a bare number to startup', async () => {
+		const originalLocation = window.location;
+		let redirectedHref = 'https://playground.wordpress.net/';
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: {
+				pathname: '/',
+				search: '',
+				get href() {
+					return redirectedHref;
+				},
+				set href(value: string) {
+					redirectedHref = value;
+				},
+			},
 		});
+		const fetchMock = vi.fn((input: RequestInfo | URL) =>
+			Promise.resolve(
+				String(input).includes('repo=gutenberg')
+					? verificationSuccess(
+							'Gutenberg change',
+							'2026-06-12T09:30:00Z'
+						)
+					: verificationError('invalid_pr_number')
+			)
+		);
 		vi.stubGlobal('fetch', fetchMock);
-
-		await renderAndSubmit('79908');
-
-		expect(fetchMock).toHaveBeenCalledTimes(2);
-		expect(String(fetchMock.mock.calls[0][0])).toContain(
-			'repo=wordpress-develop'
-		);
-		expect(String(fetchMock.mock.calls[1][0])).toContain('repo=gutenberg');
-		expect(container.textContent).toContain(
-			'Preview link not available yet'
-		);
-		expect(container.querySelector('a')?.href).toBe(
-			'https://github.com/WordPress/gutenberg/pull/79908'
-		);
+		try {
+			await renderAndSubmit('79908');
+			expect(fetchMock).toHaveBeenCalledTimes(2);
+			for (const [input] of fetchMock.mock.calls) {
+				expect(String(input)).toContain('pr-details=1');
+				expect(String(input)).not.toContain('preview-link');
+			}
+			expect(redirectedHref).toBe(
+				'https://playground.wordpress.net/?gutenberg-pr=79908'
+			);
+		} finally {
+			Object.defineProperty(window, 'location', {
+				configurable: true,
+				value: originalLocation,
+			});
+		}
 	});
 
 	it('offers a repository choice when both repositories match', async () => {
@@ -169,7 +189,7 @@ describe('PreviewPRForm', () => {
 		expect(container.textContent).not.toContain("Couldn't find PR");
 	});
 
-	it('keeps the published artifact and selected language when opening a preview', async () => {
+	it('redirects an explicit PR URL to startup without looking it up', async () => {
 		const originalLocation = window.location;
 		let redirectedHref =
 			'https://playground.wordpress.net/?language=es_ES&locale=pt_BR&blueprint-url=https%3A%2F%2Fexample.com%2Fb.json';
@@ -200,27 +220,13 @@ describe('PreviewPRForm', () => {
 				'https://github.com/WordPress/gutenberg/pull/79908'
 			);
 
-			const published = await verificationSuccess(
-				'Fix preview',
-				'2026-06-12T09:30:00Z'
-			).json();
-			expect(new URL(redirectedHref).hash).toBe(
-				new URL(published.preview_url).hash
-			);
-			expect(vi.mocked(fetch).mock.calls[0][0]).toContain(
-				'repo=gutenberg'
-			);
+			expect(fetch).not.toHaveBeenCalled();
 			const targetUrl = new URL(redirectedHref);
-			const blueprint = JSON.parse(
-				decodeURIComponent(targetUrl.hash.slice(1))
-			);
-			expect(blueprint.steps[0].pluginData.url).toBe(
-				'https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=gutenberg&artifact-id=456&pr=79908'
-			);
-			expect(targetUrl.searchParams.has('gutenberg-pr')).toBe(false);
+			expect(targetUrl.searchParams.get('gutenberg-pr')).toBe('79908');
 			expect(targetUrl.searchParams.get('language')).toBe('es_ES');
-			expect(targetUrl.searchParams.get('locale')).toBeNull();
-			expect(targetUrl.searchParams.get('blueprint-url')).toBeNull();
+			expect(targetUrl.searchParams.has('locale')).toBe(false);
+			expect(targetUrl.searchParams.has('blueprint-url')).toBe(false);
+			expect(targetUrl.hash).toBe('');
 		} finally {
 			Object.defineProperty(window, 'location', {
 				configurable: true,
@@ -270,21 +276,6 @@ describe('PreviewPRForm', () => {
 			JSON.stringify({
 				title,
 				created_at: openedAt,
-				preview_url:
-					'https://playground.wordpress.net/#' +
-					encodeURIComponent(
-						JSON.stringify({
-							steps: [
-								{
-									step: 'installPlugin',
-									pluginData: {
-										resource: 'url',
-										url: 'https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=gutenberg&artifact-id=456&pr=79908',
-									},
-								},
-							],
-						})
-					),
 			}),
 			{
 				status: 200,

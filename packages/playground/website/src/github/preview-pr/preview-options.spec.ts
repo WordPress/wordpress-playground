@@ -1,4 +1,4 @@
-import { applyPreviewOptions } from '../../../public/preview-options.js';
+import { applyPreviewOptions } from './preview-options';
 
 // Contract: optional launch settings cannot replace the workflow's selected artifact.
 // Regression: rebuilding the Blueprint drops the pinned URL or runs an import after installation.

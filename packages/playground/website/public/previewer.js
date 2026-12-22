@@ -1,38 +1,63 @@
-import { applyPreviewOptions } from './preview-options.js';
-
 const form = document.querySelector('form');
 const input = document.getElementById('pr-number');
 const error = document.getElementById('error');
-const status = document.getElementById('status');
-const link = document.getElementById('destination');
-const submit = document.getElementById('submit');
-const pullUrl = new URL('pull/', form.querySelector('a').href).href;
-const repo = new URL(pullUrl).pathname.split('/')[2];
-const inputError = error.textContent;
+const repo = form.dataset.repo;
+const pullUrl = `https://github.com/WordPress/${repo}/pull/`;
+const inputError =
+	repo === 'gutenberg'
+		? 'Please enter a valid Gutenberg PR number or URL.'
+		: 'Please enter a valid wordpress-develop PR number or URL.';
 
 form.addEventListener('submit', (event) => {
 	event.preventDefault();
-	showPreviewLink();
+	redirectToPreview();
 });
 
 input.addEventListener('input', () => {
 	error.hidden = true;
-	link.hidden = true;
 });
 
 const pr = new URLSearchParams(window.location.search).get('pr');
 if (pr) {
 	input.value = pr;
-	showPreviewLink();
+	redirectToPreview();
 }
 
-async function showPreviewLink() {
-	if (submit.disabled) return;
+function redirectToPreview() {
 	const value = input.value.trim();
 	let number = value;
-	if (value.toLowerCase().startsWith(pullUrl.toLowerCase())) {
-		number = value.slice(pullUrl.length).match(/^(\d+)(?:[/?#]|$)/)?.[1];
+
+	const isPrNumber = /^[1-9]\d*$/.test(value);
+	if (!isPrNumber) {
+		try {
+			const supplied = new URL(
+				/^(?:www\.)?github\.com\//i.test(value)
+					? 'https://' + value
+					: value
+			);
+			if (
+				['http:', 'https:'].includes(supplied.protocol) &&
+				['github.com', 'www.github.com'].includes(
+					supplied.hostname.toLowerCase()
+				)
+			) {
+				supplied.protocol = 'https:';
+				supplied.hostname = 'github.com';
+				if (
+					supplied.href
+						.toLowerCase()
+						.startsWith(pullUrl.toLowerCase())
+				) {
+					number = supplied.href
+						.slice(pullUrl.length)
+						.match(/^(\d+)(?:[/?#]|$)/)?.[1];
+				}
+			}
+		} catch {
+			// Invalid URLs are handled by the same input error as invalid PR numbers.
+		}
 	}
+
 	if (!/^[1-9]\d*$/.test(number)) {
 		error.textContent = inputError;
 		error.hidden = false;
@@ -40,39 +65,16 @@ async function showPreviewLink() {
 		return;
 	}
 
-	error.hidden = true;
-	link.hidden = true;
-	link.href = new URL(number, pullUrl).href;
-	link.textContent = 'View pull request #' + number + ' on GitHub';
-	status.textContent = 'Looking for the preview link in the PR comments…';
-	submit.disabled = true;
-	input.disabled = true;
-	try {
-		const proxy = new URL('./plugin-proxy.php', window.location.href);
-		proxy.search = new URLSearchParams({
-			'preview-link': '1',
-			repo,
-			pr: number,
-		});
-		const response = await fetch(proxy);
-		const result = await response.json();
-		if (!response.ok || !result.preview_url) {
-			throw new Error('Preview unavailable');
+	const destination = new URL('./', window.location.href);
+	const params = new URLSearchParams(window.location.search);
+	for (const name of ['language', 'mode', 'url', 'import-site']) {
+		if (params.has(name)) {
+			destination.searchParams.set(name, params.get(name));
 		}
-		window.location.assign(
-			applyPreviewOptions(
-				result.preview_url,
-				new URLSearchParams(window.location.search)
-			)
-		);
-	} catch {
-		error.textContent =
-			'The preview link could not be loaded. The build may still be running, or GitHub may be unavailable. Check the pull request on GitHub, or try again.';
-		error.hidden = false;
-		link.hidden = false;
-	} finally {
-		status.textContent = '';
-		submit.disabled = false;
-		input.disabled = false;
 	}
+	destination.searchParams.set(
+		repo === 'gutenberg' ? 'gutenberg-pr' : 'core-pr',
+		number
+	);
+	window.location.assign(destination.href);
 }
