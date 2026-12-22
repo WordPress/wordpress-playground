@@ -48,6 +48,7 @@ const config = {
 			'gu',
 			'hi',
 			'mr',
+			'tr',
 		],
 		localeConfigs: {
 			en: {
@@ -89,6 +90,10 @@ const config = {
 			mr: {
 				label: 'मराठी',
 				path: 'mr',
+			},
+			tr: {
+				label: 'Türkçe',
+				path: 'tr',
 			},
 		},
 	},
