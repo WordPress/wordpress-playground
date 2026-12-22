@@ -1134,7 +1134,10 @@ export class PHP implements Disposable {
 				stdout.controller.enqueue(chunk.slice());
 				return;
 			}
-			if (abortOnDisconnect) {
+			if (
+				abortOnDisconnect &&
+				!emscriptenModule.disableAbortOnDisconnect
+			) {
 				// PHP handles a failed write as a client disconnect.
 				// See wasm_sapi_ub_write() in php_wasm.c.
 				throw new emscriptenModule.FS.ErrnoError(EPIPE);

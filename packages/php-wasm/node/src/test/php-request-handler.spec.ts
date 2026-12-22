@@ -6,6 +6,7 @@ import type {
 	FileNotFoundGetActionCallback,
 } from '@php-wasm/universal';
 import {
+	__private__dont__use,
 	HttpCookieStore,
 	PHP,
 	PHPRequestHandler,
@@ -684,6 +685,18 @@ describe.each(configsForRequestTests)(
 
 			expect(exitCode).toBe(0);
 			expect(php.readFileAsText('/connection-aborted')).toBe('1');
+			expect(php.readFileAsText('/finished')).toBe('yes');
+		});
+
+		it('should let PHP finish when abort on disconnect is disabled', async () => {
+			php[__private__dont__use].disableAbortOnDisconnect = true;
+			const exitCode = await disconnectDuringRequest(`
+				echo 'more output';
+				file_put_contents('/finished', 'yes');
+			`);
+
+			expect(exitCode).toBe(0);
+			expect(php.readFileAsText('/connection-aborted')).toBe('0');
 			expect(php.readFileAsText('/finished')).toBe('yes');
 		});
 
