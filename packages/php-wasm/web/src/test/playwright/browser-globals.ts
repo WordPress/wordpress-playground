@@ -1,3 +1,4 @@
+import { createSpawnHandler } from '@php-wasm/util';
 import {
 	consumeAPI,
 	PHP,
@@ -17,6 +18,7 @@ import sendmailWorkerUrl from './sendmail-worker.ts?worker&url';
 
 declare global {
 	interface Window {
+		createSpawnHandler: typeof createSpawnHandler;
 		PHP: typeof PHP;
 		PHPRequestHandler: typeof PHPRequestHandler;
 		loadWebRuntime: typeof loadWebRuntime;
@@ -32,6 +34,7 @@ declare global {
 	}
 }
 
+window.createSpawnHandler = createSpawnHandler;
 window.PHP = PHP;
 window.PHPRequestHandler = PHPRequestHandler;
 window.loadWebRuntime = loadWebRuntime;

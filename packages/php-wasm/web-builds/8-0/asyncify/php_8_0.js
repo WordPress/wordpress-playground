@@ -1,7 +1,7 @@
 const dependencyFilename = new URL('./8_0_30/php_8_0.wasm', import.meta.url)
 	.href;
 export { dependencyFilename };
-export const dependenciesTotalSize = 14178120;
+export const dependenciesTotalSize = 14178624;
 const phpVersionString = '8.0.30';
 export function init(RuntimeName, PHPLoader) {
 	// The rest of the code comes from the built php.js file and esm-suffix.js
@@ -5108,7 +5108,6 @@ export function init(RuntimeName, PHPLoader) {
 			if (Module['spawnProcess']) {
 				const spawned = Module['spawnProcess'](command, args, {
 					...options,
-					shell: true,
 					stdio: ['pipe', 'pipe', 'pipe'],
 				});
 				if (spawned && !('then' in spawned) && 'on' in spawned) {
@@ -7222,7 +7221,8 @@ export function init(RuntimeName, PHPLoader) {
 		return Asyncify.handleAsync(async () => {
 			let cp;
 			try {
-				const options = {};
+				const isShellCommand = argsPtr === 0;
+				const options = { shell: isShellCommand };
 				if (cwdstr !== null) {
 					options.cwd = cwdstr;
 				}
@@ -7237,12 +7237,17 @@ export function init(RuntimeName, PHPLoader) {
 				if (e.code === 'SPAWN_UNSUPPORTED') {
 					return -ERRNO_CODES.ENOSYS;
 				}
+				if (e.syscall === 'spawn') {
+					return -(ERRNO_CODES[e.code] ?? ERRNO_CODES.ECHILD);
+				}
 				if (typeof FS == 'undefined' || !(e.name === 'ErrnoError'))
 					throw e;
 				return -e.errno;
 			}
 			const ProcInfo = { pid: cp.pid, exited: false };
-			PHPWASM.processTable[ProcInfo.pid] = ProcInfo;
+			if (ProcInfo.pid) {
+				PHPWASM.processTable[ProcInfo.pid] = ProcInfo;
+			}
 			const stdinParentFd = std[0]?.parent,
 				stdinChildFd = std[0]?.child,
 				stdoutChildFd = std[1]?.child,
@@ -7258,6 +7263,9 @@ export function init(RuntimeName, PHPLoader) {
 				childPipesClosed = true;
 				for (const detach of detachPipeDataListeners) {
 					detach();
+				}
+				if (!ProcInfo.pid) {
+					return;
 				}
 				for (const fd of [stdoutChildFd, stderrChildFd, stdinChildFd]) {
 					if (FS.streams[fd] && !FS.isClosed(FS.streams[fd])) {
@@ -7351,6 +7359,10 @@ export function init(RuntimeName, PHPLoader) {
 					return -(ERRNO_CODES[e.code] ?? ERRNO_CODES.ECHILD);
 				}
 				return ProcInfo.pid;
+			}
+			if (!ProcInfo.pid) {
+				closeChildPipes();
+				return -ERRNO_CODES.ECHILD;
 			}
 			if (stdinChildFd) {
 				let stdinStream;
@@ -8004,7 +8016,7 @@ export function init(RuntimeName, PHPLoader) {
 		return returnCallback(async (wakeUp) => {
 			let cp;
 			try {
-				cp = PHPWASM.spawnProcess(cmdstr, []);
+				cp = PHPWASM.spawnProcess(cmdstr, [], { shell: true });
 				if (cp instanceof Promise) {
 					cp = await cp;
 				}
@@ -9198,37 +9210,37 @@ export function init(RuntimeName, PHPLoader) {
 		__indirect_function_table = wasmTable =
 			wasmExports['__indirect_function_table'];
 	}
-	var _executor_globals = (Module['_executor_globals'] = 11428456);
-	var _zend_ce_aggregate = (Module['_zend_ce_aggregate'] = 11284360);
-	var _zend_ce_iterator = (Module['_zend_ce_iterator'] = 11284364);
-	var _zend_ce_countable = (Module['_zend_ce_countable'] = 11284376);
-	var _zend_ce_exception = (Module['_zend_ce_exception'] = 11426376);
-	var _zend_empty_string = (Module['_zend_empty_string'] = 11282784);
+	var _executor_globals = (Module['_executor_globals'] = 11428488);
+	var _zend_ce_aggregate = (Module['_zend_ce_aggregate'] = 11284392);
+	var _zend_ce_iterator = (Module['_zend_ce_iterator'] = 11284396);
+	var _zend_ce_countable = (Module['_zend_ce_countable'] = 11284408);
+	var _zend_ce_exception = (Module['_zend_ce_exception'] = 11426408);
+	var _zend_empty_string = (Module['_zend_empty_string'] = 11282816);
 	var _zend_string_init_interned = (Module['_zend_string_init_interned'] =
-		11282852);
-	var _std_object_handlers = (Module['_std_object_handlers'] = 11076036);
+		11282884);
+	var _std_object_handlers = (Module['_std_object_handlers'] = 11076052);
 	var ___memory_base = (Module['___memory_base'] = 0);
 	var ___table_base = (Module['___table_base'] = 1);
-	var _stdout = (Module['_stdout'] = 11276368);
-	var _timezone = (Module['_timezone'] = 11458536);
-	var _tzname = (Module['_tzname'] = 11458544);
-	var ___heap_base = 12520272;
+	var _stdout = (Module['_stdout'] = 11276384);
+	var _timezone = (Module['_timezone'] = 11458568);
+	var _tzname = (Module['_tzname'] = 11458576);
+	var ___heap_base = 12520304;
 	var __ZNSt3__25ctypeIcE2idE = (Module['__ZNSt3__25ctypeIcE2idE'] =
-		11471676);
+		11471708);
 	var __ZTVN10__cxxabiv120__si_class_type_infoE = (Module[
 		'__ZTVN10__cxxabiv120__si_class_type_infoE'
-	] = 11276616);
+	] = 11276632);
 	var __ZTVN10__cxxabiv117__class_type_infoE = (Module[
 		'__ZTVN10__cxxabiv117__class_type_infoE'
-	] = 11276576);
+	] = 11276592);
 	var __ZTVN10__cxxabiv121__vmi_class_type_infoE = (Module[
 		'__ZTVN10__cxxabiv121__vmi_class_type_infoE'
-	] = 11276668);
+	] = 11276684);
 	var __ZTISt20bad_array_new_length = (Module[
 		'__ZTISt20bad_array_new_length'
-	] = 11276740);
-	var __ZTVSt12length_error = (Module['__ZTVSt12length_error'] = 11276784);
-	var __ZTISt12length_error = (Module['__ZTISt12length_error'] = 11276804);
+	] = 11276756);
+	var __ZTVSt12length_error = (Module['__ZTVSt12length_error'] = 11276800);
+	var __ZTISt12length_error = (Module['__ZTISt12length_error'] = 11276820);
 	var wasmImports = {
 		__assert_fail: ___assert_fail,
 		__asyncify_data: ___asyncify_data,

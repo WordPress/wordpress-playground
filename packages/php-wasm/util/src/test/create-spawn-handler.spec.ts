@@ -37,6 +37,18 @@ describe('createSpawnHandler', () => {
 		});
 	});
 
+	it('keeps a program name containing spaces intact when shell is false', async () => {
+		const program = vi.fn(async (_argv, processApi) => {
+			await Promise.resolve();
+			processApi.exit(0);
+		});
+		const child = createSpawnHandler(program)('my tool', [], {
+			shell: false,
+		});
+		await new Promise<void>((resolve) => child.on('exit', resolve));
+		expect(program.mock.calls[0][0]).toEqual(['my tool']);
+	});
+
 	it('should exit with code 1 when the spawned process throws an exception', async () => {
 		const command = 'testCommand';
 		const program = vitest.fn(() => {

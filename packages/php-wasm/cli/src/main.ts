@@ -143,11 +143,8 @@ ${process.argv[0]} ${process.execArgv.join(' ')} ${process.argv[1]}
 				: [],
 		})
 	);
-	php.setSpawnHandler((command: string, args: string[]): any =>
-		spawn(command, args, {
-			shell: true,
-			stdio: ['pipe', 'pipe', 'pipe'],
-		})
+	php.setSpawnHandler((command, args, { shell } = {}): any =>
+		spawn(command, args, { shell })
 	);
 
 	useHostFilesystem(php);

@@ -1,4 +1,4 @@
-import type { PHPSendmailSpawnedEvent } from '@php-wasm/util';
+import type { PHPSendmailSpawnedEvent, ProcessOptions } from '@php-wasm/util';
 import type { Remote } from './comlink-sync';
 import type { Pooled } from './object-pool-proxy';
 import type { LimitedPHPApi } from './php-worker';
@@ -94,7 +94,11 @@ export type ChildProcess = EventEmitter & {
 	};
 };
 
-export type SpawnHandler = (command: string, args: string[]) => ChildProcess;
+export type SpawnHandler = (
+	command: string,
+	args: string[],
+	options?: ProcessOptions
+) => ChildProcess;
 
 export type HTTPMethod =
 	| 'GET'

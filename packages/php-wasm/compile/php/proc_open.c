@@ -602,6 +602,7 @@ PHP_FUNCTION(proc_open)
 	} ZEND_HASH_FOREACH_END();
 
 	// the wasm way {{{
+	ZEND_ASSERT((argv != NULL) == (Z_TYPE_P(command_zv) == IS_ARRAY));
 	child = js_open_process(
 		command,
 		argv,
@@ -615,7 +616,13 @@ PHP_FUNCTION(proc_open)
 	);
     // }}}
 
-	if(child <= 0) {
+	if (child <= 0) {
+		for (i = 0; i < ndesc; i++) {
+			close(descriptors[i].childend);
+			if ((descriptors[i].mode & ~DESC_PARENT_MODE_WRITE) == DESC_PIPE) {
+				close(descriptors[i].parentend);
+			}
+		}
 		errno = -child;
 		php_error_docref(NULL, E_WARNING, "proc_open() failed - %s", strerror(errno));
 		goto exit_fail;
