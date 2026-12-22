@@ -1,3 +1,5 @@
+import { applyPreviewOptions } from './preview-options.js';
+
 const form = document.querySelector('form');
 const input = document.getElementById('pr-number');
 const error = document.getElementById('error');
@@ -57,7 +59,12 @@ async function showPreviewLink() {
 		if (!response.ok || !result.preview_url) {
 			throw new Error('Preview unavailable');
 		}
-		window.location.assign(result.preview_url);
+		window.location.assign(
+			applyPreviewOptions(
+				result.preview_url,
+				new URLSearchParams(window.location.search)
+			)
+		);
 	} catch {
 		error.textContent =
 			'The preview link could not be loaded. The build may still be running, or GitHub may be unavailable. Check the pull request on GitHub, or try again.';

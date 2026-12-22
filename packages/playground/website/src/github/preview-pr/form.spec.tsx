@@ -169,7 +169,7 @@ describe('PreviewPRForm', () => {
 		expect(container.textContent).not.toContain("Couldn't find PR");
 	});
 
-	it('opens the published preview link unchanged', async () => {
+	it('keeps the published artifact and selected language when opening a preview', async () => {
 		const originalLocation = window.location;
 		let redirectedHref =
 			'https://playground.wordpress.net/?language=es_ES&locale=pt_BR&blueprint-url=https%3A%2F%2Fexample.com%2Fb.json';
@@ -204,7 +204,12 @@ describe('PreviewPRForm', () => {
 				'Fix preview',
 				'2026-06-12T09:30:00Z'
 			).json();
-			expect(redirectedHref).toBe(published.preview_url);
+			expect(new URL(redirectedHref).hash).toBe(
+				new URL(published.preview_url).hash
+			);
+			expect(vi.mocked(fetch).mock.calls[0][0]).toContain(
+				'repo=gutenberg'
+			);
 			const targetUrl = new URL(redirectedHref);
 			const blueprint = JSON.parse(
 				decodeURIComponent(targetUrl.hash.slice(1))
@@ -213,7 +218,7 @@ describe('PreviewPRForm', () => {
 				'https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=gutenberg&artifact-id=456&pr=79908'
 			);
 			expect(targetUrl.searchParams.has('gutenberg-pr')).toBe(false);
-			expect(targetUrl.searchParams.get('language')).toBeNull();
+			expect(targetUrl.searchParams.get('language')).toBe('es_ES');
 			expect(targetUrl.searchParams.get('locale')).toBeNull();
 			expect(targetUrl.searchParams.get('blueprint-url')).toBeNull();
 		} finally {

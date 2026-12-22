@@ -13,6 +13,7 @@ import { getActiveLanguageTag } from '../../lib/i18n';
 import type { BlueprintV1Declaration } from '@wp-playground/blueprints';
 import type { ResolvedRef } from './resolve-pr-input';
 import { resolvePrInput } from './resolve-pr-input';
+import { applyPreviewOptions } from '../../../public/preview-options.js';
 
 /** PR metadata and the preview link published by the build workflow. */
 type PrVerification = {
@@ -277,7 +278,10 @@ export default function PreviewPRForm({
 					setSubmitting(false);
 					return;
 				}
-				window.location.href = verification.previewUrl;
+				window.location.href = applyPreviewOptions(
+					verification.previewUrl,
+					new URLSearchParams(window.location.search)
+				);
 			} catch (error) {
 				logger.error(error);
 				setFeedback({

@@ -80,9 +80,8 @@ const proxy: CommonServerOptions['proxy'] = {
 type PrPreviewMockResult =
 	| 'available'
 	| 'invalid_pr_number'
-	| 'no_ci_runs'
-	| 'artifact_not_found'
-	| 'artifact_expired'
+	| 'preview_link_not_found'
+	| 'rate_limited'
 	| 'unavailable';
 
 const prPreviewMockMetadata = {
@@ -129,14 +128,14 @@ const prPreviewMockScenarios: Record<
 	},
 	'900000006': {
 		'wordpress-develop': 'invalid_pr_number',
-		gutenberg: 'no_ci_runs',
+		gutenberg: 'preview_link_not_found',
 	},
 	'900000007': {
 		'wordpress-develop': 'invalid_pr_number',
-		gutenberg: 'artifact_expired',
+		gutenberg: 'rate_limited',
 	},
 	'900000008': {
-		'wordpress-develop': 'artifact_not_found',
+		'wordpress-develop': 'preview_link_not_found',
 		gutenberg: 'invalid_pr_number',
 	},
 };
@@ -531,7 +530,7 @@ export default defineConfig(({ command, mode }) => {
 /**
  * Registers deterministic PR-preview responses on the website dev server.
  *
- * The middleware intercepts only `verify_only` requests for the documented
+ * The middleware intercepts lookup and `verify_only` requests for the documented
  * mock PR numbers. Every other plugin-proxy request continues to the normal
  * development proxy, so enabling the mocks does not replace artifact downloads
  * or unrelated plugin-proxy features.
@@ -547,11 +546,19 @@ function registerPrPreviewMockMiddleware(server: ViteDevServer): void {
 	server.config.logger.info(
 		'PR preview mocks enabled. See packages/playground/website/README.md for scenario numbers.'
 	);
+	const baseProxyPath = new URL(
+		'plugin-proxy.php',
+		new URL(server.config.base, 'http://localhost')
+	).pathname;
 	server.middlewares.use((req, res, next) => {
 		const requestUrl = new URL(req.url || '/', 'http://localhost');
+		const isProxyRequest =
+			requestUrl.pathname === '/plugin-proxy.php' ||
+			requestUrl.pathname === baseProxyPath;
 		if (
-			requestUrl.pathname !== '/plugin-proxy.php' ||
-			!requestUrl.searchParams.has('verify_only')
+			!isProxyRequest ||
+			(!requestUrl.searchParams.has('verify_only') &&
+				!requestUrl.searchParams.has('preview-link'))
 		) {
 			next();
 			return;
@@ -573,7 +580,40 @@ function registerPrPreviewMockMiddleware(server: ViteDevServer): void {
 		if (result === 'available') {
 			res.statusCode = 200;
 			res.setHeader('Content-Type', 'application/json');
-			res.end(JSON.stringify(metadata));
+			const artifactUrl = new URL(
+				'https://playground.wordpress.net/plugin-proxy.php'
+			);
+			artifactUrl.search = new URLSearchParams({
+				org: 'WordPress',
+				repo,
+				'artifact-id': ref!,
+				pr: ref!,
+			}).toString();
+			const blueprint =
+				repo === 'wordpress-develop'
+					? {
+							preferredVersions: { wp: artifactUrl.href },
+							login: true,
+							landingPage: '/wp-admin',
+						}
+					: {
+							steps: [
+								{
+									step: 'installPlugin',
+									pluginData: {
+										resource: 'url',
+										url: artifactUrl.href,
+									},
+									options: { activate: true },
+								},
+								{ step: 'login' },
+							],
+							landingPage: '/wp-admin',
+						};
+			const preview_url =
+				'https://playground.wordpress.net/#' +
+				encodeURIComponent(JSON.stringify(blueprint));
+			res.end(JSON.stringify({ ...metadata, preview_url }));
 			return;
 		}
 		if (result === 'unavailable') {
@@ -583,11 +623,11 @@ function registerPrPreviewMockMiddleware(server: ViteDevServer): void {
 			return;
 		}
 
-		res.statusCode = 400;
+		res.statusCode = result === 'rate_limited' ? 429 : 400;
 		res.setHeader('Content-Type', 'application/json');
 		res.end(
 			JSON.stringify({
-				error: result,
+				error: result === 'rate_limited' ? 'Rate limited' : result,
 				...(result === 'invalid_pr_number' ? {} : metadata),
 			})
 		);
