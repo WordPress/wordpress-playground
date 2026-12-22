@@ -98,7 +98,7 @@ describe('prepareWordPressZips CORS proxy', () => {
 		});
 		expect(requested).toEqual([
 			'/foo/wp-6.8.zip',
-			'/foo/wordpress-static.zip',
+			'/foo/wordpress-static.tar.zst',
 			'/foo/sqlite.zip',
 		]);
 	});

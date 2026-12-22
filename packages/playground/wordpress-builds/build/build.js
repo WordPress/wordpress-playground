@@ -279,6 +279,12 @@ if (isRemoteModule) {
 		['build-tar-zst.mjs', `--version=${versionInfo.slug}`, '--delete-zip'],
 		{ cwd: sourceDir, stdio: 'inherit' }
 	);
+	// The kernel runtime extracts the static assets from a tar.zst as well.
+	await asyncSpawn(
+		'node',
+		['build-tar-zst.mjs', `--version=${versionInfo.slug}`, '--static'],
+		{ cwd: sourceDir, stdio: 'inherit' }
+	);
 }
 
 function asyncSpawn(...args) {

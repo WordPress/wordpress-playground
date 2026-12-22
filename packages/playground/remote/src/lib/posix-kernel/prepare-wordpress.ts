@@ -132,7 +132,7 @@ export async function prepareWordPressZips(
 		// version-keyed directory.
 		const staticDir = wpVersionToStaticAssetsDirectory(wpVersionQuery);
 		if (staticDir) {
-			const staticUrl = `/${staticDir}/wordpress-static.zip`;
+			const staticUrl = `/${staticDir}/wordpress-static.tar.zst`;
 			onStatus(`Downloading WordPress static assets ${wpVersionQuery}`);
 			wpStaticZipBytes = await fetchZipBytes(staticUrl, monitor);
 		}
