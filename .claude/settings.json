@@ -29,9 +29,7 @@
 			"Bash(*git clean*)",
 			"Bash(*rm *)",
 			"Bash(*sudo *)",
-			"Bash(*sudo)",
-			"Bash(*gh pr merge*)",
-			"Bash(*gh pr close*)"
+			"Bash(*sudo)"
 		]
 	},
 	"extraKnownMarketplaces": {
