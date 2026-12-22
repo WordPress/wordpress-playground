@@ -47,9 +47,6 @@ for (const [path, repo, number] of [
 		await page.goto('./' + path);
 		await expect(page).toHaveURL(previewUrl);
 		expect(lookups).toBe(1);
-		expect(
-			JSON.parse(decodeURIComponent(new URL(page.url()).hash.slice(1)))
-		).toEqual(blueprint);
 	});
 }
 

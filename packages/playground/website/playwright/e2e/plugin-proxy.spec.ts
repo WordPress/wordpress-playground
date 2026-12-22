@@ -416,23 +416,18 @@ test('finds the Gutenberg preview rather than Storybook', async ({
 	expect((await response.json()).preview_url).toBe(gutenbergPreviewUrl);
 });
 
-test('does not use user comments or loop back to standalone pages', async ({
-	request,
-}) => {
-	const response = await request.get(
-		previewLinkUrl('wordpress-develop', '11')
-	);
-	expect(response.status()).toBe(400);
-	expect(await response.json()).toEqual({ error: 'preview_link_not_found' });
-});
-
-test('requires a pinned link instead of falling back to a PR-number lookup', async ({
-	request,
-}) => {
-	const response = await request.get(previewLinkUrl('gutenberg', '12'));
-	expect(response.status()).toBe(400);
-	expect(await response.json()).toEqual({ error: 'preview_link_not_found' });
-});
+for (const [scenario, repo, pr] of [
+	['user-posted or standalone links', 'wordpress-develop', '11'],
+	['legacy PR-number links', 'gutenberg', '12'],
+]) {
+	test(`rejects ${scenario}`, async ({ request }) => {
+		const response = await request.get(previewLinkUrl(repo, pr));
+		expect(response.status()).toBe(400);
+		expect(await response.json()).toEqual({
+			error: 'preview_link_not_found',
+		});
+	});
+}
 
 test('reports a missing PR separately from an unavailable preview comment', async ({
 	request,

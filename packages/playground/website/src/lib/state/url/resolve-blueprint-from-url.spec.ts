@@ -107,61 +107,55 @@ describe('applyQueryOverrides', () => {
 	});
 });
 
-// Contract: API-created PR sites use the same pinned Blueprint as browser startup.
-// Regression: applying query overrides reintroduces the legacy branch-name artifact URL.
-// Independent path: URL resolution and query overrides run separately before site creation.
-it.each(['core-pr', 'gutenberg-pr'])(
-	'resolves %s through comments and retains its pinned artifact',
-	async (parameter) => {
-		const repo =
-			parameter === 'core-pr' ? 'wordpress-develop' : 'gutenberg';
-		const artifact = `https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=${repo}&artifact-id=456&pr=123`;
+// API-created sites must preserve both pinned builds after applying query overrides.
+it('resolves combined PRs and keeps their artifacts when applying launch options', async () => {
+	const coreArtifact =
+		'https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=wordpress-develop&artifact-id=100&pr=123';
+	const pluginArtifact =
+		'https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=gutenberg&artifact-id=200&pr=456';
+	const install = {
+		step: 'installPlugin',
+		pluginData: { resource: 'url', url: pluginArtifact },
+	};
+	const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+		const repo = new URL(String(input)).searchParams.get('repo');
 		const published =
-			parameter === 'core-pr'
-				? { preferredVersions: { wp: artifact }, steps: [] }
-				: {
-						steps: [
-							{
-								step: 'installPlugin',
-								pluginData: { resource: 'url', url: artifact },
-								options: { activate: true },
-							},
-						],
-					};
-		const fetchMock = vi.fn(
-			async (_input: RequestInfo | URL) =>
-				new Response(
-					JSON.stringify({
-						preview_url:
-							'https://playground.wordpress.net/#' +
-							encodeURIComponent(JSON.stringify(published)),
-					})
-				)
+			repo === 'wordpress-develop'
+				? { preferredVersions: { wp: coreArtifact }, steps: [] }
+				: { steps: [install] };
+		return new Response(
+			JSON.stringify({
+				preview_url:
+					'https://playground.wordpress.net/#' +
+					encodeURIComponent(JSON.stringify(published)),
+			})
 		);
-		vi.stubGlobal('fetch', fetchMock);
-		try {
-			const url = new URL(
-				`https://playground.wordpress.net/?${parameter}=123&language=de_DE&url=/wp-admin/edit.php${parameter === 'core-pr' ? '&wp=6.3' : ''}`
-			);
-			const resolved = await resolveBlueprintFromURL(url);
-			const blueprint = (await applyQueryOverrides(
-				resolved.blueprint,
-				url.searchParams
-			)) as BlueprintV1Declaration;
-			expect(fetchMock).toHaveBeenCalledTimes(1);
-			expect(String(fetchMock.mock.calls[0][0])).toContain(
-				'preview-link=1'
-			);
-			expect(blueprint.landingPage).toBe('/wp-admin/edit.php');
-			if (parameter === 'core-pr') {
-				expect(blueprint.preferredVersions?.wp).toBe(artifact);
-			} else {
-				expect(blueprint.steps).toEqual(
-					expect.arrayContaining(published.steps)
-				);
-			}
-		} finally {
-			vi.unstubAllGlobals();
-		}
+	});
+	vi.stubGlobal('fetch', fetchMock);
+	try {
+		const url = new URL(
+			'https://playground.wordpress.net/?core-pr=123&gutenberg-pr=456&wp=6.3&language=de_DE&url=/wp-admin/edit.php&import-site=https://example.com/site.zip?token=123'
+		);
+		const resolved = await resolveBlueprintFromURL(url);
+		const blueprint = (await applyQueryOverrides(
+			resolved.blueprint,
+			url.searchParams
+		)) as BlueprintV1Declaration;
+		expect(blueprint.preferredVersions?.wp).toBe(coreArtifact);
+		expect(blueprint.landingPage).toBe('/wp-admin/edit.php');
+		expect(blueprint.steps).toEqual([
+			{ step: 'setSiteLanguage', language: 'de_DE' },
+			{
+				step: 'importWordPressFiles',
+				wordPressFilesZip: {
+					resource: 'url',
+					url: 'https://example.com/site.zip?token=123',
+				},
+			},
+			install,
+		]);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	} finally {
+		vi.unstubAllGlobals();
 	}
-);
+});
