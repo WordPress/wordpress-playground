@@ -81,9 +81,7 @@ export function SiteErrorModal({
 			window.location.reload();
 		},
 		restartWithoutPr: () => {
-			const url = new URL(window.location.href);
-			url.searchParams.delete('core-pr');
-			window.location.href = url.toString();
+			helpers.reloadWithoutBlueprint();
 		},
 		reloadWithoutBlueprint() {
 			const currentUrl = new URL(window.location.href);

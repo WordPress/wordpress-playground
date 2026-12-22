@@ -5,15 +5,16 @@ import { __ } from '@wordpress/i18n';
 import { PaneLoading } from '../../components/pane-loading';
 import {
 	getPrPreviewTarget,
+	PrPreviewError,
 	resolvePrPreviewUrl,
 } from './resolve-pr-preview-url';
 
 /** Resolve PR startup URLs before mounting anything that can boot WordPress. */
 export function PrPreviewRedirect({ children }: { children: ReactNode }) {
 	const [url] = useState(() => new URL(window.location.href));
-	const target = getPrPreviewTarget(url);
-	const hasPr = Boolean(target);
-	const [error, setError] = useState<string>();
+	const initialTarget = getPrPreviewTarget(url);
+	const hasPr = Boolean(initialTarget);
+	const [error, setError] = useState<PrPreviewError>();
 	const [attempt, setAttempt] = useState(0);
 	useEffect(() => {
 		if (!hasPr) {
@@ -30,7 +31,9 @@ export function PrPreviewRedirect({ children }: { children: ReactNode }) {
 			(error) => {
 				if (active) {
 					setError(
-						error instanceof Error ? error.message : String(error)
+						error instanceof PrPreviewError
+							? error
+							: new PrPreviewError(initialTarget!, error)
 					);
 				}
 			}
@@ -39,6 +42,7 @@ export function PrPreviewRedirect({ children }: { children: ReactNode }) {
 			active = false;
 		};
 	}, [url, attempt, hasPr]);
+	const target = error?.target || initialTarget;
 	if (!target) return children;
 	if (!error)
 		return (
@@ -51,7 +55,7 @@ export function PrPreviewRedirect({ children }: { children: ReactNode }) {
 		);
 	return (
 		<Notice status="error" isDismissible={false}>
-			<p>{error}</p>
+			<p>{error.message}</p>
 			<Button
 				variant="primary"
 				onClick={() => setAttempt((value) => value + 1)}

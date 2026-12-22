@@ -570,9 +570,13 @@ async function handleUpstreamRequest(
 					comments: isCore ? 101 : 1,
 				};
 			} else {
-				const comment = (login: string, url: string) => ({
+				const comment = (
+					login: string,
+					url: string,
+					updated_at = '2026-12-21T00:00:00Z'
+				) => ({
 					user: { login },
-					updated_at: '2026-12-21T00:00:00Z',
+					updated_at,
 					body: `${isCore ? '## Test using WordPress Playground' : '<!-- gutenberg-pr-meta -->'}\n[Preview](${url})`,
 				});
 				body = legacy
@@ -584,8 +588,33 @@ async function handleUpstreamRequest(
 						]
 					: isCore
 						? apiUrl.searchParams.get('page') === '2' && !missing
-							? [comment('github-actions[bot]', corePreviewUrl)]
+							? [
+									comment(
+										'github-actions[bot]',
+										corePreviewUrl
+									),
+									comment(
+										'github-actions[bot]',
+										corePreviewUrl.replace(
+											'artifact-id%3D123',
+											'artifact-id%3D999'
+										),
+										'2026-12-20T00:00:00Z'
+									),
+								]
 							: [
+									...(missing
+										? []
+										: [
+												comment(
+													'github-actions[bot]',
+													corePreviewUrl.replace(
+														'artifact-id%3D123',
+														'artifact-id%3D998'
+													),
+													'2026-12-19T00:00:00Z'
+												),
+											]),
 									comment(
 										'contributor',
 										missing

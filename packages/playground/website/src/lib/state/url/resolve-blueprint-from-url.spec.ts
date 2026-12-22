@@ -80,12 +80,13 @@ describe('applyQueryOverrides', () => {
 	// Contract: URL language reaches fresh installation even when other overrides prepend steps.
 	// Preview and compatibility overrides independently mutate the compiled step sequence.
 	it.each([
+		'',
 		'gutenberg-branch=feature',
 		'wp=6.3',
 		'wp=6.3&gutenberg-branch=feature',
 	])('infers pre-install language with %j', async (overrides) => {
 		const overridden = await applyQueryOverrides(
-			{ steps: [] },
+			{},
 			new URLSearchParams(`${overrides}&language=de_DE`)
 		);
 		const configuration = await resolveRuntimeConfiguration(overridden);
@@ -136,6 +137,11 @@ it('resolves combined PRs and keeps their artifacts when applying launch options
 		const url = new URL(
 			'https://playground.wordpress.net/?core-pr=123&gutenberg-pr=456&wp=6.3&language=de_DE&url=/wp-admin/edit.php&import-site=https://example.com/site.zip?token=123'
 		);
+		url.hash = encodeURIComponent(
+			JSON.stringify({
+				steps: [{ step: 'runPHP', code: '<?php echo 123;' }],
+			})
+		);
 		const resolved = await resolveBlueprintFromURL(url);
 		const blueprint = (await applyQueryOverrides(
 			resolved.blueprint,
@@ -152,6 +158,7 @@ it('resolves combined PRs and keeps their artifacts when applying launch options
 					url: 'https://example.com/site.zip?token=123',
 				},
 			},
+			{ step: 'runPHP', code: '<?php echo 123;' },
 			install,
 		]);
 		expect(fetchMock).toHaveBeenCalledTimes(2);

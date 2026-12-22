@@ -73,6 +73,12 @@ test('carries launch options into the pinned preview', async ({ page }) => {
 				pr: '88721',
 				language: 'es_ES',
 				mode: 'seamless',
+				php: '8.2',
+				networking: 'no',
+				storage: 'temp',
+				'can-save': 'no',
+				plugin: 'hello-dolly',
+				theme: 'twentytwentyfive',
 				url: '/wp-admin/edit.php',
 				'import-site': 'https://example.com/site.zip',
 			})
@@ -81,7 +87,16 @@ test('carries launch options into the pinned preview', async ({ page }) => {
 	const destination = new URL(page.url());
 	expect(destination.searchParams.get('language')).toBe('es_ES');
 	expect(destination.searchParams.get('mode')).toBe('seamless');
+	for (const [name, value] of Object.entries({
+		php: '8.2',
+		networking: 'no',
+		storage: 'temp',
+		'can-save': 'no',
+	})) {
+		expect(destination.searchParams.get(name)).toBe(value);
+	}
 	expect(JSON.parse(decodeURIComponent(destination.hash.slice(1)))).toEqual({
+		plugins: ['hello-dolly'],
 		landingPage: '/wp-admin/edit.php',
 		steps: [
 			{
@@ -90,6 +105,15 @@ test('carries launch options into the pinned preview', async ({ page }) => {
 					resource: 'url',
 					url: 'https://example.com/site.zip',
 				},
+			},
+			{
+				step: 'installTheme',
+				themeData: {
+					resource: 'wordpress.org/themes',
+					slug: 'twentytwentyfive',
+				},
+				options: { activate: true },
+				progress: { weight: 2 },
 			},
 			install,
 		],
@@ -120,4 +144,39 @@ test('rejects invalid input and offers GitHub when lookup fails', async ({
 	);
 	await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 	await expect(page).toHaveURL(/core-pr=16815/);
+});
+
+// A second lookup can fail after Core has resolved successfully.
+test('links to the failed PR in a combined preview', async ({ page }) => {
+	await page.route('**/plugin-proxy.php?**', (route) => {
+		const repo = new URL(route.request().url()).searchParams.get('repo');
+		return repo === 'gutenberg'
+			? route.fulfill({
+					status: 400,
+					json: { error: 'preview_link_not_found' },
+				})
+			: route.fulfill({
+					json: {
+						preview_url:
+							'https://playground.wordpress.net/#' +
+							encodeURIComponent(
+								JSON.stringify({
+									preferredVersions: {
+										wp: 'https://example.com/core.zip',
+									},
+								})
+							),
+					},
+				});
+	});
+	await page.goto('./?core-pr=16815&gutenberg-pr=88721');
+	await expect(
+		page.getByRole('link', { name: 'View pull request on GitHub' })
+	).toHaveAttribute(
+		'href',
+		'https://github.com/WordPress/gutenberg/pull/88721'
+	);
+	await expect(
+		page.getByRole('link', { name: 'Choose another pull request' })
+	).toHaveAttribute('href', /gutenberg.html$/);
 });

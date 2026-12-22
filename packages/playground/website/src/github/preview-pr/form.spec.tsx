@@ -62,6 +62,7 @@ describe('PreviewPRForm', () => {
 			configurable: true,
 			value: {
 				pathname: '/',
+				hash: '',
 				search: '',
 				get href() {
 					return redirectedHref;
@@ -197,6 +198,7 @@ describe('PreviewPRForm', () => {
 			configurable: true,
 			value: {
 				pathname: '/',
+				hash: '',
 				search: '?language=es_ES&locale=pt_BR&blueprint-url=https%3A%2F%2Fexample.com%2Fb.json',
 				get href() {
 					return redirectedHref;
@@ -224,8 +226,10 @@ describe('PreviewPRForm', () => {
 			const targetUrl = new URL(redirectedHref);
 			expect(targetUrl.searchParams.get('gutenberg-pr')).toBe('79908');
 			expect(targetUrl.searchParams.get('language')).toBe('es_ES');
-			expect(targetUrl.searchParams.has('locale')).toBe(false);
-			expect(targetUrl.searchParams.has('blueprint-url')).toBe(false);
+			expect(targetUrl.searchParams.get('locale')).toBe('pt_BR');
+			expect(targetUrl.searchParams.get('blueprint-url')).toBe(
+				'https://example.com/b.json'
+			);
 			expect(targetUrl.hash).toBe('');
 		} finally {
 			Object.defineProperty(window, 'location', {

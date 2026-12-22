@@ -279,59 +279,62 @@ class PluginDownloader
 		$details = $this->getPullRequestDetails($repo, $pr);
 		$base = "https://api.github.com/repos/WordPress/$repo";
 		// Fetch all pages: the workflow updates an early comment, even in long conversations.
-		$comments = [];
+		$latestUrl = null;
+		$latestTimestamp = '';
+		$marker = $repo === 'gutenberg' ? '<!-- gutenberg-pr-meta -->' : '## Test using WordPress Playground';
 		for ($page = 1; $page <= max(1, ceil($details->comments / 100)); $page++) {
 			$batch = $this->gitHubRequest("$base/issues/$pr/comments?per_page=100&page=$page")['body'];
 			if (!is_array($batch)) {
 				throw new ApiException('Request failed');
 			}
-			$comments = array_merge($comments, $batch);
-		}
-		usort($comments, function ($a, $b) {
-			return strcmp($b->updated_at, $a->updated_at);
-		});
-		foreach ($comments as $comment) {
-			$marker = $repo === 'gutenberg' ? '<!-- gutenberg-pr-meta -->' : '## Test using WordPress Playground';
-			if (($comment->user->login ?? '') !== 'github-actions[bot]'
-				|| strpos($comment->body ?? '', $marker) === false) {
-				continue;
-			}
-			preg_match_all('~https://playground\.wordpress\.net/[^\s)<>]*~', $comment->body, $matches);
-			foreach ($matches[0] as $candidate) {
-				$url = html_entity_decode($candidate, ENT_QUOTES | ENT_HTML5);
-				$parts = parse_url($url);
-				// Root-only links cannot send visitors back to either standalone form.
-				if (($parts['path'] ?? '/') !== '/') {
+			foreach ($batch as $comment) {
+				if (strcmp($comment->updated_at, $latestTimestamp) <= 0
+					|| ($comment->user->login ?? '') !== 'github-actions[bot]'
+					|| strpos($comment->body ?? '', $marker) === false) {
 					continue;
 				}
-				$isPinnedPreview = false;
-				if (isset($parts['fragment'])) {
-					$blueprint = json_decode(rawurldecode($parts['fragment']), true);
-					$artifactUrls = [$blueprint['preferredVersions']['wp'] ?? null];
-					foreach ($blueprint['steps'] ?? [] as $step) {
-						$artifactUrls[] = $step['pluginData']['url'] ?? null;
+				preg_match_all('~https://playground\.wordpress\.net/[^\s)<>]*~', $comment->body, $matches);
+				foreach ($matches[0] as $candidate) {
+					$url = html_entity_decode($candidate, ENT_QUOTES | ENT_HTML5);
+					$parts = parse_url($url);
+					// Root-only links cannot send visitors back to either standalone form.
+					if (($parts['path'] ?? '/') !== '/') {
+						continue;
 					}
-					foreach ($artifactUrls as $artifactUrl) {
-						if (!is_string($artifactUrl)) {
-							continue;
+					$isPinnedPreview = false;
+					if (isset($parts['fragment'])) {
+						$blueprint = json_decode(rawurldecode($parts['fragment']), true);
+						$artifactUrls = [$blueprint['preferredVersions']['wp'] ?? null];
+						foreach ($blueprint['steps'] ?? [] as $step) {
+							$artifactUrls[] = $step['pluginData']['url'] ?? null;
 						}
-						$artifactParts = parse_url($artifactUrl);
-						parse_str($artifactParts['query'] ?? '', $artifactQuery);
-						if (($artifactParts['scheme'] ?? '') === 'https'
-							&& ($artifactParts['host'] ?? '') === 'playground.wordpress.net'
-							&& ($artifactParts['path'] ?? '') === '/plugin-proxy.php'
-							&& strtolower($artifactQuery['org'] ?? '') === 'wordpress'
-							&& ($artifactQuery['repo'] ?? '') === $repo
-							&& ($artifactQuery['pr'] ?? '') === $pr
-							&& preg_match('/\A[1-9][0-9]*\z/', $artifactQuery['artifact-id'] ?? '')) {
-							$isPinnedPreview = true;
+						foreach ($artifactUrls as $artifactUrl) {
+							if (!is_string($artifactUrl)) {
+								continue;
+							}
+							$artifactParts = parse_url($artifactUrl);
+							parse_str($artifactParts['query'] ?? '', $artifactQuery);
+							if (($artifactParts['scheme'] ?? '') === 'https'
+								&& ($artifactParts['host'] ?? '') === 'playground.wordpress.net'
+								&& ($artifactParts['path'] ?? '') === '/plugin-proxy.php'
+								&& strtolower($artifactQuery['org'] ?? '') === 'wordpress'
+								&& ($artifactQuery['repo'] ?? '') === $repo
+								&& ($artifactQuery['pr'] ?? '') === $pr
+								&& preg_match('/\A[1-9][0-9]*\z/', $artifactQuery['artifact-id'] ?? '')) {
+								$isPinnedPreview = true;
+							}
 						}
 					}
-				}
-				if ($isPinnedPreview) {
-					return ['preview_url' => $url, 'title' => $details->title, 'created_at' => $details->created_at];
+					if ($isPinnedPreview) {
+						$latestUrl = $url;
+						$latestTimestamp = $comment->updated_at;
+						break;
+					}
 				}
 			}
+		}
+		if ($latestUrl !== null) {
+			return ['preview_url' => $latestUrl, 'title' => $details->title, 'created_at' => $details->created_at];
 		}
 		throw new PullRequestApiException('preview_link_not_found', $details->title, $details->created_at);
 	}

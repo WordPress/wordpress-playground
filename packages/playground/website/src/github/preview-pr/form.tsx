@@ -207,11 +207,16 @@ export default function PreviewPRForm({
 			window.location.href
 		);
 		const params = new URLSearchParams(window.location.search);
-		for (const name of ['language', 'mode', 'url', 'import-site']) {
-			if (params.has(name)) {
-				destination.searchParams.set(name, params.get(name)!);
-			}
+		for (const name of [
+			'pr',
+			'core-pr',
+			'gutenberg-pr',
+			'gutenberg-branch',
+		]) {
+			params.delete(name);
 		}
+		destination.search = params.toString();
+		destination.hash = window.location.hash;
 		const prefix = resolved.target === 'wordpress' ? 'core' : 'gutenberg';
 		destination.searchParams.set(
 			`${prefix}-${resolved.isBranch ? 'branch' : 'pr'}`,

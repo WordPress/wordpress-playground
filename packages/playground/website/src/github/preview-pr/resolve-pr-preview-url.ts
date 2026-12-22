@@ -23,35 +23,30 @@ export async function resolvePrPreviewUrl(
 	if (!target) {
 		return undefined;
 	}
-	const published = await lookupPublishedPreview(url, target);
-	const gutenbergPr = url.searchParams.get('gutenberg-pr');
-	if (target.repo === 'wordpress-develop' && gutenbergPr) {
-		// Combined Core/Gutenberg PR URLs need one pinned build from each workflow.
-		const gutenberg = await lookupPublishedPreview(url, {
-			repo: 'gutenberg',
-			pr: gutenbergPr,
-		});
-		const coreBlueprint: BlueprintV1Declaration = JSON.parse(
-			decodeBlueprintHash(published.hash)
-		);
-		const gutenbergBlueprint: BlueprintV1Declaration = JSON.parse(
-			decodeBlueprintHash(gutenberg.hash)
-		);
-		coreBlueprint.steps = [
-			...(coreBlueprint.steps || []),
-			...(gutenbergBlueprint.steps || []),
-		];
-		published.hash = encodeURIComponent(JSON.stringify(coreBlueprint));
-	} else if (
-		target.repo === 'wordpress-develop' &&
-		url.searchParams.has('gutenberg-branch')
-	) {
-		published.searchParams.set(
-			'gutenberg-branch',
-			url.searchParams.get('gutenberg-branch')!
-		);
+	let failedTarget = target;
+	try {
+		const published = await lookupPublishedPreview(url, target);
+		const gutenbergPr = url.searchParams.get('gutenberg-pr');
+		if (target.repo === 'wordpress-develop' && gutenbergPr) {
+			// Combined Core/Gutenberg PR URLs need one pinned build from each workflow.
+			failedTarget = { repo: 'gutenberg', pr: gutenbergPr };
+			const gutenberg = await lookupPublishedPreview(url, failedTarget);
+			const coreBlueprint: BlueprintV1Declaration = JSON.parse(
+				decodeBlueprintHash(published.hash)
+			);
+			const gutenbergBlueprint: BlueprintV1Declaration = JSON.parse(
+				decodeBlueprintHash(gutenberg.hash)
+			);
+			coreBlueprint.steps = [
+				...(coreBlueprint.steps || []),
+				...(gutenbergBlueprint.steps || []),
+			];
+			published.hash = encodeURIComponent(JSON.stringify(coreBlueprint));
+		}
+		return await applyPreviewOptions(published.href, url);
+	} catch (error) {
+		throw new PrPreviewError(failedTarget, error);
 	}
-	return applyPreviewOptions(published.href, url.searchParams);
 }
 
 async function lookupPublishedPreview(
@@ -96,4 +91,12 @@ async function lookupPublishedPreview(
 		);
 	}
 	return published;
+}
+
+export class PrPreviewError extends Error {
+	readonly target: { repo: string; pr: string };
+	constructor(target: { repo: string; pr: string }, cause: unknown) {
+		super(cause instanceof Error ? cause.message : String(cause));
+		this.target = target;
+	}
 }
