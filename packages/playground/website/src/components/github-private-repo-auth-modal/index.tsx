@@ -1,7 +1,17 @@
+import { logger } from '@php-wasm/logger';
 import { Modal } from '../modal';
 import ModalButtons from '../modal/modal-buttons';
-import { useAppDispatch, useAppSelector } from '../../lib/state/redux/store';
-import { setActiveModal } from '../../lib/state/redux/slice-ui';
+import {
+	selectActiveSite,
+	useAppDispatch,
+	useAppSelector,
+	type PlaygroundReduxState,
+} from '../../lib/state/redux/store';
+import {
+	clearActiveSiteError,
+	setActiveModal,
+} from '../../lib/state/redux/slice-ui';
+import { updateSite } from '../../lib/state/redux/slice-sites';
 import { Icon, Spinner } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { GitHubIcon } from '../../github/github';
@@ -11,10 +21,13 @@ import { oAuthState } from '../../github/state';
 import { connectToGitHub } from '../../github/connect-to-github';
 import { approveGitHubRepository } from '../../github/git-auth-helpers';
 import { useState } from 'react';
+import { useStore } from 'react-redux';
 
 export function GitHubPrivateRepoAuthModal() {
 	const dispatch = useAppDispatch();
+	const store = useStore<PlaygroundReduxState>();
 	const repoUrl = useAppSelector((state) => state.ui.githubAuthRepoUrl);
+	const activeSite = useAppSelector(selectActiveSite);
 	const [error, setError] = useState<string>();
 
 	if (!repoUrl) {
@@ -26,9 +39,27 @@ export function GitHubPrivateRepoAuthModal() {
 	const isAuthorizing = oAuthState.value.isAuthorizing;
 	const isConnected = !!oAuthState.value.token && !isAuthorizing;
 	const closeModal = () => dispatch(setActiveModal(null));
-	const allowAccess = () => {
+	const allowAccess = async () => {
 		approveGitHubRepository(repoUrl);
 		closeModal();
+		if (!activeSite) {
+			return;
+		}
+		try {
+			await dispatch(
+				updateSite({
+					slug: activeSite.slug,
+					changes: { metadata: { whenCreated: Date.now() } },
+				})
+			);
+		} catch (error) {
+			logger.error('Failed to restart the Playground', error);
+			return;
+		}
+		if (selectActiveSite(store.getState())?.slug !== activeSite.slug) {
+			return;
+		}
+		dispatch(clearActiveSiteError());
 	};
 
 	return (
@@ -51,23 +82,18 @@ export function GitHubPrivateRepoAuthModal() {
 						<code>github.com/{displayRepoName}</code>
 					</strong>
 				</p>
+				<p>
+					{__(
+						'Allow access only if you trust this blueprint. It can read the files of this repository and send them elsewhere.',
+						'playground-website'
+					)}
+				</p>
 				{isConnected ? (
-					<>
-						<p>
-							{__(
-								'Allow access only if you trust this blueprint. It can read the files of this repository and send them elsewhere.',
-								'playground-website'
-							)}
-						</p>
-						<ModalButtons
-							submitText={__(
-								'Allow access',
-								'playground-website'
-							)}
-							onCancel={closeModal}
-							onSubmit={allowAccess}
-						/>
-					</>
+					<ModalButtons
+						submitText={__('Allow access', 'playground-website')}
+						onCancel={closeModal}
+						onSubmit={allowAccess}
+					/>
 				) : (
 					<>
 						<p>
