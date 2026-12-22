@@ -4,6 +4,13 @@ test.beforeEach(async ({ page }) => {
 	await page.route('https://fonts.googleapis.com/**', (route) =>
 		route.fulfill({ body: '', contentType: 'text/css' })
 	);
+	// The lookup API shares this host; only replace the destination page.
+	await page.route(
+		(url) =>
+			url.origin === 'https://playground.wordpress.net' &&
+			url.pathname === '/',
+		(route) => route.fulfill({ body: 'Preview' })
+	);
 });
 
 for (const [path, repo, number] of [
@@ -41,9 +48,6 @@ for (const [path, repo, number] of [
 				},
 			});
 		});
-		await page.route('https://playground.wordpress.net/**', (route) =>
-			route.fulfill({ body: 'Preview' })
-		);
 		await page.goto('./' + path);
 		await expect(page).toHaveURL(previewUrl);
 		expect(lookups).toBe(1);
@@ -62,9 +66,6 @@ test('carries launch options into the pinned preview', async ({ page }) => {
 		encodeURIComponent(JSON.stringify({ steps: [install] }));
 	await page.route('**/plugin-proxy.php?**', (route) =>
 		route.fulfill({ json: { preview_url: previewUrl } })
-	);
-	await page.route('https://playground.wordpress.net/**', (route) =>
-		route.fulfill({ body: 'Preview' })
 	);
 	await page.goto(
 		'./gutenberg.html?' +
