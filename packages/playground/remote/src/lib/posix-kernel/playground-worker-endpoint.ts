@@ -91,6 +91,10 @@ const S_IFDIR = 0o040000;
 const S_IFREG = 0o100000;
 const S_IFLNK = 0o120000;
 
+/** Where `wp-config.php` in `vfs-builder.ts` points `DB_DIR` and `DB_FILE`. */
+const WORDPRESS_DATABASE_PATH =
+	'/var/www/html/wp-content/database/wordpress.db';
+
 /**
  * Methods on `KernelLimitedPHPApi` that the endpoint forwards to over
  * Comlink. The list is derived once and used for both the pre-boot
@@ -314,9 +318,7 @@ export class KernelPlaygroundWorkerEndpoint {
 					'kernel is not booted.'
 			);
 		}
-		return await this.api.readFileAsBuffer(
-			'/var/www/html/wp-content/database/wordpress.db'
-		);
+		return await this.api.readFileAsBuffer(WORDPRESS_DATABASE_PATH);
 	}
 
 	/**
@@ -944,7 +946,20 @@ export class KernelPlaygroundWorkerEndpoint {
 			}
 		}
 
-		if (installWordPress) {
+		if (!installWordPress) {
+			logger.debug(
+				'[posix-kernel] skipping WordPress install drive ' +
+					'(wordpressInstallMode=do-not-attempt-installing)'
+			);
+		} else if (await api.fileExists(WORDPRESS_DATABASE_PATH)) {
+			// No request has reached WordPress yet, so only the image
+			// builder or an OPFS restore can have written the database, and
+			// both write the database of an installed site. The install
+			// probe would render a full front page only to confirm that.
+			logger.debug(
+				'[posix-kernel] database present; skipping the install probe'
+			);
+		} else {
 			logger.debug(
 				'[posix-kernel] driving WordPress installer if needed'
 			);
@@ -955,11 +970,6 @@ export class KernelPlaygroundWorkerEndpoint {
 			if (installed) {
 				await defaultToPrettyPermalinks(api);
 			}
-		} else {
-			logger.debug(
-				'[posix-kernel] skipping WordPress install drive ' +
-					'(wordpressInstallMode=do-not-attempt-installing)'
-			);
 		}
 		logger.debug('[posix-kernel] boot complete');
 	}
