@@ -1092,7 +1092,7 @@ export class PHP implements Disposable {
 
 		const headers = await createInvertedReadableStream<Uint8Array>();
 		emscriptenModule.onHeaders = (chunk: Uint8Array) => {
-			if (streamsClosed || headersClosed) {
+			if (streamsClosed || headersClosed || headers.cancelled) {
 				return;
 			}
 			// slice() chunk to clone the data and preserve it for the reader later on.
@@ -1103,7 +1103,7 @@ export class PHP implements Disposable {
 		};
 		let headersClosed = false;
 		const closeHeadersStream = () => {
-			if (!headersClosed) {
+			if (!headersClosed && !headers.cancelled) {
 				headersClosed = true;
 				headers.controller.close();
 			}
@@ -1111,16 +1111,18 @@ export class PHP implements Disposable {
 
 		const stdout = await createInvertedReadableStream<Uint8Array>();
 		emscriptenModule.onStdout = (chunk: Uint8Array) => {
-			closeHeadersStream();
 			if (streamsClosed) {
 				return;
 			}
-			stdout.controller.enqueue(chunk.slice());
+			closeHeadersStream();
+			if (!stdout.cancelled) {
+				stdout.controller.enqueue(chunk.slice());
+			}
 		};
 
 		const stderr = await createInvertedReadableStream<Uint8Array>();
 		emscriptenModule.onStderr = (chunk: Uint8Array) => {
-			if (streamsClosed) {
+			if (streamsClosed || stderr.cancelled) {
 				return;
 			}
 			stderr.controller.enqueue(chunk.slice());
@@ -1980,14 +1982,16 @@ function isMissingMountTargetPathError(error: unknown) {
  * so the consumer can insert data into the stream.
  *
  * @param source - The underlying source to use.
- * @returns The resulting stream and its associated controller.
+ * @returns The stream, its controller, and its cancellation state.
  */
 async function createInvertedReadableStream<T = BufferSource>(
 	source: UnderlyingSource<T> = {}
 ): Promise<{
 	stream: ReadableStream<T>;
 	controller: ReadableStreamDefaultController<T>;
+	readonly cancelled: boolean;
 }> {
+	let cancelled = false;
 	let controllerResolve: (
 		controller: ReadableStreamDefaultController<T>
 	) => void;
@@ -2007,6 +2011,10 @@ async function createInvertedReadableStream<T = BufferSource>(
 			}
 			return undefined;
 		},
+		cancel(reason) {
+			cancelled = true;
+			return source.cancel?.(reason);
+		},
 	});
 
 	const controller = await controllerPromise;
@@ -2014,6 +2022,9 @@ async function createInvertedReadableStream<T = BufferSource>(
 	return {
 		stream,
 		controller,
+		get cancelled() {
+			return cancelled;
+		},
 	};
 }
 

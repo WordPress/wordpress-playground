@@ -190,6 +190,46 @@ describe.each(phpVersions)('PHP %s – ', async (phpVersion) => {
 			expect(exitCode).toBe(0);
 		});
 
+		it.each(['stdout', 'stderr'] as const)(
+			'keeps running when %s is cancelled before output',
+			async (stream) => {
+				let startRequest!: () => void;
+				const canStart = new Promise<void>((resolve) => {
+					startRequest = resolve;
+				});
+				const runtime = php[__private__dont__use];
+				const originalCcall = runtime.ccall.bind(runtime);
+				vi.spyOn(runtime, 'ccall').mockImplementation((...args) => {
+					if (args[0] === 'wasm_sapi_handle_request') {
+						return canStart.then(() => originalCcall(...args));
+					}
+					return originalCcall(...args);
+				});
+
+				const response = await php.runStream({
+					code: `<?php
+						echo 'stdout';
+						file_put_contents('php://stderr', 'stderr');
+						file_put_contents('/finished', 'yes');
+					`,
+				});
+				try {
+					await response[stream].cancel();
+				} finally {
+					startRequest();
+				}
+
+				await expect(response.exitCode).resolves.toBe(0);
+				expect(php.readFileAsText('/finished')).toBe('yes');
+				expect(await response.stdoutText).toBe(
+					stream === 'stdout' ? '' : 'stdout'
+				);
+				expect(await response.stderrText).toBe(
+					stream === 'stderr' ? '' : 'stderr'
+				);
+			}
+		);
+
 		it('Does not throw "Controller is already closed" when WASM crashes after stdout closes the headers stream', async () => {
 			// Reproduce the scenario where a mu-plugin writes output
 			// (which closes the headers stream via closeHeadersStream())
