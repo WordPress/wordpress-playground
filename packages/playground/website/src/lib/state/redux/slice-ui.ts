@@ -432,7 +432,6 @@ export const {
 	setActiveSiteError,
 	clearActiveSiteError,
 	setGitHubAuthRepoUrl,
-	setOffline,
 	setShareExportOpen,
 	setSiteImportProgress,
 	setDockPaneOpen,

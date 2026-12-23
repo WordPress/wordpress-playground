@@ -13,12 +13,10 @@ import { __ } from '@wordpress/i18n';
 import { Modal } from '../../components/modal';
 
 interface GithubImportModalProps {
-	defaultOpen?: boolean;
 	createNewSiteBeforeImport?: boolean;
 	onImported?: GitHubImportFormProps['onImported'];
 }
 export function GithubImportModal({
-	defaultOpen,
 	createNewSiteBeforeImport,
 	onImported,
 }: GithubImportModalProps) {

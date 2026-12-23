@@ -67,8 +67,6 @@ export const OlderWordPressVersions = [
 	'0.7',
 ] as const;
 
-export type OlderWordPressVersion = (typeof OlderWordPressVersions)[number];
-
 /** True for WP versions that live in the non-minified "older" bucket. */
 export function isOlderWordPressVersion(
 	wpVersion: string | undefined
