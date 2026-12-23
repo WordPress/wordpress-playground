@@ -387,6 +387,29 @@ export const BlueprintBundleEditor = forwardRef<
 		}
 		return state.clients.entities[storedSiteSlug]?.opfsSync?.status;
 	});
+	// Track whether this Blueprint Dock pane stays continuously active so an
+	// async Run only closes the Dock for the pane session that started it.
+	const isBlueprintDockPaneActive = useAppSelector(
+		(state) =>
+			dockPresentation &&
+			state.ui.dockPaneIsOpen &&
+			state.ui.dockPaneSection === 'blueprint' &&
+			state.ui.activeSite?.slug === site?.slug
+	);
+	const isBlueprintDockPaneActiveRef = useRef(isBlueprintDockPaneActive);
+	const blueprintDockSessionRef = useRef(0);
+	useEffect(() => {
+		if (
+			isBlueprintDockPaneActiveRef.current !== isBlueprintDockPaneActive
+		) {
+			isBlueprintDockPaneActiveRef.current = isBlueprintDockPaneActive;
+			blueprintDockSessionRef.current += 1;
+		}
+		return () => {
+			isBlueprintDockPaneActiveRef.current = false;
+			blueprintDockSessionRef.current += 1;
+		};
+	}, [isBlueprintDockPaneActive]);
 	const [stringEditorState, setStringEditorState] =
 		useState<StringEditorState>({
 			isOpen: false,
@@ -605,6 +628,9 @@ export const BlueprintBundleEditor = forwardRef<
 		}
 		runInProgressRef.current = true;
 		const runInNewPlayground = isStoredSite(site);
+		const startedBlueprintDockSession = isBlueprintDockPaneActiveRef.current
+			? blueprintDockSessionRef.current
+			: null;
 		try {
 			setIsRunningBlueprint(true);
 			saveFile.flush();
@@ -694,7 +720,16 @@ export const BlueprintBundleEditor = forwardRef<
 					changes,
 				})
 			);
-			dispatch(setDockPaneOpen(false));
+			// Only dismiss the Dock if the user stayed in the same Blueprint
+			// pane session; switching panes while Run is in flight should keep
+			// the newly opened pane visible.
+			const isSameBlueprintDockSession =
+				startedBlueprintDockSession !== null &&
+				isBlueprintDockPaneActiveRef.current &&
+				blueprintDockSessionRef.current === startedBlueprintDockSession;
+			if (isSameBlueprintDockSession) {
+				dispatch(setDockPaneOpen(false));
+			}
 		} catch (error) {
 			logger.error('Failed to run Blueprint', error);
 			setSaveError(

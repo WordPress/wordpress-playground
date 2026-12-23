@@ -236,7 +236,9 @@
 	padding: 0;
 }
 
-@media (pointer: coarse) {
+/* Scope 44px coarse touch targets to desktop viewports so the mobile header
+   keeps the 32px docs link and avoids overlapping Export and Close at 390px. */
+@media (min-width: 1025px) and (pointer: coarse) {
 	.editorDocsLink,
 	.editorIconButton {
 		min-block-size: 44px;

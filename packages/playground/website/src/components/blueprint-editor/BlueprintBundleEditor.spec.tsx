@@ -32,6 +32,11 @@ const mocks = vi.hoisted(() => ({
 	renderedCode: '',
 	setActiveSite: vi.fn(),
 	setDockPaneOpen: vi.fn(),
+	ui: {
+		activeSite: { slug: 'test-site' } as { slug: string } | undefined,
+		dockPaneIsOpen: true,
+		dockPaneSection: 'blueprint' as SliceUiModule.DockPaneSection,
+	},
 	updateSite: vi.fn(),
 }));
 
@@ -76,8 +81,13 @@ vi.mock('../../lib/state/redux/store', () => ({
 	useAppSelector: (
 		selector: (state: {
 			clients: { entities: typeof mocks.clientEntities };
+			ui: typeof mocks.ui;
 		}) => unknown
-	) => selector({ clients: { entities: mocks.clientEntities } }),
+	) =>
+		selector({
+			clients: { entities: mocks.clientEntities },
+			ui: mocks.ui,
+		}),
 	setActiveSite: mocks.setActiveSite,
 }));
 
@@ -153,6 +163,11 @@ describe('BlueprintBundleEditor Run barrier', () => {
 				)
 			).setDockPaneOpen
 		);
+		mocks.ui = {
+			activeSite: { slug: 'test-site' },
+			dockPaneIsOpen: true,
+			dockPaneSection: 'blueprint',
+		};
 		mocks.updateSite.mockReset();
 	});
 
@@ -625,6 +640,39 @@ describe('BlueprintBundleEditor Run barrier', () => {
 			expect(mocks.updateSite).toHaveBeenCalledTimes(1);
 		});
 		expect(mocks.setDockPaneOpen).toHaveBeenCalledWith(false);
+	});
+
+	it('keeps another Dock pane open if the user switches away while a temporary site Run is pending', async () => {
+		let resolveRuntime!: (value: Record<string, unknown>) => void;
+		mocks.resolveRuntimeConfiguration.mockReturnValue(
+			new Promise<Record<string, unknown>>((resolve) => {
+				resolveRuntime = resolve;
+			})
+		);
+		await renderEditor({ dockPresentation: true, site: temporarySite });
+
+		await act(async () => {
+			getRunButton().click();
+			await Promise.resolve();
+		});
+
+		expect(mocks.resolveRuntimeConfiguration).toHaveBeenCalledTimes(1);
+
+		mocks.ui = {
+			...mocks.ui,
+			dockPaneSection: 'settings',
+		};
+		await renderEditor({ dockPresentation: true, site: temporarySite });
+
+		await act(async () => {
+			resolveRuntime({});
+			await Promise.resolve();
+		});
+
+		await vi.waitFor(() => {
+			expect(mocks.updateSite).toHaveBeenCalledTimes(1);
+		});
+		expect(mocks.setDockPaneOpen).not.toHaveBeenCalled();
 	});
 
 	it('keeps the Dock pane open when recreating a temporary site fails', async () => {
