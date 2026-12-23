@@ -108,6 +108,53 @@ describe('Blueprint step wpCLI', () => {
 			})
 		).rejects.toThrow('no such column: nope');
 	});
+
+	it('should run wp help without aborting', async () => {
+		const rootHelp = await wpCLI(php, {
+			command: 'wp help --no-color',
+		});
+		expect(rootHelp.exitCode).toBe(0);
+		expect(rootHelp.text).toContain('NAME');
+
+		const pluginHelp = await wpCLI(php, {
+			command: 'wp help plugin --no-color',
+		});
+		expect(pluginHelp.exitCode).toBe(0);
+		expect(pluginHelp.text).toContain('wp plugin');
+	});
+
+	it('should disable PAGER when unset for WP-CLI 3.x', async () => {
+		await php.writeFile(
+			'/tmp/mock-wp-cli-3.php',
+			`<?php
+			define( 'WP_CLI_VERSION', '3.0.1' );
+			class WP_CLI {
+				public static function add_command() {}
+			}
+			if ( in_array( '--preset-pager', $GLOBALS['argv'], true ) ) {
+				putenv( 'PAGER=custom-pager' );
+			}
+			foreach ( $GLOBALS['argv'] as $arg ) {
+				if ( str_starts_with( $arg, '--require=' ) ) {
+					require substr( $arg, strlen( '--require=' ) );
+				}
+			}
+			echo json_encode( [ 'pager' => getenv( 'PAGER' ) ] );
+			`
+		);
+
+		const unsetResult = await wpCLI(php, {
+			command: 'wp help',
+			wpCliPath: '/tmp/mock-wp-cli-3.php',
+		});
+		expect(unsetResult.json).toEqual({ pager: '' });
+
+		const presetResult = await wpCLI(php, {
+			command: 'wp help --preset-pager',
+			wpCliPath: '/tmp/mock-wp-cli-3.php',
+		});
+		expect(presetResult.json).toEqual({ pager: 'custom-pager' });
+	});
 });
 
 describe('splitShellCommand', () => {
