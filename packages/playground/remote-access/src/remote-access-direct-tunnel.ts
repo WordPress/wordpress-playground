@@ -189,6 +189,17 @@ type DataChannelHostMessage =
 	| DataChannelBackupRequest
 	| DataChannelControlMessage;
 
+/**
+ * The approved attempt and data channel that a request or backup started on.
+ * Results are only sent while both are still current.
+ */
+interface ApprovedDataChannel {
+	attemptId: string;
+	channel: RTCDataChannel;
+	/** Aborts when the host closes the channel. */
+	closedByHost: AbortSignal;
+}
+
 type DataChannelGuestMessage =
 	| DataChannelResponse
 	| DataChannelResponseStart
@@ -445,6 +456,7 @@ export class DirectTunnelHost {
 	private readonly relayUrl: string;
 	private peerConnection: RTCPeerConnection | null = null;
 	private dataChannel: RTCDataChannel | null = null;
+	private dataChannelCloseController = new AbortController();
 	private sessionId: string | null = null;
 	private shareUrl: string | null = null;
 	private accessCode: string | null = null;
@@ -534,11 +546,11 @@ export class DirectTunnelHost {
 		this.isActive = false;
 		this.stopHeartbeat();
 		this.stopDataChannelOpenTimeout();
-		this.dataChannel?.close();
-		this.peerConnection?.close();
+		this.closePeerConnection();
 		this.dataChannel = null;
 		this.peerConnection = null;
 		this.requestQueue = [];
+		this.pendingChunkedRequests.clear();
 		this.isProcessingRequest = false;
 		this.currentAttemptId = null;
 		this.approvedAttemptId = null;
@@ -649,13 +661,13 @@ export class DirectTunnelHost {
 		this.pendingChunkedRequests.clear();
 		this.requestQueue = [];
 		this.updateMetrics({
+			pending: 0,
 			handshakeAttempts: this.metrics.handshakeAttempts + 1,
 			localCandidates: 0,
 			remoteCandidates: 0,
 			handshakeState: 'Creating offer',
 		});
-		this.dataChannel?.close();
-		this.peerConnection?.close();
+		this.closePeerConnection();
 		const pc = createPeerConnection();
 		this.peerConnection = pc;
 		this.dataChannel = pc.createDataChannel('wordpress-http');
@@ -679,6 +691,17 @@ export class DirectTunnelHost {
 		} finally {
 			this.isCreatingOffer = false;
 		}
+	}
+
+	private closePeerConnection(): void {
+		this.dataChannel?.close();
+		this.peerConnection?.close();
+		/*
+		 * A channel that closes with its peer connection need not fire `close`,
+		 * so the host itself ends the transfers that wait on that channel.
+		 */
+		this.dataChannelCloseController.abort();
+		this.dataChannelCloseController = new AbortController();
 	}
 
 	private configurePeerConnection(
@@ -756,6 +779,13 @@ export class DirectTunnelHost {
 				this.isActive &&
 				isAttemptCurrent(this.currentAttemptId, attemptId)
 			) {
+				// The viewer cannot receive a reply, so its pending work fails.
+				this.updateMetrics({
+					pending: 0,
+					failed: this.metrics.failed + this.requestQueue.length,
+				});
+				this.requestQueue = [];
+				this.pendingChunkedRequests.clear();
 				this.failCurrentAttempt('Data channel closed');
 			}
 		};
@@ -817,10 +847,19 @@ export class DirectTunnelHost {
 			this.handleDataChannelControlMessage(request, attemptId);
 			return;
 		}
-		if (
-			request.attemptId !== attemptId ||
-			!isAttemptCurrent(this.currentAttemptId, attemptId)
-		) {
+		/*
+		 * createOffer() and stopSharing() close the channel of the attempt they
+		 * replace, so there is no open channel to reply on. The current channel
+		 * belongs to another attempt and must not receive the reply.
+		 */
+		const isFromReplacedChannel = !isAttemptCurrent(
+			this.currentAttemptId,
+			attemptId
+		);
+		if (isFromReplacedChannel) {
+			return;
+		}
+		if (request.attemptId !== attemptId) {
 			this.rejectStaleRequest(request);
 			return;
 		}
@@ -836,7 +875,7 @@ export class DirectTunnelHost {
 			return;
 		}
 		if (this.approvedAttemptId !== attemptId) {
-			this.sendDataChannelResponse({
+			this.replyOnCurrentChannel({
 				type: 'response',
 				requestId: request.requestId,
 				status: 403,
@@ -869,7 +908,7 @@ export class DirectTunnelHost {
 	): void {
 		if (this.approvedAttemptId !== message.attemptId) {
 			this.pendingChunkedRequests.delete(message.requestId);
-			this.sendDataChannelResponse({
+			this.replyOnCurrentChannel({
 				type: 'response',
 				requestId: message.requestId,
 				status: 403,
@@ -911,7 +950,7 @@ export class DirectTunnelHost {
 			'Incomplete remote access relay request'
 		);
 		if (body instanceof Error) {
-			this.sendDataChannelResponse({
+			this.replyOnCurrentChannel({
 				type: 'response',
 				requestId: message.requestId,
 				status: 400,
@@ -944,22 +983,31 @@ export class DirectTunnelHost {
 	private async handleBackupRequest(
 		request: DataChannelBackupRequest
 	): Promise<void> {
-		if (this.approvedAttemptId !== request.attemptId) {
-			this.sendDataChannelBackupError(
-				request.requestId,
-				'Waiting for approval on the host device.'
-			);
+		const target = this.bindApprovedDataChannel(request.attemptId);
+		if (!target) {
+			this.replyOnCurrentChannel({
+				type: 'backup-error',
+				requestId: request.requestId,
+				error: 'Waiting for approval on the host device.',
+			});
 			return;
 		}
 		try {
 			const siteName =
 				(await getWordPressSiteName(this.playgroundClient)) ||
 				'playground';
+			// Do not export the site for a viewer that can no longer receive it.
+			if (
+				!this.isApprovedDataChannelCurrent(target) ||
+				target.channel.readyState !== 'open'
+			) {
+				return;
+			}
 			const bytes = await zipWpContent(this.playgroundClient);
 			const totalChunks = Math.ceil(
 				bytes.length / DATA_CHANNEL_CHUNK_SIZE
 			);
-			this.sendDataChannelBackupMessage({
+			this.sendApprovedMessage(target, {
 				type: 'backup-start',
 				requestId: request.requestId,
 				filename: formatBackupFilename(siteName),
@@ -967,7 +1015,7 @@ export class DirectTunnelHost {
 				totalChunks,
 			});
 			for (let i = 0; i < totalChunks; i++) {
-				this.sendDataChannelBackupMessage({
+				this.sendApprovedMessage(target, {
 					type: 'backup-chunk',
 					requestId: request.requestId,
 					index: i,
@@ -978,17 +1026,23 @@ export class DirectTunnelHost {
 						)
 					),
 				});
-				await this.waitForDataChannelDrain();
+				await this.waitForDataChannelDrain(target);
 			}
-			this.sendDataChannelBackupMessage({
+			this.sendApprovedMessage(target, {
 				type: 'backup-complete',
 				requestId: request.requestId,
 			});
 		} catch (error) {
-			this.sendDataChannelBackupError(
-				request.requestId,
-				(error as Error).message
-			);
+			try {
+				this.sendApprovedMessage(target, {
+					type: 'backup-error',
+					requestId: request.requestId,
+					error: (error as Error).message,
+				});
+			} catch {
+				// The viewer was replaced, disconnected, or cannot take the message.
+				logger.warn('[DirectTunnelHost] Backup discarded:', error);
+			}
 		}
 	}
 
@@ -1025,16 +1079,17 @@ export class DirectTunnelHost {
 			| DataChannelBackupRequest
 	): void {
 		if (request.type === 'backup-request') {
-			this.sendDataChannelBackupError(
-				request.requestId,
-				'Remote access attempt expired.'
-			);
+			this.replyOnCurrentChannel({
+				type: 'backup-error',
+				requestId: request.requestId,
+				error: 'Remote access attempt expired.',
+			});
 			return;
 		}
 		if (isChunkedRequestMessage(request)) {
 			this.pendingChunkedRequests.delete(request.requestId);
 		}
-		this.sendDataChannelResponse({
+		this.replyOnCurrentChannel({
 			type: 'response',
 			requestId: request.requestId,
 			status: 409,
@@ -1042,8 +1097,6 @@ export class DirectTunnelHost {
 			body: uint8ArrayToBase64(
 				new TextEncoder().encode('Remote access attempt expired.')
 			),
-		}).catch((error) => {
-			logger.warn('[DirectTunnelHost] Stale request failed:', error);
 		});
 	}
 
@@ -1089,6 +1142,15 @@ export class DirectTunnelHost {
 	}
 
 	private async handleRequest(request: DataChannelRequest): Promise<void> {
+		const target = this.bindApprovedDataChannel(request.attemptId);
+		if (!target) {
+			return;
+		}
+		// Do not run a request for a viewer that can no longer receive the reply.
+		if (target.channel.readyState !== 'open') {
+			this.updateMetrics({ failed: this.metrics.failed + 1 });
+			return;
+		}
 		try {
 			const phpResponse = await this.playgroundClient.request({
 				method: request.method as HTTPMethod,
@@ -1108,7 +1170,7 @@ export class DirectTunnelHost {
 					: values;
 			}
 			const cookies = getHeaderValues(phpResponse.headers, 'set-cookie');
-			await this.sendDataChannelResponse({
+			await this.sendDataChannelResponse(target, {
 				type: 'response',
 				requestId: request.requestId,
 				status: phpResponse.httpStatusCode,
@@ -1122,48 +1184,57 @@ export class DirectTunnelHost {
 				lastStatus: phpResponse.httpStatusCode,
 			});
 		} catch (error) {
+			// A response discarded for a replaced attempt is not a failed request.
+			if (!this.isApprovedDataChannelCurrent(target)) {
+				logger.warn('[DirectTunnelHost] Request discarded:', error);
+				return;
+			}
 			this.updateMetrics({
 				failed: this.metrics.failed + 1,
 				lastStatus: 500,
 				lastError: (error as Error).message,
 			});
-			await this.sendDataChannelResponse({
-				type: 'response',
-				requestId: request.requestId,
-				status: 500,
-				headers: { 'Content-Type': 'text/plain' },
-				body: uint8ArrayToBase64(
-					new TextEncoder().encode((error as Error).message)
-				),
-			});
+			try {
+				await this.sendDataChannelResponse(target, {
+					type: 'response',
+					requestId: request.requestId,
+					status: 500,
+					headers: { 'Content-Type': 'text/plain' },
+					body: uint8ArrayToBase64(
+						new TextEncoder().encode((error as Error).message)
+					),
+				});
+			} catch (replyError) {
+				// The failure is already counted. The viewer cannot receive it.
+				logger.warn(
+					'[DirectTunnelHost] Error reply failed:',
+					replyError
+				);
+			}
 		}
 	}
 
 	private async sendDataChannelResponse(
+		target: ApprovedDataChannel,
 		response: DataChannelResponse & { bytes?: Uint8Array }
 	): Promise<void> {
-		if (this.dataChannel?.readyState !== 'open') {
-			throw new Error('Remote access data channel is not open');
-		}
 		const body = response.bytes ?? base64ToUint8Array(response.body);
 		if (body.length <= DATA_CHANNEL_CHUNK_SIZE) {
-			this.dataChannel.send(
-				JSON.stringify({
-					type: 'response',
-					requestId: response.requestId,
-					status: response.status,
-					headers: response.headers,
-					cookies: response.cookies,
-					body:
-						response.bytes === undefined
-							? response.body
-							: uint8ArrayToBase64(body),
-				})
-			);
+			this.sendApprovedMessage(target, {
+				type: 'response',
+				requestId: response.requestId,
+				status: response.status,
+				headers: response.headers,
+				cookies: response.cookies,
+				body:
+					response.bytes === undefined
+						? response.body
+						: uint8ArrayToBase64(body),
+			});
 			return;
 		}
 		const totalChunks = Math.ceil(body.length / DATA_CHANNEL_CHUNK_SIZE);
-		this.sendDataChannelMessage({
+		this.sendApprovedMessage(target, {
 			type: 'response-start',
 			requestId: response.requestId,
 			status: response.status,
@@ -1173,7 +1244,7 @@ export class DirectTunnelHost {
 			totalChunks,
 		});
 		for (let i = 0; i < totalChunks; i++) {
-			this.sendDataChannelMessage({
+			this.sendApprovedMessage(target, {
 				type: 'response-chunk',
 				requestId: response.requestId,
 				index: i,
@@ -1184,42 +1255,75 @@ export class DirectTunnelHost {
 					)
 				),
 			});
-			await this.waitForDataChannelDrain();
+			await this.waitForDataChannelDrain(target);
 		}
-		this.sendDataChannelMessage({
+		this.sendApprovedMessage(target, {
 			type: 'response-complete',
 			requestId: response.requestId,
 		});
 	}
 
-	private sendDataChannelBackupMessage(
-		message:
-			| DataChannelBackupStart
-			| DataChannelBackupChunk
-			| DataChannelBackupComplete
-			| DataChannelBackupError
-	): void {
-		this.sendDataChannelMessage(message);
+	private bindApprovedDataChannel(
+		attemptId: string
+	): ApprovedDataChannel | null {
+		if (this.approvedAttemptId !== attemptId || !this.dataChannel) {
+			return null;
+		}
+		return {
+			attemptId,
+			channel: this.dataChannel,
+			closedByHost: this.dataChannelCloseController.signal,
+		};
 	}
 
-	private sendDataChannelMessage(message: DataChannelGuestMessage): void {
-		if (this.dataChannel?.readyState !== 'open') {
+	private isApprovedDataChannelCurrent(target: ApprovedDataChannel): boolean {
+		return (
+			this.approvedAttemptId === target.attemptId &&
+			this.dataChannel === target.channel
+		);
+	}
+
+	/**
+	 * Sends part of an approved request's result. Throws if a newer attempt
+	 * has replaced the channel or approval since the request started.
+	 */
+	private sendApprovedMessage(
+		target: ApprovedDataChannel,
+		message: DataChannelGuestMessage
+	): void {
+		if (!this.isApprovedDataChannelCurrent(target)) {
+			throw new Error('Remote access attempt changed');
+		}
+		this.sendDataChannelMessage(target.channel, message);
+	}
+
+	/**
+	 * Replies on the current channel to a message that it just delivered.
+	 * A reply that cannot be sent is only logged: that viewer disconnected.
+	 */
+	private replyOnCurrentChannel(message: DataChannelGuestMessage): void {
+		try {
+			this.sendDataChannelMessage(this.dataChannel, message);
+		} catch (error) {
+			logger.warn('[DirectTunnelHost] Reply failed:', error);
+		}
+	}
+
+	private sendDataChannelMessage(
+		channel: RTCDataChannel | null,
+		message: DataChannelGuestMessage
+	): void {
+		if (channel?.readyState !== 'open') {
 			throw new Error('Remote access data channel is not open');
 		}
-		this.dataChannel.send(JSON.stringify(message));
+		channel.send(JSON.stringify(message));
 	}
 
-	private sendDataChannelBackupError(requestId: string, error: string): void {
-		this.sendDataChannelBackupMessage({
-			type: 'backup-error',
-			requestId,
-			error,
-		});
-	}
-
-	private async waitForDataChannelDrain(): Promise<void> {
-		const channel = this.dataChannel;
-		if (!channel || channel.readyState !== 'open') {
+	private async waitForDataChannelDrain({
+		channel,
+		closedByHost,
+	}: ApprovedDataChannel): Promise<void> {
+		if (channel.readyState !== 'open') {
 			throw new Error('Remote access data channel is not open');
 		}
 		if (channel.bufferedAmount < 1024 * 1024) {
@@ -1237,15 +1341,24 @@ export class DirectTunnelHost {
 					'bufferedamountlow',
 					handleBufferedAmountLow
 				);
+				channel.removeEventListener('close', handleClose);
+				closedByHost.removeEventListener('abort', handleClose);
 			};
 			const handleBufferedAmountLow = () => {
 				cleanup();
 				resolve();
 			};
+			// A closed channel never drains, so do not wait for the timeout.
+			const handleClose = () => {
+				cleanup();
+				reject(new Error('Remote access data channel is not open'));
+			};
 			channel.addEventListener(
 				'bufferedamountlow',
 				handleBufferedAmountLow
 			);
+			channel.addEventListener('close', handleClose);
+			closedByHost.addEventListener('abort', handleClose);
 		});
 	}
 
