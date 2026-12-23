@@ -63,6 +63,8 @@ Playground is an online tool to experiment and learn about WordPress. This site 
 ## Navigating this documentation hub
 -->
 
+<a id="এই-ডকুমেন্টেশন-হাবে-নেভিগেট-করা"></a>
+
 ## এই ডকুমেন্টেশন হাবে নেভিগেট করা {#navigating-this-documentation-hub}
 
 <!--
@@ -115,6 +117,8 @@ This docs hub is focused on starting with WordPress Playground and is divided in
 ## First steps
 -->
 
+<a id="প্রথম-পদক্ষেপ"></a>
+
 ## প্রথম পদক্ষেপ {#first-steps}
 
 <!--
@@ -155,6 +159,8 @@ Read [**Introduction to Playground: running WordPress in the browser**](https://
 ## Take a deep dive
 -->
 
+<a id="গভীরে-ডুব-দিন"></a>
+
 ## গভীরে ডুব দিন {#take-a-deep-dive}
 
 <!--
@@ -184,6 +190,8 @@ If you're a developer or tech user, you may want to check directly the APIs avai
 <!--
 ## Get Involved
 -->
+
+<a id="যুক্ত-হোন"></a>
 
 ## যুক্ত হোন {#get-involved}
 
@@ -228,6 +236,8 @@ WordPress Playground is designed to work with AI coding agents and AI-powered to
 <!--
 ## License
 -->
+
+<a id="লাইসেন্স"></a>
 
 ## লাইসেন্স {#license}
 
