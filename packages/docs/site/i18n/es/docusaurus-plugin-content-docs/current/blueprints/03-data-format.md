@@ -55,9 +55,9 @@ Para ayudar con eso, Playground proporciona un archivo de
 puedes usar para obtener autocompletado y validación en tu editor. Solo tienes
 que definir la propiedad `$schema` así:
 
-```js
+```json
 {
-	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json"
 }
 ```
 
@@ -73,9 +73,9 @@ demos de temas o plugins. A menudo querrás iniciar Playground en el Editor del
 sitio o abrir una entrada específica en el Editor de entradas. Asegúrate de usar
 una ruta relativa.
 
-```js
+```json
 {
-	"landingPage": "/wp-admin/site-editor.php",
+	"landingPage": "/wp-admin/site-editor.php"
 }
 ```
 
@@ -83,25 +83,30 @@ una ruta relativa.
 
 ## Versiones preferidas
 
-<!-- The `preferredVersions` property declares your preferred PHP and WordPress versions. It can contain the following properties: -->
+<!-- If you set `preferredVersions`, include both `php` and `wp`. -->
 
-La propiedad `preferredVersions` declara tus versiones preferidas de PHP y
-WordPress. Puede contener las siguientes propiedades:
+Si defines `preferredVersions`, debes incluir tanto `php` como `wp`.
 
 <!--
-- `php` (string): Loads the specified PHP version. Accepts `7.4`, `8.0`, `8.1`, `8.2`, `8.3`, `8.4`, `8.5`, or `latest`. Minor versions like `7.4.1` are not supported.
-- `wp` (string): Loads the specified WordPress version. Accepts the last seven major WordPress versions. As of April 28, 2026, that's `6.3`, `6.4`, `6.5`, `6.6`, `6.7`, `6.8`, or `6.9`. You can also use the generic values `latest`, `beta`, or `nightly` (alias `trunk`). `beta` resolves to the most recent Beta or Release Candidate of an active release cycle; `nightly`/`trunk` builds straight from the WordPress development branch.
+- Set `php` to a version string without a patch number, such as `7.4` or `8.3`. Use `latest` for the latest supported version or, in the browser, `next` to preview the PHP development build.
+- Set `wp` to a WordPress version such as `6.7`, `latest` for the latest stable release, `beta` for the latest beta or release candidate, or `trunk` (also called `nightly`) for the development build.
+    - If WordPress offers no beta or release candidate, the CLI can’t start with `beta`. Use `latest` or `trunk` instead.
+    - In the browser, set `wp` to `false` in an inline Blueprint v1 to run PHP without WordPress. The browser ignores this setting in v1 bundles.
+    - In PHP-only mode, remove steps and properties that require WordPress, such as `installPlugin` and `siteOptions`. The example above won’t compile until you remove the `login` step.
 -->
 
-- `php` (string): Carga la versión de PHP especificada. Acepta `7.4`, `8.0`, `8.1`, `8.2`, `8.3`, `8.4`, `8.5` o `latest`. Las versiones menores como `7.4.1` no son compatibles.
-- `wp` (string): Carga la versión de WordPress especificada. Acepta las últimas siete versiones principales de WordPress. Al 28 de abril de 2026, son `6.3`, `6.4`, `6.5`, `6.6`, `6.7`, `6.8` o `6.9`. También puedes usar los valores genéricos `latest`, `beta` o `nightly` (alias `trunk`). `beta` se resuelve a la Beta o Release Candidate más reciente de un ciclo de lanzamiento activo; `nightly`/`trunk` se compila directamente desde la rama de desarrollo de WordPress.
+- Asigna a `php` una versión sin número de parche, como `7.4` u `8.3`. Usa `latest` para la última versión compatible o, en el navegador, `next` para probar la versión de desarrollo de PHP.
+- Asigna a `wp` una versión de WordPress como `6.7`, `latest` para la última versión estable, `beta` para la última beta o versión candidata, o `trunk` (también llamada `nightly`) para la versión de desarrollo.
+    - Si WordPress no ofrece una versión beta ni una versión candidata, la CLI no puede iniciarse con `beta`. Usa `latest` o `trunk`.
+    - En el navegador, asigna a `wp` el valor `false` en un Blueprint v1 en línea para ejecutar PHP sin WordPress. El navegador ignora esta opción en los paquetes de Blueprints v1.
+    - Para ejecutar solo PHP, elimina los pasos y las propiedades que requieren WordPress, como `installPlugin` y `siteOptions`. El ejemplo anterior no se compilará hasta que elimines el paso `login`.
 
-```js
+```json
 {
 	"preferredVersions": {
 		"php": "8.3",
 		"wp": "6.7"
-	},
+	}
 }
 ```
 
@@ -115,15 +120,22 @@ Puedes usar la propiedad `features` para activar o desactivar ciertas
 características de la instancia de Playground. Puede contener las siguientes
 propiedades:
 
-<!-- - `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes. -->
+<!--
+- `networking`: Defaults to `true`. Enables or disables the networking support for Playground. If enabled, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) and similar WordPress functions will actually use `fetch()` to make HTTP requests. If disabled, they will immediately fail instead. You will need this property enabled if you want the user to be able to install plugins or themes.
+- In the browser, set `intl` to `true` to load PHP’s internationalization extension. It defaults to `false`. PHP `next` and legacy PHP versions such as `5.2` can’t start with `intl` enabled.
+    - The CLI enables `intl` by default, even if a v1 Blueprint sets it to `false`. If the Blueprint specifies PHP `5.2`, also pass `--php 5.2`. Otherwise, the CLI selects extensions for its default PHP version and PHP `5.2` fails to start.
+-->
 
 - `networking`: Su valor predeterminado es `true`. Activa o desactiva el soporte de red para Playground. Si está activado, [`wp_safe_remote_get`](https://developer.wordpress.org/reference/functions/wp_safe_remote_get/) y funciones similares de WordPress usarán realmente `fetch()` para hacer solicitudes HTTP. Si está desactivado, fallarán de inmediato. Necesitarás esta propiedad activada si quieres que la persona usuaria pueda instalar plugins o temas.
+- En el navegador, asigna a `intl` el valor `true` para cargar la extensión de internacionalización de PHP. El valor predeterminado es `false`. Ni PHP `next` ni las versiones heredadas de PHP, como `5.2`, pueden iniciarse con `intl` activada.
+    - La CLI activa `intl` de forma predeterminada, aunque un Blueprint v1 le asigne el valor `false`. Si el Blueprint especifica PHP `5.2`, pasa también `--php 5.2`. De lo contrario, la CLI selecciona las extensiones para su versión predeterminada de PHP y PHP `5.2` no se inicia.
 
-```js
+```json
 {
 	"features": {
-		"networking": false
-	},
+		"networking": false,
+		"intl": true
+	}
 }
 ```
 
@@ -140,9 +152,9 @@ siguientes bibliotecas son compatibles:
 
 - `wp-cli`: Activa el soporte de WP-CLI para Playground. Si se incluye, WP-CLI se instalará durante el arranque. Si no se incluye, recibirás un mensaje de error al intentar ejecutar comandos WP-CLI con la API JS. WP-CLI se instalará de forma predeterminada si el Blueprint contiene cualquier etapa `wp-cli`.
 
-```js
+```json
 {
-	"extraLibraries": [ "wp-cli" ],
+	"extraLibraries": ["wp-cli"]
 }
 ```
 
@@ -158,7 +170,7 @@ instalado. El siguiente ejemplo inicia sesión con un nombre de usuario y una
 contraseña dedicados. Luego instala y activa el plugin Gutenberg.
 [Aprende más sobre las etapas](/blueprints/steps).
 
-```js
+```json
 {
 	"steps": [
 		{
@@ -172,7 +184,7 @@ contraseña dedicados. Luego instala y activa el plugin Gutenberg.
 				"resource": "wordpress.org/plugins",
 				"slug": "gutenberg"
 			}
-		},
+		}
 	]
 }
 ```

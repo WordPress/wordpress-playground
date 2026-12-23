@@ -369,7 +369,9 @@ Aqui está um exemplo de um Blueprint que usa recursos agrupados de um bundle de
 				"resource": "bundled",
 				"path": "/my-theme.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "installPlugin",
@@ -377,7 +379,9 @@ Aqui está um exemplo de um Blueprint que usa recursos agrupados de um bundle de
 				"resource": "bundled",
 				"path": "/my-plugin.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "writeFile",
@@ -393,16 +397,19 @@ Aqui está um exemplo de um Blueprint que usa recursos agrupados de um bundle de
 
 Este bundle de Blueprint seria um arquivo zip contendo os seguintes arquivos:
 
-<!-- This Blueprint bundle would be zip file containing the following files: -->
+<!--
+This Blueprint bundle would be zip file containing the following files:
+
+- `/blueprint.json` - The blueprint declaration outlined above
+- `/my-theme.zip` - A theme package
+- `/my-plugin.zip` - A plugin package
+- `/assets/custom-page.html` - A custom HTML file
+-->
 
 - `/blueprint.json` - A declaração do blueprint descrita acima
-      <!-- - `/blueprint.json` - The blueprint declaration outlined above -->
 - `/my-theme.zip` - Um pacote de tema
-      <!-- - `/my-theme.zip` - A theme package -->
 - `/my-plugin.zip` - Um pacote de plugin
-      <!-- - `/my-plugin.zip` - A plugin package -->
 - `/assets/custom-page.html` - Um arquivo HTML personalizado
-      <!-- - `/assets/custom-page.html` - A custom HTML file -->
 
 Você pode usar este bundle de Blueprint ao:
 

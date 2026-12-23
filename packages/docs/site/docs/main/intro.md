@@ -83,7 +83,7 @@ As with all WordPress projects, we want to ensure a welcoming environment for ev
 
 ## Using Playground with AI assistants
 
-WordPress Playground is designed to work with AI coding agents and AI-powered tools. It runs entirely client-side in WebAssembly — no authentication, no backend required, and isolated to the browser with no persistent side effects outside the sandbox — making it a safe, reliable environment for AI-generated demos and prototypes.
+WordPress Playground is designed to work with AI coding agents and AI-powered tools. In the browser, it runs entirely client-side in WebAssembly, with no authentication and no backend required. The browser instance is isolated, with no persistent side effects outside the sandbox, which makes it a safe, reliable environment for AI-generated demos and prototypes. The Playground CLI works differently: when an agent runs `server --auto-mount`, the CLI mounts your local project into the site, so the site works on your real files.
 
 - **[Using Playground with AI agents](/guides/agent-skill-wp-playground)** — Install the `wp-playground` skill for Claude Code, Cursor, Gemini CLI, GitHub Copilot, and other coding agents. Describe what you need; the agent runs the commands.
 - **[AI-readable site index](https://playground.wordpress.net/llms.txt)** — Machine-readable summary of Playground's capabilities, APIs, and docs in `llms.txt` format.
