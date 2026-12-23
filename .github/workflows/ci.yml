@@ -280,6 +280,8 @@ jobs:
                   node-version: 24
             - name: Run full test suite
               run: node node_modules/nx/bin/nx affected --target=test-playground-cli
+            - name: Test storage on each operating system
+              run: node node_modules/nx/bin/nx run playground-storage:test
     test-file-locking:
         needs: set-nx-shas
         if: github.repository == 'WordPress/wordpress-playground' || github.event_name == 'pull_request'
