@@ -9,7 +9,7 @@ description: ওয়ার্ডপ্রেস প্লেগ্রাউন
 # WordPress Playground Docs
 -->
 
-# ওয়ার্ডপ্রেস প্লেগ্রাউন্ড ডকস
+# ওয়ার্ডপ্রেস প্লেগ্রাউন্ড ডকস {#wordpress-playground-docs}
 
 <!--
 <div class="callout callout-info">
@@ -56,14 +56,14 @@ Playground is an online tool to experiment and learn about WordPress. This site 
 
 - 👉 [**ডকুমেন্টেশন**](/) (আপনি এখানে আছেন) – WP প্লেগ্রাউন্ড-এর ভূমিকা, স্টার্টার গাইড এবং WP প্লেগ্রাউন্ড ডকসে আপনার এন্ট্রি পয়েন্ট।
 - [**ব্লুপ্রিন্ট**](/blueprints) – ব্লুপ্রিন্ট হলো আপনার ওয়ার্ডপ্রেস প্লেগ্রাউন্ড ইনস্ট্যান্স সেটআপ করার জন্য JSON ফাইল। ব্লুপ্রিন্ট ডকস হাব থেকে এদের সম্ভাবনা সম্পর্কে জানুন।
-- [**ডেভেলপার**](/developers) – ওয়ার্ডপ্রেস প্লেগ্রাউন্ড একটি প্রোগ্রামেবল টুল হিসেবে তৈরি করা হয়েছে। ডেভেলপার ডকস হাব থেকে আপনার কোড দিয়ে এটি দিয়ে কী কী করতে পারবেন তা জানুন।
+- [**ডেভেলপার**](/developers) – ওয়ার্ডপ্রেস প্লেগ্রাউন্ড একটি প্রোগ্রামেবল টুল হিসেবে তৈরি করা হয়েছে। ডেভেলপার ডকস হাব থেকে আপনার কোড দিয়ে প্লেগ্রাউন্ডে কী কী করতে পারবেন তা জানুন।
 - [**API রেফারেন্স**](/api) – ওয়ার্ডপ্রেস প্লেগ্রাউন্ড দ্বারা প্রকাশিত সমস্ত API
 
 <!--
 ## Navigating this documentation hub
 -->
 
-## এই ডকুমেন্টেশন হাবে নেভিগেট করা
+## এই ডকুমেন্টেশন হাবে নেভিগেট করা {#navigating-this-documentation-hub}
 
 <!--
 This docs hub is focused on starting with WordPress Playground and is divided into the following major sections.
@@ -115,7 +115,7 @@ This docs hub is focused on starting with WordPress Playground and is divided in
 ## First steps
 -->
 
-## প্রথম পদক্ষেপ
+## প্রথম পদক্ষেপ {#first-steps}
 
 <!--
 Whether you're a developer, a non-technical user, or a contributor, these docs will guide you as you start your learning journey:
@@ -125,14 +125,14 @@ Whether you're a developer, a non-technical user, or a contributor, these docs w
 
 <!--
 -   [Start using WordPress Playground](/quick-start-guide) in 5 minutes (and check out the [demo site](https://playground.wordpress.net/))
--   [Get started for developing](/developers/build-your-first-app) with WordPress Playground
+-   [Get started for developing](https://developer.wordpress.org/playground/developers/build-an-app/) with WordPress Playground
 -   Use Playground as a zero-setup [local development environment](/developers/local-development/)
 -   Read about the [limitations](/developers/limitations)
 -   [WordCamp Contributor Day](/contributing/contributor-day)
 -->
 
 - ৫ মিনিটে [ওয়ার্ডপ্রেস প্লেগ্রাউন্ড ব্যবহার শুরু করুন](/quick-start-guide) (এবং [ডেমো সাইট](https://playground.wordpress.net/) দেখুন)
-- ওয়ার্ডপ্রেস প্লেগ্রাউন্ড দিয়ে [ডেভেলপমেন্ট শুরু করুন](/developers/build-your-first-app)
+- ওয়ার্ডপ্রেস প্লেগ্রাউন্ড দিয়ে [ডেভেলপমেন্ট শুরু করুন](https://developer.wordpress.org/playground/developers/build-an-app/)
 - প্লেগ্রাউন্ডকে জিরো-সেটআপ [লোকাল ডেভেলপমেন্ট এনভায়রনমেন্ট](/developers/local-development/) হিসেবে ব্যবহার করুন
 - [সীমাবদ্ধতাগুলো](/developers/limitations) সম্পর্কে পড়ুন
 - [ওয়ার্ডক্যাম্প কন্ট্রিবিউটর ডে](/contributing/contributor-day)
@@ -155,7 +155,7 @@ Read [**Introduction to Playground: running WordPress in the browser**](https://
 ## Take a deep dive
 -->
 
-## গভীরে ডুব দিন
+## গভীরে ডুব দিন {#take-a-deep-dive}
 
 <!--
 If you're a developer or tech user, you may want to check directly the APIs available:
@@ -176,16 +176,16 @@ If you're a developer or tech user, you may want to check directly the APIs avai
 - [প্লেগ্রাউন্ড API](/developers/apis/) এবং মৌলিক ধারণাগুলো সম্পর্কে পড়ুন
 - [লিংক এবং রিসোর্স](/links-and-resources) রিভিউ করুন
 - আপনার অ্যাপের জন্য সঠিক API বেছে নিন:
-    - [Query API](/developers/apis/query-api) enable basic operations using only query parameters
-    - [Blueprints API](/blueprints) give you a great degree of control with a simple JSON file
-    - [JavaScript API](/developers/apis/javascript-api) give you full control via a JavaScript client from an npm package
+    - [কোয়েরি API](/developers/apis/query-api) শুধু কোয়েরি প্যারামিটার ব্যবহার করে মৌলিক কাজগুলো করার সুযোগ দেয়
+    - [ব্লুপ্রিন্ট API](/blueprints) একটি সাধারণ JSON ফাইলের মাধ্যমে আপনাকে উচ্চমাত্রার নিয়ন্ত্রণ দেয়
+    - [জাভাস্ক্রিপ্ট API](/developers/apis/javascript-api) একটি npm প্যাকেজের জাভাস্ক্রিপ্ট ক্লায়েন্টের মাধ্যমে আপনাকে পূর্ণ নিয়ন্ত্রণ দেয়
 - [আর্কিটেকচারে](/developers/architecture) ডুব দিন এবং এটি কীভাবে কাজ করে তা শিখুন
 
 <!--
 ## Get Involved
 -->
 
-## যুক্ত হোন
+## যুক্ত হোন {#get-involved}
 
 <!--
 WordPress Playground is an open-source project and welcomes all contributors from code to design, and from documentation to triage. Don't worry, _you don't need to know WebAssembly_ to contribute!
@@ -208,10 +208,28 @@ As with all WordPress projects, we want to ensure a welcoming environment for ev
 সকল ওয়ার্ডপ্রেস প্রজেক্টের মতো, আমরা সবার জন্য একটি স্বাগত জানানোর পরিবেশ নিশ্চিত করতে চাই। এটি মাথায় রেখে, সমস্ত কন্ট্রিবিউটরদের আমাদের [কোড অব কন্ডাক্ট](https://make.wordpress.org/handbook/community-code-of-conduct/) অনুসরণ করতে হবে।
 
 <!--
+## Using Playground with AI assistants
+
+WordPress Playground is designed to work with AI coding agents and AI-powered tools. In the browser, it runs entirely client-side in WebAssembly, with no authentication and no backend required. The browser instance is isolated, with no persistent side effects outside the sandbox, which makes it a safe, reliable environment for AI-generated demos and prototypes. The Playground CLI works differently: when an agent runs `server --auto-mount`, the CLI mounts your local project into the site, so the site works on your real files.
+
+- **[Using Playground with AI agents](/guides/agent-skill-wp-playground)** — Install the `wp-playground` skill for Claude Code, Cursor, Gemini CLI, GitHub Copilot, and other coding agents. Describe what you need; the agent runs the commands.
+- **[AI-readable site index](https://playground.wordpress.net/llms.txt)** — Machine-readable summary of Playground's capabilities, APIs, and docs in `llms.txt` format.
+- **[AGENTS.md](https://github.com/WordPress/wordpress-playground/blob/trunk/AGENTS.md)** — Guidance for AI coding agents contributing to this codebase.
+-->
+
+## AI অ্যাসিস্ট্যান্টের সাথে প্লেগ্রাউন্ড ব্যবহার {#using-playground-with-ai-assistants}
+
+ওয়ার্ডপ্রেস প্লেগ্রাউন্ড AI কোডিং এজেন্ট এবং AI-চালিত টুলের সাথে কাজ করার জন্য তৈরি করা হয়েছে। ব্রাউজারে এটি সম্পূর্ণ ক্লায়েন্ট-সাইডে WebAssembly-এ চলে, যেখানে কোনো অথেনটিকেশন বা ব্যাকএন্ডের প্রয়োজন হয় না। ব্রাউজার ইনস্ট্যান্সটি বিচ্ছিন্ন (আইসোলেটেড) থাকে এবং স্যান্ডবক্সের বাইরে এর কোনো স্থায়ী পার্শ্বপ্রতিক্রিয়া নেই, যা এটিকে AI-তৈরি ডেমো ও প্রোটোটাইপের জন্য একটি নিরাপদ ও নির্ভরযোগ্য পরিবেশ করে তোলে। প্লেগ্রাউন্ড CLI ভিন্নভাবে কাজ করে: কোনো এজেন্ট যখন `server --auto-mount` চালায়, তখন CLI আপনার লোকাল প্রজেক্টটি সাইটে মাউন্ট করে দেয়, ফলে সাইটটি আপনার আসল ফাইলগুলোর ওপর কাজ করে।
+
+- **[AI এজেন্টের সাথে প্লেগ্রাউন্ড ব্যবহার](/guides/agent-skill-wp-playground)** — Claude Code, Cursor, Gemini CLI, GitHub Copilot এবং অন্যান্য কোডিং এজেন্টের জন্য `wp-playground` স্কিলটি ইনস্টল করুন। আপনার কী প্রয়োজন তা বর্ণনা করুন; এজেন্ট নিজেই কমান্ডগুলো চালাবে।
+- **[AI-পঠনযোগ্য সাইট ইনডেক্স](https://playground.wordpress.net/llms.txt)** — `llms.txt` ফরম্যাটে প্লেগ্রাউন্ডের সক্ষমতা, API এবং ডকুমেন্টেশনের মেশিন-পঠনযোগ্য সারসংক্ষেপ।
+- **[AGENTS.md](https://github.com/WordPress/wordpress-playground/blob/trunk/AGENTS.md)** — এই কোডবেসে কন্ট্রিবিউট করা AI কোডিং এজেন্টদের জন্য নির্দেশিকা।
+
+<!--
 ## License
 -->
 
-## লাইসেন্স
+## লাইসেন্স {#license}
 
 <!--
 WordPress Playground is free software released under the terms of the GNU General Public License version 2 or (at your option) any later version. For a complete license, see [LICENSE.md](https://github.com/WordPress/wordpress-playground/blob/trunk/LICENSE).
