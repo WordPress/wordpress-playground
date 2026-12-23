@@ -545,6 +545,10 @@ export async function bootPlaygroundRemote() {
 			await phpWorkerApi.backfillStaticFilesRemovedFromMinifiedBuild();
 		},
 
+		async verifyStaticAssets() {
+			return phpWorkerApi.verifyStaticAssets();
+		},
+
 		/**
 		 * Checks whether we have the missing WordPress assets readily
 		 * available in the request cache.

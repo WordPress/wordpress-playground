@@ -1,0 +1,22 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"siteOptions": { "blogname": "Lisbon portfolio" },
+	"login": true,
+	"steps": [
+		{ "step": "mkdir", "path": "/wordpress/wp-content/uploads" },
+		{
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/uploads/sun.svg",
+			"data": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"120\"><circle cx=\"60\" cy=\"60\" r=\"56\" fill=\"orange\"/></svg>"
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/uploads/unlinked.txt",
+			"data": "This upload has no public links."
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; $file = WP_CONTENT_DIR . '/uploads/sun.svg'; $attachment = wp_insert_attachment(['post_title' => 'Sun', 'post_mime_type' => 'image/svg+xml', 'post_status' => 'inherit'], $file); $image = wp_get_attachment_url($attachment); foreach (['publish', 'private', 'draft'] as $status) { $id = wp_insert_post(['post_type' => 'page', 'post_status' => $status, 'post_title' => 'Garden ' . $status, 'post_content' => '<p>Garden marker ' . $status . '</p><img alt=\"Sun\" src=\"' . esc_url($image) . '\">']); if (!$id || get_post_status($id) !== $status) { throw new Exception('Page setup failed'); } }"
+		}
+	]
+}

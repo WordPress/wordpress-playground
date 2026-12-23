@@ -191,6 +191,11 @@
 	margin: 0;
 }
 
+.status,
+.error {
+	overflow-wrap: anywhere;
+}
+
 .status {
 	color: var(--ink-muted);
 }
