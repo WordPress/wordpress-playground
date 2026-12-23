@@ -37,7 +37,6 @@ export const modalSlugs = {
 	PREVIEW_PR_WP: 'preview-pr-wordpress',
 	PREVIEW_PR_GUTENBERG: 'preview-pr-gutenberg',
 	MISSING_SITE_PROMPT: 'missing-site-prompt',
-	RENAME_SITE: 'rename-site',
 	SAVE_SITE: 'save-site',
 	DELETE_SITE: 'delete-site',
 	BLUEPRINT_URL: 'blueprint-url',
@@ -158,7 +157,6 @@ export interface UIState {
 		errorDetails?: SerializedSiteErrorDetails;
 	};
 	activeModal: string | null;
-	siteSlugToRename?: string;
 	siteSlugToDelete?: string;
 	/**
 	 * Site the save modal operates on. Defaults to the active site when unset.
@@ -215,9 +213,8 @@ const initialState: UIState = {
 	 * not by loading a URL with the modal parameter.
 	 * The github-private-repo-auth modal should only be triggered by authentication errors,
 	 * not by loading a URL with the modal parameter.
-	 * The delete-site and rename-site modals require Redux state (siteSlugToDelete /
-	 * siteSlugToRename) that is not persisted in the URL, so they cannot be meaningfully
-	 * restored from a URL parameter.
+	 * The delete-site modal needs siteSlugToDelete, which the URL does not store.
+	 * Ignore old rename-site links now that renaming happens inline.
 	 */
 	activeModal:
 		query.get('modal') === 'error-report' ||
@@ -382,12 +379,6 @@ const uiSlice = createSlice({
 		) => {
 			state.dockOperationNotice = action.payload;
 		},
-		setSiteSlugToRename: (
-			state,
-			action: PayloadAction<string | undefined>
-		) => {
-			state.siteSlugToRename = action.payload;
-		},
 		setSiteSlugToDelete: (
 			state,
 			action: PayloadAction<string | undefined>
@@ -451,7 +442,6 @@ export const {
 	setWriteOwnBlueprintDraft,
 	setWriteOwnSeededSlug,
 	setDockOperationNotice,
-	setSiteSlugToRename,
 	setSiteSlugToDelete,
 	setSiteSlugToSave,
 } = uiSlice.actions;
