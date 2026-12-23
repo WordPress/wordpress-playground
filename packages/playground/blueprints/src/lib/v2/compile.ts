@@ -1,3 +1,7 @@
+import {
+	createProgressTranslator,
+	type ProgressTranslator,
+} from '../progress-translations';
 import type { FileTree, UniversalPHP } from '@php-wasm/universal';
 import { basename, joinPaths, resolvePathUnder } from '@php-wasm/util';
 import type { RuntimeConfiguration } from '../types';
@@ -227,7 +231,7 @@ export type CompiledBlueprintV2 = {
 
 export type CompileBlueprintV2Options = Pick<
 	CompileBlueprintV1Options,
-	'progress' | 'streamBundledFile'
+	'progress' | 'streamBundledFile' | 'translate'
 > &
 	ResolveRuntimeConfigurationOptions & {
 		onBlueprintValidated?: (blueprint: BlueprintV2Declaration) => void;
@@ -240,6 +244,7 @@ export type ResolveBlueprintV2WordPressSourceOptions = Pick<
 	| 'progress'
 	| 'semaphore'
 	| 'streamBundledFile'
+	| 'translate'
 >;
 
 /**
@@ -261,7 +266,10 @@ export async function compileBlueprintV2(
 		options.onBlueprintValidated
 	);
 	const plan = createBlueprintV2ExecutionPlan(declaration, options.siteMode);
-	const { steps, unsupportedPlan } = lowerBlueprintV2ExecutionPlan(plan);
+	const { steps, unsupportedPlan } = lowerBlueprintV2ExecutionPlan(
+		plan,
+		options.translate
+	);
 	const v1Blueprint = createV1BlueprintForLoweredV2Steps(
 		declaration,
 		runtime,
@@ -282,6 +290,7 @@ export async function compileBlueprintV2(
 			}
 			const v1Runner = await compileBlueprintV1(v1Blueprint, {
 				progress: options.progress,
+				translate: options.translate,
 				streamBundledFile: options.streamBundledFile,
 			});
 			await v1Runner.run(playground);
@@ -551,7 +560,8 @@ export function createBlueprintV2ExecutionPlan(
  * while keeping unsupported v2-only work in `unsupportedPlan` for future PRs.
  */
 export function lowerBlueprintV2ExecutionPlan(
-	plan: BlueprintV2ExecutionPlan
+	plan: BlueprintV2ExecutionPlan,
+	translate: ProgressTranslator = createProgressTranslator()
 ): BlueprintV2StepPlanLoweringResult {
 	const steps: StepDefinition[] = [];
 	const unsupportedPlan: BlueprintV2ExecutionPlan = [];
@@ -565,7 +575,9 @@ export function lowerBlueprintV2ExecutionPlan(
 			context
 		);
 		if (loweredSteps) {
-			steps.push(...addProgressMetadata(loweredSteps, planItem));
+			steps.push(
+				...addProgressMetadata(loweredSteps, planItem, translate)
+			);
 		} else {
 			unsupportedPlan.push(planItem);
 		}
@@ -583,12 +595,13 @@ export function lowerBlueprintV2ExecutionPlan(
  */
 function addProgressMetadata(
 	steps: StepDefinition[],
-	planItem: BlueprintV2ExecutionPlanItem
+	planItem: BlueprintV2ExecutionPlanItem,
+	translate: ProgressTranslator
 ): StepDefinition[] {
 	if (steps.length === 0) {
 		return steps;
 	}
-	const caption = getProgressCaption(planItem);
+	const caption = getProgressCaption(planItem, translate);
 	const weight = 1 / steps.length;
 	return steps.map((step) => ({
 		...step,
@@ -606,40 +619,43 @@ function addProgressMetadata(
  * Keep this switch exhaustive. A new execution-plan item should fail type
  * checks here until the runner decides what progress text to report for it.
  */
-function getProgressCaption(planItem: BlueprintV2ExecutionPlanItem): string {
+function getProgressCaption(
+	planItem: BlueprintV2ExecutionPlanItem,
+	__: ProgressTranslator
+): string {
 	switch (planItem.type) {
 		case 'applyContentBaseline':
-			return 'Removing initial content';
+			return __('Removing initial content', 'playground-website');
 		case 'applyUsersBaseline':
-			return 'Removing initial users';
+			return __('Removing initial users', 'playground-website');
 		case 'defineWpConfigConsts':
-			return 'Defining constants';
+			return __('Defining constants', 'playground-website');
 		case 'setSiteOptions':
-			return 'Setting site options';
+			return __('Setting site options', 'playground-website');
 		case 'installMuPlugin':
-			return 'Installing must-use plugin';
+			return __('Installing must-use plugin', 'playground-website');
 		case 'installTheme':
 			return planItem.active
-				? 'Installing active theme'
-				: 'Installing theme';
+				? __('Installing active theme', 'playground-website')
+				: __('Installing theme', 'playground-website');
 		case 'installPlugin':
-			return 'Installing plugin';
+			return __('Installing plugin', 'playground-website');
 		case 'installFonts':
-			return 'Installing fonts';
+			return __('Installing fonts', 'playground-website');
 		case 'importMedia':
-			return 'Importing media';
+			return __('Importing media', 'playground-website');
 		case 'setSiteLanguage':
-			return 'Setting site language';
+			return __('Setting site language', 'playground-website');
 		case 'defineRoles':
-			return 'Creating roles';
+			return __('Creating roles', 'playground-website');
 		case 'defineUsers':
-			return 'Creating users';
+			return __('Creating users', 'playground-website');
 		case 'definePostTypes':
-			return 'Registering post types';
+			return __('Registering post types', 'playground-website');
 		case 'importContent':
-			return getContentProgressCaption(planItem.content);
+			return getContentProgressCaption(planItem.content, __);
 		case 'runStep':
-			return getAdditionalStepProgressCaption(planItem.step);
+			return getAdditionalStepProgressCaption(planItem.step, __);
 	}
 	return assertNever(planItem);
 }
@@ -658,14 +674,17 @@ function assertNever(value: never): never {
  * Keep this switch exhaustive. Adding a new content type should require an
  * explicit caption decision instead of silently falling back to generic text.
  */
-function getContentProgressCaption(content: BlueprintV2Content): string {
+function getContentProgressCaption(
+	content: BlueprintV2Content,
+	__: ProgressTranslator
+): string {
 	switch (content.type) {
 		case 'mysql-dump':
-			return 'Importing SQL content';
+			return __('Importing SQL content', 'playground-website');
 		case 'posts':
-			return 'Importing posts';
+			return __('Importing posts', 'playground-website');
 		case 'wxr':
-			return 'Importing WXR content';
+			return __('Importing WXR content', 'playground-website');
 	}
 	return assertNever(content);
 }
@@ -676,52 +695,55 @@ function getContentProgressCaption(content: BlueprintV2Content): string {
  * Keep this switch exhaustive. These are direct v1-style steps embedded in v2,
  * so new supported step types need a visible progress label here as well.
  */
-function getAdditionalStepProgressCaption(step: BlueprintV2Step): string {
+function getAdditionalStepProgressCaption(
+	step: BlueprintV2Step,
+	__: ProgressTranslator
+): string {
 	switch (step.step) {
 		case 'activatePlugin':
-			return 'Activating plugin';
+			return __('Activating plugin', 'playground-website');
 		case 'activateTheme':
-			return 'Activating theme';
+			return __('Activating theme', 'playground-website');
 		case 'cp':
-			return 'Copying files';
+			return __('Copying files', 'playground-website');
 		case 'defineConstants':
-			return 'Defining constants';
+			return __('Defining constants', 'playground-website');
 		case 'enableMultisite':
-			return 'Enabling multisite';
+			return __('Enabling multisite', 'playground-website');
 		case 'importContent':
-			return 'Importing content';
+			return __('Importing content', 'playground-website');
 		case 'importMedia':
-			return 'Importing media';
+			return __('Importing media', 'playground-website');
 		case 'importThemeStarterContent':
-			return 'Importing theme starter content';
+			return __('Importing theme starter content', 'playground-website');
 		case 'installPlugin':
-			return 'Installing plugin';
+			return __('Installing plugin', 'playground-website');
 		case 'installTheme':
-			return 'Installing theme';
+			return __('Installing theme', 'playground-website');
 		case 'mkdir':
-			return 'Creating directory';
+			return __('Creating directory', 'playground-website');
 		case 'mv':
-			return 'Moving files';
+			return __('Moving files', 'playground-website');
 		case 'rm':
-			return 'Removing file';
+			return __('Removing file', 'playground-website');
 		case 'rmdir':
-			return 'Removing directory';
+			return __('Removing directory', 'playground-website');
 		case 'resetData':
-			return 'Resetting WordPress data';
+			return __('Resetting WordPress data', 'playground-website');
 		case 'runPHP':
-			return 'Running PHP';
+			return __('Running PHP', 'playground-website');
 		case 'runSQL':
-			return 'Executing SQL queries';
+			return __('Executing SQL queries', 'playground-website');
 		case 'setSiteLanguage':
-			return 'Setting site language';
+			return __('Setting site language', 'playground-website');
 		case 'setSiteOptions':
-			return 'Setting site options';
+			return __('Setting site options', 'playground-website');
 		case 'unzip':
-			return 'Extracting ZIP file';
+			return __('Extracting ZIP file', 'playground-website');
 		case 'wp-cli':
-			return 'Running WP-CLI';
+			return __('Running WP-CLI', 'playground-website');
 		case 'writeFiles':
-			return 'Writing files';
+			return __('Writing files', 'playground-website');
 	}
 	return assertNever(step);
 }

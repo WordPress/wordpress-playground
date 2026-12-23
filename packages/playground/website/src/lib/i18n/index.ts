@@ -1,3 +1,4 @@
+import type { ProgressTranslations } from '@wp-playground/blueprints';
 import { findMatchingLocale, getBrowserLanguages } from '@wp-playground/common';
 import { logger } from '@php-wasm/logger';
 import { resetLocaleData } from '@wordpress/i18n';
@@ -22,6 +23,7 @@ interface LocaleJson {
 
 let availableLocales = [DEFAULT_LOCALE];
 let activeLocale = DEFAULT_LOCALE;
+let progressTranslations: ProgressTranslations | undefined;
 
 export async function initializeI18n(requestedLocale?: string) {
 	let locale = DEFAULT_LOCALE;
@@ -86,8 +88,14 @@ export function getActiveLanguageTag() {
 	return activeLocale.replace('_', '-');
 }
 
+/** Share the loaded catalog with each runtime without another network request. */
+export function getProgressTranslations() {
+	return progressTranslations;
+}
+
 async function loadLocale(locale: string) {
 	if (locale === DEFAULT_LOCALE) {
+		progressTranslations = undefined;
 		resetLocaleData(DEFAULT_LOCALE_DATA, TEXT_DOMAIN);
 		return;
 	}
@@ -106,5 +114,7 @@ async function loadLocale(locale: string) {
 	if (!localeData?.['']) {
 		throw new Error(`Invalid locale data: ${locale}`);
 	}
+	// i18n compiles plural rules into functions. Keep the transport copy as plain JSON.
+	progressTranslations = structuredClone(localeData);
 	resetLocaleData(localeData, TEXT_DOMAIN);
 }

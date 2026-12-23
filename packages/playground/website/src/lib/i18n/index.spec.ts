@@ -5,6 +5,7 @@ import {
 	TEXT_DOMAIN,
 	getActiveLanguageTag,
 	getActiveLocale,
+	getProgressTranslations,
 	getLocaleFromSearch,
 	initializeI18n,
 	normalizeLocale,
@@ -97,6 +98,19 @@ describe('website i18n', () => {
 	it('falls back to English without browser preferences', async () => {
 		vi.stubGlobal('navigator', undefined);
 		await expect(initializeI18n('browser')).resolves.toBe('en_US');
+	});
+
+	it('shares the loaded locale data without fetching it again', async () => {
+		await initializeI18n('es_ES');
+		const requests = vi.mocked(fetch).mock.calls.length;
+		__('Download as .zip', TEXT_DOMAIN);
+		expect(() => structuredClone(getProgressTranslations())).not.toThrow();
+		expect(getProgressTranslations()?.['Download as .zip']).toEqual([
+			'Descargar como .zip',
+		]);
+		expect(vi.mocked(fetch).mock.calls.length).toBe(requests);
+		await initializeI18n(DEFAULT_LOCALE);
+		expect(getProgressTranslations()).toBeUndefined();
 	});
 
 	it('replaces translations cleanly when switching locales without leaking stale strings', async () => {

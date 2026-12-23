@@ -1,3 +1,4 @@
+import { createProgressTranslator } from '../progress-translations';
 import type { StepHandler } from '.';
 
 /**
@@ -32,7 +33,10 @@ export const resetData: StepHandler<ResetDataStep> = async (
 	options,
 	progress?
 ) => {
-	progress?.tracker?.setCaption('Resetting WordPress data');
+	const __ = progress?.translate ?? createProgressTranslator();
+	progress?.tracker?.setCaption(
+		__('Resetting WordPress data', 'playground-website')
+	);
 	const docroot = await playground.documentRoot;
 	const contentTypes = new Set(options.contentTypes ?? []);
 	const removeAllPostTypes = options.contentTypes === undefined;

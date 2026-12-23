@@ -1,3 +1,4 @@
+import type * as UniversalModule from '@php-wasm/universal';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProgressTracker } from '@php-wasm/progress';
 import { BlueprintsV1Handler } from './blueprints-v1-handler';
@@ -29,7 +30,8 @@ vi.mock('@php-wasm/logger', () => ({
 	logger: {},
 }));
 
-vi.mock('@php-wasm/universal', () => ({
+vi.mock('@php-wasm/universal', async (importOriginal) => ({
+	...(await importOriginal<typeof UniversalModule>()),
 	consumeAPI: mocks.consumeAPI,
 }));
 
@@ -77,6 +79,24 @@ describe('BlueprintsV1Handler', () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
 		vi.useRealTimers();
+	});
+
+	it('forwards locale data to the worker and a translator to the step compiler', async () => {
+		const iframe = createIframe();
+		const progressTranslations = { 'Activating %s': ['Activando %s'] };
+		await new BlueprintsV1Handler({
+			iframe,
+			remoteUrl: 'http://example.com/remote.html',
+			blueprint: {},
+			progressTranslations,
+		}).bootPlayground(iframe, createProgressTracker());
+		expect(mocks.playground.boot).toHaveBeenCalledWith(
+			expect.objectContaining({ progressTranslations })
+		);
+		const options = mocks.compileBlueprintV1.mock.calls[0][1];
+		expect(options.translate('Activating %s', 'playground-website')).toBe(
+			'Activando %s'
+		);
 	});
 
 	it('attaches to a shared runtime without repeating startup Blueprint steps', async () => {
