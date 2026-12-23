@@ -95,6 +95,74 @@ describe('Mounting', () => {
 		}
 	});
 
+	describe('Shared mounted directory', () => {
+		let otherPhp: PHP;
+		let tempDir: string;
+
+		beforeEach(async () => {
+			tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'temp-'));
+			otherPhp = new PHP(await loadNodeRuntime(RecommendedPHPVersion));
+			await php.mount(
+				directoryMountPoint,
+				createNodeFsMountHandler(tempDir)
+			);
+			await otherPhp.mount(
+				directoryMountPoint,
+				createNodeFsMountHandler(tempDir)
+			);
+		});
+		afterEach(async () => {
+			otherPhp.exit();
+			fs.rmSync(tempDir, { recursive: true, force: true });
+		});
+
+		it('Should not see a file after another PHP instance deletes it', async () => {
+			const probePath = `${directoryMountPoint}/probe.txt`;
+			fs.writeFileSync(path.join(tempDir, 'probe.txt'), 'x');
+			// Look the file up, so that this instance has seen it.
+			expect(php.isFile(probePath)).toBe(true);
+
+			await otherPhp.run({ code: `<?php unlink('${probePath}');` });
+
+			const result = await php.run({
+				code: `<?php
+					clearstatcache();
+					echo json_encode([
+						'file_exists' => file_exists('${probePath}'),
+						'is_file' => is_file('${probePath}'),
+					]);
+				`,
+			});
+			expect(JSON.parse(result.text)).toEqual({
+				file_exists: false,
+				is_file: false,
+			});
+		});
+
+		it('Should see a directory that another PHP instance creates in place of a file', async () => {
+			const probePath = `${directoryMountPoint}/probe`;
+			fs.writeFileSync(path.join(tempDir, 'probe'), 'x');
+			// Look the file up, so that this instance has seen it.
+			expect(php.isFile(probePath)).toBe(true);
+
+			await otherPhp.run({
+				code: `<?php
+					unlink('${probePath}');
+					mkdir('${probePath}');
+					file_put_contents('${probePath}/child.txt', 'child');
+				`,
+			});
+
+			const result = await php.run({
+				code: `<?php
+					clearstatcache();
+					echo file_get_contents('${probePath}/child.txt');
+				`,
+			});
+			expect(result.text).toBe('child');
+		});
+	});
+
 	[
 		{
 			filePath: testFilePath,

@@ -14328,6 +14328,33 @@ export function init(RuntimeName, PHPLoader) {
 			}
 			return originalHashAddNode.apply(FS, arguments);
 		};
+
+		// NODEFS.createNode() sets `isSharedFS` only after FS.createNode() has
+		// cached the node, so shared nodes are in the name table anyway. Check a
+		// cached node against the host, as another instance may have deleted or
+		// replaced the file. Mountpoints are kept, their node holds the mount.
+		const originalLookupNode = FS.lookupNode;
+		FS.lookupNode = function lookupNodeIfSharedFSNodeIsFresh(parent, name) {
+			const node = originalLookupNode.apply(FS, arguments);
+			if (!node?.isSharedFS || FS.isMountpoint(node)) {
+				return node;
+			}
+			let hostMode;
+			try {
+				hostMode = NODEFS.getMode(NODEFS.realPath(node));
+			} catch (e) {
+				// FS.lookup() below reports the error.
+			}
+			// 61440 is S_IFMT, the file type bits.
+			if (
+				hostMode !== undefined &&
+				(hostMode & 61440) === (node.mode & 61440)
+			) {
+				return node;
+			}
+			FS.hashRemoveNode(node);
+			return FS.lookup(parent, name);
+		};
 	}
 
 	/**
