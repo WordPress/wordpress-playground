@@ -155,14 +155,20 @@ export class BlueprintsV1Handler {
 					wordPressZip && (await wordPressZip!.arrayBuffer()),
 				sqliteIntegrationPluginZip:
 					await sqliteIntegrationPluginZip?.arrayBuffer(),
+				sqliteIntegrationPluginPath:
+					this.args.sqliteIntegrationPluginPath,
 				constants: mergeDefinedConstants(this.args),
 			},
 			workerPostInstallMountsPort
 		);
 
+		const usesOnDiskSqlitePlugin =
+			Boolean(this.args.sqliteIntegrationPluginPath) &&
+			this.args.sqliteIntegrationPluginPath !== 'internal';
 		if (
 			preinstalledWpContentPath &&
 			!this.args['mount-before-install'] &&
+			!usesOnDiskSqlitePlugin &&
 			!fs.existsSync(preinstalledWpContentPath)
 		) {
 			this.cliOutput.updateProgress('Caching WordPress for next boot');
