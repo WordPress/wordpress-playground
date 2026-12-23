@@ -5,6 +5,7 @@ import {
 	type PHPRuntime,
 	type FileLockManager,
 	loadPHPRuntime,
+	normalizePreRunHooks,
 	FSHelpers,
 	createLegacyPhpIniPreRunStep,
 	isLegacyPHPVersion,
@@ -196,7 +197,9 @@ export async function loadNodeRuntime(
 			? {
 					preRun: [
 						createLegacyPhpIniPreRunStep(),
-						...((options.emscriptenOptions as any)?.preRun ?? []),
+						...normalizePreRunHooks(
+							options.emscriptenOptions?.preRun
+						),
 					],
 				}
 			: {}),
