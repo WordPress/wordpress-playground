@@ -1,5 +1,4 @@
 import { configureStore } from '@reduxjs/toolkit';
-import type { SiteError, SerializedSiteErrorDetails } from './slice-ui';
 import uiReducer, { listenToOnlineOfflineEventsMiddleware } from './slice-ui';
 import {
 	registerSiteManagementListeners,
@@ -72,7 +71,12 @@ const store = configureStore({
 registerSiteManagementListeners();
 registerMcpBridgeListeners();
 
-export { selectActiveSite, setActiveSite } from './active-site';
+export {
+	selectActiveSite,
+	selectActiveSiteError,
+	selectActiveSiteErrorDetails,
+	setActiveSite,
+} from './active-site';
 
 export function useAppSelector<T>(
 	selector: (state: PlaygroundReduxState) => T
@@ -83,16 +87,6 @@ export function useAppSelector<T>(
 export function useAppDispatch() {
 	return useDispatch<PlaygroundDispatch>();
 }
-
-export const selectActiveSiteError = (
-	state: PlaygroundReduxState
-): SiteError | undefined =>
-	state.ui.activeSite?.slug ? state.ui.activeSite.error : undefined;
-
-export const selectActiveSiteErrorDetails = (
-	state: PlaygroundReduxState
-): SerializedSiteErrorDetails | undefined =>
-	state.ui.activeSite?.slug ? state.ui.activeSite.errorDetails : undefined;
 
 export const useActiveSite = () => useAppSelector(selectActiveSite);
 

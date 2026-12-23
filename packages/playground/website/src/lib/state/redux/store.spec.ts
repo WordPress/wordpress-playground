@@ -5,18 +5,34 @@ import {
 	setYouHaveAutosaveNudgeEnabled,
 } from './store';
 
-it('imports the sites slice before the store', async () => {
-	vi.resetModules();
-	const { setOPFSSitesLoadingState } = await import('./slice-sites');
-	const { default: store } = await import('./store');
+it.each([
+	['./store', () => import('./store')],
+	['./slice-sites', () => import('./slice-sites')],
+	[
+		'./site-management-api-middleware',
+		() => import('./site-management-api-middleware'),
+	],
+	['./init-mcp-bridge', () => import('./init-mcp-bridge')],
+])(
+	'initializes the sites API once when importing %s first',
+	async (_, load) => {
+		vi.resetModules();
+		try {
+			await load();
+			const { default: store } = await import('./store');
+			const { setOPFSSitesLoadingState } = await import('./slice-sites');
 
-	store.dispatch(setOPFSSitesLoadingState('loaded'));
-	expect(window.playgroundSites).toBeDefined();
-	const sitesAPI = window.playgroundSites;
-	store.dispatch(setOPFSSitesLoadingState('loaded'));
-	expect(window.playgroundSites).toBe(sitesAPI);
-	delete window.playgroundSites;
-});
+			expect(window.playgroundSites).toBeUndefined();
+			store.dispatch(setOPFSSitesLoadingState('loaded'));
+			const sitesAPI = window.playgroundSites;
+			expect(typeof sitesAPI?.list).toBe('function');
+			store.dispatch(setOPFSSitesLoadingState('loaded'));
+			expect(window.playgroundSites).toBe(sitesAPI);
+		} finally {
+			delete window.playgroundSites;
+		}
+	}
+);
 
 describe('You Have Autosave nudge preference', () => {
 	afterEach(() => vi.unstubAllGlobals());
