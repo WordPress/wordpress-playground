@@ -69,4 +69,13 @@ describe('phpExtensionQueryArgsToExtensionsArray', () => {
 			)
 		).toThrow(/manifest URL must use http: or https:/);
 	});
+
+	it('rejects URLs with credentials', () => {
+		expect(() =>
+			phpExtensionQueryArgsToExtensionsArray(
+				'https://wordpress.github.io:php-toolkit@foo.test/manifest.json',
+				baseUrl
+			)
+		).toThrow(/manifest URL must not contain a username or a password/);
+	});
 });

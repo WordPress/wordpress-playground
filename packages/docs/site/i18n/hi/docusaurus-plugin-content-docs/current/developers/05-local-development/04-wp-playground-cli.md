@@ -8,7 +8,7 @@ slug: /developers/local-development/wp-playground-cli
 <!-- [@wp-playground/cli](https://www.npmjs.com/package/@wp-playground/cli) is a command-line tool that simplifies the WordPress development and testing flow.
 Playground CLI supports auto-mounting a directory with a plugin, theme, or WordPress installation. But if you need flexibility, the CLI supports mount options to personalize your local environment. -->
 
-[@wp-playground/cli](https://www.npmjs.com/package/@wp-playground/cli) एक कमांड-लाइन टूल है, जो WordPress डेवलपमेंट और परीक्षण की प्रक्रिया को आसान बनाता है। Playground CLI प्लगइन, थीम या WordPress इंस्टॉलेशन वाली डायरेक्टरी को अपने-आप माउंट कर सकता है। अगर आपको ज़्यादा लचीलापन चाहिए, तो CLI में माउंट के विकल्प भी हैं, जिनसे आप अपना लोकल एनवायरनमेंट अपने हिसाब से सेट कर सकते हैं।
+[@wp-playground/cli](https://www.npmjs.com/package/@wp-playground/cli) एक कमांड-लाइन टूल है, जो वर्डप्रेस डेवलपमेंट और परीक्षण की प्रक्रिया को आसान बनाता है। Playground CLI प्लगइन, थीम या वर्डप्रेस स्थापना वाली डायरेक्टरी को अपने-आप माउंट कर सकता है। अगर आपको ज़्यादा लचीलापन चाहिए, तो CLI में माउंट के विकल्प भी हैं, जिनसे आप अपना लोकल एनवायरनमेंट अपने हिसाब से सेट कर सकते हैं।
 
 <!-- **Key features:** -->
 
@@ -18,19 +18,19 @@ Playground CLI supports auto-mounting a directory with a plugin, theme, or WordP
 - **Flexibility**: Allows for configuration to adapt to different scenarios.
 - **Simple Environment**: No extra configuration, just a compatible Node version, and you are ready to use it. -->
 
-- **तेज़ सेटअप**: कुछ ही सेकंड में लोकल WordPress एनवायरनमेंट सेट अप करें।
+- **तेज़ सेटअप**: कुछ ही सेकंड में लोकल वर्डप्रेस एनवायरनमेंट सेट अप करें।
 - **लचीलापन**: अलग-अलग स्थितियों के हिसाब से कॉन्फ़िगरेशन बदलने की सुविधा देता है।
 - **सरल एनवायरनमेंट**: कोई अतिरिक्त कॉन्फ़िगरेशन नहीं, बस Node का एक संगत संस्करण चाहिए और आप इसका उपयोग शुरू कर सकते हैं।
 
 <!-- The Playground CLI includes two main commands for running WordPress locally: -->
 
-लोकल मशीन पर WordPress चलाने के लिए Playground CLI में दो मुख्य कमांड हैं:
+लोकल मशीन पर वर्डप्रेस चलाने के लिए Playground CLI में दो मुख्य आदेश हैं:
 
 <!-- - **`start`** (Simplified): Auto-detects your project type, persists sites between sessions, and opens a browser automatically.
 - **`server`** (Advanced): Provides full manual control over configuration. Best for custom setups, CI/CD pipelines, or when you need fine-grained control. -->
 
-- **`start`** (सरल): आपके प्रोजेक्ट का प्रकार अपने-आप पहचानती है, साइटों को एक सेशन से दूसरे सेशन तक सहेजकर रखती है और ब्राउज़र अपने-आप खोलती है।
-- **`server`** (उन्नत): कॉन्फ़िगरेशन पर पूरा मैन्युअल नियंत्रण देती है। कस्टम सेटअप, CI/CD पाइपलाइन, या जब आपको बारीक नियंत्रण चाहिए, तब के लिए यह सबसे अच्छी है।
+- **`start`** (सरल): आपके प्रोजेक्ट का प्रकार अपने-आप पहचानता है, साइटों को एक सेशन से दूसरे सेशन तक सहेजकर रखता है और ब्राउज़र अपने-आप खोलता है।
+- **`server`** (उन्नत): कॉन्फ़िगरेशन पर पूरा मैन्युअल नियंत्रण देता है। कस्टम सेटअप, CI/CD पाइपलाइन, या जब आपको बारीक नियंत्रण चाहिए, तब के लिए यह सबसे अच्छा है।
 
 <!-- ## Requirements -->
 
@@ -46,7 +46,7 @@ Playground CLI के लिए Node.js 24.18 या उससे नया स�
 
 <!-- To run the Playground CLI, open a command line and use one of the following commands: -->
 
-Playground CLI चलाने के लिए कमांड लाइन खोलें और नीचे दी गई कमांड में से किसी एक का उपयोग करें:
+Playground CLI चलाने के लिए कमांड-लाइन खोलें और नीचे दिए गए आदेशों में से किसी एक का उपयोग करें:
 
 <!-- ### Using `start` (Simplified) -->
 
@@ -54,7 +54,7 @@ Playground CLI चलाने के लिए कमांड लाइन ख
 
 <!-- The `start` command is the easiest way to get started. It automatically detects your project type, persists your site, and opens the browser: -->
 
-शुरुआत करने का सबसे आसान तरीका `start` कमांड है। यह आपके प्रोजेक्ट का प्रकार अपने-आप पहचानती है, आपकी साइट को सहेजकर रखती है और ब्राउज़र खोलती है:
+शुरुआत करने का सबसे आसान तरीका `start` आदेश है। यह आपके प्रोजेक्ट का प्रकार अपने-आप पहचानता है, आपकी साइट को सहेजकर रखता है और ब्राउज़र खोलता है:
 
 ```bash
 npx @wp-playground/cli@latest start
@@ -62,7 +62,7 @@ npx @wp-playground/cli@latest start
 
 <!-- When run inside a plugin or theme directory, `start` automatically mounts your project: -->
 
-किसी प्लगइन या थीम की डायरेक्टरी के अंदर चलाने पर `start` आपके प्रोजेक्ट को अपने-आप माउंट करती है:
+किसी प्लगइन या थीम की डायरेक्टरी के अंदर चलाने पर `start` आपके प्रोजेक्ट को अपने-आप माउंट करता है:
 
 ```bash
 cd my-plugin
@@ -87,7 +87,7 @@ npx @wp-playground/cli@latest start
 
 <!-- The `server` command provides full control over configuration: -->
 
-कॉन्फ़िगरेशन पर पूरा नियंत्रण `server` कमांड से मिलता है:
+कॉन्फ़िगरेशन पर पूरा नियंत्रण `server` आदेश से मिलता है:
 
 ```bash
 npx @wp-playground/cli@latest server
@@ -99,11 +99,11 @@ npx @wp-playground/cli@latest server
 
 <!-- ### Choosing a WordPress and PHP Version -->
 
-### WordPress और PHP का संस्करण चुनना {#choosing-a-wordpress-and-php-version}
+### वर्डप्रेस और PHP का संस्करण चुनना {#choosing-a-wordpress-and-php-version}
 
 <!-- By default, the CLI loads the latest stable version of WordPress and PHP 8.3. To specify your preferred versions, use the `--wp=<version>` and `--php=<version>` flags: -->
 
-डिफ़ॉल्ट रूप से CLI WordPress का नवीनतम स्थिर संस्करण और PHP 8.3 लोड करता है। अपनी पसंद के संस्करण तय करने के लिए `--wp=<version>` और `--php=<version>` फ़्लैग का उपयोग करें:
+डिफ़ॉल्ट रूप से CLI वर्डप्रेस का नवीनतम स्थिर संस्करण और PHP 8.3 लोड करता है। अपनी पसंद के संस्करण तय करने के लिए `--wp=<version>` और `--php=<version>` फ़्लैग का उपयोग करें:
 
 ```bash
 npx @wp-playground/cli@latest server --wp=6.8 --php=8.4
@@ -133,7 +133,7 @@ Playground CLI के साथ अपने डेवलपमेंट अन�
 
 <!-- CLI command that loads the Blueprint: -->
 
-ब्लूप्रिंट लोड करने वाली CLI कमांड:
+ब्लूप्रिंट लोड करने वाला CLI आदेश:
 
 ```bash
 npx @wp-playground/cli@latest server --blueprint=my-blueprint.json
@@ -145,7 +145,7 @@ npx @wp-playground/cli@latest server --blueprint=my-blueprint.json
 
 <!-- In CLI 3.1.64 and 3.1.65, running `login` followed by `defineWpConfigConsts` with multiple workers can lose constants, including `SQLITE_JOURNAL_MODE`. CLI 3.1.66 fixes this, so upgrade if you can. On an older version, run the `server` command with `--workers=1`. If you need multiple workers, set `"method": "rewrite-wp-config"` on the `defineWpConfigConsts` step to write those constants to `wp-config.php`. See the [SQLite corruption report](https://github.com/WordPress/wordpress-playground/issues/4615) for details. -->
 
-CLI 3.1.64 और 3.1.65 में, कई वर्कर के साथ `login` के बाद `defineWpConfigConsts` चलाने पर कॉन्स्टेंट खो सकते हैं, जिनमें `SQLITE_JOURNAL_MODE` भी शामिल है। CLI 3.1.66 में यह ठीक हो गया है, इसलिए हो सके तो अपग्रेड करें। पुराने संस्करण पर `server` कमांड को `--workers=1` के साथ चलाएँ। अगर आपको कई वर्कर चाहिए, तो उन कॉन्स्टेंट को `wp-config.php` में लिखने के लिए `defineWpConfigConsts` स्टेप पर `"method": "rewrite-wp-config"` सेट करें। ज़्यादा जानकारी के लिए [SQLite करप्शन की रिपोर्ट](https://github.com/WordPress/wordpress-playground/issues/4615) देखें।
+CLI 3.1.64 और 3.1.65 में, कई वर्कर के साथ `login` के बाद `defineWpConfigConsts` चलाने पर कॉन्स्टेंट खो सकते हैं, जिनमें `SQLITE_JOURNAL_MODE` भी शामिल है। CLI 3.1.66 में यह ठीक हो गया है, इसलिए हो सके तो अपग्रेड करें। पुराने संस्करण पर `server` आदेश को `--workers=1` के साथ चलाएँ। अगर आपको कई वर्कर चाहिए, तो उन कॉन्स्टेंट को `wp-config.php` में लिखने के लिए `defineWpConfigConsts` स्टेप पर `"method": "rewrite-wp-config"` सेट करें। ज़्यादा जानकारी के लिए [SQLite करप्शन की रिपोर्ट](https://github.com/WordPress/wordpress-playground/issues/4615) देखें।
 
 <!-- ### Mounting folders manually -->
 
@@ -161,11 +161,11 @@ npx @wp-playground/cli@latest server --mount=.:/wordpress/wp-content/plugins/MY-
 
 <!-- ### Mounting before WordPress installation -->
 
-### WordPress इंस्टॉलेशन से पहले माउंट करना {#mounting-before-wordpress-installation}
+### वर्डप्रेस स्थापना से पहले माउंट करना {#mounting-before-wordpress-installation}
 
 <!-- Consider mounting your WordPress project files before the WordPress installation begins. This approach is beneficial if you want to override the Playground boot process, as it can help connect Playground with `WP-CLI`. The `--mount-before-install` flag supports this process. -->
 
-WordPress इंस्टॉलेशन शुरू होने से पहले अपनी WordPress प्रोजेक्ट फ़ाइलें माउंट करने पर विचार करें। अगर आप Playground की बूट प्रक्रिया को ओवरराइड करना चाहते हैं, तो यह तरीका फ़ायदेमंद है, क्योंकि इससे Playground को `WP-CLI` से जोड़ने में मदद मिल सकती है। `--mount-before-install` फ़्लैग इस प्रक्रिया को सपोर्ट करता है।
+वर्डप्रेस स्थापना शुरू होने से पहले अपनी वर्डप्रेस प्रोजेक्ट फ़ाइलें माउंट करने पर विचार करें। अगर आप Playground की बूट प्रक्रिया को ओवरराइड करना चाहते हैं, तो यह तरीका फ़ायदेमंद है, क्योंकि इससे Playground को `WP-CLI` से जोड़ने में मदद मिल सकती है। `--mount-before-install` फ़्लैग इस प्रक्रिया को सपोर्ट करता है।
 
 ```bash
 npx @wp-playground/cli@latest server --mount-before-install=.:/wordpress/
@@ -175,7 +175,7 @@ npx @wp-playground/cli@latest server --mount-before-install=.:/wordpress/
 
 <!-- On Windows, the path format `/host/path:/vfs/path` can cause issues. To resolve this, use the flags `--mount-dir` and `--mount-dir-before-install`. These flags let you specify host and virtual file system paths in an alternative format: `"/host/path"` `"/vfs/path"`. -->
 
-Windows पर `/host/path:/vfs/path` पाथ फ़ॉर्मैट से समस्याएँ हो सकती हैं। इन्हें दूर करने के लिए `--mount-dir` और `--mount-dir-before-install` फ़्लैग का उपयोग करें। इन फ़्लैग से आप होस्ट और वर्चुअल फ़ाइल सिस्टम के पाथ एक दूसरे फ़ॉर्मैट में दे सकते हैं: `"/host/path"` `"/vfs/path"`।
+Windows पर `/host/path:/vfs/path` पाथ प्रारूप से समस्याएँ हो सकती हैं। इन्हें दूर करने के लिए `--mount-dir` और `--mount-dir-before-install` फ़्लैग का उपयोग करें। इन फ़्लैग से आप होस्ट और वर्चुअल फ़ाइल सिस्टम के पाथ एक दूसरे प्रारूप में दे सकते हैं: `"/host/path"` `"/vfs/path"`।
 
 </div>
 
@@ -185,7 +185,7 @@ Windows पर `/host/path:/vfs/path` पाथ फ़ॉर्मैट से 
 
 <!-- By default, Playground CLI stores WordPress files and the SQLite database in **temporary directories on your operating system**: -->
 
-डिफ़ॉल्ट रूप से Playground CLI WordPress फ़ाइलें और SQLite डेटाबेस **आपके ऑपरेटिंग सिस्टम की अस्थायी डायरेक्टरी में** रखता है:
+डिफ़ॉल्ट रूप से Playground CLI वर्डप्रेस फ़ाइलें और SQLite डेटाबेस **आपके ऑपरेटिंग सिस्टम की अस्थायी डायरेक्टरी में** रखता है:
 
 ```
 <OS-TEMP-DIR>/node-playground-cli-site-<id>/
@@ -247,7 +247,7 @@ Mount before WP install: /wordpress ->
     - Database directory: `<your-local-project>/wp-content/database/`
     - ✅ **Persisted locally** in your project folder -->
 
-- **पूरी WordPress डायरेक्टरी को ऑटो-माउंट करने पर**:
+- **पूरी वर्डप्रेस डायरेक्टरी को ऑटो-माउंट करने पर**:
     - डेटाबेस डायरेक्टरी: `<your-local-project>/wp-content/database/`
     - ✅ आपके प्रोजेक्ट फ़ोल्डर में **लोकल रूप से सहेजा जाता है**
 
@@ -284,7 +284,7 @@ Playground CLI automatically removes temp directories that are: -->
 
 <!-- **Recommendation:** To persist both your code and database when developing plugins or themes, mount the entire `wp-content` directory before installation with `--mount-before-install`, instead of mounting only the plugin or theme directory. -->
 
-**सुझाव:** प्लगइन या थीम डेवलप करते समय अपना कोड और डेटाबेस, दोनों सहेजकर रखने के लिए सिर्फ़ प्लगइन या थीम की डायरेक्टरी माउंट करने के बजाय `--mount-before-install` का उपयोग करके इंस्टॉलेशन से पहले पूरी `wp-content` डायरेक्टरी माउंट करें।
+**सुझाव:** प्लगइन या थीम डेवलप करते समय अपना कोड और डेटाबेस, दोनों सहेजकर रखने के लिए सिर्फ़ प्लगइन या थीम की डायरेक्टरी माउंट करने के बजाय `--mount-before-install` का उपयोग करके स्थापना से पहले पूरी `wp-content` डायरेक्टरी माउंट करें।
 
 <!-- **Example: Mounting wp-content for persistence** -->
 
@@ -303,7 +303,7 @@ npx @wp-playground/cli@latest server --mount-before-install=./wp-content:/wordpr
 <!-- When `start` manages the WordPress root directory, Playground CLI
 **automatically persists** your WordPress site in a dedicated directory: -->
 
-जब `start` WordPress की रूट डायरेक्टरी खुद संभालती है, तो Playground CLI आपकी WordPress साइट को एक अलग डायरेक्टरी में **अपने-आप सहेजकर रखता है**:
+जब `start` वर्डप्रेस की रूट डायरेक्टरी खुद संभालता है, तो Playground CLI आपकी वर्डप्रेस साइट को एक अलग डायरेक्टरी में **अपने-आप सहेजकर रखता है**:
 
 ```
 ~/.wordpress-playground/sites/<path-hash>/
@@ -315,13 +315,13 @@ npx @wp-playground/cli@latest server --mount-before-install=./wp-content:/wordpr
 
 <!-- This directory is the WordPress root itself. -->
 
-यह डायरेक्टरी खुद WordPress की रूट डायरेक्टरी है।
+यह डायरेक्टरी खुद वर्डप्रेस की रूट डायरेक्टरी है।
 
 <!-- The `<path-hash>` is derived from the command's current working directory.
 This ensures isolation between different projects when you run `start` from each
 project directory. -->
 
-कमांड जिस मौजूदा वर्किंग डायरेक्टरी से चलाई जाती है, `<path-hash>` उसी से बनता है। इससे जब आप हर प्रोजेक्ट की डायरेक्टरी से `start` चलाते हैं, तो अलग-अलग प्रोजेक्ट्स एक-दूसरे से अलग रहते हैं।
+आदेश जिस मौजूदा वर्किंग डायरेक्टरी से चलाया जाता है, `<path-hash>` उसी से बनता है। इससे जब आप हर प्रोजेक्ट की डायरेक्टरी से `start` चलाते हैं, तो अलग-अलग प्रोजेक्ट्स एक-दूसरे से अलग रहते हैं।
 
 <!-- #### Persistence behavior -->
 
@@ -330,8 +330,8 @@ project directory. -->
 <!-- - **Default (no WordPress root mount)**: WordPress files and database persist in `~/.wordpress-playground/sites/<path-hash>/`, except content mounted from your project, including an existing auto-mounted `wp-content/database/` folder (see the database list below). Changes survive between CLI restarts.
 - **Full WordPress directory or explicit `/wordpress` mount**: Automatic persistence in `~/.wordpress-playground/sites/<path-hash>/` is skipped. The mounted WordPress directory is the persistent store. -->
 
-- **डिफ़ॉल्ट (WordPress रूट का कोई माउंट नहीं)**: WordPress फ़ाइलें और डेटाबेस `~/.wordpress-playground/sites/<path-hash>/` में सहेजे रहते हैं, सिवाय उस कंटेंट के जो आपके प्रोजेक्ट से माउंट होता है, जिसमें पहले से मौजूद और अपने-आप माउंट हुआ `wp-content/database/` फ़ोल्डर भी शामिल है (नीचे डेटाबेस की सूची देखें)। CLI को दोबारा शुरू करने पर भी बदलाव बने रहते हैं।
-- **पूरी WordPress डायरेक्टरी या `/wordpress` पर किया गया स्पष्ट माउंट**: `~/.wordpress-playground/sites/<path-hash>/` में अपने-आप सहेजना छोड़ दिया जाता है। माउंट की गई WordPress डायरेक्टरी ही साइट को सहेजकर रखती है।
+- **डिफ़ॉल्ट (वर्डप्रेस रूट का कोई माउंट नहीं)**: वर्डप्रेस फ़ाइलें और डेटाबेस `~/.wordpress-playground/sites/<path-hash>/` में सहेजे रहते हैं, सिवाय उस कंटेंट के जो आपके प्रोजेक्ट से माउंट होता है, जिसमें पहले से मौजूद और अपने-आप माउंट हुआ `wp-content/database/` फ़ोल्डर भी शामिल है (नीचे डेटाबेस की सूची देखें)। CLI को दोबारा शुरू करने पर भी बदलाव बने रहते हैं।
+- **पूरी वर्डप्रेस डायरेक्टरी या `/wordpress` पर किया गया स्पष्ट माउंट**: `~/.wordpress-playground/sites/<path-hash>/` में अपने-आप सहेजना छोड़ दिया जाता है। माउंट की गई वर्डप्रेस डायरेक्टरी ही साइट को सहेजकर रखती है।
 
 <!-- The database location depends on your configuration: -->
 
@@ -353,8 +353,8 @@ project directory. -->
 - **पहले से `database/` फ़ोल्डर वाली `wp-content` डायरेक्टरी को ऑटो-माउंट करने पर**:
     - डेटाबेस डायरेक्टरी: `<your-local-project>/wp-content/database/`
     - **आपके प्रोजेक्ट फ़ोल्डर में सहेजा जाता है**, `~/.wordpress-playground/sites/<path-hash>/` में नहीं
-- **पूरी WordPress डायरेक्टरी या `/wordpress` पर किया गया स्पष्ट माउंट**:
-    - डेटाबेस: माउंट की गई WordPress डायरेक्टरी के साथ रहता है
+- **पूरी वर्डप्रेस डायरेक्टरी या `/wordpress` पर किया गया स्पष्ट माउंट**:
+    - डेटाबेस: माउंट की गई वर्डप्रेस डायरेक्टरी के साथ रहता है
     - **उसी माउंट की गई डायरेक्टरी में सहेजा जाता है**
 
 <!-- #### Resetting a persisted site -->
@@ -363,7 +363,7 @@ project directory. -->
 
 <!-- To start fresh, use the `--reset` flag with the `start` command: -->
 
-नए सिरे से शुरू करने के लिए `start` कमांड के साथ `--reset` फ़्लैग का उपयोग करें:
+नए सिरे से शुरू करने के लिए `start` आदेश के साथ `--reset` फ़्लैग का उपयोग करें:
 
 ```bash
 npx @wp-playground/cli@latest start --reset
@@ -377,15 +377,15 @@ npx @wp-playground/cli@latest start --reset
 - You are testing fresh installation scenarios
 - Your site data became corrupted or inconsistent -->
 
-- आपको साफ़ WordPress इंस्टॉलेशन चाहिए
-- आप नए इंस्टॉलेशन वाली स्थितियों का परीक्षण कर रहे हैं
+- आपको साफ़ वर्डप्रेस स्थापना चाहिए
+- आप नई स्थापना वाली स्थितियों का परीक्षण कर रहे हैं
 - आपकी साइट का डेटा खराब या असंगत हो गया है
 
 <div class="callout callout-info">
 
 <!-- The `--reset` flag works only with `start`. The `server` command keeps the site in a temporary directory that is removed after the server stops. If you mount your own `/wordpress` directory, delete or restore that directory manually. `--reset` removes only the site directory in `~/.wordpress-playground/sites/<path-hash>/`. A `wp-content/database/` folder auto-mounted from your project is not reset. -->
 
-सिर्फ़ `start` कमांड के साथ `--reset` फ़्लैग काम करता है। `server` कमांड साइट को एक अस्थायी डायरेक्टरी में रखती है, जो सर्वर रुकने के बाद हटा दी जाती है। अगर आप अपनी खुद की `/wordpress` डायरेक्टरी माउंट करते हैं, तो उसे मैन्युअल रूप से हटाएँ या रीस्टोर करें। `--reset` सिर्फ़ `~/.wordpress-playground/sites/<path-hash>/` वाली साइट डायरेक्टरी हटाता है। आपके प्रोजेक्ट से अपने-आप माउंट हुआ `wp-content/database/` फ़ोल्डर रीसेट नहीं होता।
+सिर्फ़ `start` आदेश के साथ `--reset` फ़्लैग काम करता है। `server` आदेश साइट को एक अस्थायी डायरेक्टरी में रखता है, जो सर्वर रुकने के बाद हटा दी जाती है। अगर आप अपनी खुद की `/wordpress` डायरेक्टरी माउंट करते हैं, तो उसे मैन्युअल रूप से हटाएँ या रीस्टोर करें। `--reset` सिर्फ़ `~/.wordpress-playground/sites/<path-hash>/` वाली साइट डायरेक्टरी हटाता है। आपके प्रोजेक्ट से अपने-आप माउंट हुआ `wp-content/database/` फ़ोल्डर रीसेट नहीं होता।
 
 </div>
 
@@ -396,7 +396,7 @@ npx @wp-playground/cli@latest start --reset
 <!-- The deprecated `@wp-now/wp-now` package maps most directly to the `start`
 command: -->
 
-अप्रचलित `@wp-now/wp-now` पैकेज सबसे सीधे तौर पर `start` कमांड से मेल खाता है:
+अप्रचलित `@wp-now/wp-now` पैकेज सबसे सीधे तौर पर `start` आदेश से मेल खाता है:
 
 | wp-now                                                  | Playground CLI                                                     |
 | ------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -409,7 +409,7 @@ command: -->
 
 <!-- The main workflow change is where the saved site lives: -->
 
-वर्कफ़्लो में मुख्य बदलाव यह है कि सहेजी गई साइट कहाँ रहती है:
+वर्कफ़्लो में मुख्य बदलाव यह है कि सेव की गई साइट कहाँ रहती है:
 
 <!-- - With `wp-now`, `--path=./plugin` picked the project and the saved site.
 - With Playground CLI, `start` saves the site for the current directory. For
@@ -423,11 +423,11 @@ command: -->
   `./plugin` the saved site. The saved site still belongs to the directory
   where you ran the command. -->
 
-- पहले `wp-now` में `--path=./plugin` से प्रोजेक्ट और सहेजी गई साइट, दोनों चुनी जाती थीं।
-- Playground CLI में `start` मौजूदा डायरेक्टरी के लिए साइट सहेजती है। सबसे मिलते-जुलते व्यवहार के लिए पहले `cd` करके प्रोजेक्ट में जाएँ, फिर `start` चलाएँ।
-- जब Playground CLI आपके लिए WordPress बनाता है, तो WordPress फ़ाइलें `~/.wordpress-playground/sites/<path-hash>/` में रखता है।
-- अगर आप इसे पूरी WordPress डायरेक्टरी पर चलाते हैं, या किसी डायरेक्टरी को `/wordpress` पर माउंट करते हैं, तो वही डायरेक्टरी WordPress साइट होती है। बदलाव वहीं लिखे जाते हैं।
-- `start --path=./plugin` अब भी उस फ़ोल्डर को माउंट करती है, लेकिन `./plugin` को सहेजी गई साइट नहीं बनाती। सहेजी गई साइट अब भी उसी डायरेक्टरी की रहती है, जहाँ आपने कमांड चलाई थी।
+- पहले `wp-now` में `--path=./plugin` से प्रोजेक्ट और सेव की गई साइट, दोनों चुनी जाती थीं।
+- Playground CLI में `start` मौजूदा डायरेक्टरी के लिए साइट सेव करता है। सबसे मिलते-जुलते व्यवहार के लिए पहले `cd` करके प्रोजेक्ट में जाएँ, फिर `start` चलाएँ।
+- जब Playground CLI आपके लिए वर्डप्रेस बनाता है, तो वर्डप्रेस फ़ाइलें `~/.wordpress-playground/sites/<path-hash>/` में रखता है।
+- अगर आप इसे पूरी वर्डप्रेस डायरेक्टरी पर चलाते हैं, या किसी डायरेक्टरी को `/wordpress` पर माउंट करते हैं, तो वही डायरेक्टरी वर्डप्रेस साइट होती है। बदलाव वहीं लिखे जाते हैं।
+- `start --path=./plugin` अब भी उस फ़ोल्डर को माउंट करता है, लेकिन `./plugin` को सेव की गई साइट नहीं बनाता। सेव की गई साइट अब भी उसी डायरेक्टरी की रहती है, जहाँ आपने आदेश चलाया था।
 
 <!-- Use `start` for the familiar wp-now-style flow. Use `server` only when you want
 to spell out mounts, storage, or automation yourself. -->
@@ -436,12 +436,12 @@ to spell out mounts, storage, or automation yourself. -->
 
 <!-- ## Command and Arguments -->
 
-## कमांड और आर्गुमेंट {#command-and-arguments}
+## आदेश और आर्गुमेंट {#command-and-arguments}
 
 <!-- Playground CLI is simple and configurable. You can set it up according
 to your unique WordPress setup. With the Playground CLI, you can use the following top-level commands: -->
 
-Playground CLI सरल है और इसे कॉन्फ़िगर किया जा सकता है। आप इसे अपने खास WordPress सेटअप के हिसाब से सेट कर सकते हैं। Playground CLI में आप नीचे दी गई टॉप-लेवल कमांड का उपयोग कर सकते हैं:
+Playground CLI सरल है और इसे कॉन्फ़िगर किया जा सकता है। आप इसे अपने खास वर्डप्रेस सेटअप के हिसाब से सेट कर सकते हैं। Playground CLI में आप नीचे दिए गए टॉप-लेवल आदेशों का उपयोग कर सकते हैं:
 
 <!-- - **`start`**: (Simplified) Starts a local WordPress server with automatic project detection, site persistence, and browser opening.
 - **`server`**: (Advanced) Starts a local WordPress server with full manual control over configuration.
@@ -449,16 +449,16 @@ Playground CLI सरल है और इसे कॉन्फ़िगर क
 - **`build-snapshot`**: Builds a ZIP snapshot of a WordPress site based on a Blueprint.
 - **`php`**: Runs a PHP script or command in the Playground PHP runtime. -->
 
-- **`start`**: (सरल) प्रोजेक्ट की अपने-आप पहचान, साइट को सहेजने और ब्राउज़र खोलने की सुविधा के साथ लोकल WordPress सर्वर शुरू करती है।
-- **`server`**: (उन्नत) कॉन्फ़िगरेशन पर पूरे मैन्युअल नियंत्रण के साथ लोकल WordPress सर्वर शुरू करती है।
-- **`run-blueprint`**: वेब सर्वर शुरू किए बिना ब्लूप्रिंट फ़ाइल चलाती है।
-- **`build-snapshot`**: ब्लूप्रिंट के आधार पर WordPress साइट का ZIP स्नैपशॉट बनाती है।
-- **`php`**: Playground के PHP रनटाइम में कोई PHP स्क्रिप्ट या कमांड चलाती है।
+- **`start`**: (सरल) प्रोजेक्ट की अपने-आप पहचान, साइट को सहेजने और ब्राउज़र खोलने की सुविधा के साथ लोकल वर्डप्रेस सर्वर शुरू करता है।
+- **`server`**: (उन्नत) कॉन्फ़िगरेशन पर पूरे मैन्युअल नियंत्रण के साथ लोकल वर्डप्रेस सर्वर शुरू करता है।
+- **`run-blueprint`**: वेब सर्वर शुरू किए बिना ब्लूप्रिंट फ़ाइल चलाता है।
+- **`build-snapshot`**: ब्लूप्रिंट के आधार पर वर्डप्रेस साइट का ZIP स्नैपशॉट बनाता है।
+- **`php`**: Playground के PHP रनटाइम में कोई PHP स्क्रिप्ट या आदेश चलाता है।
 
 <!-- The `start` command supports these common optional arguments. Run
 `npx @wp-playground/cli@latest start --help` for the full list: -->
 
-आगे दिए गए आम वैकल्पिक आर्गुमेंट `start` कमांड में उपलब्ध हैं। पूरी सूची के लिए `npx @wp-playground/cli@latest start --help` चलाएँ:
+आगे दिए गए आम वैकल्पिक आर्गुमेंट `start` आदेश में उपलब्ध हैं। पूरी सूची के लिए `npx @wp-playground/cli@latest start --help` चलाएँ:
 
 <!-- - `--path=<path>`: Path to the project directory. Defaults to the current working directory.
 - `--wp=<version>`: WordPress version to use. Defaults to the latest.
@@ -469,22 +469,24 @@ Playground CLI सरल है और इसे कॉन्फ़िगर क
 - `--skip-browser`: Do not open the site in your default browser.
 - `--reset`: Delete the stored site and start fresh. Defaults to false.
 - `--no-auto-mount`: Disable automatic project detection.
-- `--codespaces-public-port`: In GitHub Codespaces, make the forwarded port public so anyone with the URL can open the site without signing in to GitHub. Ports stay private by default. Turns off the default auto-login unless you also pass `--login`. -->
+- `--codespaces-public-port`: In GitHub Codespaces, make the forwarded port public so anyone with the URL can open the site without signing in to GitHub. Ports stay private by default. Turns off the default auto-login unless you also pass `--login`.
+- `--follow-symlinks`: Allow Playground to follow symlinks. Required to auto-mount a `wp-content` directory that has a symlink as a direct child. -->
 
 - `--path=<path>`: प्रोजेक्ट डायरेक्टरी का पाथ। डिफ़ॉल्ट रूप से मौजूदा वर्किंग डायरेक्टरी।
-- `--wp=<version>`: उपयोग किया जाने वाला WordPress संस्करण। डिफ़ॉल्ट रूप से नवीनतम।
+- `--wp=<version>`: उपयोग किया जाने वाला वर्डप्रेस संस्करण। डिफ़ॉल्ट रूप से नवीनतम।
 - `--php=<version>`: उपयोग किया जाने वाला PHP संस्करण। डिफ़ॉल्ट रूप से PHP 8.3।
 - `--port=<port>`: वह पोर्ट नंबर, जिस पर सर्वर सुनेगा। उपलब्ध होने पर डिफ़ॉल्ट रूप से 9400।
-- `--blueprint=<path>`: चलाया जाने वाला ब्लूप्रिंट: एक लोकल `.json` फ़ाइल, एक `.zip` बंडल, `blueprint.json` वाली डायरेक्टरी, या कोई http(s) URL।
-- `--login`: यूज़र को अपने-आप एडमिनिस्ट्रेटर के रूप में लॉग इन करता है। डिफ़ॉल्ट रूप से true।
+- `--blueprint=<path>`: चलाया जाने वाला ब्लूप्रिंट: एक लोकल `.json` फ़ाइल, एक `.zip` बंडल, `blueprint.json` वाली डायरेक्टरी, या कोई http(s) यूआरएल।
+- `--login`: उपयोगकर्ता को अपने-आप प्रशासक के रूप में लॉग इन करता है। डिफ़ॉल्ट रूप से true।
 - `--skip-browser`: साइट को आपके डिफ़ॉल्ट ब्राउज़र में नहीं खोलता।
 - `--reset`: सहेजी गई साइट को हटाकर नए सिरे से शुरू करता है। डिफ़ॉल्ट रूप से false।
 - `--no-auto-mount`: प्रोजेक्ट की अपने-आप पहचान बंद करता है।
-- `--codespaces-public-port`: GitHub Codespaces में फ़ॉरवर्ड किए गए पोर्ट को सार्वजनिक बनाता है, ताकि URL वाला कोई भी व्यक्ति GitHub में साइन इन किए बिना साइट खोल सके। डिफ़ॉल्ट रूप से पोर्ट निजी रहते हैं। जब तक आप `--login` भी न दें, यह डिफ़ॉल्ट ऑटो-लॉगिन बंद कर देता है।
+- `--codespaces-public-port`: GitHub Codespaces में फ़ॉरवर्ड किए गए पोर्ट को सार्वजनिक बनाता है, ताकि यूआरएल वाला कोई भी व्यक्ति GitHub में साइन इन किए बिना साइट खोल सके। डिफ़ॉल्ट रूप से पोर्ट निजी रहते हैं। जब तक आप `--login` भी न दें, यह डिफ़ॉल्ट ऑटो-लॉगिन बंद कर देता है।
+- `--follow-symlinks`: Playground को सिमलिंक फ़ॉलो करने देता है। ऐसी `wp-content` डायरेक्टरी को अपने-आप माउंट करने के लिए ज़रूरी है, जिसके ठीक अंदर कोई सिमलिंक हो।
 
 <!-- The `server` command supports these common optional arguments. Run `npx @wp-playground/cli@latest server --help` for the full list: -->
 
-आगे दिए गए आम वैकल्पिक आर्गुमेंट `server` कमांड में उपलब्ध हैं। पूरी सूची के लिए `npx @wp-playground/cli@latest server --help` चलाएँ:
+आगे दिए गए आम वैकल्पिक आर्गुमेंट `server` आदेश में उपलब्ध हैं। पूरी सूची के लिए `npx @wp-playground/cli@latest server --help` चलाएँ:
 
 <!-- - `--port=<port>`: The port number for the server to listen on. Defaults to 9400 when available.
 - `--codespaces-public-port`: In GitHub Codespaces, make the forwarded port public so anyone with the URL can open the site without signing in to GitHub. Ports stay private by default. ⚠️ Combined with `--login`, every visitor is signed in as an administrator and can change mounted files.
@@ -515,28 +517,28 @@ Playground CLI सरल है और इसे कॉन्फ़िगर क
 - `--experimental-multi-worker=<number>`: Deprecated. Use `--workers=<n|auto>` instead. The value of this flag is ignored. -->
 
 - `--port=<port>`: वह पोर्ट नंबर, जिस पर सर्वर सुनेगा। उपलब्ध होने पर डिफ़ॉल्ट रूप से 9400।
-- `--codespaces-public-port`: GitHub Codespaces में फ़ॉरवर्ड किए गए पोर्ट को सार्वजनिक बनाता है, ताकि URL वाला कोई भी व्यक्ति GitHub में साइन इन किए बिना साइट खोल सके। डिफ़ॉल्ट रूप से पोर्ट निजी रहते हैं। ⚠️ `--login` के साथ मिलाने पर हर विज़िटर एडमिनिस्ट्रेटर के रूप में साइन इन हो जाता है और माउंट की गई फ़ाइलें बदल सकता है।
+- `--codespaces-public-port`: GitHub Codespaces में फ़ॉरवर्ड किए गए पोर्ट को सार्वजनिक बनाता है, ताकि यूआरएल वाला कोई भी व्यक्ति GitHub में साइन इन किए बिना साइट खोल सके। डिफ़ॉल्ट रूप से पोर्ट निजी रहते हैं। ⚠️ `--login` के साथ मिलाने पर हर विज़िटर प्रशासक के रूप में साइन इन हो जाता है और माउंट की गई फ़ाइलें बदल सकता है।
 - `--version`: संस्करण संख्या दिखाता है।
-- `--site-url=<url>`: WordPress के लिए उपयोग होने वाला साइट URL। डिफ़ॉल्ट रूप से `http://127.0.0.1:{port}`।
-- `--wp=<version>`: उपयोग किया जाने वाला WordPress संस्करण। डिफ़ॉल्ट रूप से नवीनतम।
+- `--site-url=<url>`: वर्डप्रेस के लिए उपयोग होने वाला साइट यूआरएल। डिफ़ॉल्ट रूप से `http://127.0.0.1:{port}`।
+- `--wp=<version>`: उपयोग किया जाने वाला वर्डप्रेस संस्करण। डिफ़ॉल्ट रूप से नवीनतम।
 - `--php=<version>`: उपयोग किया जाने वाला PHP संस्करण। विकल्प: `8.5`, `8.4`, `8.3`, `8.2`, `8.1`, `8.0`, `7.4`, `5.2`। डिफ़ॉल्ट रूप से `8.3`।
-- `--auto-mount[=<path>]`: किसी डायरेक्टरी को अपने-आप माउंट करता है। कोई पाथ न देने पर मौजूदा वर्किंग डायरेक्टरी माउंट होती है। आप WordPress डायरेक्टरी, प्लगइन डायरेक्टरी, थीम डायरेक्टरी, wp-content डायरेक्टरी या PHP और HTML फ़ाइलों वाली कोई भी डायरेक्टरी माउंट कर सकते हैं।
-- `--mount=<mapping>`: किसी डायरेक्टरी को मैन्युअल रूप से माउंट करता है (कई बार उपयोग किया जा सकता है)। फ़ॉर्मैट: `"/host/path:/vfs/path"`।
-- `--mount-before-install`: WordPress इंस्टॉलेशन से पहले किसी डायरेक्टरी को PHP रनटाइम में माउंट करता है (कई बार उपयोग किया जा सकता है)। फ़ॉर्मैट: `"/host/path:/vfs/path"`।
-- `--mount-dir`: किसी डायरेक्टरी को PHP रनटाइम में माउंट करता है (कई बार उपयोग किया जा सकता है)। फ़ॉर्मैट: `"/host/path"` `"/vfs/path"`।
-- `--mount-dir-before-install`: WordPress इंस्टॉलेशन से पहले किसी डायरेक्टरी को माउंट करता है (कई बार उपयोग किया जा सकता है)। फ़ॉर्मैट: `"/host/path"` `"/vfs/path"`।
-- `--blueprint=<path>`: चलाया जाने वाला ब्लूप्रिंट: एक लोकल `.json` फ़ाइल, एक `.zip` बंडल, `blueprint.json` वाली डायरेक्टरी, या कोई http(s) URL।
+- `--auto-mount[=<path>]`: किसी डायरेक्टरी को अपने-आप माउंट करता है। कोई पाथ न देने पर मौजूदा वर्किंग डायरेक्टरी माउंट होती है। आप वर्डप्रेस डायरेक्टरी, प्लगइन डायरेक्टरी, थीम डायरेक्टरी, wp-content डायरेक्टरी या PHP और HTML फ़ाइलों वाली कोई भी डायरेक्टरी माउंट कर सकते हैं।
+- `--mount=<mapping>`: किसी डायरेक्टरी को मैन्युअल रूप से माउंट करता है (कई बार उपयोग किया जा सकता है)। प्रारूप: `"/host/path:/vfs/path"`।
+- `--mount-before-install`: वर्डप्रेस स्थापना से पहले किसी डायरेक्टरी को PHP रनटाइम में माउंट करता है (कई बार उपयोग किया जा सकता है)। प्रारूप: `"/host/path:/vfs/path"`।
+- `--mount-dir`: किसी डायरेक्टरी को PHP रनटाइम में माउंट करता है (कई बार उपयोग किया जा सकता है)। प्रारूप: `"/host/path"` `"/vfs/path"`।
+- `--mount-dir-before-install`: वर्डप्रेस स्थापना से पहले किसी डायरेक्टरी को माउंट करता है (कई बार उपयोग किया जा सकता है)। प्रारूप: `"/host/path"` `"/vfs/path"`।
+- `--blueprint=<path>`: चलाया जाने वाला ब्लूप्रिंट: एक लोकल `.json` फ़ाइल, एक `.zip` बंडल, `blueprint.json` वाली डायरेक्टरी, या कोई http(s) यूआरएल।
 - `--blueprint-may-read-adjacent-files`: सहमति फ़्लैग: लोकल ब्लूप्रिंट के "बंडल किए गए" रिसोर्स को ब्लूप्रिंट फ़ाइल वाली डायरेक्टरी की फ़ाइलें पढ़ने देता है।
-- `--login`: यूज़र को अपने-आप एडमिनिस्ट्रेटर के रूप में लॉग इन करता है।
-- `--wordpress-install-mode=<mode>`: तय करता है कि बूट होने से पहले Playground WordPress को कैसे तैयार करे। डिफ़ॉल्ट रूप से `download-and-install`। दूसरे विकल्प: `install-from-existing-files` (आपकी माउंट की गई फ़ाइलों का उपयोग करके स्थापित करता है), `install-from-existing-files-if-needed` (मौजूदा साइट मिलने पर सेटअप छोड़ देता है) और `do-not-attempt-installing` (WordPress को कभी डाउनलोड या स्थापित नहीं करता)।
+- `--login`: उपयोगकर्ता को अपने-आप प्रशासक के रूप में लॉग इन करता है।
+- `--wordpress-install-mode=<mode>`: तय करता है कि बूट होने से पहले Playground वर्डप्रेस को कैसे तैयार करे। डिफ़ॉल्ट रूप से `download-and-install`। दूसरे विकल्प: `install-from-existing-files` (आपकी माउंट की गई फ़ाइलों का उपयोग करके स्थापित करता है), `install-from-existing-files-if-needed` (मौजूदा साइट मिलने पर सेटअप छोड़ देता है) और `do-not-attempt-installing` (वर्डप्रेस को कभी डाउनलोड या स्थापित नहीं करता)।
 - `--skip-sqlite-setup`: SQLite डेटाबेस इंटीग्रेशन सेट अप नहीं करता।
 - `--verbosity=<level>`: लॉग और प्रगति संदेश दिखाता है। विकल्प: `quiet`, `normal`, `debug`। डिफ़ॉल्ट रूप से `normal`।
 - `--debug`: अप्रचलित। इसकी जगह `--verbosity=debug` का उपयोग करें।
 - `--follow-symlinks`: माउंट की गई डायरेक्टरी में मिलने वाली सिमलिंक वाली डायरेक्टरी और फ़ाइलों को अपने-आप माउंट करके Playground को सिमलिंक फ़ॉलो करने देता है।
 - `--internal-cookie-store`: इंटरनल कुकी हैंडलिंग चालू करता है। चालू होने पर Playground एक HttpCookieStore का उपयोग करके कुकी को अंदर ही संभालता है, जो कुकी को एक रिक्वेस्ट से दूसरी रिक्वेस्ट तक बनाए रखता है। बंद होने पर कुकी बाहर से संभाली जाती हैं (जैसे Node.js एनवायरनमेंट में किसी ब्राउज़र द्वारा)। डिफ़ॉल्ट रूप से false।
-- `--phpmyadmin[=<path>]`: डेटाबेस प्रबंधन के लिए phpMyAdmin स्थापित करता है। बूट के बाद phpMyAdmin का URL दिखाया जाएगा। चाहें तो कोई कस्टम URL पाथ दें (डिफ़ॉल्ट: `/phpmyadmin`)।
+- `--phpmyadmin[=<path>]`: डेटाबेस प्रबंधन के लिए phpMyAdmin स्थापित करता है। बूट के बाद phpMyAdmin का यूआरएल दिखाया जाएगा। चाहें तो कोई कस्टम यूआरएल पाथ दें (डिफ़ॉल्ट: `/phpmyadmin`)।
 - `--xdebug`: Xdebug चालू करता है। डिफ़ॉल्ट रूप से false।
-- `--php-extension=<manifest>`: PHP शुरू होने से पहले PHP.wasm एक्सटेंशन का मैनिफ़ेस्ट लोड करता है। लोकल पाथ, `file:` URL और HTTP(S) URL स्वीकार करता है। कई बार उपयोग किया जा सकता है।
+- `--php-extension=<manifest>`: PHP शुरू होने से पहले PHP.wasm एक्सटेंशन का मैनिफ़ेस्ट लोड करता है। लोकल पाथ, `file:` यूआरएल और HTTP(S) यूआरएल स्वीकार करता है। कई बार उपयोग किया जा सकता है।
 - `--experimental-devtools`: प्रायोगिक ब्राउज़र डेवलपमेंट टूल चालू करता है। डिफ़ॉल्ट रूप से false।
 - `--experimental-unsafe-ide-integration=<ide>`: VS Code (`vscode`) और PhpStorm (`phpstorm`) में Xdebug इंटीग्रेशन सेट अप करता है। दोनों सेट अप करने के लिए कोई वैल्यू न दें। यह सिर्फ़ `--xdebug` के साथ 8.5 से पुराने PHP संस्करणों पर काम करता है, और इसे `--experimental-devtools` के साथ नहीं मिलाया जा सकता। यह आपकी IDE की कॉन्फ़िग फ़ाइलें बदलता है, इसलिए पहले उनका बैकअप ले लें।
 - `--workers=<n|auto>`: रिक्वेस्ट संभालने वाले वर्कर थ्रेड की संख्या। कोई धनात्मक पूर्णांक दें, या `auto` दें, ताकि हर CPU कोर के लिए एक वर्कर (कुल में से एक कम) उपयोग हो। डिफ़ॉल्ट रूप से `min(6, cpus-1)`। ऐसे मल्टी-क्लाइंट वर्कलोड (जैसे समानांतर e2e सुइट) के लिए उपयोगी, जिन्हें एक साथ 6 से ज़्यादा रिक्वेस्ट चलानी होती हैं।
@@ -573,7 +575,7 @@ npx @wp-playground/cli@latest server \
 
 ```bash
 npx @wp-playground/cli@latest server \
-	--php=8.5 \
+	--php=8.4 \
 	--php-extension=./dist/wp_mysql_parser/manifest.json
 ```
 
@@ -594,7 +596,7 @@ and
 [Building PHP extensions](/developers/apis/javascript-api/build-php-extensions)
 for manifest format, compiler helpers, and dependency notes. -->
 
-मैनिफ़ेस्ट फ़ॉर्मैट, कंपाइलर हेल्पर और डिपेंडेंसी से जुड़ी जानकारी के लिए [PHP एक्सटेंशन लोड करना](/developers/apis/javascript-api/php-extensions) और [PHP एक्सटेंशन बनाना](/developers/apis/javascript-api/build-php-extensions) देखें।
+मैनिफ़ेस्ट प्रारूप, कंपाइलर हेल्पर और डिपेंडेंसी से जुड़ी जानकारी के लिए [PHP एक्सटेंशन लोड करना](/developers/apis/javascript-api/php-extensions) और [PHP एक्सटेंशन बनाना](/developers/apis/javascript-api/build-php-extensions) देखें।
 
 <!-- ## Need some help with the CLI? -->
 
@@ -602,7 +604,7 @@ for manifest format, compiler helpers, and dependency notes. -->
 
 <!-- With the Playground CLI, you can use the `--help` flag to get the full list of available commands and arguments. -->
 
-Playground CLI में उपलब्ध कमांड और आर्गुमेंट की पूरी सूची पाने के लिए आप `--help` फ़्लैग का उपयोग कर सकते हैं।
+Playground CLI में उपलब्ध आदेश और आर्गुमेंट की पूरी सूची पाने के लिए आप `--help` फ़्लैग का उपयोग कर सकते हैं।
 
 ```bash
 npx @wp-playground/cli@latest --help
@@ -610,7 +612,7 @@ npx @wp-playground/cli@latest --help
 
 <!-- To see the options of a single command, add `--help` after the command name: -->
 
-किसी एक कमांड के विकल्प देखने के लिए कमांड के नाम के बाद `--help` जोड़ें:
+किसी एक आदेश के विकल्प देखने के लिए आदेश के नाम के बाद `--help` जोड़ें:
 
 ```bash
 npx @wp-playground/cli@latest server --help

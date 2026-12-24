@@ -7,7 +7,7 @@
  * debug.log's exact stamp format, and reads each record's severity head
  * — which stays in the text — to classify the record. Records from the
  * Playground host (JavaScript, Wasm crashes) are dropped: this feeds a
- * PHP error log view.
+ * PHP error log view unless host records are explicitly requested.
  */
 
 export type LogTier = 'error' | 'warning' | 'info';
@@ -96,18 +96,22 @@ const DATABASE_HEAD = /^WordPress database error\s*/;
  *
  * Records produced by the Playground host itself — JavaScript errors
  * and Wasm crashes — are dropped. This module feeds a view of the
- * site's PHP error log, not a combined console.
+ * site's PHP error log by default. Callers can include host diagnostics.
  *
+ * @param includeHostLogs Include application and Wasm diagnostics alongside PHP records.
  * @param rawLogs The strings accumulated by the logger, oldest first.
  * @returns One entry per site record, in the order they were logged.
  */
-export function parseLogs(rawLogs: string[]): LogEntry[] {
+export function parseLogs(
+	rawLogs: string[],
+	includeHostLogs = false
+): LogEntry[] {
 	return rawLogs.flatMap((rawLog) =>
 		rawLog
 			.split(RECORD_BOUNDARY)
 			.map((record) => record.trim())
 			.filter((record) => record !== '')
-			.map(parseLogRecord)
+			.map((record) => parseLogRecord(record, includeHostLogs))
 			.filter((entry): entry is LogEntry => entry !== null)
 	);
 }
@@ -138,7 +142,10 @@ export function parseLogs(rawLogs: string[]): LogEntry[] {
  * @param record One record, as split out of a logger string.
  * @returns The parsed entry, or `null` for Playground-host records.
  */
-function parseLogRecord(record: string): LogEntry | null {
+function parseLogRecord(
+	record: string,
+	includeHostLogs: boolean
+): LogEntry | null {
 	let message = record;
 	let timestamp: string | null = null;
 	const stampMatch = message.match(TIMESTAMP_HEAD);
@@ -151,7 +158,7 @@ function parseLogRecord(record: string): LogEntry | null {
 	if (formattedMatch) {
 		// JavaScript and Wasm Crash records come from the Playground host,
 		// not from the site's PHP runtime.
-		if (formattedMatch[1] !== 'PHP') {
+		if (!includeHostLogs && formattedMatch[1] !== 'PHP') {
 			return null;
 		}
 		return {

@@ -48,8 +48,6 @@ export type PHPInstanceCreatedHook = (
 	{ isPrimary }: { isPrimary: boolean }
 ) => Promise<void>;
 
-export type DatabaseType = 'sqlite' | 'mysql' | 'custom';
-
 export async function bootWordPressAndRequestHandler(
 	options: BootRequestHandlerOptions & BootWordPressOptions
 ) {
@@ -726,6 +724,8 @@ async function isDatabaseConnectionValid(php: PHP) {
 				echo '-1';
 				exit;
 			}
+			// Load the database without redirecting an uninstalled site to the installer.
+			define('SHORTINIT', true);
 			require $wp_load;
 			ob_clean();
 			echo $wpdb->check_connection( false ) ? '1' : '0';

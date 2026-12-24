@@ -33,15 +33,15 @@ export async function encodeAsMultipart(
 	}
 	parts.push(`--${boundary}--\r\n`);
 
-	const length = parts.reduce((acc, part) => acc + part.length, 0);
+	const encodedParts = parts.map((part) =>
+		typeof part === 'string' ? textEncoder.encode(part) : part
+	);
+	const length = encodedParts.reduce((acc, part) => acc + part.byteLength, 0);
 	const bytes = new Uint8Array(length);
 	let offset = 0;
-	for (const part of parts) {
-		bytes.set(
-			typeof part === 'string' ? textEncoder.encode(part) : part,
-			offset
-		);
-		offset += part.length;
+	for (const part of encodedParts) {
+		bytes.set(part, offset);
+		offset += part.byteLength;
 	}
 	return { bytes, contentType };
 }

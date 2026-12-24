@@ -655,7 +655,6 @@ const noop = (() => {}) as any;
  */
 export class UrlResource extends FetchResource {
 	private resource: UrlReference;
-	private options?: { corsProxy?: string };
 
 	/**
 	 * Creates a new instance of `UrlResource`.
@@ -669,7 +668,6 @@ export class UrlResource extends FetchResource {
 	) {
 		super(progress, options?.corsProxy);
 		this.resource = resource;
-		this.options = options;
 		/**
 		 * Translates GitHub URLs into raw.githubusercontent.com URLs.
 		 *

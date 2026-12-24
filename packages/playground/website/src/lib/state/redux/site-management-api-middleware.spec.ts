@@ -39,6 +39,17 @@ describe('createSitesAPI', () => {
 		vi.restoreAllMocks();
 	});
 
+	it('rejects a stale export target after the active site changes', async () => {
+		const site = createTemporarySite('currently-open');
+		const api = createSitesAPI(
+			() => createState(site),
+			createDispatch(vi.fn())
+		);
+		await expect(api.exportZip('previous-site')).rejects.toThrow(
+			'not active in this tab'
+		);
+	});
+
 	it('shares an autosave between API instances for the same store', async () => {
 		const site = createTemporarySite();
 		const state = createState(site);

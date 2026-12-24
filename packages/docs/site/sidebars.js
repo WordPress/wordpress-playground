@@ -162,7 +162,6 @@ const sidebars = {
 						id: 'developers/xdebug/introduction',
 					},
 					items: [
-						'developers/xdebug/introduction',
 						'developers/xdebug/getting-started',
 						'developers/xdebug/trace-and-profile',
 					],
@@ -211,6 +210,7 @@ const sidebars = {
 						'developers/architecture/wasm-php-filesystem',
 						'developers/architecture/php-wasm-packages',
 						'developers/architecture/wasm-asyncify',
+						'developers/architecture/universal-packages',
 						'developers/architecture/browser-concepts',
 						'developers/architecture/browser-tab-orchestrates-execution',
 						'developers/architecture/browser-iframe-rendering',

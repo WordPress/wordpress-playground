@@ -10,7 +10,7 @@ description: WordPress Playground योगदानकर्ता बैज �
 
 <!-- This page provides detailed information on the Playground Contributor Badge and the process of requesting it on your [WordPress.org](https://wordpress.org) profile. -->
 
-यह पेज Playground योगदानकर्ता बैज के बारे में, और अपनी [WordPress.org](https://wordpress.org) प्रोफ़ाइल पर इसका अनुरोध करने की प्रक्रिया के बारे में विस्तृत जानकारी देता है।
+यह पृष्ठ Playground योगदानकर्ता बैज के बारे में, और अपनी [WordPress.org](https://wordpress.org) प्रोफ़ाइल पर इसका अनुरोध करने की प्रक्रिया के बारे में विस्तृत जानकारी देता है।
 
 ---
 
@@ -31,7 +31,7 @@ WordPress Playground प्रोजेक्ट में किसी भी �
 -->
 
 - **Playground कोड:** मुख्य प्रोजेक्ट में कोड बदलाव करना और उनकी समीक्षा करना।
-- **Playground UI:** वेब अनुभव के यूज़र इंटरफ़ेस को बेहतर बनाना।
+- **Playground UI:** वेब अनुभव के उपयोगकर्ता इंटरफ़ेस को बेहतर बनाना।
 - **दस्तावेज़ीकरण:** दस्तावेज़ीकरण लिखना, अपडेट करना और उसकी समीक्षा करना।
 - **अनुवाद:** प्रोजेक्ट के किसी भी हिस्से का अनुवाद करना।
 - **Blueprints गैलरी:** नए ब्लूप्रिंट बनाना या मौजूदा ब्लूप्रिंट को बेहतर बनाना।
@@ -60,9 +60,9 @@ Playground योगदानकर्ता बैज पाने के ल�
 
 ## प्रोफ़ाइल बैज का अनुरोध करना {#requesting-a-profile-badge}
 
-<!-- If you meet the criteria, you can request a badge. Please include links to resources (such as GitHub pull requests, issues, or translated strings) that show you have met the criteria. Send a request at the links bellow: -->
+<!-- If you meet the criteria, you can request a badge. Please include links to resources (such as GitHub pull requests, issues, or translated strings) that show you have met the criteria. Send a request using the links below: -->
 
-अगर आप मानदंड पूरे करते हैं, तो आप बैज का अनुरोध कर सकते हैं। कृपया ऐसे संसाधनों के लिंक शामिल करें (जैसे GitHub पुल रिक्वेस्ट, इश्यू या अनुवादित स्ट्रिंग्स) जो दिखाएँ कि आपने मानदंड पूरे किए हैं। नीचे दिए गए लिंक पर अनुरोध भेजें:
+अगर आप मानदंड पूरे करते हैं, तो आप बैज का अनुरोध कर सकते हैं। कृपया ऐसे संसाधनों के लिंक शामिल करें (जैसे GitHub पुल रिक्वेस्ट, इश्यू या अनुवादित स्ट्रिंग्स) जो दिखाएँ कि आपने मानदंड पूरे किए हैं। नीचे दिए गए लिंक से अनुरोध भेजें:
 
 <!--
 - [Contributor Badge](https://profiles.wordpress.org/associations/playground-contributor/)

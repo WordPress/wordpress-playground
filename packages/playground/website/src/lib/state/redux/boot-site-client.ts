@@ -51,6 +51,10 @@ import {
 } from './error-utils';
 import { PHPMYADMIN_PATH_ALIAS } from '@wp-playground/tools';
 import { phpExtensionQueryArgsToExtensionsArray } from '../url/php-extension-query';
+import {
+	answerPHPExtensionApproval,
+	approvePHPExtensions,
+} from '../../php-extension-approval';
 import type { PHPSendmailSpawnedEvent } from '@php-wasm/util';
 import PostalMime from 'postal-mime';
 import { runSiteFirstBootInitializer } from './site-first-boot-initializer';
@@ -77,6 +81,9 @@ export function bootSiteClient(
 		if (signal.aborted) {
 			return;
 		}
+		// A tab boots one site at a time. An approval request that is still
+		// open belongs to a boot that this one replaces, so it is denied.
+		answerPHPExtensionApproval(false);
 		let site = selectSiteBySlug(getState(), siteSlug);
 		if (!site) {
 			dispatch(
@@ -174,9 +181,9 @@ export function bootSiteClient(
 				...site.metadata.runtimeConfiguration.constants,
 				...site.metadata.playgroundDefinedConstants,
 			};
-			// The worker sets this flag from the Network access setting. A saved
-			// `true` would keep the fetch transport selected after networking is
-			// turned off.
+			// The worker sets this flag from the Network access setting. Sites saved
+			// while the worker stored it in consts.json may hold `true`, which would
+			// keep the fetch transport selected after networking is turned off.
 			delete constants.USE_FETCH_FOR_REQUESTS;
 			blueprint = {
 				preferredVersions: {
@@ -251,10 +258,16 @@ export function bootSiteClient(
 			gitDirectorySources[extracted.assetPath] = extracted.source;
 		};
 		try {
-			const phpExtensions = phpExtensionQueryArgsToExtensionsArray(
-				site.originalUrlParams?.searchParams?.['php-extension'],
-				document.location.href
+			const phpExtensions = await approvePHPExtensions(
+				phpExtensionQueryArgsToExtensionsArray(
+					site.originalUrlParams?.searchParams?.['php-extension'],
+					document.location.href
+				),
+				signal
 			);
+			if (signal.aborted) {
+				return;
+			}
 
 			await startPlaygroundWeb({
 				iframe: iframe!,

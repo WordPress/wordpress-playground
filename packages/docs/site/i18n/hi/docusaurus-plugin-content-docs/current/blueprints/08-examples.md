@@ -50,9 +50,9 @@ import BlueprintExample from '@site/src/components/Blueprints/BlueprintExample.m
 
 ## `meta` ऑब्जेक्ट {#the-meta-object}
 
-<!-- The optional `meta` object provides descriptive information about your Blueprint. While it doesn't affect how the Blueprint executes, this information is crucial for display purposes in galleries, Blueprint selectors, and integrated tools like [WordPress Studio](https://developer.wordpress.com/studio/) and [Blueprints Gallery](https://wordpress.github.io/blueprints/). -->
+<!-- The optional `meta` object provides descriptive information about your Blueprint. While it doesn't affect how the Blueprint executes, this information is crucial for display purposes in galleries, Blueprint selectors, and integrated tools like [WordPress Studio](https://wordpress.studio/) and [Blueprints Gallery](https://wordpress.github.io/blueprints/). -->
 
-वैकल्पिक `meta` ऑब्जेक्ट आपके ब्लूप्रिंट के बारे में जानकारी देता है। इससे ब्लूप्रिंट के चलने पर कोई असर नहीं पड़ता, लेकिन गैलरी, ब्लूप्रिंट चुनने वाले टूल, और [WordPress Studio](https://developer.wordpress.com/studio/) व [Blueprints Gallery](https://wordpress.github.io/blueprints/) जैसे जुड़े हुए टूल में ब्लूप्रिंट दिखाने के लिए यह जानकारी बहुत ज़रूरी है।
+वैकल्पिक `meta` ऑब्जेक्ट आपके ब्लूप्रिंट के बारे में जानकारी देता है। इससे ब्लूप्रिंट के चलने पर कोई असर नहीं पड़ता, लेकिन गैलरी, ब्लूप्रिंट चुनने वाले टूल, और [WordPress Studio](https://wordpress.studio/) व [Blueprints Gallery](https://wordpress.github.io/blueprints/) जैसे जुड़े हुए टूल में ब्लूप्रिंट दिखाने के लिए यह जानकारी बहुत ज़रूरी है।
 
 <!-- ### Properties -->
 
@@ -67,12 +67,12 @@ import BlueprintExample from '@site/src/components/Blueprints/BlueprintExample.m
 | **`categories`**  | `array<string>` | Tags used for filtering and grouping Blueprints. |
 -->
 
-| फ़ील्ड            | टाइप            | विवरण                                            |
-| :---------------- | :-------------- | :----------------------------------------------- |
+| फ़ील्ड            | टाइप            | विवरण                                               |
+| :---------------- | :-------------- | :-------------------------------------------------- |
 | **`title`**       | `string`        | ब्लूप्रिंट का छोटा नाम, जिसे लोग आसानी से पढ़ सकें। |
-| **`description`** | `string`        | सेटअप को समझाने वाला छोटा सारांश।                  |
-| **`author`**      | `string`        | बनाने वाले का नाम या हैंडल।                        |
-| **`categories`**  | `array<string>` | ब्लूप्रिंट को फ़िल्टर और ग्रुप करने के लिए टैग।        |
+| **`description`** | `string`        | सेटअप को समझाने वाला छोटा सारांश।                   |
+| **`author`**      | `string`        | बनाने वाले का नाम या हैंडल।                         |
+| **`categories`**  | `array<string>` | ब्लूप्रिंट को फ़िल्टर और ग्रुप करने के लिए टैग।     |
 
 ```json
 {
@@ -391,7 +391,9 @@ WordPress Playground, [WordPress/WordPress](https://github.com/WordPress/WordPre
 				"resource": "bundled",
 				"path": "/my-theme.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "installPlugin",
@@ -399,7 +401,9 @@ WordPress Playground, [WordPress/WordPress](https://github.com/WordPress/WordPre
 				"resource": "bundled",
 				"path": "/my-plugin.zip"
 			},
-			"activate": true
+			"options": {
+				"activate": true
+			}
 		},
 		{
 			"step": "writeFile",

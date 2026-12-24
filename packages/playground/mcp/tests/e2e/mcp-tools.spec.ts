@@ -5,6 +5,9 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import WebSocket from 'ws';
+import { openAsBlob } from 'node:fs';
+import { rmdir, unlink } from 'node:fs/promises';
+import { ZipReader, BlobReader, TextWriter } from '@zip.js/zip.js';
 
 // Use a random port so tests are isolated from real browser tabs
 // that might also connect to the default MCP WebSocket port.
@@ -176,6 +179,7 @@ test('lists all registered tools', async ({ mcpClient }) => {
 		'playground_delete_directory',
 		'playground_delete_file',
 		'playground_execute_php',
+		'playground_export_zip',
 		'playground_file_exists',
 		'playground_get_current_url',
 		'playground_get_site_info',
@@ -192,6 +196,51 @@ test('lists all registered tools', async ({ mcpClient }) => {
 		'playground_save_in_browser',
 		'playground_write_file',
 	]);
+});
+
+test('overlapping exports each deliver the targeted site as a local ZIP', async ({
+	mcpClient,
+	siteId,
+}) => {
+	const marker = `exported by ${siteId}`;
+	await mcpClient.callTool({
+		name: 'playground_write_file',
+		arguments: {
+			siteId,
+			path: '/wordpress/wp-content/export-test.txt',
+			contents: marker,
+		},
+	});
+	const exportFile = async () => {
+		const response = await mcpClient.callTool({
+			name: 'playground_export_zip',
+			arguments: { siteId },
+		});
+		expect(response.isError, resultText(response)).toBeFalsy();
+		const result = JSON.parse(resultText(response));
+		try {
+			const file = await openAsBlob(result.path);
+			expect(result).toMatchObject({ siteId, bytes: file.size });
+			const zip = new ZipReader(new BlobReader(file));
+			try {
+				const entry = (await zip.getEntries()).find(
+					(entry) => entry.filename === 'wp-content/export-test.txt'
+				);
+				expect(await entry?.getData?.(new TextWriter())).toBe(marker);
+			} finally {
+				await zip.close();
+			}
+			return result.path;
+		} finally {
+			await unlink(result.path);
+			await rmdir(dirname(result.path));
+		}
+	};
+	const [firstPath, secondPath] = await Promise.all([
+		exportFile(),
+		exportFile(),
+	]);
+	expect(firstPath).not.toBe(secondPath);
 });
 
 test('playground_list_sites includes playground url with mcp params', async ({
@@ -251,6 +300,13 @@ test('playground_open_site_in_new_tab activates an inactive site in a new tab', 
 			{ timeout: 30_000, intervals: [2_000] }
 		)
 		.toBe(false);
+
+	const exportWhileInactive = await mcpClient.callTool({
+		name: 'playground_export_zip',
+		arguments: { siteId },
+	});
+	expect(exportWhileInactive.isError).toBe(true);
+	expect(resultText(exportWhileInactive)).toContain('not active in any tab');
 
 	// Open the inactive site — the browser calls window.open(),
 	// a new tab loads, and the site becomes active.

@@ -2,8 +2,14 @@ import type { PlaygroundClient } from '@wp-playground/client';
 import { zipWpContent } from '@wp-playground/client';
 import saveAs from 'file-saver';
 
-/** Downloads a complete archive of the supplied Playground. */
-export async function downloadPlaygroundAsZip(playground: PlaygroundClient) {
+/** Creates the portable archive used by the Dock and the Sites API. */
+export async function exportPlaygroundAsZip(playground: PlaygroundClient) {
 	const bytes = await zipWpContent(playground);
-	saveAs(new File([bytes], 'wordpress-playground.zip'));
+	return new File([bytes], 'wordpress-playground.zip', {
+		type: 'application/zip',
+	});
+}
+
+export async function downloadPlaygroundAsZip(playground: PlaygroundClient) {
+	saveAs(await exportPlaygroundAsZip(playground));
 }

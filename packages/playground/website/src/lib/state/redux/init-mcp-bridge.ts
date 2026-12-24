@@ -36,6 +36,7 @@ startListening({
 		const mcpConfig = {
 			list: sitesAPI.list,
 			getClient: sitesAPI.getClient,
+			exportZip: sitesAPI.exportZip,
 			rename: sitesAPI.rename,
 			saveInBrowser: sitesAPI.saveInBrowser,
 			onConnect: () => {

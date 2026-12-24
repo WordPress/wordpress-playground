@@ -6,6 +6,7 @@ import {
 	external,
 	grid,
 	list,
+	megaphone,
 	page,
 	plus,
 	wordpress,
@@ -227,11 +228,11 @@ const definitions = [
 		icon: <Icon icon={list} size={24} />,
 		group: 'developer',
 		get title() {
-			return __('PHP error log', 'playground-website');
+			return __('Logs', 'playground-website');
 		},
 		get description() {
 			return __(
-				'Errors, warnings, and notices from your site.',
+				'Site errors and Playground diagnostics, including browser storage loading times.',
 				'playground-website'
 			);
 		},
@@ -285,6 +286,27 @@ const definitions = [
 		layout: 'default',
 		Panel: TransferTool,
 		panelClassName: `${css.tabContents} ${css.toolTabContents}`,
+	},
+	{
+		section: 'updates',
+		get label() {
+			return __('What’s new', 'playground-website');
+		},
+		get ariaLabel() {
+			return __('What’s new', 'playground-website');
+		},
+		icon: <Icon icon={megaphone} size={24} />,
+		group: 'hidden',
+		get title() {
+			return __('What’s new in Playground', 'playground-website');
+		},
+		get description() {
+			return __(
+				'From make.wordpress.org/playground',
+				'playground-website'
+			);
+		},
+		layout: 'compact',
 	},
 	{
 		section: 'save',

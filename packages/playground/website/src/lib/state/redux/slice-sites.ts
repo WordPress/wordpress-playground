@@ -6,6 +6,7 @@ import {
 } from '@reduxjs/toolkit';
 import type { PlaygroundDispatch, PlaygroundReduxState } from './store';
 import { selectActiveSite, setActiveSite } from './store';
+import type { SiteListingProgress } from '../opfs/opfs-site-storage';
 import { opfsSiteStorage } from '../opfs/opfs-site-storage';
 import type { OriginalUrlParams } from '../original-url-params';
 import {
@@ -94,6 +95,11 @@ const sitesAdapter = createEntityAdapter<SiteInfo, string>({
 const initialState = sitesAdapter.getInitialState({
 	opfsSitesLoadingState: 'loading' as LoadingState,
 	firstTemporarySiteCreated: false,
+	siteListingProgress: {
+		processed: 0,
+		total: 0,
+		failures: [],
+	} as SiteListingProgress,
 });
 
 // Create the slice
@@ -101,6 +107,12 @@ const sitesSlice = createSlice({
 	name: 'sites',
 	initialState,
 	reducers: {
+		setSiteListingProgress: (
+			state,
+			action: PayloadAction<SiteListingProgress>
+		) => {
+			state.siteListingProgress = action.payload;
+		},
 		// Add one or many sites
 		addSites: sitesAdapter.addMany,
 		addSite: sitesAdapter.addOne,
