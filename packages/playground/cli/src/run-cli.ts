@@ -1432,9 +1432,19 @@ export async function runCLI(
 
 								cliOutput.print('');
 							} catch (error) {
-								throw new Error('Could not configure Xdebug', {
-									cause: error,
-								});
+								// The CLI prints only the top-level message unless --debug is
+								// passed, so the reason (e.g. a missing .vscode directory) must
+								// be part of it.
+								const reason =
+									error instanceof Error
+										? error.message
+										: String(error);
+								throw new Error(
+									`Could not configure Xdebug: ${reason}`,
+									{
+										cause: error,
+									}
+								);
 							}
 						}
 					}

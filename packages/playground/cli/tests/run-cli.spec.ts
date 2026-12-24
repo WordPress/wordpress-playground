@@ -2857,6 +2857,33 @@ describe('other run-cli behaviors', () => {
 			}
 		});
 	});
+
+	describe('Xdebug IDE integration', () => {
+		test('should say why the IDE config could not be set up', async () => {
+			// Without --debug the CLI prints only the top-level error message.
+			const tmpDir = await mkdtemp(
+				path.join(tmpdir(), 'playground-test-')
+			);
+			const cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(tmpDir);
+			try {
+				await expect(
+					runCLI({
+						command: 'server',
+						xdebug: true,
+						experimentalUnsafeIdeIntegration: ['vscode'],
+						wordpressInstallMode: 'do-not-attempt-installing',
+						skipSqliteSetup: true,
+						blueprint: undefined,
+					})
+				).rejects.toThrow(
+					"Could not configure Xdebug: VS Code IDE integration requested, but no '.vscode' directory was found"
+				);
+			} finally {
+				cwdSpy.mockRestore();
+				rmSync(tmpDir, { recursive: true, force: true });
+			}
+		});
+	});
 });
 
 describe('resolveWorkerCount', () => {
