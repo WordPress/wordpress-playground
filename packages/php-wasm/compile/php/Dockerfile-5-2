@@ -2388,6 +2388,15 @@ RUN set -euxo pipefail; \
 	# Emscripten allows only directories to be mounted, but in Playground we support mounting files, directories, and symlinks.
 		# For file mounting to work, we need to remove the directory check.
 		/root/replace-across-lines.sh 's/(\s*)if\s*\(\s*!FS\.isDir\(node\.mode\)\s*\)\s*\{\s*throw\s*new\s*FS\.ErrnoError\(54\)\s*;?\s*\}(\s*)/$1$2/s' /root/output/php.js; \
+	# Don't end a directory scan at an entry that another instance has deleted
+		# getdents64 lists the names first and looks each one up later. If an entry
+		# is gone by then, the lookup raises ENOENT (44) and the rest of the directory
+		# is never listed. Skip the entry, as Emscripten does for EINVAL (28). A skipped
+		# entry takes no room in the buffer, so read one more in its place. Otherwise
+		# a batch with only skipped entries would look like the end of the directory.
+		if [ "$EMSCRIPTEN_ENVIRONMENT" = "node" ]; then \
+			/root/replace-across-lines.sh 's/if\s*\(e\?\.errno\s*===\s*28\)\s*\{\s*continue;/if (e?.errno === 28 || e?.errno === 44) {endIdx = Math.min(endIdx + 1, stream.getdents.length);continue;/s' /root/output/php.js; \
+		fi; \
 	# Make Emscripten websockets configurable
 		# Emscripten makes the Websocket proxy connect to a fixed URL.
 		# This assumes the traffic is always forwarded to the same target.

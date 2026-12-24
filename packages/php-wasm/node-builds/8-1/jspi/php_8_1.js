@@ -7055,7 +7055,11 @@ export function init(RuntimeName, PHPLoader) {
 					} catch (e) {
 						// If the entry is not a directory, file, or symlink, nodefs
 						// lookupNode will raise EINVAL. Skip these and continue.
-						if (e?.errno === 28) {
+						if (e?.errno === 28 || e?.errno === 44) {
+							endIdx = Math.min(
+								endIdx + 1,
+								stream.getdents.length
+							);
 							continue;
 						}
 						throw e;
@@ -14267,7 +14271,28 @@ export function init(RuntimeName, PHPLoader) {
 			) {
 				return node;
 			}
-			FS.hashRemoveNode(node);
+			// Drop the node and the nodes cached below it, as they would never be
+			// found again. Keep it when a mount lives below it, or the mount would
+			// become unreachable.
+			const staleNodes = [node];
+			if (FS.isDir(node.mode)) {
+				for (let cached of FS.nameTable) {
+					for (; cached; cached = cached.name_next) {
+						let ancestor = cached.parent;
+						while (ancestor !== node && !FS.isRoot(ancestor)) {
+							ancestor = ancestor.parent;
+						}
+						if (ancestor !== node) {
+							continue;
+						}
+						if (FS.isMountpoint(cached)) {
+							return node;
+						}
+						staleNodes.push(cached);
+					}
+				}
+			}
+			staleNodes.forEach((staleNode) => FS.hashRemoveNode(staleNode));
 			return FS.lookup(parent, name);
 		};
 	}
