@@ -99,7 +99,7 @@ npm run recompile:php:web:next
 
 PHP is built with several extensions listed in the [`Dockerfile`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/Dockerfile).
 
-Some extensions can be turned on or off during the build. For example, `--WITH_LIBZIP=no` leaves out `zip`, and `--WITH_SQLITE=no` builds PHP without SQLite support. See [Build configuration](#build-configuration) for how to list every option. Others, like `bcmath` and `ctype`, are hardcoded.
+Some extensions can be turned on or off during the build. For example, `--WITH_LIBZIP=no` leaves out `zip`, and `--WITH_SQLITE=no` leaves out `sqlite3`. See [Build configuration](#build-configuration) for how to list every option. Others, like `bcmath` and `ctype`, are hardcoded.
 
 If you need to turn off one of the hardcoded extensions, feel free to open an issue in this repo. Better yet, this project needs contributors. You are more than welcome to open a PR and author the change you need.
 
