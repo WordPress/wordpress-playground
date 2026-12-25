@@ -5,6 +5,7 @@ import {
 	LatestSupportedPHPVersion,
 	PHP,
 	proxyFileSystem,
+	setPhpIniEntries,
 	type SupportedPHPVersion,
 	__private__dont__use,
 } from '@php-wasm/universal';
@@ -433,6 +434,9 @@ describe.each([true, false])(
 				recreateRuntime: recreateRuntimeSpy,
 				maxRequests: 1000,
 			});
+			// freeMemory() counts zeroed memory. OPcache's shared memory is a
+			// large zeroed block that would hide the memory the requests use.
+			await setPhpIniEntries(php, { 'opcache.enable': '0' });
 			const freeInitially = freeMemory(php);
 			for (let i = 0; i < 1000; i++) {
 				await php.run({

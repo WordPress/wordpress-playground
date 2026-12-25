@@ -1840,6 +1840,8 @@ static inline size_t wasm_sapi_single_write(const char *str, uint str_length)
  *
  *   str: the string to write.
  *   str_length: the length of the string.
+ *
+ *   returns: The number of bytes written.
  */
 #if PHP_MAJOR_VERSION >= 7
 static size_t wasm_sapi_ub_write(const char *str, size_t str_length TSRMLS_DC)
@@ -1856,13 +1858,16 @@ static int wasm_sapi_ub_write(const char *str, unsigned int str_length TSRMLS_DC
 		ret = wasm_sapi_single_write(ptr, remaining);
 		if (!ret)
 		{
+			// This call returns only when ignore_user_abort is on. The client
+			// is gone, so retrying the write would never succeed.
 			php_handle_aborted_connection();
+			break;
 		}
 		ptr += ret;
 		remaining -= ret;
 	}
 
-	return str_length;
+	return str_length - remaining;
 }
 
 static void wasm_sapi_flush(void *server_context)

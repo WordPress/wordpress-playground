@@ -401,6 +401,16 @@ RUN source /root/emsdk/emsdk_env.sh && \
 # @TODO: Identify the root cause behind these errors and fix them properly
 RUN echo '#define ZEND_MM_ERROR 0' >> /root/php-src/main/php_config.h;
 
+# OPcache keeps compiled scripts in anonymous mmap() shared memory. Configure
+# cannot run its mmap() probe when cross-compiling. PHP 8.1+ defines
+# HAVE_SHM_MMAP_ANON from the result forced in config.m4 above, but PHP < 8.1
+# only defines it when the probe runs. Without it, OPcache has no shared memory.
+RUN if [ "$WITH_OPCACHE" = "yes" ]; then \
+	echo '#ifndef HAVE_SHM_MMAP_ANON' >> /root/php-src/main/php_config.h; \
+	echo '#define HAVE_SHM_MMAP_ANON 1' >> /root/php-src/main/php_config.h; \
+	echo '#endif' >> /root/php-src/main/php_config.h; \
+	fi
+
 # Force GD JPEG/PNG/WebP/AVIF support for external GD builds (PHP 8.1+)
 # Configure checks may fail during cross-compilation, so we explicitly enable them
 # after verifying the external libgd was built with these features.

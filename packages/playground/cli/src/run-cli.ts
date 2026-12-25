@@ -1805,12 +1805,14 @@ export async function runCLI(
 					: error;
 			}
 		},
-		async handleRequest(request: PHPRequest): Promise<StreamedPHPResponse> {
+		async handleRequest(request: PHPRequest) {
 			if (!wordPressReady) {
-				return StreamedPHPResponse.forHttpCode(
-					502,
-					'WordPress is not ready yet'
-				);
+				return {
+					response: StreamedPHPResponse.forHttpCode(
+						502,
+						'WordPress is not ready yet'
+					),
+				};
 			}
 			// Clear the playground_auto_login_already_happened cookie on the first request.
 			// Otherwise the first Playground CLI server started on the machine will set it,
@@ -1832,9 +1834,11 @@ export async function runCLI(
 						'playground_auto_login_already_happened=1; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/',
 					];
 				}
-				return StreamedPHPResponse.fromPHPResponse(
-					new PHPResponse(302, headers, new Uint8Array())
-				);
+				return {
+					response: StreamedPHPResponse.fromPHPResponse(
+						new PHPResponse(302, headers, new Uint8Array())
+					),
+				};
 			}
 			if (cookieStore) {
 				request = {
@@ -1855,16 +1859,18 @@ export async function runCLI(
 			// It might be more efficient to let the worker respond directly
 			const response = await playgroundPool.requestStreamed(request);
 
-			if (cookieStore) {
-				const headers = await response.headers;
-				cookieStore.rememberCookiesFromResponseHeaders(headers);
-				// While we have an internal cookie store, we filter out the
-				// Set-Cookie headers from responses so the browser does not
-				// attempt to manage cookies at the same time as the server.
-				delete headers['set-cookie'];
+			if (!cookieStore) {
+				return { response };
 			}
 
-			return response;
+			return {
+				response,
+				processHeaders(headers) {
+					cookieStore.rememberCookiesFromResponseHeaders(headers);
+					// Keep the browser from managing the cookies stored by the server.
+					delete headers['set-cookie'];
+				},
+			};
 		},
 	});
 

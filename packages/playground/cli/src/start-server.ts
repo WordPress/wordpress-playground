@@ -13,6 +13,11 @@ import { logger } from '@php-wasm/logger';
 
 const exec = promisify(execCb);
 
+interface ServerRequestResult {
+	response: StreamedPHPResponse;
+	processHeaders?: (headers: Record<string, string[]>) => void;
+}
+
 export interface ServerOptions {
 	port: number;
 	/**
@@ -25,9 +30,9 @@ export interface ServerOptions {
 		port: number
 	) => Promise<RunCLIServer | number | void>;
 	/**
-	 * Handler for requests. Always returns StreamedPHPResponse.
+	 * Returns the response streams before waiting for headers.
 	 */
-	handleRequest: (request: PHPRequest) => Promise<StreamedPHPResponse>;
+	handleRequest: (request: PHPRequest) => Promise<ServerRequestResult>;
 	/**
 	 * Make the forwarded port public when running in GitHub Codespaces.
 	 * Codespaces ports are private by default, so only the codespace owner
@@ -89,8 +94,8 @@ export async function startServer(
 				body: await bufferRequestBody(req),
 			};
 
-			const response = await options.handleRequest(phpRequest);
-			await handleStreamedResponse(response, res);
+			const result = await options.handleRequest(phpRequest);
+			await handleStreamedResponse(result, res);
 		} catch (error) {
 			logger.error(error);
 			if (!res.headersSent) {
@@ -167,14 +172,32 @@ function isAllowedHost(
  * to the HTTP response, avoiding buffering the entire response in memory.
  */
 async function handleStreamedResponse(
-	streamedResponse: StreamedPHPResponse,
+	{ response, processHeaders }: ServerRequestResult,
 	res: Response
 ): Promise<void> {
+	// Cancelling stdout tells PHP that the client disconnected. pipeline() does
+	// that only for a client that is still connected when the body starts.
+	const cancelStdout = () => {
+		response.stdout.cancel().catch(() => {
+			// PHP crashed. Reading the headers reports the error.
+		});
+	};
+	res.once('close', cancelStdout);
+	if (res.destroyed) {
+		cancelStdout();
+	}
+
 	// Wait for headers to be available
 	const [headers, httpStatusCode] = await Promise.all([
-		streamedResponse.headers,
-		streamedResponse.httpStatusCode,
+		response.headers,
+		response.httpStatusCode,
 	]);
+	processHeaders?.(headers);
+
+	res.off('close', cancelStdout);
+	if (res.destroyed) {
+		return;
+	}
 
 	// Set response headers
 	res.statusCode = httpStatusCode;
@@ -183,7 +206,7 @@ async function handleStreamedResponse(
 	}
 
 	// Cast needed: Web ReadableStream and Node.js ReadableStream types differ
-	const nodeStream = Readable.fromWeb(streamedResponse.stdout as any);
+	const nodeStream = Readable.fromWeb(response.stdout as any);
 	try {
 		await pipeline(nodeStream, res);
 	} catch (error: unknown) {
