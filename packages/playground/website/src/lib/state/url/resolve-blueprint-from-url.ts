@@ -12,6 +12,7 @@ import { parseBlueprint, isMcpServerEnabled } from './router';
 import { OverlayFilesystem, InMemoryFilesystem } from '@wp-playground/storage';
 import { decodeBlueprintHash } from './decode-blueprint-hash';
 import { getDefaultPhpVersionForWordPress } from '../../wordpress-version-compatibility';
+import { resolvePrPreviewUrl } from '../../../github/preview-pr/resolve-pr-preview-url';
 
 export { decodeBlueprintHash };
 
@@ -62,6 +63,11 @@ export async function resolveBlueprintFromURL(
 	url: URL,
 	defaultBlueprint?: string
 ): Promise<ResolvedBlueprint> {
+	// API-created sites use the same PR resolution as browser startup.
+	const previewUrl = await resolvePrPreviewUrl(url);
+	if (previewUrl) {
+		return resolveBlueprintFromURL(new URL(previewUrl));
+	}
 	const query = url.searchParams;
 	const fragment = decodeBlueprintHash(url.hash || '#');
 
@@ -249,8 +255,12 @@ function applyQueryOverridesToDeclaration(
 	if (!blueprint.preferredVersions) {
 		blueprint.preferredVersions = {} as any;
 	}
+	// Core PR selection keeps the workflow's pinned WordPress build.
+	const hasCorePr = Boolean(query.get('core-pr'));
 	blueprint.preferredVersions!.wp =
-		query.get('wp') || blueprint.preferredVersions!.wp || 'latest';
+		(!hasCorePr && query.get('wp')) ||
+		blueprint.preferredVersions!.wp ||
+		'latest';
 	blueprint.preferredVersions!.php =
 		(query.get('php') as any) ||
 		blueprint.preferredVersions!.php ||
@@ -298,20 +308,9 @@ function applyQueryOverridesToDeclaration(
 		});
 	}
 
-	// Handle WordPress core PR preview
-	const coreRef = query.get('core-pr');
-	if (coreRef) {
-		// For WordPress PRs: artifact name is wordpress-build-{PR_NUMBER}
-		const artifactName = `wordpress-build-${coreRef}`;
-		blueprint.preferredVersions!.wp = `https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=wordpress-develop&workflow=Test%20Build%20Processes&artifact=${artifactName}&pr=${coreRef}`;
-	}
-
-	// Handle Gutenberg PR or branch preview
-	const gutenbergRef =
-		query.get('gutenberg-pr') || query.get('gutenberg-branch');
+	// Branch previews retain workflow discovery. PRs were resolved before this stage.
+	const gutenbergRef = query.get('gutenberg-branch');
 	if (gutenbergRef) {
-		const refType = query.has('gutenberg-pr') ? 'pr' : 'branch';
-		const refLabel = query.has('gutenberg-pr') ? 'PR' : 'branch';
 		blueprint.steps = blueprint.steps || [];
 		blueprint.steps.unshift(
 			{
@@ -319,8 +318,8 @@ function applyQueryOverridesToDeclaration(
 				path: '/tmp/gutenberg.zip',
 				data: {
 					resource: 'url',
-					url: `/plugin-proxy.php?org=WordPress&repo=gutenberg&workflow=Build%20Gutenberg%20Plugin%20Zip&artifact=gutenberg.zip&${refType}=${gutenbergRef}`,
-					caption: `Downloading Gutenberg ${refLabel} ${gutenbergRef}`,
+					url: `/plugin-proxy.php?org=WordPress&repo=gutenberg&workflow=Build%20Gutenberg%20Plugin%20Zip&artifact=gutenberg.zip&branch=${gutenbergRef}`,
+					caption: `Downloading Gutenberg branch ${gutenbergRef}`,
 				},
 			},
 			{
@@ -341,7 +340,7 @@ function applyQueryOverridesToDeclaration(
 			)
 		) {
 			// An initial language step also selects the language used during installation.
-			blueprint.steps?.unshift({
+			(blueprint.steps ??= []).unshift({
 				step: 'setSiteLanguage',
 				language: query.get('language')!,
 			});

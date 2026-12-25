@@ -390,6 +390,111 @@ test('rejects malformed PR parameters before any API request', async ({
 	expect(requestDestinations).toEqual([]);
 });
 
+// Contract: only repository workflow comments can supply a preview, including on later pages.
+// Regression: choosing a user-posted link, Storybook URL, or an old standalone link.
+// Independent path: the real PHP parser consumes the transport's GitHub response fixtures.
+test('finds a pinned Core preview on the second comment page', async ({
+	request,
+}) => {
+	const response = await request.get(
+		previewLinkUrl('wordpress-develop', '10')
+	);
+	expect(response.ok()).toBe(true);
+	expect((await response.json()).preview_url).toBe(corePreviewUrl);
+	expect(requestDestinations).toEqual([
+		'api.github.com /repos/WordPress/wordpress-develop/pulls/10',
+		'api.github.com /repos/WordPress/wordpress-develop/issues/10/comments',
+		'api.github.com /repos/WordPress/wordpress-develop/issues/10/comments',
+	]);
+});
+
+test('finds the Gutenberg preview rather than Storybook', async ({
+	request,
+}) => {
+	const response = await request.get(previewLinkUrl('gutenberg', '10'));
+	expect(response.ok()).toBe(true);
+	expect((await response.json()).preview_url).toBe(gutenbergPreviewUrl);
+});
+
+for (const [scenario, repo, pr] of [
+	['user-posted or standalone links', 'wordpress-develop', '11'],
+	['legacy PR-number links', 'gutenberg', '12'],
+]) {
+	test(`rejects ${scenario}`, async ({ request }) => {
+		const response = await request.get(previewLinkUrl(repo, pr));
+		expect(response.status()).toBe(400);
+		expect(await response.json()).toEqual({
+			error: 'preview_link_not_found',
+		});
+	});
+}
+
+test('reports a missing PR separately from an unavailable preview comment', async ({
+	request,
+}) => {
+	const response = await request.get(previewLinkUrl('gutenberg', '99'));
+	expect(response.status()).toBe(400);
+	expect(await response.json()).toEqual({ error: 'invalid_pr_number' });
+});
+
+test('repository selection fetches PR metadata without scanning comments', async ({
+	request,
+}) => {
+	const url = new URL(previewLinkUrl('gutenberg', '10'));
+	url.searchParams.delete('preview-link');
+	url.searchParams.set('pr-details', '1');
+	const response = await request.get(url.href);
+	expect(response.ok()).toBe(true);
+	expect(await response.json()).toEqual({
+		title: 'Preview change',
+		created_at: '2026-12-01T00:00:00Z',
+	});
+	expect(requestDestinations).toEqual([
+		'api.github.com /repos/WordPress/gutenberg/pulls/10',
+	]);
+});
+
+const corePreviewUrl =
+	'https://playground.wordpress.net/#' +
+	encodeURIComponent(
+		JSON.stringify({
+			preferredVersions: {
+				wp: 'https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=wordpress-develop&artifact-id=123&pr=10',
+			},
+			login: true,
+		})
+	);
+
+const gutenbergPreviewUrl =
+	'https://playground.wordpress.net/#' +
+	encodeURIComponent(
+		JSON.stringify({
+			landingPage: '/wp-admin/',
+			features: { networking: true },
+			steps: [
+				{
+					step: 'installPlugin',
+					pluginData: {
+						resource: 'url',
+						url: 'https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=gutenberg&artifact-id=456&pr=10',
+					},
+					options: { activate: true },
+				},
+				{ step: 'login', username: 'admin', password: 'password' },
+			],
+		})
+	);
+
+function previewLinkUrl(repo: string, pr: string) {
+	const url = new URL('/__test-preview-link', pluginProxyUrl);
+	url.search = new URLSearchParams({
+		'preview-link': '1',
+		repo,
+		pr,
+	}).toString();
+	return url.href;
+}
+
 function urlForArtifact(id: string, pr = '10') {
 	const url = new URL('/__test-github-artifact', pluginProxyUrl);
 	url.search = new URLSearchParams({
@@ -449,6 +554,98 @@ async function handleUpstreamRequest(
 	if (requestUrl.pathname === '/__github') {
 		const apiUrl = new URL(requestUrl.searchParams.get('url')!);
 		requestDestinations.push(`${apiUrl.hostname} ${apiUrl.pathname}`);
+		if (apiUrl.pathname.startsWith('/repos/WordPress/')) {
+			if (apiUrl.pathname.endsWith('/pulls/99')) {
+				response.end(JSON.stringify({ error: 'not_found' }));
+				return;
+			}
+			const isCore = apiUrl.pathname.includes('/wordpress-develop/');
+			const missing = apiUrl.pathname.includes('/11');
+			const legacy = apiUrl.pathname.includes('/12');
+			let body;
+			if (apiUrl.pathname.includes('/pulls/')) {
+				body = {
+					title: 'Preview change',
+					created_at: '2026-12-01T00:00:00Z',
+					comments: isCore ? 101 : 1,
+				};
+			} else {
+				const comment = (
+					login: string,
+					url: string,
+					updated_at = '2026-12-21T00:00:00Z'
+				) => ({
+					user: { login },
+					updated_at,
+					body: `${isCore ? '## Test using WordPress Playground' : '<!-- gutenberg-pr-meta -->'}\n[Preview](${url})`,
+				});
+				body = legacy
+					? [
+							comment(
+								'github-actions[bot]',
+								'https://playground.wordpress.net/?gutenberg-pr=12'
+							),
+						]
+					: isCore
+						? apiUrl.searchParams.get('page') === '2' && !missing
+							? [
+									comment(
+										'github-actions[bot]',
+										corePreviewUrl
+									),
+									comment(
+										'github-actions[bot]',
+										corePreviewUrl.replace(
+											'artifact-id%3D123',
+											'artifact-id%3D999'
+										),
+										'2026-12-20T00:00:00Z'
+									),
+								]
+							: [
+									...(missing
+										? []
+										: [
+												comment(
+													'github-actions[bot]',
+													corePreviewUrl.replace(
+														'artifact-id%3D123',
+														'artifact-id%3D998'
+													),
+													'2026-12-19T00:00:00Z'
+												),
+											]),
+									comment(
+										'contributor',
+										missing
+											? corePreviewUrl.replace(
+													'pr%3D10',
+													'pr%3D11'
+												)
+											: corePreviewUrl
+									),
+									comment(
+										'github-actions[bot]',
+										'https://playground.wordpress.net/wordpress.html?pr=11'
+									),
+								]
+						: [
+								comment(
+									'github-actions[bot]',
+									'https://playground.wordpress.net/?blueprint-url=storybook'
+								),
+								comment(
+									'github-actions[bot]',
+									gutenbergPreviewUrl
+								),
+							];
+			}
+			response.end(
+				JSON.stringify({ body: JSON.stringify(body), headers: [] })
+			);
+			return;
+		}
+
 		const runMatch = apiUrl.pathname.match(
 			/^\/repos\/Automattic\/woocommerce-payments\/actions\/runs\/(20[1-4])$/
 		);

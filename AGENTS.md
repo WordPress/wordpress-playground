@@ -222,6 +222,13 @@ Local MCP transfers the archive through a single-use, write-only loopback route 
 returns a private file path. WebMCP requests a browser download. Keep archive bytes
 out of tool results and bind each export to the site selected when the call starts.
 
+Website PR preview forms navigate to `?core-pr=` or `?gutenberg-pr=`. App startup
+resolves the workflow’s artifact-pinned comment link once, before mounting WordPress.
+Keep comment discovery in `resolve-pr-preview-url.ts`; bare-number repository selection
+uses the proxy’s metadata-only `pr-details` endpoint. API-created sites use the same
+resolver. For live local PHP testing, set `PLAYGROUND_PLUGIN_PROXY_URL` to the local
+PHP server; otherwise Vite forwards proxy requests to production.
+
 ### Blueprint System
 
 Blueprints are declarative JSON configurations that define WordPress site states. Located in `@wp-playground/blueprints`.

@@ -7,8 +7,16 @@ html {
 }
 body {
 	margin: 0;
-	font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto,
-		Oxygen-Sans, Ubuntu, Cantarell, Helvetica Neue, sans-serif;
+	font-family:
+		-apple-system,
+		BlinkMacSystemFont,
+		Segoe UI,
+		Roboto,
+		Oxygen-Sans,
+		Ubuntu,
+		Cantarell,
+		Helvetica Neue,
+		sans-serif;
 	line-height: 1.8;
 	color: #191e23;
 	display: flex;
@@ -60,7 +68,10 @@ button {
 	border-color: #006a95 #00648c #00648c;
 	box-shadow: inset 0 -1px 0 #00648c;
 	color: #fff;
-	text-shadow: 0 -1px 1px #005d82, 1px 0 1px #005d82, 0 1px 1px #005d82,
+	text-shadow:
+		0 -1px 1px #005d82,
+		1px 0 1px #005d82,
+		0 1px 1px #005d82,
 		-1px 0 1px #005d82;
 }
 button:hover {
@@ -77,7 +88,9 @@ button:active {
 button:focus {
 	outline: 2px solid transparent;
 	outline-offset: -2px;
-	box-shadow: inset 0 -1px 0 #00435d, 0 0 0 2px #bfe7f3;
+	box-shadow:
+		inset 0 -1px 0 #00435d,
+		0 0 0 2px #bfe7f3;
 	background: #007eb1;
 	border-color: #00435d;
 }
