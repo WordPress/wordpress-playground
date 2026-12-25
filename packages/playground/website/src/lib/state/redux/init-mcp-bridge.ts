@@ -23,102 +23,106 @@ const startListening = mcpBridgeMiddleware.startListening.withTypes<
 	PlaygroundDispatch
 >();
 
-startListening({
-	actionCreator: setOPFSSitesLoadingState,
-	effect: (_action, listenerApi) => {
-		listenerApi.unsubscribe();
+export function registerMcpBridgeListeners() {
+	startListening({
+		actionCreator: setOPFSSitesLoadingState,
+		effect: (_action, listenerApi) => {
+			listenerApi.unsubscribe();
 
-		const sitesAPI = createSitesAPI(
-			listenerApi.getState,
-			listenerApi.dispatch
-		);
+			const sitesAPI = createSitesAPI(
+				listenerApi.getState,
+				listenerApi.dispatch
+			);
 
-		const mcpConfig = {
-			list: sitesAPI.list,
-			getClient: sitesAPI.getClient,
-			exportZip: sitesAPI.exportZip,
-			rename: sitesAPI.rename,
-			saveInBrowser: sitesAPI.saveInBrowser,
-			onConnect: () => {
-				logTrackingEvent('mcpConnect');
-			},
-		};
+			const mcpConfig = {
+				list: sitesAPI.list,
+				getClient: sitesAPI.getClient,
+				exportZip: sitesAPI.exportZip,
+				rename: sitesAPI.rename,
+				saveInBrowser: sitesAPI.saveInBrowser,
+				onConnect: () => {
+					logTrackingEvent('mcpConnect');
+				},
+			};
 
-		// Register WebMCP tools regardless of ?mcp-port — they only
-		// activate when document.modelContext is available.
-		/**
-		 * Catch failures because WebMCP (document.modelContext) is an
-		 * experimental Chrome API that is still evolving. If it changes or
-		 * breaks, we must not let it crash the Playground website — the MCP
-		 * integration is a progressive enhancement, not a critical feature.
-		 */
-		void registerWebMCPTools(mcpConfig).catch((error) => {
-			logger.warn('WebMCP registration failed:', error);
-		});
+			// Register WebMCP tools regardless of ?mcp-port — they only
+			// activate when document.modelContext is available.
+			/**
+			 * Catch failures because WebMCP (document.modelContext) is an
+			 * experimental Chrome API that is still evolving. If it changes or
+			 * breaks, we must not let it crash the Playground website — the MCP
+			 * integration is a progressive enhancement, not a critical feature.
+			 */
+			void registerWebMCPTools(mcpConfig).catch((error) => {
+				logger.warn('WebMCP registration failed:', error);
+			});
 
-		/**
-		 * Mirrors the WebMCP tools a plugin registers inside the WordPress
-		 * document onto this page, so an agent driving Playground can call
-		 * them.
-		 *
-		 * A tab shows one site at a time, so the proxy follows the active
-		 * site's client and restarts when the user switches sites or the site
-		 * reboots. Tool names need no per-site qualifier for the same reason.
-		 */
-		let siteToolProxy: WebMCPSiteToolProxy | null = null;
-		let proxiedClient: PlaygroundClient | undefined;
-		const syncSiteToolProxy = () => {
-			let client: PlaygroundClient | undefined;
-			try {
-				client = mcpConfig.getClient();
-			} catch {
-				// No site is selected yet.
-				client = undefined;
-			}
-			if (client === proxiedClient) {
+			/**
+			 * Mirrors the WebMCP tools a plugin registers inside the WordPress
+			 * document onto this page, so an agent driving Playground can call
+			 * them.
+			 *
+			 * A tab shows one site at a time, so the proxy follows the active
+			 * site's client and restarts when the user switches sites or the site
+			 * reboots. Tool names need no per-site qualifier for the same reason.
+			 */
+			let siteToolProxy: WebMCPSiteToolProxy | null = null;
+			let proxiedClient: PlaygroundClient | undefined;
+			const syncSiteToolProxy = () => {
+				let client: PlaygroundClient | undefined;
+				try {
+					client = mcpConfig.getClient();
+				} catch {
+					// No site is selected yet.
+					client = undefined;
+				}
+				if (client === proxiedClient) {
+					return;
+				}
+				proxiedClient = client;
+				siteToolProxy?.stop();
+				siteToolProxy = client
+					? startWebMCPSiteToolProxy(client)
+					: null;
+			};
+			syncSiteToolProxy();
+
+			startListening({
+				predicate: (action) =>
+					typeof action.type === 'string' &&
+					(action.type.startsWith('clients/') ||
+						action.type.startsWith('sites/') ||
+						action.type === 'ui/setActiveSite'),
+				effect: syncSiteToolProxy,
+			});
+
+			// Only start the WebSocket bridge when explicitly requested
+			// via ?mcp-port.
+			if (!isMcpServerEnabled()) {
 				return;
 			}
-			proxiedClient = client;
-			siteToolProxy?.stop();
-			siteToolProxy = client ? startWebMCPSiteToolProxy(client) : null;
-		};
-		syncSiteToolProxy();
 
-		startListening({
-			predicate: (action) =>
-				typeof action.type === 'string' &&
-				(action.type.startsWith('clients/') ||
-					action.type.startsWith('sites/') ||
-					action.type === 'ui/setActiveSite'),
-			effect: syncSiteToolProxy,
-		});
+			const mcpPort = new URLSearchParams(window.location.search).get(
+				'mcp-port'
+			);
+			if (!mcpPort) {
+				return;
+			}
 
-		// Only start the WebSocket bridge when explicitly requested
-		// via ?mcp-port.
-		if (!isMcpServerEnabled()) {
-			return;
-		}
+			const handle: McpBridgeHandle = startMcpBridge(
+				mcpConfig,
+				Number(mcpPort)
+			);
 
-		const mcpPort = new URLSearchParams(window.location.search).get(
-			'mcp-port'
-		);
-		if (!mcpPort) {
-			return;
-		}
-
-		const handle: McpBridgeHandle = startMcpBridge(
-			mcpConfig,
-			Number(mcpPort)
-		);
-
-		startListening({
-			predicate: (action) =>
-				typeof action.type === 'string' &&
-				(action.type.startsWith('sites/') ||
-					action.type === 'ui/setActiveSite'),
-			effect: () => {
-				handle.notifySitesChanged();
-			},
-		});
-	},
-});
+			startListening({
+				predicate: (action) =>
+					typeof action.type === 'string' &&
+					(action.type.startsWith('sites/') ||
+						action.type === 'ui/setActiveSite'),
+				effect: () => {
+					handle.notifySitesChanged();
+				},
+			});
+		},
+	});
+}

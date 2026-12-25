@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useStore } from 'react-redux';
+import { useDispatch, useStore } from 'react-redux';
 import { createListenerMiddleware } from '@reduxjs/toolkit';
 import type { PlaygroundReduxState, PlaygroundDispatch } from './store';
 import {
@@ -7,8 +7,7 @@ import {
 	selectActiveSiteError,
 	selectActiveSiteErrorDetails,
 	setActiveSite,
-	useAppDispatch,
-} from './store';
+} from './active-site';
 import type { SerializedSiteErrorDetails, SiteError } from './slice-ui';
 import { setActiveSiteError, setSiteImportProgress } from './slice-ui';
 import {
@@ -1220,23 +1219,24 @@ function getSetupUrlForNewSite(
 
 /**
  * Once OPFS sites have loaded, expose the site management API on
- * `window.playgroundSites` and, when the MCP query-arg is present,
- * start the MCP bridge.
+ * `window.playgroundSites`.
  */
-startListening({
-	actionCreator: setOPFSSitesLoadingState,
-	effect: (_action, listenerApi) => {
-		listenerApi.unsubscribe();
-		window.playgroundSites = createSitesAPI(
-			listenerApi.getState,
-			listenerApi.dispatch
-		);
-	},
-});
+export function registerSiteManagementListeners() {
+	startListening({
+		actionCreator: setOPFSSitesLoadingState,
+		effect: (_action, listenerApi) => {
+			listenerApi.unsubscribe();
+			window.playgroundSites = createSitesAPI(
+				listenerApi.getState,
+				listenerApi.dispatch
+			);
+		},
+	});
+}
 
 export function useSitesAPI(): PlaygroundSitesAPI {
 	const store = useStore<PlaygroundReduxState>();
-	const dispatch = useAppDispatch();
+	const dispatch = useDispatch<PlaygroundDispatch>();
 	return useMemo(
 		() => createSitesAPI(store.getState, dispatch),
 		[store, dispatch]
