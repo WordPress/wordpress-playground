@@ -8,7 +8,7 @@ import { defineWpConfigConsts } from '../../lib/steps/define-wp-config-consts';
 import { RecommendedPHPVersion } from '@wp-playground/common';
 import { PHPRequestHandler } from '@php-wasm/universal';
 import { loadNodeRuntime } from '@php-wasm/node';
-import { expect, describe, it, beforeEach, test } from 'vitest';
+import { expect, describe, it, beforeEach, test, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { ZipFilesystem, InMemoryFilesystem } from '@wp-playground/storage';
@@ -121,6 +121,43 @@ describe('Blueprints', () => {
 			php
 		);
 		expect(php.fileExists('/tmp/wp-cli.phar')).toBe(true);
+	});
+
+	it('installs WP-CLI for an alias of the default path', async () => {
+		const wpCliPath = '/tmp//./wp-cli.phar';
+		const fetchSpy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(new Response("<?php echo 'installed';"));
+		try {
+			const blueprint = await compileBlueprintV1({
+				steps: [{ step: 'wp-cli', command: 'wp --info', wpCliPath }],
+			});
+			await blueprint.run(php);
+			expect(php.fileExists('/tmp/wp-cli.phar')).toBe(true);
+		} finally {
+			fetchSpy.mockRestore();
+		}
+	});
+
+	it('runs a custom WP-CLI binary without downloading the default one', async () => {
+		const wpCliPath = '/tmp/cached-cli.phar';
+		php.writeFile(
+			wpCliPath,
+			`<?php file_put_contents('/tmp/ran-cli', $argv[0]);`
+		);
+		const fetchSpy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockRejectedValue(new Error('Offline'));
+		try {
+			const blueprint = await compileBlueprintV1({
+				steps: [{ step: 'wp-cli', command: 'wp --info', wpCliPath }],
+			});
+			await blueprint.run(php);
+			expect(fetchSpy).not.toHaveBeenCalled();
+			expect(php.readFileAsText('/tmp/ran-cli')).toBe(wpCliPath);
+		} finally {
+			fetchSpy.mockRestore();
+		}
 	});
 
 	it('should compile and run a zip-based blueprint', async () => {
