@@ -20,7 +20,7 @@ Learn more about the [vision](https://github.com/WordPress/wordpress-playground/
 
 ## Getting started
 
-WordPress Playground has a [live demo](https://developer.wordpress.org/playground/demo/) available.
+WordPress Playground has a [live demo](https://playground.wordpress.net/) available.
 
 You can embed WordPress Playground in your project via an `<iframe>` – find out how in the [documentation](https://wordpress.github.io/wordpress-playground/). **Note the embed is experimental and may break or change without warning.**
 
