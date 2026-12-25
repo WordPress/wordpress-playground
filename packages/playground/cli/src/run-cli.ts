@@ -1436,10 +1436,12 @@ export async function runCLI(
 								// The CLI prints only the top-level message unless --debug is
 								// passed, so the reason (e.g. a missing .vscode directory) must
 								// be part of it. The reason can quote IDE config files from the
-								// project, so terminal escape sequences are removed from it.
+								// project, so terminal escape sequences are removed from it,
+								// and then any control characters left over, so that removing
+								// one sequence cannot join the rest into a new one.
 								const reason = stripVTControlCharacters(
 									describeError(error)
-								);
+								).replace(/(?![\n\t])\p{Cc}/gu, '');
 								throw new Error(
 									`Could not configure Xdebug: ${reason}`,
 									{
