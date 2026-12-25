@@ -63,6 +63,7 @@ import { BlueprintsV1Handler } from './blueprints-v1/blueprints-v1-handler';
 import { startBridge } from '@php-wasm/xdebug-bridge';
 import path from 'path';
 import os from 'os';
+import { stripVTControlCharacters } from 'util';
 import { exec } from 'child_process';
 import {
 	cleanupStalePlaygroundTempDirs,
@@ -1432,9 +1433,21 @@ export async function runCLI(
 
 								cliOutput.print('');
 							} catch (error) {
-								throw new Error('Could not configure Xdebug', {
-									cause: error,
-								});
+								// The CLI prints only the top-level message unless --debug is
+								// passed, so the reason (e.g. a missing .vscode directory) must
+								// be part of it. The reason can quote IDE config files from the
+								// project, so terminal escape sequences are removed from it,
+								// and then any control characters left over, so that removing
+								// one sequence cannot join the rest into a new one.
+								const reason = stripVTControlCharacters(
+									describeError(error)
+								).replace(/(?![\n\t])\p{Cc}/gu, '');
+								throw new Error(
+									`Could not configure Xdebug: ${reason}`,
+									{
+										cause: error,
+									}
+								);
 							}
 						}
 					}
