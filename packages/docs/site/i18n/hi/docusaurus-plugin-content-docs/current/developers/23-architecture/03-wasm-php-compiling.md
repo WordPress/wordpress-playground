@@ -169,9 +169,13 @@ npm run recompile:php:web:next
 
 PHP कई एक्सटेंशन के साथ बिल्ड होता है, जिनकी सूची [`Dockerfile`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/Dockerfile) में है।
 
-<!-- Some extensions can be turned on or off during the build. For example, `--WITH_LIBZIP=no` leaves out `zip`, and `--WITH_SQLITE=no` leaves out `sqlite3`. See [Build configuration](#build-configuration) for how to list every option. Others, like `bcmath` and `ctype`, are hardcoded. -->
+<!-- You can exclude some PHP extensions at build time. Use `--WITH_LIBZIP=no` to exclude `zip` and `--WITH_SQLITE=no` to exclude `sqlite3`. The build always includes `bcmath` and `ctype`. -->
 
-कुछ एक्सटेंशन बिल्ड के दौरान चालू या बंद किए जा सकते हैं। उदाहरण के लिए, `--WITH_LIBZIP=no` से `zip` हट जाता है, और `--WITH_SQLITE=no` से `sqlite3` हट जाता है। सभी विकल्पों की सूची देखने का तरीका [बिल्ड कॉन्फ़िगरेशन](#build-configuration) में है। दूसरे, जैसे `bcmath` और `ctype`, हमेशा शामिल रहते हैं।
+आप बिल्ड के समय कुछ PHP एक्सटेंशन हटा सकते हैं। बिल्ड से `zip` हटाने के लिए `--WITH_LIBZIP=no` और `sqlite3` हटाने के लिए `--WITH_SQLITE=no` इस्तेमाल करें। बिल्ड में `bcmath` और `ctype` हमेशा शामिल रहते हैं।
+
+<!-- To list all available build options, see [Build configuration](#build-configuration). -->
+
+सभी उपलब्ध बिल्ड विकल्पों की सूची के लिए [बिल्ड कॉन्फ़िगरेशन](#build-configuration) देखें।
 
 <!-- If you need to turn off one of the hardcoded extensions, feel free to open an issue in this repo. Better yet, this project needs contributors. You are more than welcome to open a PR and author the change you need. -->
 
