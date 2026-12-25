@@ -2869,6 +2869,8 @@ describe('other run-cli behaviors', () => {
 				await expect(
 					runCLI({
 						command: 'server',
+						php: '8.4',
+						port: 0,
 						xdebug: true,
 						experimentalUnsafeIdeIntegration: ['vscode'],
 						wordpressInstallMode: 'do-not-attempt-installing',

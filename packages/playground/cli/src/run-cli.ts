@@ -1435,10 +1435,7 @@ export async function runCLI(
 								// The CLI prints only the top-level message unless --debug is
 								// passed, so the reason (e.g. a missing .vscode directory) must
 								// be part of it.
-								const reason =
-									error instanceof Error
-										? error.message
-										: String(error);
+								const reason = describeError(error);
 								throw new Error(
 									`Could not configure Xdebug: ${reason}`,
 									{
