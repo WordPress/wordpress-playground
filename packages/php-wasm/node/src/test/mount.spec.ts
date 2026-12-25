@@ -95,6 +95,181 @@ describe('Mounting', () => {
 		}
 	});
 
+	describe('Shared mounted directory', () => {
+		let otherPhp: PHP;
+		let tempDir: string;
+
+		beforeEach(async () => {
+			tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'temp-'));
+			otherPhp = new PHP(await loadNodeRuntime(RecommendedPHPVersion));
+			await php.mount(
+				directoryMountPoint,
+				createNodeFsMountHandler(tempDir)
+			);
+			await otherPhp.mount(
+				directoryMountPoint,
+				createNodeFsMountHandler(tempDir)
+			);
+		});
+		afterEach(async () => {
+			otherPhp.exit();
+			fs.rmSync(tempDir, { recursive: true, force: true });
+		});
+
+		it('Should not see a file after another PHP instance deletes it', async () => {
+			const probePath = `${directoryMountPoint}/probe.txt`;
+			fs.writeFileSync(path.join(tempDir, 'probe.txt'), 'x');
+			// Look the file up, so that this instance has seen it.
+			expect(php.isFile(probePath)).toBe(true);
+
+			await otherPhp.run({ code: `<?php unlink('${probePath}');` });
+
+			const result = await php.run({
+				code: `<?php
+					clearstatcache();
+					echo json_encode([
+						'file_exists' => file_exists('${probePath}'),
+						'is_file' => is_file('${probePath}'),
+					]);
+				`,
+			});
+			expect(JSON.parse(result.text)).toEqual({
+				file_exists: false,
+				is_file: false,
+			});
+		});
+
+		it('Should see a directory that another PHP instance creates in place of a file', async () => {
+			const probePath = `${directoryMountPoint}/probe`;
+			fs.writeFileSync(path.join(tempDir, 'probe'), 'x');
+			// Look the file up, so that this instance has seen it.
+			expect(php.isFile(probePath)).toBe(true);
+
+			await otherPhp.run({
+				code: `<?php
+					unlink('${probePath}');
+					mkdir('${probePath}');
+					file_put_contents('${probePath}/child.txt', 'child');
+				`,
+			});
+
+			const result = await php.run({
+				code: `<?php
+					clearstatcache();
+					echo file_get_contents('${probePath}/child.txt');
+				`,
+			});
+			expect(result.text).toBe('child');
+		});
+
+		it('Should keep a nested mount when its parent directory is recreated on the host', async () => {
+			const overlayDir = fs.mkdtempSync(path.join(os.tmpdir(), 'temp-'));
+			const hostParent = path.join(tempDir, 'parent');
+			const parentPath = `${directoryMountPoint}/parent`;
+			const filePath = `${parentPath}/nested/file.txt`;
+			fs.mkdirSync(path.join(hostParent, 'nested'), { recursive: true });
+			fs.writeFileSync(path.join(overlayDir, 'file.txt'), 'overlay');
+			const unmountOverlay = await php.mount(
+				`${parentPath}/nested`,
+				createNodeFsMountHandler(overlayDir)
+			);
+
+			try {
+				fs.rmSync(hostParent, { recursive: true });
+				// Look the parent up while it is missing on the host.
+				php.isDir(parentPath);
+				expect(php.readFileAsText(filePath)).toBe('overlay');
+
+				fs.mkdirSync(path.join(hostParent, 'nested'), {
+					recursive: true,
+				});
+				fs.writeFileSync(
+					path.join(hostParent, 'nested', 'file.txt'),
+					'host'
+				);
+				expect(php.readFileAsText(filePath)).toBe('overlay');
+
+				await unmountOverlay();
+				expect(php.readFileAsText(filePath)).toBe('host');
+			} finally {
+				fs.rmSync(overlayDir, { recursive: true, force: true });
+			}
+		});
+
+		it('Should not accumulate cached nodes when a directory is repeatedly recreated on the host', () => {
+			const { FS } = php[__private__dont__use];
+			const countCachedNodes = () => {
+				let count = 0;
+				for (let node of FS.nameTable) {
+					for (; node; node = node.name_next) {
+						count++;
+					}
+				}
+				return count;
+			};
+			const hostDir = path.join(tempDir, 'dir');
+			const recreateAndLookUp = () => {
+				fs.rmSync(hostDir, { recursive: true, force: true });
+				expect(php.isDir(`${directoryMountPoint}/dir`)).toBe(false);
+				fs.mkdirSync(path.join(hostDir, 'sub'), { recursive: true });
+				fs.writeFileSync(path.join(hostDir, 'sub', 'file.txt'), 'x');
+				expect(
+					php.isFile(`${directoryMountPoint}/dir/sub/file.txt`)
+				).toBe(true);
+			};
+
+			recreateAndLookUp();
+			const cachedNodes = countCachedNodes();
+			recreateAndLookUp();
+			recreateAndLookUp();
+			expect(countCachedNodes()).toBe(cachedNodes);
+		});
+
+		it('Should list the remaining files when another PHP instance deletes some during a directory scan', async () => {
+			for (let i = 0; i < 40; i++) {
+				fs.writeFileSync(path.join(tempDir, `file-${i}.txt`), 'x');
+			}
+			// List the files once, so that this instance has seen them.
+			// Emscripten reads a directory in batches of seven entries, so
+			// deleting twenty in a row leaves at least one batch empty.
+			const listed = (
+				await php.run({
+					code: `<?php
+						$dir = opendir('${directoryMountPoint}');
+						while (false !== ($name = readdir($dir))) echo $name, "\\n";
+					`,
+				})
+			).text
+				.trim()
+				.split('\n');
+			expect(listed).toHaveLength(42);
+			const deleted = listed.slice(10, 30);
+
+			php.onMessage(async () => {
+				await otherPhp.run({
+					code: `<?php
+						foreach (json_decode('${JSON.stringify(deleted)}') as $name) {
+							unlink('${directoryMountPoint}/' . $name);
+						}
+					`,
+				});
+				return '';
+			});
+			const result = await php.run({
+				code: `<?php
+					$dir = opendir('${directoryMountPoint}');
+					$names = [readdir($dir)];
+					post_message_to_js('delete');
+					while (false !== ($name = readdir($dir))) $names[] = $name;
+					echo json_encode($names);
+				`,
+			});
+			expect(JSON.parse(result.text)).toEqual(
+				listed.filter((name) => !deleted.includes(name))
+			);
+		});
+	});
+
 	[
 		{
 			filePath: testFilePath,
