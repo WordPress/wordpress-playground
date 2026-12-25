@@ -229,7 +229,18 @@ export function Dock({
 	const [isFolding, setIsFolding] = useState(false);
 	const [isUnfolding, setIsUnfolding] = useState(false);
 	const [isMaximizing, setIsMaximizing] = useState(false);
+	const [expandedSection, setExpandedSection] =
+		useState<DockPaneSection | null>(null);
 	const [paneExitComplete, setPaneExitComplete] = useState(!dockPaneIsOpen);
+	const isExpandedEditorPane =
+		!isMobile && isEditorSection && expandedSection === section;
+	const togglePaneExpanded = useCallback(
+		() =>
+			setExpandedSection((current) =>
+				current === section ? null : section
+			),
+		[section]
+	);
 	// Retain the full pane body until its exit motion finishes. Hiding it when
 	// close starts would collapse the surface to its header before it can leave.
 	const paneContentVisible = dockPaneIsOpen || !paneExitComplete;
@@ -445,6 +456,7 @@ export function Dock({
 		setIsFolding(false);
 		setIsUnfolding(false);
 		setIsMaximizing(false);
+		setExpandedSection(null);
 	}, [isMobile]);
 
 	useEffect(() => {
@@ -565,6 +577,7 @@ export function Dock({
 					document.activeElement as HTMLElement | null;
 			}
 			setIsCollapsed(false);
+			setExpandedSection(null);
 			dragSideRef.current = null;
 			setCornerSide(null);
 			dispatch(setDockPaneSection(nextSection));
@@ -1006,6 +1019,7 @@ export function Dock({
 		isWideSection,
 		isFixedHeightSection,
 		isPlaygroundsSection: section === 'playgrounds',
+		isExpanded: isExpandedEditorPane,
 	});
 	const operationToastStyle = getDockOperationToastStyle({
 		isMobile,
@@ -1019,6 +1033,7 @@ export function Dock({
 		paneOpen: dockPaneIsOpen,
 		isEditorSection,
 		isWideSection,
+		isExpanded: isExpandedEditorPane,
 	});
 
 	function renderTool(item: (typeof DOCK_TOOLS)[number]) {
@@ -1104,8 +1119,14 @@ export function Dock({
 				in={dockPaneIsOpen}
 				timeout={240}
 				mountOnEnter
-				onEnter={() => setPaneExitComplete(false)}
-				onExited={() => setPaneExitComplete(true)}
+				onEnter={() => {
+					setPaneExitComplete(false);
+					setExpandedSection(null);
+				}}
+				onExited={() => {
+					setPaneExitComplete(true);
+					setExpandedSection(null);
+				}}
 				classNames={{
 					enter: css.paneEnter,
 					enterActive: css.paneEnterActive,
@@ -1207,6 +1228,7 @@ export function Dock({
 					})}
 					style={paneStyle}
 					isEditor={isEditorSection}
+					isExpanded={isExpandedEditorPane}
 					isFixedHeight={isFixedHeightSection}
 					isCompact={paneCopy.layout === 'compact'}
 					showHeader={showSharedHeader}
@@ -1224,6 +1246,11 @@ export function Dock({
 							dispatch(setDockPaneOpen(false));
 						}
 					}}
+					onToggleExpanded={
+						!isMobile && isEditorSection
+							? togglePaneExpanded
+							: undefined
+					}
 				>
 					<SiteManager
 						updates={updates}
