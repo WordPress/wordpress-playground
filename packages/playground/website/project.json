@@ -15,7 +15,7 @@
 			"options": {
 				"commands": [
 					"node ../../../packages/playground/website/bin/assemble-website.mjs . ./wasm-wordpress-net ./blueprints/blueprint-schema.json",
-					"curl https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar > wasm-wordpress-net/wp-cli.phar",
+					"curl -fsSL --retry 3 -o wasm-wordpress-net/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar",
 					"cat wasm-wordpress-net/wp-cli.phar | gzip -c -9 > wasm-wordpress-net/wp-cli.phar.gz"
 				],
 				"cwd": "dist/packages/playground",
