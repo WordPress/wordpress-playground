@@ -110,7 +110,7 @@ const definitions = [
 		panelClassName: css.tabContents,
 	},
 	{
-		section: 'share',
+		section: 'export',
 		get label() {
 			return _x('Export', 'dock navigation item', 'playground-website');
 		},
@@ -337,6 +337,16 @@ export const DOCK_TOOLS: readonly (DockToolDefinition & {
 export const SITE_TOOLS = definitions.filter(
 	(tool): tool is SiteToolDefinition => 'Panel' in tool
 );
+
+export function getOverlaySection(overlay: string): DockToolSection {
+	if (overlay === 'blueprints') {
+		return 'new';
+	}
+	return (
+		DOCK_TOOLS.find((tool) => tool.section === overlay)?.section ??
+		'playgrounds'
+	);
+}
 
 export function getDockTool(section: DockToolSection) {
 	return DOCK_TOOLS.find((tool) => tool.section === section)!;

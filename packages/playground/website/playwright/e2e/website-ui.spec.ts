@@ -524,7 +524,7 @@ test('should keep the selected New method and its draft across Dock destinations
 	);
 });
 
-test('should keep Export feedback across Dock destinations', async ({
+test('should open Export from a deep link and keep feedback across Dock destinations', async ({
 	website,
 	context,
 	browserName,
@@ -534,8 +534,8 @@ test('should keep Export feedback across Dock destinations', async ({
 		'Firefox and WebKit do not support clipboard permissions through Playwright.'
 	);
 	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-	await website.goto('./?storage=temp');
-	await website.openDockPane('Export');
+	await website.goto('./?storage=temp&overlay=export');
+	await expect(website.page).toHaveURL(/\?storage=temp&overlay=export$/);
 	const exportPane = website.page.getByRole('dialog', {
 		name: 'Export pane',
 	});
@@ -546,6 +546,7 @@ test('should keep Export feedback across Dock destinations', async ({
 
 	await website.openDockPane('Database');
 	await expect(exportPane).not.toBeVisible();
+	await expect(website.page).toHaveURL(/\?storage=temp$/);
 	await website.openDockPane('Export');
 	await expect(
 		exportPane.getByRole('button', { name: 'Link copied' })
@@ -575,6 +576,29 @@ test('should open and clear Blueprint gallery deep links at every viewport size'
 			false
 		);
 	}
+});
+
+test('switching Dock panes clears the overlay link before refresh', async ({
+	page,
+}) => {
+	await page.goto('./?storage=temp&overlay=new');
+	await expect(
+		page.getByRole('dialog', { name: 'New Playground pane' })
+	).toBeVisible();
+	await page
+		.getByRole('button', { name: 'Your Playgrounds', exact: true })
+		.click();
+	await expect(
+		page.getByRole('dialog', { name: 'Your Playgrounds pane' })
+	).toBeVisible();
+	await expect(page).toHaveURL(/\?storage=temp$/);
+	await page.reload();
+	await expect(
+		page.getByRole('navigation', { name: 'Playground tools' })
+	).toBeVisible();
+	await expect(
+		page.getByRole('dialog', { name: 'New Playground pane' })
+	).toBeHidden();
 });
 
 test('should switch the desktop Dock between full width and collapsed states', async ({
@@ -1700,6 +1724,43 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 				.getByRole('button', { name: 'Create new file' })
 		).toBeVisible();
 	});
+
+	for (const storage of ['default', 'temp']) {
+		test(`reruns a linked Blueprint with an edited relative resource (${storage})`, async ({
+			baseURL,
+			website,
+			wordpress,
+		}) => {
+			const blueprintUrl = new URL(
+				'test-fixtures/blueprint/blueprint-with-bundled-resources.json',
+				baseURL
+			);
+			const url = new URL('./', baseURL);
+			url.searchParams.set('blueprint-url', blueprintUrl.href);
+			if (storage === 'temp') {
+				url.searchParams.set('storage', 'temp');
+			}
+			const { page } = website;
+			await website.goto(`${url.href}&overlay=blueprint`);
+			const pane = page.getByRole('dialog', { name: 'Blueprint pane' });
+			const editor = pane.locator('.cm-content');
+			await expect(editor).toContainText('./text_file.txt');
+			await expect(wordpress.locator('body')).toContainText(
+				'PREFACE TO PYGMALION'
+			);
+
+			await page.keyboard.press('Escape');
+			await expect(page).toHaveURL(url.href);
+			await website.openDockPane('Current Blueprint', 'Blueprint pane');
+			await pane.getByRole('button', { name: 'text_file.txt' }).click();
+			await expect(editor).toContainText('PREFACE TO PYGMALION');
+			await editor.fill('Edited bundled text');
+			await pane.getByTestId('run-blueprint').click();
+			await expect(wordpress.locator('body')).toContainText(
+				'Edited bundled text'
+			);
+		});
+	}
 
 	test('should edit a Blueprint for an autosaved Playground and run it in a new Playground', async ({
 		website,
@@ -3099,6 +3160,34 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 				}
 			})
 		).toBe(true);
+	});
+
+	test('keeps an Export overlay link while activating a saved Playground', async ({
+		website,
+		browserName,
+	}) => {
+		test.skip(browserName !== 'chromium', 'This test requires OPFS.');
+		const { page } = website;
+		await website.goto(getUniqueSavedPlaygroundSetupUrl('export-link'));
+		await expect(
+			page.getByRole('button', { name: 'Autosaved', exact: true })
+		).toBeVisible({
+			timeout: 120000,
+		});
+		const site = await getActivePlaygroundSite(page);
+		const siteUrl = `./?site-slug=${encodeURIComponent(site.slug)}`;
+		const exportUrl = `${siteUrl}&overlay=export`;
+		const pane = page.getByRole('dialog', { name: 'Export pane' });
+
+		await website.goto(exportUrl);
+		await expect(pane).toBeVisible();
+		await expect(page).toHaveURL(exportUrl);
+
+		await page.reload();
+		await expect(pane).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(pane).toBeHidden();
+		await expect(page).toHaveURL(siteUrl);
 	});
 
 	test('should persist a front-page thumbnail for a saved Playground', async ({
