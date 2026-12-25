@@ -367,7 +367,7 @@ const DockerfilePath = path.resolve(
 );
 function addAsyncifyFunctionsToDockerfile(functions: string[]) {
 	const currentDockerfile = fs.readFileSync(DockerfilePath, 'utf8') + '';
-	const lookup = `export ASYNCIFY_ONLY=$'`;
+	const lookup = `export ASYNCIFY_ONLY_UNPREFIXED=$'`;
 	const idx = currentDockerfile.indexOf(lookup) + lookup.length;
 	const updatedDockerfile =
 		currentDockerfile.substring(0, idx) +
