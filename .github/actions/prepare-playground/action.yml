@@ -1,8 +1,8 @@
-name: Clone the repository, install dependencies, and configures nx variables
+name: Prepare Playground
+description: Set up Node.js, install dependencies and prepare Nx for CI.
 
 inputs:
     node-version:
-        type: string
         required: true
         description: 'Node.js version to use'
         default: '24'
