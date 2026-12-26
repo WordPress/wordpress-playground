@@ -15,6 +15,8 @@
 //   node build/build-tar-zst.mjs --all [--window-log=24]
 //   node build/build-tar-zst.mjs --version=6.9 [--window-log=27] [--no-descriptor]
 //   node build/build-tar-zst.mjs --verify           # recompute sha256, compare to descriptor
+//   node build/build-tar-zst.mjs --static --all     # public/wp-<v>/wordpress-static.tar.zst
+//   node build/build-tar-zst.mjs --static --version=6.9
 //
 // The re-container path uses the `unzip` CLI (no fflate dependency, matching the
 // repo's dependency-light build tooling). `build.js` creates a transient ZIP via
@@ -49,6 +51,7 @@ if (typeof zlib.zstdCompressSync !== 'function') {
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const WP_DIR = path.resolve(HERE, '../src/wordpress');
+const PUBLIC_DIR = path.resolve(HERE, '../public');
 const VERSIONS_PATH = path.join(WP_DIR, 'wp-versions.json');
 const DETAILS_PATH = path.join(WP_DIR, 'get-wordpress-module-details.ts');
 
@@ -74,6 +77,7 @@ function parseArgs(argv) {
 		descriptorOnly: false,
 		deleteZip: false,
 		verify: false,
+		static: false,
 	};
 	for (const arg of argv) {
 		if (arg === '--all') opts.all = true;
@@ -81,6 +85,7 @@ function parseArgs(argv) {
 		else if (arg === '--no-descriptor') opts.descriptor = false;
 		else if (arg === '--descriptor-only') opts.descriptorOnly = true;
 		else if (arg === '--delete-zip') opts.deleteZip = true;
+		else if (arg === '--static') opts.static = true;
 		else if (arg.startsWith('--version=')) opts.version = arg.slice(10);
 		else if (arg.startsWith('--window-log='))
 			opts.windowLog = Number.parseInt(arg.slice(13), 10);
@@ -143,6 +148,41 @@ function compressTarZst(tar, windowLog) {
 /** Re-container one wp-<slug>.zip into wp-<slug>.tar.zst; returns descriptor meta. */
 function buildOne(slug, windowLog, deleteZip = false) {
 	const zipPath = path.join(WP_DIR, `wp-${slug}.zip`);
+	const meta = {
+		slug,
+		...zipToTarZst(
+			zipPath,
+			path.join(WP_DIR, `wp-${slug}.tar.zst`),
+			windowLog,
+			`wp-${slug}`
+		),
+	};
+	if (deleteZip) {
+		// The zip is now a transient build source; tar.zst is the shipped
+		// core bundle.
+		rmSync(zipPath, { force: true });
+	}
+	return meta;
+}
+
+/**
+ * Re-container public/wp-<slug>/wordpress-static.zip into
+ * wordpress-static.tar.zst. The kernel runtime extracts the static assets
+ * into its VFS image at boot, and the streaming tar reader does that several
+ * times faster than the ZIP reader. The ZIP stays: classic mode unzips it in
+ * PHP.
+ */
+function buildOneStatic(slug, windowLog) {
+	const dir = path.join(PUBLIC_DIR, `wp-${slug}`);
+	zipToTarZst(
+		path.join(dir, 'wordpress-static.zip'),
+		path.join(dir, 'wordpress-static.tar.zst'),
+		windowLog,
+		`wp-${slug} static assets`
+	);
+}
+
+function zipToTarZst(zipPath, outPath, windowLog, label) {
 	if (!existsSync(zipPath)) {
 		throw new Error(`Missing source bundle: ${zipPath}`);
 	}
@@ -164,11 +204,14 @@ function buildOne(slug, windowLog, deleteZip = false) {
 		const compressed = compressTarZst(tar, windowLog);
 		const tarMib = (tar.length / 1048576).toFixed(2);
 		const compressedMib = (compressed.length / 1048576).toFixed(2);
-		const outPath = path.join(WP_DIR, `wp-${slug}.tar.zst`);
 		writeFileSync(outPath, compressed);
 		const sha256 = createHash('sha256').update(compressed).digest('hex');
-		const meta = {
-			slug,
+		console.log(
+			`${label}: ${files.length} files, ${dirCount} dirs, ` +
+				`tar ${tarMib} MiB → tar.zst ${compressedMib} MiB ` +
+				`(wlog ${windowLog}), sha256 ${sha256.slice(0, 12)}…`
+		);
+		return {
 			fileCount: files.length,
 			dirCount,
 			size: compressed.length,
@@ -177,17 +220,6 @@ function buildOne(slug, windowLog, deleteZip = false) {
 			tarBytes: tar.length,
 			windowLog,
 		};
-		console.log(
-			`wp-${slug}: ${files.length} files, ${dirCount} dirs, ` +
-				`tar ${tarMib} MiB → tar.zst ${compressedMib} MiB ` +
-				`(wlog ${windowLog}), sha256 ${sha256.slice(0, 12)}…`
-		);
-		if (deleteZip) {
-			// The zip is now a transient build source; tar.zst is the shipped
-			// core bundle.
-			rmSync(zipPath, { force: true });
-		}
-		return meta;
 	} finally {
 		rmSync(tmp, { recursive: true, force: true });
 	}
@@ -292,6 +324,13 @@ function main() {
 			'Specify --all, --version=<slug>, --descriptor-only, or --verify. See file header for usage.'
 		);
 		process.exit(1);
+	}
+
+	if (opts.static) {
+		for (const slug of slugs) {
+			buildOneStatic(slug, opts.windowLog);
+		}
+		return;
 	}
 
 	const metaBySlug = {};

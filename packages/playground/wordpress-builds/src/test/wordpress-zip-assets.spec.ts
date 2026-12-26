@@ -98,6 +98,21 @@ describe('WordPress core bundle assets', () => {
 			'Expected at least one WordPress bundle with wp-includes/view-transitions.php'
 		).toBeGreaterThan(0);
 	});
+
+	it('ships the static assets of each bundled version as tar.zst', async () => {
+		for (const bundle of getWordPressBundleFiles()) {
+			const files = await listBundleFiles(
+				fileURLToPath(
+					new URL(
+						`../../public/${bundle.replace(/\.tar\.zst$/, '')}/wordpress-static.tar.zst`,
+						import.meta.url
+					)
+				)
+			);
+
+			expect(files.has('wp-includes/css/dashicons.min.css')).toBe(true);
+		}
+	});
 });
 
 function getWordPressBundleFiles() {

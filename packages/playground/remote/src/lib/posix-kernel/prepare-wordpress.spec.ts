@@ -73,7 +73,7 @@ describe('prepareWordPressZips CORS proxy', () => {
 			wpVersionQuery: '6.9',
 			corsProxyUrl: proxy,
 		});
-		expect(requested[0]).toBe(`${proxy}${url}`);
+		expect(requested).toContain(`${proxy}${url}`);
 	});
 
 	it('fetches other hosts directly', async () => {
@@ -82,13 +82,13 @@ describe('prepareWordPressZips CORS proxy', () => {
 			wpVersionQuery: '6.9',
 			corsProxyUrl: proxy,
 		});
-		expect(requested[0]).toBe('https://foo.test/wordpress.zip');
+		expect(requested).toContain('https://foo.test/wordpress.zip');
 	});
 
 	it('fetches allowlisted hosts directly without a proxy URL', async () => {
 		releaseAt('https://wordpress.org/wordpress-6.9.zip');
 		await prepareWordPressZips({ wpVersionQuery: '6.9' });
-		expect(requested[0]).toBe('https://wordpress.org/wordpress-6.9.zip');
+		expect(requested).toContain('https://wordpress.org/wordpress-6.9.zip');
 	});
 
 	it('fetches bundled builds directly', async () => {
@@ -98,8 +98,30 @@ describe('prepareWordPressZips CORS proxy', () => {
 		});
 		expect(requested).toEqual([
 			'/foo/wp-6.8.zip',
-			'/foo/wordpress-static.zip',
+			'/foo/wordpress-static.tar.zst',
 			'/foo/sqlite.zip',
 		]);
+	});
+});
+
+describe('prepareWordPressZips downloads', () => {
+	it('requests every archive before one of them arrives', async () => {
+		let release!: () => void;
+		const allRequested = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async (url: string) => {
+				requested.push(url);
+				if (requested.length === 3) {
+					release();
+				}
+				await allRequested;
+				return new Response(new Uint8Array([1]));
+			})
+		);
+		await prepareWordPressZips({ wpVersionQuery: '6.8' });
+		expect(requested).toHaveLength(3);
 	});
 });
