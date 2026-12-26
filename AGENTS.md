@@ -95,6 +95,8 @@ port 9500, separately from normal development. CI runs all website E2E tests onc
 against the separate WordPress origin, with shared storage/import grouping.
 Chromium storage tests use three isolated runners. Keep one worker per storage
 runner and run the live Vite smoke test only on the first Chromium storage shard.
+CI runs `e2e:wordpress-frame:prepare-fixtures` before `build:wordpress-frame` to
+provide WP-CLI, Reprint, the Blueprint schema and historical deployment archives.
 Deployment tests use the same boundary on port 7999. See
 `packages/playground/website/bin/wordpress-frame/README.md` for its boundaries.
 WordPress always uses the configured sandbox origin. PHP, OPFS, and directory

@@ -202,6 +202,10 @@ screenshots. Existing browser skips remain unchanged. New OPFS and directory-han
 checks use Chromium, matching the regular storage suite; HTTP/API boundary checks,
 editor saves, thumbnails and popups still run in all three browsers.
 
+CI prepares the old releases, WP-CLI, Reprint and the Blueprint schema with
+`e2e:wordpress-frame:prepare-fixtures`. The frame build installs the new release
+itself, so CI can omit the standalone build that would be overwritten.
+
 Deployment and offline tests use `playground.localhost:7999` and
 `wp.playground.localhost:7999` when they switch to the new release. The bundled
 old releases still exercise the upgrade from the old architecture. This matters:
