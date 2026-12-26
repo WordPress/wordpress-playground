@@ -1,0 +1,154 @@
+--- a/php-src/Zend/zend_fibers.c
++++ b/php-src/Zend/zend_fibers.c
+@@ -41,6 +41,17 @@
+ # include <ucontext.h>
+ #endif
+ 
++#if defined(ZEND_FIBER_UCONTEXT) && defined(__EMSCRIPTEN__)
++/* php-wasm: Emscripten has no getcontext/makecontext/swapcontext. Implement what
++ * PHP needs on top of emscripten_fiber_* (Asyncify-based stack switching). */
++# include <emscripten/fiber.h>
++# define ZEND_EM_ASYNCIFY_STACK_SIZE (512 * 1024)
++typedef struct {
++	emscripten_fiber_t fiber;
++	void *asyncify_stack;
++} zend_em_context;
++#endif
++
+ #ifndef ZEND_WIN32
+ # include <unistd.h>
+ # include <sys/mman.h>
+@@ -95,6 +106,9 @@
+ #ifdef ZEND_FIBER_UCONTEXT
+ 	/* Embedded ucontext to avoid unnecessary memory allocations. */
+ 	ucontext_t ucontext;
++# ifdef __EMSCRIPTEN__
++	zend_em_context em;
++# endif
+ #elif BOOST_CONTEXT_SHADOW_STACK
+ 	/* Shadow stack: base, size */
+ 	void *ss_base;
+@@ -151,8 +165,52 @@
+ 	EG(stack_base) = state->stack_base;
+ 	EG(stack_limit) = state->stack_limit;
+ #endif
++}
++
++#if defined(ZEND_FIBER_UCONTEXT) && defined(__EMSCRIPTEN__)
++static zend_always_inline zend_em_context *zend_em_of(ucontext_t *uc)
++{
++	return (zend_em_context *) ((char *) uc + (offsetof(zend_fiber_stack, em) - offsetof(zend_fiber_stack, ucontext)));
++}
++
++static zend_always_inline void *zend_em_asyncify_stack(zend_em_context *c)
++{
++	if (!c->asyncify_stack) {
++		c->asyncify_stack = emalloc(ZEND_EM_ASYNCIFY_STACK_SIZE);
++	}
++	return c->asyncify_stack;
++}
++
++static void zend_em_fiber_entry(void *fn)
++{
++	((void (*)(void)) fn)();
++}
++
++static zend_always_inline void zend_em_makecontext(ucontext_t *uc, void (*fn)(void))
++{
++	zend_em_context *c = zend_em_of(uc);
++	emscripten_fiber_init(&c->fiber, zend_em_fiber_entry, (void *) fn,
++		uc->uc_stack.ss_sp, uc->uc_stack.ss_size,
++		zend_em_asyncify_stack(c), ZEND_EM_ASYNCIFY_STACK_SIZE);
+ }
+ 
++static zend_always_inline void zend_em_swapcontext(ucontext_t *from, ucontext_t *to)
++{
++	zend_em_context *f = zend_em_of(from);
++	/* Save the running context (main or fiber) into `from`, then jump into `to`. */
++	emscripten_fiber_init_from_current_context(&f->fiber, zend_em_asyncify_stack(f), ZEND_EM_ASYNCIFY_STACK_SIZE);
++	emscripten_fiber_swap(&f->fiber, &zend_em_of(to)->fiber);
++}
++
++static zend_always_inline void zend_em_free(zend_fiber_stack *stack)
++{
++	if (stack->em.asyncify_stack) {
++		efree(stack->em.asyncify_stack);
++		stack->em.asyncify_stack = NULL;
++	}
++}
++#endif
++
+ #ifdef ZEND_FIBER_UCONTEXT
+ ZEND_TLS zend_fiber_transfer *transfer_data;
+ #else
+@@ -263,7 +321,7 @@
+ # endif
+ #endif
+ 
+-	zend_fiber_stack *stack = emalloc(sizeof(zend_fiber_stack));
++	zend_fiber_stack *stack = ecalloc(1, sizeof(zend_fiber_stack));
+ 
+ 	stack->pointer = (void *) ((uintptr_t) pointer + ZEND_FIBER_GUARD_PAGES * page_size);
+ 	stack->size = stack_size;
+@@ -324,6 +382,9 @@
+ 	munmap(stack->ss_base, stack->ss_size);
+ #endif
+ 
++#if defined(ZEND_FIBER_UCONTEXT) && defined(__EMSCRIPTEN__)
++	zend_em_free(stack);
++#endif
+ 	efree(stack);
+ }
+ 
+@@ -419,14 +480,20 @@
+ #ifdef ZEND_FIBER_UCONTEXT
+ 	ucontext_t *handle = &context->stack->ucontext;
+ 
++#ifndef __EMSCRIPTEN__
+ 	getcontext(handle);
++#endif
+ 
+ 	handle->uc_stack.ss_size = context->stack->size;
+ 	handle->uc_stack.ss_sp = context->stack->pointer;
+ 	handle->uc_stack.ss_flags = 0;
+ 	handle->uc_link = NULL;
+ 
++#ifdef __EMSCRIPTEN__
++	zend_em_makecontext(handle, (void (*)(void)) zend_fiber_trampoline);
++#else
+ 	makecontext(handle, (void (*)(void)) zend_fiber_trampoline, 0);
++#endif
+ 
+ 	context->handle = handle;
+ #else
+@@ -512,7 +579,11 @@
+ #ifdef ZEND_FIBER_UCONTEXT
+ 	transfer_data = transfer;
+ 
++#ifdef __EMSCRIPTEN__
++	zend_em_swapcontext(from->handle, to->handle);
++#else
+ 	swapcontext(from->handle, to->handle);
++#endif
+ 
+ 	/* Copy transfer struct because it might live on the other fiber's stack that will eventually be destroyed. */
+ 	*transfer = *transfer_data;
+@@ -1068,7 +1139,7 @@
+ 
+ #if defined(__SANITIZE_ADDRESS__) || defined(ZEND_FIBER_UCONTEXT)
+ 	// Main fiber stack is only needed if ASan or ucontext is enabled.
+-	context->stack = emalloc(sizeof(zend_fiber_stack));
++	context->stack = ecalloc(1, sizeof(zend_fiber_stack));
+ 
+ #ifdef ZEND_FIBER_UCONTEXT
+ 	context->handle = &context->stack->ucontext;
+@@ -1087,6 +1158,9 @@
+ void zend_fiber_shutdown(void)
+ {
+ #if defined(__SANITIZE_ADDRESS__) || defined(ZEND_FIBER_UCONTEXT)
++#if defined(ZEND_FIBER_UCONTEXT) && defined(__EMSCRIPTEN__)
++	zend_em_free(EG(main_fiber_context)->stack);
++#endif
+ 	efree(EG(main_fiber_context)->stack);
+ #endif
+ 
