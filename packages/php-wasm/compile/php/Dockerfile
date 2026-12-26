@@ -1790,6 +1790,7 @@ RUN export ASYNCIFY_IMPORTS=$'[\n\
 "zend_fiber_resume",\
 "zend_fiber_suspend",\
 "zend_fiber_object_destroy",\
+"zend_fiber_object_free",\
 "zend_fiber_delegate_transfer_result",\
 "zim_Fiber_start",\
 "zim_Fiber_resume",\
