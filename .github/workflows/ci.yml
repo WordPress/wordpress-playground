@@ -137,8 +137,16 @@ jobs:
             contents: read # Required to clone the repo.
         steps:
             - uses: actions/checkout@v4
-            # The generator imports runtime dependencies that must resolve for
-            # the spec to load, so use the shared action to install them.
+              with:
+                  # The generator needs no PHP binaries or WordPress archives.
+                  # Keep workspace manifests so npm ci also works on a cache miss.
+                  sparse-checkout-cone-mode: false
+                  sparse-checkout: |
+                      /.github/actions/prepare-playground/
+                      /.npmrc
+                      /package-lock.json
+                      package.json
+                      /packages/meta/src/
             - uses: ./.github/actions/prepare-playground
               with:
                   node-version: 24
