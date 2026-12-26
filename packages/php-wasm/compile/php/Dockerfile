@@ -289,6 +289,10 @@ RUN cd /root && \
 	if ! compgen -G "/root/php${PHP_PATCH_VERSION}*.patch" > /dev/null; then \
 		PHP_PATCH_VERSION="8.5"; \
 	fi && \
+	# The Fiber backend relies on Asyncify and is only enabled for web builds.
+	if [ "$EMSCRIPTEN_ENVIRONMENT" != "web" ] || [ "$WITH_JSPI" = "yes" ]; then \
+		rm -f /root/php8.3-emscripten-fibers.patch; \
+	fi && \
 	git apply --no-index /root/php${PHP_PATCH_VERSION}*.patch -v && \
 	chmod +x /root/apply-mysqlnd-patch.sh && \
 	/root/apply-mysqlnd-patch.sh && \
