@@ -96,15 +96,35 @@ export interface PrepareWordPressZipsResult {
 export async function prepareWordPressZips(
 	options: PrepareWordPressZipsOptions = {}
 ): Promise<PrepareWordPressZipsResult> {
-	const wpVersionQuery = options.wpVersionQuery ?? 'latest';
 	const sqliteVersion = options.sqliteVersion ?? LatestSqliteDriverVersion;
+	const sqliteDetails = getSqliteDriverModuleDetails(sqliteVersion);
+
+	options.onStatus?.(
+		`Downloading sqlite-database-integration ${sqliteVersion}`
+	);
+	const [wordPress, sqliteZipBytes] = await Promise.all([
+		downloadWordPress(options),
+		fetchZipBytes(sqliteDetails.url, options.monitor, sqliteDetails.size),
+	]);
+
+	return {
+		...wordPress,
+		sqliteZipBytes,
+		sqliteZipStripLeadingDir: SQLITE_ZIP_LEADING_DIRS[sqliteVersion],
+	};
+}
+
+async function downloadWordPress(
+	options: PrepareWordPressZipsOptions
+): Promise<
+	Omit<
+		PrepareWordPressZipsResult,
+		'sqliteZipBytes' | 'sqliteZipStripLeadingDir'
+	>
+> {
+	const wpVersionQuery = options.wpVersionQuery ?? 'latest';
 	const onStatus = options.onStatus ?? (() => undefined);
 	const monitor = options.monitor;
-
-	let wpZipBytes: Uint8Array;
-	let wpVersion: string;
-	let wpZipStripLeadingDir: string | undefined;
-	let wpStaticZipBytes: Uint8Array | undefined;
 
 	// Mirror classic mode (`playground-worker-endpoint-blueprints.ts`):
 	// for bundled minified versions, fetch the Vite-bundled same-origin
@@ -119,11 +139,6 @@ export async function prepareWordPressZips(
 		: null;
 	if (bundled && !/^https?:\/\//.test(bundled.url)) {
 		onStatus(`Downloading WordPress ${wpVersionQuery}`);
-		wpZipBytes = await fetchZipBytes(bundled.url, monitor, bundled.size);
-		wpVersion = wpVersionQuery;
-		// Bundled core builds (`wp-X.Y.tar.zst`) are flat — files sit at
-		// the archive root, no `wordpress/` wrapper to strip.
-		wpZipStripLeadingDir = undefined;
 		// Pair the minified core with its companion static-asset archive
 		// (admin CSS/JS, theme screenshots, …) — classic mode fetches this
 		// at runtime via `backfillStaticFilesRemovedFromMinifiedBuild`;
@@ -131,43 +146,40 @@ export async function prepareWordPressZips(
 		// same-origin by `@wp-playground/wordpress-builds` under the
 		// version-keyed directory.
 		const staticDir = wpVersionToStaticAssetsDirectory(wpVersionQuery);
-		if (staticDir) {
-			const staticUrl = `/${staticDir}/wordpress-static.tar.zst`;
-			onStatus(`Downloading WordPress static assets ${wpVersionQuery}`);
-			wpStaticZipBytes = await fetchZipBytes(staticUrl, monitor);
-		}
-	} else {
-		onStatus(`Resolving WordPress ${wpVersionQuery}`);
-		const release = await resolveWordPressRelease(wpVersionQuery);
-		onStatus(`Downloading WordPress ${release.version}`);
-		wpZipBytes = await fetchZipBytes(
+		const [wpZipBytes, wpStaticZipBytes] = await Promise.all([
+			fetchZipBytes(bundled.url, monitor, bundled.size),
+			staticDir
+				? fetchZipBytes(
+						`/${staticDir}/wordpress-static.tar.zst`,
+						monitor
+					)
+				: undefined,
+		]);
+		return {
+			wpZipBytes,
+			wpVersion: wpVersionQuery,
+			// Bundled core builds (`wp-X.Y.tar.zst`) are flat — files sit
+			// at the archive root, no `wordpress/` wrapper to strip.
+			wpZipStripLeadingDir: undefined,
+			wpStaticZipBytes,
+		};
+	}
+
+	onStatus(`Resolving WordPress ${wpVersionQuery}`);
+	const release = await resolveWordPressRelease(wpVersionQuery);
+	onStatus(`Downloading WordPress ${release.version}`);
+	return {
+		wpZipBytes: await fetchZipBytes(
 			maybeProxyUrl(release.releaseUrl, options.corsProxyUrl),
 			monitor
-		);
-		wpVersion = release.version;
+		),
+		wpVersion: release.version,
 		// downloads.w.org / wordpress.org release archives wrap files in
 		// `wordpress/`. GitHub branch/tag archives (used for `trunk` and
 		// `nightly` → `WordPress/archive/refs/heads/master.zip`) wrap in
 		// `<repo>-<ref>/` (e.g. `WordPress-master/`). Infer from the URL
 		// so `extractArchiveIntoVfs` strips the right prefix.
-		wpZipStripLeadingDir = inferStripLeadingDirFromUrl(release.releaseUrl);
-	}
-
-	onStatus(`Downloading sqlite-database-integration ${sqliteVersion}`);
-	const sqliteDetails = getSqliteDriverModuleDetails(sqliteVersion);
-	const sqliteZipBytes = await fetchZipBytes(
-		sqliteDetails.url,
-		monitor,
-		sqliteDetails.size
-	);
-
-	return {
-		wpZipBytes,
-		sqliteZipBytes,
-		sqliteZipStripLeadingDir: SQLITE_ZIP_LEADING_DIRS[sqliteVersion],
-		wpVersion,
-		wpZipStripLeadingDir,
-		wpStaticZipBytes,
+		wpZipStripLeadingDir: inferStripLeadingDirFromUrl(release.releaseUrl),
 	};
 }
 

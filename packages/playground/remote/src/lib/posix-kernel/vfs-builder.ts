@@ -134,8 +134,27 @@ export interface BuildVfsImageOptions {
 	 * `wpZipBytes`).
 	 */
 	preinstalledDatabase?: Uint8Array;
+	/**
+	 * The result of {@link downloadServerBinaries}, when the caller started
+	 * that download before the WordPress archives arrived. Omitted: the
+	 * build downloads the binaries itself.
+	 */
+	serverBinaries?: ServerBinaries;
 	/** Status callback (download progress, populate steps). */
 	onStatus?: (message: string) => void;
+}
+
+export interface ServerBinaries {
+	imageModule: Uint8Array;
+	nginx: Uint8Array;
+	phpFpm: Uint8Array;
+	coreutils: Uint8Array;
+	zipSo: Uint8Array;
+	curlSo: Uint8Array;
+	pharSo: Uint8Array;
+	/** Only with the intl opt-in. */
+	intlSo?: Uint8Array;
+	icuDat?: Uint8Array;
 }
 
 export async function buildVfsImage(
@@ -143,13 +162,17 @@ export async function buildVfsImage(
 ): Promise<Uint8Array> {
 	const onStatus = options.onStatus ?? (() => undefined);
 
-	KandeloImageFs.installModuleBytes(await fetchBinary(imageModuleUrl));
+	const withIntl = options.withIntl === true;
+	const binaries =
+		options.serverBinaries ?? (await downloadServerBinaries(withIntl));
+
+	KandeloImageFs.installModuleBytes(binaries.imageModule);
 	const fs = KandeloImageFs.create();
 	fs.setImageCapacity(VFS_MAX_BYTES);
 
 	onStatus('Populating system directories and configs');
 	populateSystem(fs);
-	await populateServerBinaries(fs, options.withIntl === true);
+	populateServerBinaries(fs, binaries);
 	populateUserBinaries(fs);
 	populatePreloadFiles(fs);
 	populateShellSymlinks(fs);
@@ -341,56 +364,36 @@ function populateSystem(fs: KandeloImageFs): void {
 }
 
 /**
- * Fetch every wasm binary in parallel and write into the VFS at the
- * paths {@link serverDaemons} and `proc_open()` expect. Symlinks for
- * shell utilities are added in {@link populateShellSymlinks}; here we
- * only place the underlying multicall binary at each canonical path.
+ * Write every wasm binary into the VFS at the paths {@link serverDaemons}
+ * and `proc_open()` expect. Symlinks for shell utilities are added in
+ * {@link populateShellSymlinks}; here we only place the underlying
+ * multicall binary at each canonical path.
  */
-async function populateServerBinaries(
+function populateServerBinaries(
 	fs: KandeloImageFs,
-	withIntl: boolean
-): Promise<void> {
-	const [
-		nginxBytes,
-		phpFpmBytes,
-		coreutilsBytes,
-		zipSoBytes,
-		curlSoBytes,
-		pharSoBytes,
-	] = await Promise.all([
-		fetchBinary(nginxUrl),
-		fetchBinary(phpFpmUrl),
-		fetchBinary(coreutilsUrl),
-		fetchBinary(zipSoUrl),
-		fetchBinary(curlSoUrl),
-		fetchBinary(pharSoUrl),
-	]);
-
-	writeVfsBinary(fs, '/usr/sbin/nginx', nginxBytes);
-	writeVfsBinary(fs, '/usr/sbin/php-fpm', phpFpmBytes);
-	writeVfsBinary(fs, '/bin/coreutils', coreutilsBytes);
+	binaries: ServerBinaries
+): void {
+	writeVfsBinary(fs, '/usr/sbin/nginx', binaries.nginx);
+	writeVfsBinary(fs, '/usr/sbin/php-fpm', binaries.phpFpm);
+	writeVfsBinary(fs, '/bin/coreutils', binaries.coreutils);
 
 	// PHP side modules. The `serverDaemons()` php-fpm command passes
 	// `-d extension_dir=/usr/lib/php/extensions -d extension=zip.so
 	//  -d extension=curl.so -d extension=phar.so` so the loader resolves
 	// these paths at instantiation.
 	ensureDirRecursive(fs, '/usr/lib/php/extensions');
-	writeVfsBinary(fs, '/usr/lib/php/extensions/zip.so', zipSoBytes);
-	writeVfsBinary(fs, '/usr/lib/php/extensions/curl.so', curlSoBytes);
-	writeVfsBinary(fs, '/usr/lib/php/extensions/phar.so', pharSoBytes);
+	writeVfsBinary(fs, '/usr/lib/php/extensions/zip.so', binaries.zipSo);
+	writeVfsBinary(fs, '/usr/lib/php/extensions/curl.so', binaries.curlSo);
+	writeVfsBinary(fs, '/usr/lib/php/extensions/phar.so', binaries.pharSo);
 
 	// intl.so + its 30 MB ICU data bundle are only staged when a blueprint
 	// opts in (`features: { intl: true }`). The shared prebuilt snapshot
-	// never carries them, so fetch here rather than widen the Promise.all
-	// tuple. icu.dat MUST land at `/usr/lib/php/icu.dat` — the guest path
-	// baked into intl.so — or every formatter/collator constructor fails.
-	if (withIntl) {
-		const [intlSoBytes, icuDatBytes] = await Promise.all([
-			fetchBinary(intlSoUrl),
-			fetchBinary(icuDatUrl),
-		]);
-		writeVfsBinary(fs, '/usr/lib/php/extensions/intl.so', intlSoBytes);
-		writeVfsBinary(fs, '/usr/lib/php/icu.dat', icuDatBytes);
+	// never carries them. icu.dat MUST land at `/usr/lib/php/icu.dat` — the
+	// guest path baked into intl.so — or every formatter/collator
+	// constructor fails.
+	if (binaries.intlSo && binaries.icuDat) {
+		writeVfsBinary(fs, '/usr/lib/php/extensions/intl.so', binaries.intlSo);
+		writeVfsBinary(fs, '/usr/lib/php/icu.dat', binaries.icuDat);
 	}
 }
 
@@ -613,6 +616,47 @@ export function serverDaemons(withIntl: boolean): string[][] {
 }
 
 // --- Helpers ---------------------------------------------------------
+
+/**
+ * Download, at the same time, the image writer module and every wasm
+ * binary the image holds.
+ */
+export async function downloadServerBinaries(
+	withIntl: boolean
+): Promise<ServerBinaries> {
+	const [
+		imageModule,
+		nginx,
+		phpFpm,
+		coreutils,
+		zipSo,
+		curlSo,
+		pharSo,
+		intlSo,
+		icuDat,
+	] = await Promise.all([
+		fetchBinary(imageModuleUrl),
+		fetchBinary(nginxUrl),
+		fetchBinary(phpFpmUrl),
+		fetchBinary(coreutilsUrl),
+		fetchBinary(zipSoUrl),
+		fetchBinary(curlSoUrl),
+		fetchBinary(pharSoUrl),
+		withIntl ? fetchBinary(intlSoUrl) : undefined,
+		withIntl ? fetchBinary(icuDatUrl) : undefined,
+	]);
+	return {
+		imageModule,
+		nginx,
+		phpFpm,
+		coreutils,
+		zipSo,
+		curlSo,
+		pharSo,
+		intlSo,
+		icuDat,
+	};
+}
 
 async function fetchBinary(url: string): Promise<Uint8Array> {
 	const response = await fetch(url);

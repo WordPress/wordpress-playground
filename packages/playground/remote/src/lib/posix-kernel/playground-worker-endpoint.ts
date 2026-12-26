@@ -58,7 +58,11 @@ import {
 	prepareWordPressZips,
 	type PrepareWordPressZipsOptions,
 } from './prepare-wordpress';
-import { buildVfsImage, serverDaemons } from './vfs-builder';
+import {
+	buildVfsImage,
+	downloadServerBinaries,
+	serverDaemons,
+} from './vfs-builder';
 import {
 	KernelSpawnAdapter,
 	S_IFDIR,
@@ -772,6 +776,7 @@ export class KernelPlaygroundWorkerEndpoint {
 		// crash. Only meaningful when we're booting WordPress at all with the
 		// default config the snapshot was baked with.
 		let vfsImage: Uint8Array | undefined;
+		let kernelWasm: ArrayBuffer | undefined;
 		if (
 			bootWordPress &&
 			options.prebuiltVfsImageUrl &&
@@ -815,15 +820,22 @@ export class KernelPlaygroundWorkerEndpoint {
 							corsProxyUrl,
 						}
 					: undefined;
-			if (wordPressZips) {
-				logger.debug(
-					`[posix-kernel] preparing WordPress zips (scope=${options.scope})`
-				);
-				const zips = await prepareWordPressZips({
-					...wordPressZips,
-					monitor: this.downloadMonitor,
-					onStatus: (m) => logger.log(`[posix-kernel] ${m}`),
-				});
+			logger.debug(
+				`[posix-kernel] downloading boot assets (scope=${options.scope})`
+			);
+			const [zips, serverBinaries, kernelWasmBuffer] = await Promise.all([
+				wordPressZips
+					? prepareWordPressZips({
+							...wordPressZips,
+							monitor: this.downloadMonitor,
+							onStatus: (m) => logger.log(`[posix-kernel] ${m}`),
+						})
+					: undefined,
+				downloadServerBinaries(withIntl),
+				fetchArrayBuffer(kernelWasmUrl, 'kernel.wasm'),
+			]);
+			kernelWasm = kernelWasmBuffer;
+			if (zips) {
 				wpZipBytes = zips.wpZipBytes;
 				sqliteZipBytes = zips.sqliteZipBytes;
 				sqliteZipStripLeadingDir = zips.sqliteZipStripLeadingDir;
@@ -895,16 +907,17 @@ export class KernelPlaygroundWorkerEndpoint {
 				withNetworking,
 				withIntl,
 				preinstalledDatabase,
+				serverBinaries,
 				onStatus: (m) => logger.log(`[posix-kernel] ${m}`),
 			});
 		}
 
 		// `kernel.wasm` first: the kernel must run before anything spawns.
-		// `coreutils.wasm` follows because every filesystem call spawns it.
-		// `php.wasm` downloads on the first `runPhpCli()`: the default
-		// boot never runs the PHP CLI.
-		logger.debug('[posix-kernel] fetching kernel.wasm');
-		const kernelWasm = await fetchArrayBuffer(kernelWasmUrl, 'kernel.wasm');
+		// The cold build above already holds it; a prebuilt image boot
+		// downloads it here. `coreutils.wasm` follows for the calls that
+		// still spawn it. `php.wasm` downloads on the first `runPhpCli()`:
+		// the default boot never runs the PHP CLI.
+		kernelWasm ??= await fetchArrayBuffer(kernelWasmUrl, 'kernel.wasm');
 
 		logger.debug('[posix-kernel] booting kernel');
 		this.kernel = await bootKernelWordPress({
