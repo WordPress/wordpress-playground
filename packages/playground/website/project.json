@@ -183,7 +183,9 @@
 		"e2e:playwright:prepare-app-deploy-and-offline-mode:unzip-old-versions": {
 			"executor": "nx:run-commands",
 			"options": {
+				"parallel": false,
 				"commands": [
+					"mkdir -p dist/packages/playground",
 					"unzip -o ./packages/playground/website/playwright/deploy-e2e-old-release.zip",
 					"unzip -o ./packages/playground/website/playwright/deploy-e2e-mid-release.zip"
 				]
