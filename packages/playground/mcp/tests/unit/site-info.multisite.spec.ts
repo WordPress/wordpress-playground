@@ -58,9 +58,9 @@ describe('playground_get_site_info', () => {
 			url: '/wp-admin/network/',
 			documentRoot: '/wordpress/',
 			siteUrl: 'http://playground-domain/scope:987987',
+			wpVersion: expect.stringMatching(/^\d+\.\d+/),
+			phpVersion: expect.stringMatching(/^\d+\.\d+/),
 		});
-		expect(info.wpVersion).toMatch(/^\d+\.\d+/);
-		expect(info.phpVersion).toMatch(/^\d+\.\d+/);
 
 		// Repeated metadata probes must remain side-effect free.
 		await expect(
