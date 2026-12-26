@@ -813,7 +813,10 @@ export class PHP implements Disposable {
 					this.#setEnv(key, env[key]);
 				}
 
-				const exitCode = await this[__private__dont__use].ccall(
+				// exit() may delete the handle while the request is still
+				// finishing, so hold on to the runtime.
+				const runtime = this[__private__dont__use];
+				const exitCode = await runtime.ccall(
 					'wasm_sapi_handle_request',
 					NUMBER,
 					[],
@@ -825,11 +828,7 @@ export class PHP implements Disposable {
 				 * (Fibers), so read it back. Binaries built before this
 				 * export existed only have the return value.
 				 */
-				return (
-					this[
-						__private__dont__use
-					]._wasm_sapi_get_last_exit_status?.() ?? exitCode
-				);
+				return runtime._wasm_sapi_get_last_exit_status?.() ?? exitCode;
 			}
 		);
 
