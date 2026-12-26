@@ -28,7 +28,6 @@ export type {
 	WordPressPreInstallStep,
 } from './boot';
 export { defineWpConfigConstants, ensureWpConfig } from './wp-config';
-export { getLoadedWordPressVersion } from './version-detect';
 export {
 	getWordPressTranslationUrl,
 	installWordPressCoreTranslation,

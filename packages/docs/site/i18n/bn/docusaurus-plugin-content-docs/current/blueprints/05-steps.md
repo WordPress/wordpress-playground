@@ -1,14 +1,15 @@
 ---
+title: ব্লুপ্রিন্ট স্টেপস
 sidebar_position: 3
 slug: /blueprints/steps
-description: স্টেপস প্রপার্টির প্রধান এপিআই রেফারেন্স। একটি ব্লুপ্রিন্টে আপনি যেসব স্টেপ টাইপ ব্যবহার করতে পারেন, সেগুলো সম্পর্কে জানুন।
+description: steps প্রপার্টির প্রধান API রেফারেন্স। একটি ব্লুপ্রিন্টে ব্যবহারের জন্য উপলব্ধ সব স্টেপ টাইপ সম্পর্কে জানুন।
 ---
 
 <!--
 # Steps
 -->
 
-# স্টেপস
+# স্টেপস {#steps}
 
 <!--
 The `steps` property of a Blueprint is an array of steps to run. For example this Blueprint logs the user in as an admin:
@@ -41,19 +42,19 @@ The following step-related topics are addressed on dedicated pages included in t
 নিম্নলিখিত স্টেপ-সম্পর্কিত বিষয়গুলো এই সেকশনে অন্তর্ভুক্ত ডেডিকেটেড পেজগুলোতে আলোচনা করা হয়েছে:
 
 <!--
--   [Resources References](/blueprints/steps/resources) allow you use external files in Blueprints.
+- [Resources References](/blueprints/steps/resources) allow you to use external files in Blueprints.
 -->
 
 - [রিসোর্স রেফারেন্স](/blueprints/steps/resources) আপনাকে ব্লুপ্রিন্টে এক্সটার্নাল ফাইল ব্যবহার করতে দেয়।
 
 <!--
--   Some steps have a shorthand version. Check the [Shorthands](/blueprints/steps/shorthands) section for more information about them.
+- Some steps have a shorthand version. Check the [Shorthands](/blueprints/steps/shorthands) section for more information about them.
 -->
 
 - কিছু স্টেপের একটি শর্টহ্যান্ড সংস্করণ রয়েছে। এগুলো সম্পর্কে আরও তথ্যের জন্য [শর্টহ্যান্ডস](/blueprints/steps/shorthands) সেকশনটি দেখুন।
 
 <!--
--   For each step listed below, you'll find both a "Blueprint API" and a "Function API". Refer to the [API Consistency](/blueprints/steps/api-consistency) page for further details.
+- For each step listed below, you'll find both a "Blueprint API" and a "Function API". Refer to the [API Consistency](/blueprints/steps/api-consistency) page for further details.
 -->
 
 - নিচে তালিকাভুক্ত প্রতিটি স্টেপের জন্য, আপনি একটি "Blueprint API" এবং একটি "Function API" উভয়ই পাবেন। আরও বিস্তারিত জানতে [API কনসিস্টেন্সি](/blueprints/steps/api-consistency) পেজটি দেখুন।

@@ -865,14 +865,6 @@ export class InMemoryFilesystemBackend implements WritableFilesystemBackend {
 		return current;
 	}
 
-	private getDir(absolutePath: string): DirNode {
-		const node = this.getNode(absolutePath);
-		if (!node || node.type !== 'dir') {
-			throw new Error(`Directory not found: ${absolutePath}`);
-		}
-		return node;
-	}
-
 	private getFile(absolutePath: string): FileNode {
 		const node = this.getNode(absolutePath);
 		if (!node || node.type !== 'file') {

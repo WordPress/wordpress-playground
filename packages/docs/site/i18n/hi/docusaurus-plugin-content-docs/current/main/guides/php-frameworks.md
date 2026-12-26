@@ -1,7 +1,7 @@
 ---
 title: Playground में PHP फ़्रेमवर्क चलाएँ
 slug: /guides/php-frameworks
-description: WordPress Playground को उन फ़्रेमवर्क और ऐप के लिए ब्राउज़र में चलने वाले PHP रनटाइम की तरह उपयोग करें, जो WordPress नहीं हैं।
+description: WordPress Playground को उन फ़्रेमवर्क और ऐप के लिए ब्राउज़र में चलने वाले PHP रनटाइम की तरह उपयोग करें, जो वर्डप्रेस नहीं हैं।
 sidebar_class_name: navbar-build-item
 ---
 
@@ -16,24 +16,38 @@ most common app it boots, but a Blueprint can skip the WordPress download,
 write any PHP files into the virtual filesystem, and run a framework such as
 Symfony. -->
 
-WordPress Playground ब्राउज़र में चलने वाला एक PHP रनटाइम भी है। यह सबसे ज़्यादा WordPress को ही बूट करता है, लेकिन एक ब्लूप्रिंट WordPress डाउनलोड को छोड़ सकता है, वर्चुअल फ़ाइल सिस्टम में कोई भी PHP फ़ाइल लिख सकता है और Symfony जैसा कोई फ़्रेमवर्क चला सकता है।
+WordPress Playground ब्राउज़र में चलने वाला एक PHP रनटाइम भी है। यह सबसे ज़्यादा वर्डप्रेस को ही बूट करता है, लेकिन एक ब्लूप्रिंट वर्डप्रेस डाउनलोड को छोड़ सकता है, वर्चुअल फ़ाइल सिस्टम में कोई भी PHP फ़ाइल लिख सकता है और Symfony जैसा कोई फ़्रेमवर्क चला सकता है।
 
 <!-- This guide shows the shape of that setup. Use it when you want a shareable demo,
 a docs example, or a quick compatibility check for a PHP app that does not need
 a server, database, Node.js, Sass, or a local Composer install. -->
 
-यह गाइड इस सेटअप का ढाँचा दिखाती है। जब आपको किसी ऐसे PHP ऐप के लिए शेयर करने लायक डेमो, दस्तावेज़ का उदाहरण या संगतता की एक जल्दी जाँच चाहिए, जिसे सर्वर, डेटाबेस, Node.js, Sass या लोकल Composer इंस्टॉल की ज़रूरत नहीं है, तब इसका उपयोग करें।
+यह गाइड इस सेटअप का ढाँचा दिखाती है। जब आपको किसी ऐसे PHP ऐप के लिए शेयर करने लायक डेमो, दस्तावेज़ीकरण का उदाहरण या संगतता की एक जल्दी जाँच चाहिए, जिसे सर्वर, डेटाबेस, Node.js, Sass या लोकल Composer स्थापना की ज़रूरत नहीं है, तब इसका उपयोग करें।
 
 <!-- ## What changes when you skip WordPress -->
 
-## WordPress छोड़ने पर क्या बदलता है {#what-changes-when-you-skip-wordpress}
+## वर्डप्रेस छोड़ने पर क्या बदलता है {#what-changes-when-you-skip-wordpress}
 
-<!-- Set `preferredVersions.wp` to `false` in a Blueprint, or `wp="none"` on a
+<!-- Set `preferredVersions.wp` to `false` in an inline Blueprint v1 (such as a URL
+`#` hash fragment or a `startPlaygroundWeb()` call), or `wp="none"` on a
 `<php-snippet>`. Playground still downloads PHP, mounts a writable filesystem,
 runs Blueprint steps, and supports networking when `features.networking` is
-`true`. It just does not download or boot WordPress. -->
+`true`. In `<php-snippet>` embeds and inline Blueprint v1 browser sessions
+(excluding JSON loaded via `blueprint-url`, which is wrapped as a bundle and
+still installs WordPress), it skips downloading and booting WordPress. -->
 
-ब्लूप्रिंट में `preferredVersions.wp` को `false` पर सेट करें, या `<php-snippet>` पर `wp="none"` रखें। Playground फिर भी PHP डाउनलोड करता है, लिखने योग्य फ़ाइल सिस्टम माउंट करता है, ब्लूप्रिंट के चरण चलाता है, और `features.networking` के `true` होने पर नेटवर्किंग सपोर्ट करता है। बस वह WordPress को डाउनलोड या बूट नहीं करता।
+इनलाइन ब्लूप्रिंट v1 में (जैसे यूआरएल का `#` हैश फ़्रैगमेंट या `startPlaygroundWeb()` कॉल) `preferredVersions.wp` को `false` पर सेट करें, या `<php-snippet>` पर `wp="none"` रखें। Playground फिर भी PHP डाउनलोड करता है, लिखने योग्य फ़ाइल सिस्टम माउंट करता है, ब्लूप्रिंट के चरण चलाता है, और `features.networking` के `true` होने पर नेटवर्किंग सपोर्ट करता है। `<php-snippet>` एम्बेड और इनलाइन ब्लूप्रिंट v1 वाले ब्राउज़र सेशन में यह वर्डप्रेस को डाउनलोड और बूट नहीं करता। इसमें `blueprint-url` से लोड किया गया JSON शामिल नहीं है, जिसे बंडल की तरह लपेटा जाता है और जो फिर भी वर्डप्रेस स्थापित करता है।
+
+<!-- In Playground CLI, plain `run-blueprint` still installs WordPress even when the
+Blueprint sets `preferredVersions.wp` to `false`. Pass
+`--wordpress-install-mode=do-not-attempt-installing` to skip WordPress there as
+well: -->
+
+Playground CLI में, सामान्य `run-blueprint` फिर भी वर्डप्रेस स्थापित करता है, भले ही ब्लूप्रिंट `preferredVersions.wp` को `false` पर सेट करे। वहाँ भी वर्डप्रेस को छोड़ने के लिए `--wordpress-install-mode=do-not-attempt-installing` दें:
+
+```bash
+npx @wp-playground/cli run-blueprint --blueprint=blueprint.json --wordpress-install-mode=do-not-attempt-installing
+```
 
 <!-- That makes Playground useful for generic PHP examples: -->
 
@@ -48,8 +62,8 @@ runs Blueprint steps, and supports networking when `features.networking` is
 
 - ऐसी PHP लाइब्रेरी, जिन्हें असली फ़ाइल सिस्टम चाहिए।
 - फ़्रेमवर्क डेमो, जो `public/index.php` के पीछे चल सकते हैं।
-- दस्तावेज़ के ऐसे स्निपेट, जिन्हें ब्राउज़र में चलना चाहिए।
-- ऐसे PHP कोड की दोहराई जा सकने वाली बग रिपोर्ट, जो सिर्फ़ WordPress से जुड़ा नहीं है।
+- दस्तावेज़ीकरण के ऐसे स्निपेट, जिन्हें ब्राउज़र में चलना चाहिए।
+- ऐसे PHP कोड की दोहराई जा सकने वाली बग रिपोर्ट, जो सिर्फ़ वर्डप्रेस से जुड़ा नहीं है।
 
 <!-- ## Try a Symfony app -->
 
@@ -61,7 +75,7 @@ dashboard route. The app's Composer dependencies include the WordPress HTML API,
 so the snippet can read the `<h1>` with `WP_HTML_Processor` without installing or
 booting WordPress. -->
 
-नीचे दिया गया उदाहरण एक ब्लूप्रिंट से बंडल किया हुआ Symfony ऐप डाउनलोड करता है और उसे `/app` में अनज़िप करता है। फिर एक `<php-snippet>` Symfony कर्नेल बूट करता है और डैशबोर्ड रूट रेंडर करता है। ऐप की Composer डिपेंडेंसी में WordPress HTML API शामिल है, इसलिए स्निपेट WordPress को स्थापित या बूट किए बिना `WP_HTML_Processor` से `<h1>` पढ़ सकता है।
+नीचे दिया गया उदाहरण एक ब्लूप्रिंट से बंडल किया हुआ Symfony ऐप डाउनलोड करता है और उसे `/app` में अनज़िप करता है। फिर एक `<php-snippet>` Symfony कर्नेल बूट करता है और डैशबोर्ड रूट रेंडर करता है। ऐप की Composer डिपेंडेंसी में WordPress HTML API शामिल है, इसलिए स्निपेट वर्डप्रेस को स्थापित या बूट किए बिना `WP_HTML_Processor` से `<h1>` पढ़ सकता है।
 
 <PhpCodeSnippetExample name="symfonyBlueprint" />
 
@@ -147,13 +161,15 @@ WordPress installed: no
 
 <!-- prettier-ignore-end -->
 
-<!-- The same app is also available as a full Playground page: -->
+<!-- The same Symfony app is also available in the Blueprints gallery as a full-page
+Playground demo. Unlike the verified PHP-only `<php-snippet>` embed above,
+that gallery bundle still includes a WordPress installation in the session: -->
 
-यही ऐप पूरे Playground पेज के रूप में भी उपलब्ध है:
+यही Symfony ऐप Blueprints गैलरी में पूरे पृष्ठ वाले Playground डेमो के रूप में भी उपलब्ध है। ऊपर दिए गए, सिर्फ़ PHP वाले और जाँचे गए `<php-snippet>` एम्बेड के उलट, गैलरी के उस बंडल के सेशन में फिर भी वर्डप्रेस की स्थापना शामिल रहती है:
 
-<!-- [Open the Symfony Package Radar demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fwordpress.github.io%2Fblueprints%2Fblueprints%2Fsymfony-package-radar%2Fblueprint.json) -->
+<!-- [Open the Symfony Package Radar gallery demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fwordpress.github.io%2Fblueprints%2Fblueprints%2Fsymfony-package-radar%2Fblueprint.json) -->
 
-[Symfony Package Radar डेमो खोलें](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fwordpress.github.io%2Fblueprints%2Fblueprints%2Fsymfony-package-radar%2Fblueprint.json)
+[Symfony Package Radar गैलरी डेमो खोलें](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fwordpress.github.io%2Fblueprints%2Fblueprints%2Fsymfony-package-radar%2Fblueprint.json)
 
 <!-- ## Package the app as a ZIP -->
 
@@ -165,12 +181,13 @@ Composer, Git, and package registry downloads. The Symfony demo uses that path t
 bundle both Symfony and a Composer-installed copy of the WordPress HTML API; it
 still does not include a WordPress install. -->
 
-फ़्रेमवर्क डेमो के लिए ऐसी ZIP को प्राथमिकता दें, जिसमें `vendor/` पहले से हो। इससे Playground के शुरू होने का रास्ता छोटा रहता है और हर विज़िटर को Composer, Git और पैकेज रजिस्ट्री से डाउनलोड का इंतज़ार नहीं करना पड़ता। Symfony डेमो इसी तरीके से Symfony और Composer से स्थापित WordPress HTML API की एक कॉपी, दोनों को बंडल करता है। फिर भी इसमें WordPress इंस्टॉलेशन शामिल नहीं है।
+फ़्रेमवर्क डेमो के लिए ऐसी ZIP को प्राथमिकता दें, जिसमें `vendor/` पहले से हो। इससे Playground के शुरू होने का रास्ता छोटा रहता है और हर विज़िटर को Composer, Git और पैकेज रजिस्ट्री से डाउनलोड का इंतज़ार नहीं करना पड़ता। Symfony डेमो इसी तरीके से Symfony और Composer से स्थापित WordPress HTML API की एक कॉपी, दोनों को बंडल करता है। फिर भी इसमें वर्डप्रेस स्थापना शामिल नहीं है।
 
-<!-- For snippets or CLI runs, a small Blueprint can install the app into `/app` with
-one step: -->
+<!-- For inline snippets, a small Blueprint can install the app into `/app` with one
+step (for CLI runs that append a `runPHP` step, extract into `/wordpress/app` or
+mount `/app` as noted below): -->
 
-स्निपेट या CLI रन के लिए, एक छोटा ब्लूप्रिंट एक ही चरण में ऐप को `/app` में स्थापित कर सकता है:
+इनलाइन स्निपेट के लिए, एक छोटा ब्लूप्रिंट एक ही चरण में ऐप को `/app` में स्थापित कर सकता है (जो CLI रन बाद में `runPHP` चरण जोड़ते हैं, उनके लिए नीचे बताए अनुसार `/wordpress/app` में एक्सट्रैक्ट करें या `/app` को माउंट करें):
 
 ```json
 {
@@ -199,13 +216,28 @@ one step: -->
 distribute the ZIP alongside `blueprint.json` in a [Blueprint bundle](/blueprints/bundles),
 use a `bundled` resource with the relative `path` to the ZIP. -->
 
-इनलाइन `<php-snippet>` ब्लूप्रिंट में दिए URL से ZIP लाता है। अगर आप ZIP को [ब्लूप्रिंट बंडल](/blueprints/bundles) में `blueprint.json` के साथ बाँटते हैं, तो ZIP तक के सापेक्ष `path` के साथ `bundled` रिसोर्स उपयोग करें।
+इनलाइन `<php-snippet>` ब्लूप्रिंट में दिए यूआरएल से ZIP लाता है। अगर आप ZIP को [ब्लूप्रिंट बंडल](/blueprints/bundles) में `blueprint.json` के साथ बाँटते हैं, तो ZIP तक के सापेक्ष `path` के साथ `bundled` रिसोर्स उपयोग करें।
 
 <!-- For a full-page Playground website, use a Blueprint like the gallery demo. It
 adds a tiny router at the Playground document root so the Symfony `public/`
 directory can respond to browser requests. -->
 
-पूरे पेज वाली Playground वेबसाइट के लिए, गैलरी डेमो जैसा ब्लूप्रिंट उपयोग करें। यह Playground के डॉक्यूमेंट रूट पर एक छोटा राउटर जोड़ता है, ताकि Symfony की `public/` डायरेक्टरी ब्राउज़र के अनुरोधों का जवाब दे सके।
+पूरे पृष्ठ वाली Playground वेबसाइट के लिए, गैलरी डेमो जैसा ब्लूप्रिंट उपयोग करें। यह Playground के दस्तावेज़ रूट पर एक छोटा राउटर जोड़ता है, ताकि Symfony की `public/` डायरेक्टरी ब्राउज़र के अनुरोधों का जवाब दे सके।
+
+<!-- Because Blueprints loaded via `blueprint-url` (including that gallery demo) are
+resolved as Blueprint bundles rather than inline Blueprint v1 declarations, the
+browser runtime still installs WordPress alongside the Symfony app even though
+`preferredVersions.wp` is `false`. For CLI runs with `run-blueprint`, pass
+`--wordpress-install-mode=do-not-attempt-installing` to keep the session
+PHP-only. If the CLI Blueprint appends a `runPHP` step, set
+`"extractToPath": "/wordpress/app"` and require
+`/wordpress/app/symfony-package-radar/vendor/autoload.php` instead of `/app`,
+because Playground CLI shares `/wordpress` across steps while an unmounted
+`/app` directory is not visible to later PHP steps (if you prefer to keep `/app`,
+create a local directory and pass
+`--mount-before-install="$PWD/cli-app-mount:/app"`). -->
+
+क्योंकि `blueprint-url` से लोड किए गए ब्लूप्रिंट (उस गैलरी डेमो समेत) इनलाइन ब्लूप्रिंट v1 घोषणा की जगह ब्लूप्रिंट बंडल के रूप में पढ़े जाते हैं, इसलिए `preferredVersions.wp` के `false` होने पर भी ब्राउज़र रनटाइम Symfony ऐप के साथ वर्डप्रेस स्थापित करता है। `run-blueprint` वाले CLI रन में सेशन को सिर्फ़ PHP वाला रखने के लिए `--wordpress-install-mode=do-not-attempt-installing` दें। अगर CLI ब्लूप्रिंट बाद में `runPHP` चरण जोड़ता है, तो `"extractToPath": "/wordpress/app"` सेट करें और `/app` की जगह `/wordpress/app/symfony-package-radar/vendor/autoload.php` को require करें, क्योंकि Playground CLI सभी चरणों में `/wordpress` को साझा करता है, जबकि बाद के PHP चरण बिना माउंट की गई `/app` डायरेक्टरी नहीं देख पाते (अगर आप `/app` ही रखना चाहते हैं, तो एक लोकल डायरेक्टरी बनाएँ और `--mount-before-install="$PWD/cli-app-mount:/app"` दें)।
 
 <!-- ## Keep the demo browser-friendly -->
 

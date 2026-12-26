@@ -48,8 +48,6 @@ export type PHPInstanceCreatedHook = (
 	{ isPrimary }: { isPrimary: boolean }
 ) => Promise<void>;
 
-export type DatabaseType = 'sqlite' | 'mysql' | 'custom';
-
 export async function bootWordPressAndRequestHandler(
 	options: BootRequestHandlerOptions & BootWordPressOptions
 ) {

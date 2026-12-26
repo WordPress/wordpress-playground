@@ -1,5 +1,6 @@
 ---
 title: আর্কিটেকচার
+description: WebAssembly-তে PHP এবং ব্রাউজার বাইন্ডিং থেকে শুরু করে পাবলিক API এবং Nx বিল্ড পর্যন্ত ওয়ার্ডপ্রেস প্লেগ্রাউন্ডের আর্কিটেকচার জানুন।
 slug: /developers/architecture
 ---
 
@@ -7,7 +8,7 @@ slug: /developers/architecture
 # Architecture overview
 -->
 
-# আর্কিটেকচার ওভারভিউ
+# আর্কিটেকচার ওভারভিউ {#architecture-overview}
 
 <!--
 WordPress Playground consists of the following high-level components:
@@ -21,6 +22,7 @@ WordPress Playground consists of the following high-level components:
 - [Browser bindings](/developers/architecture/browser-concepts)
 - [PHP.wasm packages](/developers/architecture/php-wasm-packages) for the shared
   API, platform bindings, and version-specific binaries
+- [Universal packages](/developers/architecture/universal-packages)
 - [Public API](/developers/apis/)
 -->
 
@@ -28,6 +30,7 @@ WordPress Playground consists of the following high-level components:
 - [WebAssembly PHP](/developers/architecture/wasm-php-overview)
 - [ব্রাউজার বাইন্ডিং](/developers/architecture/browser-concepts)
 - শেয়ার্ড API, প্ল্যাটফর্ম বাইন্ডিং এবং নির্দিষ্ট ভার্সনের বাইনারির জন্য [PHP.wasm প্যাকেজ](/developers/architecture/php-wasm-packages)
+- [ইউনিভার্সাল প্যাকেজসমূহ](/developers/architecture/universal-packages)
 - [পাবলিক API](/developers/apis/)
 
 <!--
@@ -40,13 +43,17 @@ Visit each section to learn more about the specific parts of the architecture.
 ## Tooling
 -->
 
-## টুলিং
+<a id="টুলিং"></a>
+
+## টুলিং {#tooling}
 
 <!--
 ### NX: building packages and projects
 -->
 
-### NX: প্যাকেজ এবং প্রজেক্ট বিল্ড করা
+<a id="nx-প্যাকেজ-এবং-প্রজেক্ট-বিল্ড-করা"></a>
+
+### NX: প্যাকেজ এবং প্রজেক্ট বিল্ড করা {#nx-building-packages-and-projects}
 
 <!--
 WordPress Playground uses [NX](https://nx.dev/), a build system designed for monorepos.
@@ -72,7 +79,9 @@ To learn more, head over to the [NX developer docs](https://nx.dev/getting-start
 ### Lerna: publishing packages and projects
 -->
 
-### Lerna: প্যাকেজ এবং প্রজেক্ট পাবলিশ করা
+<a id="lerna-প্যাকেজ-এবং-প্রজেক্ট-পাবলিশ-করা"></a>
+
+### Lerna: প্যাকেজ এবং প্রজেক্ট পাবলিশ করা {#lerna-publishing-packages-and-projects}
 
 <!--
 WordPress Playground includes several NPM packages, a VS Code extension, WordPress plugins, a web app, and other GitHub releases, all managed across two monorepos: the main [wordpress-playground](https://github.com/WordPress/wordpress-playground) and [Playground Tools](https://github.com/WordPress/playground-tools/).
@@ -81,10 +90,10 @@ WordPress Playground includes several NPM packages, a VS Code extension, WordPre
 ওয়ার্ডপ্রেস প্লেগ্রাউন্ডে বেশ কয়েকটি NPM প্যাকেজ, একটি VS Code এক্সটেনশন, ওয়ার্ডপ্রেস প্লাগইন, একটি ওয়েব অ্যাপ এবং অন্যান্য GitHub রিলিজ অন্তর্ভুক্ত রয়েছে, যা দুটি মনোরেপোতে পরিচালিত হয়: প্রধান [wordpress-playground](https://github.com/WordPress/wordpress-playground) এবং [Playground Tools](https://github.com/WordPress/playground-tools/)।
 
 <!--
-We use [Lerna](https://lerna.js.org) to build, manage, and publish all JavaScript/TypeScript packages. Lerna handles everything simultaneously: it increments the version number, sets a new tag, and publishes the modified packages to `npm`.
+NX builds the packages, and we use [Lerna](https://lerna.js.org) to version and publish all JavaScript/TypeScript packages. Lerna handles everything simultaneously: it increments the version number, sets a new tag, and publishes the modified packages to `npm`.
 -->
 
-সমস্ত JavaScript/TypeScript প্যাকেজ বিল্ড, পরিচালনা এবং পাবলিশ করতে আমরা [Lerna](https://lerna.js.org) ব্যবহার করি। লার্না (Lerna) একই সাথে সবকিছু সম্পন্ন করে: এটি ভার্সন নম্বর বৃদ্ধি করে, একটি নতুন ট্যাগ সেট করে এবং পরিবর্তিত প্যাকেজগুলো `npm`-এ প্রকাশ করে।
+NX প্যাকেজগুলো বিল্ড করে, এবং আমরা সমস্ত JavaScript/TypeScript প্যাকেজের ভার্সন নির্ধারণ এবং পাবলিশ করতে [Lerna](https://lerna.js.org) ব্যবহার করি। লার্না (Lerna) একই সাথে সবকিছু সম্পন্ন করে: এটি ভার্সন নম্বর বৃদ্ধি করে, একটি নতুন ট্যাগ সেট করে এবং পরিবর্তিত প্যাকেজগুলো `npm`-এ প্রকাশ করে।
 
 <!--
 The published packages share the same version number, so when updating a single package, Lerna bumps the version number of all dependent packages.
