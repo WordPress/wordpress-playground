@@ -592,12 +592,17 @@ export function serverDaemons(withIntl: boolean): string[][] {
 			'extension=curl.so',
 			'-d',
 			'extension=phar.so',
-			// Kandelo maps opcache's shared memory privately, so each FPM
-			// worker keeps its own cache.
+			// Kandelo maps opcache's shared memory privately, so an FPM
+			// worker keeps its own cache (see `pm.max_children`).
 			'-d',
 			'opcache.enable=1',
 			'-d',
 			'opcache.memory_consumption=64',
+			// The first request compiles all of WordPress. The optimizer
+			// passes cost about a quarter of that compile and do not make
+			// later requests measurably faster.
+			'-d',
+			'opcache.optimization_level=0',
 			// Only the intl opt-in tests load intl.so; the shared snapshot
 			// omits it (see `populateServerBinaries`).
 			...(withIntl ? ['-d', 'extension=intl.so'] : []),
@@ -939,7 +944,12 @@ user = nobody
 group = nobody
 listen = 127.0.0.1:9000
 pm = static
-pm.max_children = 2
+; One worker: a second one has its own opcache (the kernel maps the
+; opcache memory privately), so the boot would pay a fork and a second
+; cold compile of WordPress. A PHP request that calls this server back
+; over HTTP would wait for itself; \`wasm-optimizations.php\` blocks the
+; HTTP requests of WordPress and \`DISABLE_WP_CRON\` stops the cron call.
+pm.max_children = 1
 clear_env = no
 slowlog = /dev/null
 request_slowlog_trace_depth = 0
@@ -968,6 +978,25 @@ php_admin_value[disable_functions] = curl_exec,curl_multi_exec
 `;
 
 const FPM_ROUTER_PHP = `<?php
+// The Blueprint v1 runner navigates to this intermediate URL before the
+// landing page. The auto-login mu-plugin logs the user in inside the
+// landing page request, so answer here without loading WordPress.
+// Admin pages keep the WordPress handler: some of them, such as
+// customize.php, check the login before the \`init\` hook.
+if (
+    strpos($_SERVER['REQUEST_URI'], '?playground-redirection-handler') !== false &&
+    isset($_GET['next'])
+) {
+    $nextPath = (string) parse_url($_GET['next'], PHP_URL_PATH);
+    if (
+        strpos($nextPath, '/wp-admin') === false &&
+        substr($nextPath, -4) !== '.php'
+    ) {
+        header('Location: ' . $_GET['next'], true, 302);
+        exit;
+    }
+}
+
 $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 $docRoot = $_SERVER['DOCUMENT_ROOT'];
 $file = $docRoot . $uri;

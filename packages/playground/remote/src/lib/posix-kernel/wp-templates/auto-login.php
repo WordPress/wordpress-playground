@@ -38,16 +38,18 @@ function playground_auto_login() {
     if (headers_sent()) {
         return;
     }
+    // WordPress reads the session token from $_COOKIE when it builds
+    // nonces, so mirror the cookies it is about to send into $_COOKIE.
+    add_action('set_auth_cookie', function ($cookie, $expire, $expiration, $user_id, $scheme) {
+        $_COOKIE[$scheme === 'secure_auth' ? SECURE_AUTH_COOKIE : AUTH_COOKIE] = $cookie;
+    }, 10, 5);
+    add_action('set_logged_in_cookie', function ($cookie) {
+        $_COOKIE[LOGGED_IN_COOKIE] = $cookie;
+    });
     wp_set_current_user( $user->ID, $user->user_login );
     wp_set_auth_cookie( $user->ID );
     do_action( 'wp_login', $user->user_login, $user );
     setcookie('playground_auto_login_already_happened', '1');
-    if (headers_sent()) {
-        return;
-    }
-    $redirect_url = $_SERVER['REQUEST_URI'];
-    header( "Location: $redirect_url", true, 302 );
-    exit;
 }
 add_action('init', 'playground_auto_login', 1);
 

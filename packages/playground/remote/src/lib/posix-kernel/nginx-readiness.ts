@@ -3,7 +3,7 @@ import type { HttpRequest, HttpResponse } from './host-bridge';
 export async function waitForNginx(
 	send: (request: HttpRequest) => Promise<HttpResponse>,
 	timeoutMs: number,
-	intervalMs = 100
+	intervalMs = 25
 ): Promise<void> {
 	// `boot.ts` spawns php-fpm and nginx without waiting for php-fpm to
 	// bind 127.0.0.1:9000. nginx therefore starts (and answers) before

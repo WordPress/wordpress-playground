@@ -80,6 +80,28 @@ test('should login the user in by default if no login query parameter is provide
 	await expect(wordpress.locator('body')).toContainText('Dashboard');
 });
 
+test('should log the user in inside the first front page request', async ({
+	website,
+	wordpress,
+}) => {
+	await website.goto('./?url=/');
+	// The page that logs the user in also prints nonces. They are valid
+	// only when that request already used the new session token, and
+	// WordPress logs out without a confirmation only for a valid nonce.
+	const logoutUrl = await wordpress
+		.locator('#wp-admin-bar-logout a')
+		.getAttribute('href');
+	await wordpress
+		.locator('body')
+		.evaluate(
+			(body, url) => (body.ownerDocument.location.href = url!),
+			logoutUrl
+		);
+	await expect(wordpress.locator('body')).toContainText(
+		'You are now logged out'
+	);
+});
+
 test('should login the user in if the login query parameter is set to yes', async ({
 	website,
 	wordpress,
