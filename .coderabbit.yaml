@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+    path_instructions:
+        - path: 'packages/docs/site/i18n/hi/**'
+          instructions: |
+              Compare changed Hindi passages with the corresponding English source (documentation
+              pages live under packages/docs/site/docs/). Flag changes in meaning that would lead
+              a reader to follow the wrong instructions. Skip stylistic rewrites.
+
+              Use the WordPress Hindi glossary at https://translate.wordpress.org/locale/hi/default/glossary/.
+              Match the sense and part of speech. For example, “attachment” as a noun is संलग्न.
+              Allow grammatical inflections. Before suggesting a different Hindi term in prose,
+              look up the English term, including when the translation changes the meaning.
+              If an entry applies, include this citation in the same inline comment:
+              [Hindi glossary](https://translate.wordpress.org/locale/hi/default/glossary/) — English term → listed Hindi term.
+              Give the correction in context. If there is no applicable entry, use the English
+              source to explain a change in meaning and avoid attributing the choice to the glossary.
+
+              Check that placeholders such as %s, %1$s and {name} retain their spelling, count and
+              argument bindings. Preserve literal API names, package names, CLI flags and JSON keys.
+              Comments and text displayed to users can be translated.
+
+              Review Blueprint examples against packages/playground/blueprints/public/blueprint-schema.json
+              for JSON syntax, step names, required fields and value types. Judge excerpts only on the
+              fragment shown. For executable snippets, check syntax and API usage in the documented
+              runtime. Point to the offending token, explain the likely failure and give the smallest
+              correction. Describe suspected failures as review findings, without claiming execution.
+        - path: 'packages/docs/site/i18n/bn/**'
+          instructions: |
+              Compare changed Bengali passages with the corresponding English source (documentation
+              pages live under packages/docs/site/docs/). Flag changes in meaning that would lead
+              a reader to follow the wrong instructions. Skip stylistic rewrites.
+
+              Use the WordPress Bengali glossary at https://translate.wordpress.org/locale/bn/default/glossary/.
+              Match the sense and part of speech. For example, “attachment” as a noun is এটাচমেন্ট.
+              Allow grammatical inflections. Report a mismatch only when you can cite the applicable
+              glossary entry and suggest a correction in context.
+
+              Check that placeholders such as %s, %1$s and {name} retain their spelling, count and
+              argument bindings. Preserve literal API names, package names, CLI flags and JSON keys.
+              Comments and text displayed to users can be translated.
+
+              Review Blueprint examples against packages/playground/blueprints/public/blueprint-schema.json
+              for JSON syntax, step names, required fields and value types. Judge excerpts only on the
+              fragment shown. For executable snippets, check syntax and API usage in the documented
+              runtime. Point to the offending token, explain the likely failure and give the smallest
+              correction. Describe suspected failures as review findings, without claiming execution.
+        - path: 'packages/docs/site/i18n/pt-BR/**'
+          instructions: |
+              Compare changed Brazilian Portuguese passages with the corresponding English source (documentation
+              pages live under packages/docs/site/docs/). Flag changes in meaning that would lead
+              a reader to follow the wrong instructions. Skip stylistic rewrites.
+
+              Use the WordPress Brazilian Portuguese glossary at
+              https://translate.wordpress.org/locale/pt-br/default/glossary/.
+              Match the sense and part of speech. For example, “attachment” as a noun is anexo.
+              Allow grammatical inflections. Report a mismatch only when you can cite the applicable
+              glossary entry and suggest a correction in context.
+
+              Check that placeholders such as %s, %1$s and {name} retain their spelling, count and
+              argument bindings. Preserve literal API names, package names, CLI flags and JSON keys.
+              Comments and text displayed to users can be translated.
+
+              Review Blueprint examples against packages/playground/blueprints/public/blueprint-schema.json
+              for JSON syntax, step names, required fields and value types. Judge excerpts only on the
+              fragment shown. For executable snippets, check syntax and API usage in the documented
+              runtime. Point to the offending token, explain the likely failure and give the smallest
+              correction. Describe suspected failures as review findings, without claiming execution.
