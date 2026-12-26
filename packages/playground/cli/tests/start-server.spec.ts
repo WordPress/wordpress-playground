@@ -122,7 +122,10 @@ describe('startServer', () => {
 	});
 
 	describe('Host header', () => {
-		const requestStatusForHost = async (host: string, siteUrl?: string) => {
+		const requestStatusForHost = async (
+			host: string | string[],
+			siteUrl?: string
+		) => {
 			const handleRequest = vi.fn(async () =>
 				StreamedPHPResponse.forHttpCode(200)
 			);
@@ -139,14 +142,22 @@ describe('startServer', () => {
 			try {
 				const statusCode = await new Promise<number | undefined>(
 					(resolve, reject) => {
-						http.get(
-							`http://127.0.0.1:${port}/`,
-							{ headers: { host } },
-							(res) => {
-								res.resume();
-								res.on('end', () => resolve(res.statusCode));
-							}
-						).on('error', reject);
+						const request = http
+							.request(
+								`http://127.0.0.1:${port}/`,
+								{ setHost: false },
+								(res) => {
+									res.resume();
+									res.on('end', () =>
+										resolve(res.statusCode)
+									);
+								}
+							)
+							.on('error', reject);
+						for (const value of [host].flat()) {
+							request.appendHeader('host', value);
+						}
+						request.end();
 					}
 				);
 				return { statusCode, handled: handleRequest.mock.calls.length };
@@ -191,6 +202,15 @@ describe('startServer', () => {
 		it('rejects a request for a domain name without a site URL', async () => {
 			expect(await requestStatusForHost('foo.example')).toEqual({
 				statusCode: 403,
+				handled: 0,
+			});
+		});
+
+		it('rejects a request with more than one Host header', async () => {
+			expect(
+				await requestStatusForHost(['localhost', 'bar.example'])
+			).toEqual({
+				statusCode: 400,
 				handled: 0,
 			});
 		});
