@@ -215,6 +215,38 @@ export async function loadNodeRuntime(
 			};
 
 			if (platform() === 'win32') {
+				// LockFileEx rejects append-only handles. Request read access
+				// on the host handle while preserving O_APPEND and keeping
+				// the PHP stream write-only. These are Emscripten flags.
+				const O_APPEND = 1024;
+				const O_WRONLY = 1;
+				const O_RDWR = 2;
+				const originalOpen = nodeFs.stream_ops.open;
+				nodeFs.stream_ops.open = (stream: { flags: number }) => {
+					const flags = stream.flags;
+					if (!(flags & O_APPEND) || !(flags & O_WRONLY)) {
+						return originalOpen(stream);
+					}
+					try {
+						stream.flags = (flags & ~O_WRONLY) | O_RDWR;
+						return originalOpen(stream);
+					} catch (error) {
+						// A write-only ACL must still allow ordinary appends.
+						if (
+							!error ||
+							typeof error !== 'object' ||
+							!('errno' in error) ||
+							error.errno !==
+								nodeFs.convertNodeCode({ code: 'EACCES' })
+						) {
+							throw error;
+						}
+					} finally {
+						stream.flags = flags;
+					}
+					return originalOpen(stream);
+				};
+
 				const nameArgumentIndexes = {
 					lookup: 1,
 					mknod: 1,
