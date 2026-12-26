@@ -1,12 +1,14 @@
 /**
- * Natural FS-shaped facade over the `BrowserKernel` spawn API.
+ * Natural FS-shaped facade over the `BrowserKernel` VFS and spawn APIs.
  *
- * `BrowserKernel` exposes process spawn (`kernel.spawn(programBytes,
- * argv, options)`) and an HTTP bridge, but the host cannot touch the
- * VFS once `kernelOwnedFs: true` is set in `boot.ts`. Every filesystem
- * mutation has to round-trip through a spawned `coreutils.wasm`
- * multicall binary inside the kernel — the same binary `vfs-builder.ts`
- * symlinks under `/bin/{cat,mkdir,rm,mv,ls,test,tee,...}`.
+ * The kernel worker owns the VFS once `kernelOwnedFs: true` is set in
+ * `boot.ts`. Reads, writes, deletions of one file, listings and stats
+ * go through the `BrowserKernel` VFS calls, which the kernel worker
+ * answers without a process. `BrowserKernel` has no call to create a
+ * directory, rename, copy or delete a tree, so those round-trip through
+ * a spawned `coreutils.wasm` multicall binary inside the kernel — the
+ * same binary `vfs-builder.ts` symlinks under
+ * `/bin/{mkdir,rm,mv,cp,...}`. A spawn costs 30 to 50 ms.
  *
  * Wrapping every kernel.spawn invocation behind a method named for the
  * underlying intent keeps `php-api.ts` readable: it calls
@@ -31,6 +33,11 @@
 
 import type { BrowserKernel } from './host-bridge';
 import type { CaptureHandler } from './boot';
+
+/** File type bits of `st_mode`, as `<sys/stat.h>` defines them. */
+export const S_IFMT = 0o170000;
+export const S_IFDIR = 0o040000;
+export const S_IFREG = 0o100000;
 
 /**
  * Result of a single captured spawn. `stdout` / `stderr` are the
@@ -88,49 +95,49 @@ export class KernelSpawnAdapter {
 	async writeFile(path: string, data: string | Uint8Array): Promise<void> {
 		const bytes =
 			typeof data === 'string' ? new TextEncoder().encode(data) : data;
-		const result = await this.runCoreutils(['tee', path], { stdin: bytes });
-		if (result.exitCode !== 0) {
-			throw new Error(
-				`writeFile(${path}) failed (exit=${result.exitCode}): ` +
-					decodeText(result.stderr)
-			);
-		}
+		// `writeFileToVfs` applies its mode to an existing file too.
+		const existing = await this.kernel.statVfsPath(path);
+		await this.kernel.writeFileToVfs(path, bytes, existing?.mode ?? 0o644);
 	}
 
 	async readFileAsBuffer(path: string): Promise<Uint8Array> {
-		const result = await this.runCoreutils(['cat', path]);
-		if (result.exitCode !== 0) {
+		const bytes = await this.kernel.readFileFromVfs(path);
+		if (bytes === null) {
 			throw new Error(
-				`readFileAsBuffer(${path}) failed (exit=${result.exitCode}): ` +
-					decodeText(result.stderr)
+				`readFileAsBuffer(${path}) failed: No such file or directory`
 			);
 		}
-		return result.stdout;
+		return bytes;
 	}
 
 	async readFileAsText(path: string): Promise<string> {
 		return decodeText(await this.readFileAsBuffer(path));
 	}
 
-	/** `mkdir -p` — also satisfies `mkdirTree`. */
+	/**
+	 * `mkdir -p` — also satisfies `mkdirTree`. Spawns only for the
+	 * paths that are not directories yet.
+	 */
 	async mkdir(...paths: string[]): Promise<void> {
-		const result = await this.runCoreutils(['mkdir', '-p', ...paths]);
+		const isDirectory = await Promise.all(
+			paths.map((path) => this.isDir(path))
+		);
+		const missing = paths.filter((_, index) => !isDirectory[index]);
+		if (missing.length === 0) {
+			return;
+		}
+		const result = await this.runCoreutils(['mkdir', '-p', ...missing]);
 		if (result.exitCode !== 0) {
 			throw new Error(
-				`mkdir(${paths.join(', ')}) failed (exit=${result.exitCode}): ` +
+				`mkdir(${missing.join(', ')}) failed (exit=${result.exitCode}): ` +
 					decodeText(result.stderr)
 			);
 		}
 	}
 
+	/** Like `rm -f`: a missing path is not an error. */
 	async unlink(path: string): Promise<void> {
-		const result = await this.runCoreutils(['rm', '-f', path]);
-		if (result.exitCode !== 0) {
-			throw new Error(
-				`unlink(${path}) failed (exit=${result.exitCode}): ` +
-					decodeText(result.stderr)
-			);
-		}
+		await this.kernel.unlinkFileFromVfs(path);
 	}
 
 	/**
@@ -212,37 +219,27 @@ export class KernelSpawnAdapter {
 		}
 	}
 
-	/**
-	 * `ls -1` returns one entry per line. Trailing newline is trimmed;
-	 * empty lines (which only happen for an empty directory listing)
-	 * are filtered out so the caller never sees `['']`.
-	 */
 	async listFiles(path: string): Promise<string[]> {
-		const result = await this.runCoreutils(['ls', '-1', path]);
-		if (result.exitCode !== 0) {
-			throw new Error(
-				`listFiles(${path}) failed (exit=${result.exitCode}): ` +
-					decodeText(result.stderr)
-			);
+		const entries: Array<{ name: string }> | null =
+			await this.kernel.readDirFromVfs(path);
+		if (entries === null) {
+			throw new Error(`listFiles(${path}) failed: Not a directory`);
 		}
-		return decodeText(result.stdout)
-			.split('\n')
-			.filter((line) => line.length > 0);
+		return entries.map((entry) => entry.name).sort();
 	}
 
 	async isDir(path: string): Promise<boolean> {
-		const result = await this.runCoreutils(['test', '-d', path]);
-		return result.exitCode === 0;
+		const stat = await this.kernel.statVfsPath(path);
+		return stat !== null && (stat.mode & S_IFMT) === S_IFDIR;
 	}
 
 	async isFile(path: string): Promise<boolean> {
-		const result = await this.runCoreutils(['test', '-f', path]);
-		return result.exitCode === 0;
+		const stat = await this.kernel.statVfsPath(path);
+		return stat !== null && (stat.mode & S_IFMT) === S_IFREG;
 	}
 
 	async fileExists(path: string): Promise<boolean> {
-		const result = await this.runCoreutils(['test', '-e', path]);
-		return result.exitCode === 0;
+		return (await this.kernel.statVfsPath(path)) !== null;
 	}
 
 	/**
@@ -255,14 +252,8 @@ export class KernelSpawnAdapter {
 		return this.spawnCapturing(await this.phpWasmBytes, options);
 	}
 
-	private async runCoreutils(
-		argv: string[],
-		options: { stdin?: Uint8Array } = {}
-	): Promise<SpawnResult> {
-		return this.spawnCapturing(this.coreutilsBytes, {
-			argv,
-			stdin: options.stdin,
-		});
+	private async runCoreutils(argv: string[]): Promise<SpawnResult> {
+		return this.spawnCapturing(this.coreutilsBytes, { argv });
 	}
 
 	/**

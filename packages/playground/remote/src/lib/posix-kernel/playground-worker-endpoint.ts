@@ -59,7 +59,12 @@ import {
 	type PrepareWordPressZipsOptions,
 } from './prepare-wordpress';
 import { buildVfsImage, serverDaemons } from './vfs-builder';
-import { KernelSpawnAdapter } from './kernel-spawn-adapter';
+import {
+	KernelSpawnAdapter,
+	S_IFDIR,
+	S_IFMT,
+	S_IFREG,
+} from './kernel-spawn-adapter';
 import { KernelLimitedPHPApi } from './php-api';
 import { CookieJar } from './cookie-jar';
 import type { BrowserKernel, HttpRequest, HttpResponse } from './host-bridge';
@@ -85,10 +90,6 @@ self.postMessage('worker-script-started');
 
 const downloadMonitor = new EmscriptenDownloadMonitor();
 
-/** File type bits of `st_mode`, as `<sys/stat.h>` defines them. */
-const S_IFMT = 0o170000;
-const S_IFDIR = 0o040000;
-const S_IFREG = 0o100000;
 const S_IFLNK = 0o120000;
 
 /** Where `wp-config.php` in `vfs-builder.ts` points `DB_DIR` and `DB_FILE`. */

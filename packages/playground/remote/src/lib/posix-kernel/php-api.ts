@@ -149,9 +149,9 @@ export class KernelLimitedPHPApi {
 
 	async writeFile(path: string, data: string | Uint8Array): Promise<void> {
 		const target = this.toVfs(path);
-		// `tee` doesn't create parent dirs; blueprint steps frequently
-		// write into freshly-created paths. Match the CLI shim's
-		// implicit `mkdir -p` before `writeFileSync`.
+		// The kernel VFS write doesn't create parent dirs; blueprint steps
+		// frequently write into freshly-created paths. Match the CLI
+		// shim's implicit `mkdir -p` before `writeFileSync`.
 		await this.adapter.mkdir(dirname(target));
 		await this.adapter.writeFile(target, data);
 	}

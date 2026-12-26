@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { KernelSpawnAdapter } from './kernel-spawn-adapter';
+import { KernelSpawnAdapter, S_IFDIR, S_IFREG } from './kernel-spawn-adapter';
 import type { BrowserKernel } from './host-bridge';
 import type { CaptureHandler } from './boot';
 
@@ -12,8 +12,9 @@ interface Outcome {
 
 type Program = (argv: string[]) => Outcome | Promise<Outcome>;
 
-function createAdapter(program: Program) {
+function createAdapter(program: Program, modes: Record<string, number> = {}) {
 	const spawned: string[][] = [];
+	const written: Array<{ path: string; mode: number }> = [];
 	const captures: Array<CaptureHandler | null> = [];
 	let capture: CaptureHandler | null = null;
 	let phpWasmLoads = 0;
@@ -31,6 +32,18 @@ function createAdapter(program: Program) {
 			}
 			return outcome.exitCode;
 		},
+		async statVfsPath(path: string) {
+			return path in modes ? { mode: modes[path] } : null;
+		},
+		async readFileFromVfs() {
+			return null;
+		},
+		async readDirFromVfs() {
+			return null;
+		},
+		async writeFileToVfs(path: string, _data: Uint8Array, mode: number) {
+			written.push({ path, mode });
+		},
 	} as unknown as BrowserKernel;
 	const adapter = new KernelSpawnAdapter({
 		kernel,
@@ -44,7 +57,13 @@ function createAdapter(program: Program) {
 			capture = handler;
 		},
 	});
-	return { adapter, spawned, captures, phpWasmLoads: () => phpWasmLoads };
+	return {
+		adapter,
+		spawned,
+		written,
+		captures,
+		phpWasmLoads: () => phpWasmLoads,
+	};
 }
 
 function deferred<T>() {
@@ -118,15 +137,15 @@ describe('KernelSpawnAdapter', () => {
 
 		it('runs the next spawn after a non-zero exit', async () => {
 			const { adapter } = createAdapter((argv) =>
-				argv[0] === 'cat'
+				argv[0] === 'cp'
 					? { exitCode: 1, stderr: 'missing' }
 					: { exitCode: 0, stdout: 'bar' }
 			);
 
-			const read = adapter.readFileAsText('/foo');
+			const copy = adapter.cp('/foo', '/baz');
 			const run = adapter.runPhpCli({ argv: ['php'] });
 
-			await expect(read).rejects.toThrow('missing');
+			await expect(copy).rejects.toThrow('missing');
 			expect(decode((await run).stdout)).toBe('bar');
 		});
 	});
@@ -137,7 +156,7 @@ describe('KernelSpawnAdapter', () => {
 				exitCode: 0,
 			}));
 
-			await adapter.fileExists('/foo');
+			await adapter.cp('/foo', '/bar');
 			expect(phpWasmLoads()).toBe(0);
 
 			await Promise.all([
@@ -149,12 +168,26 @@ describe('KernelSpawnAdapter', () => {
 	});
 
 	describe('mkdir', () => {
-		it('creates every path with one spawn', async () => {
-			const { adapter, spawned } = createAdapter(() => ({ exitCode: 0 }));
+		it('creates the missing paths with one spawn', async () => {
+			const { adapter, spawned } = createAdapter(
+				() => ({ exitCode: 0 }),
+				{ '/foo': S_IFDIR, '/qux': S_IFREG }
+			);
 
-			await adapter.mkdir('/foo', '/bar/baz');
+			await adapter.mkdir('/foo', '/bar/baz', '/qux');
 
-			expect(spawned).toEqual([['mkdir', '-p', '/foo', '/bar/baz']]);
+			expect(spawned).toEqual([['mkdir', '-p', '/bar/baz', '/qux']]);
+		});
+
+		it('spawns nothing when every path is a directory', async () => {
+			const { adapter, spawned } = createAdapter(
+				() => ({ exitCode: 0 }),
+				{ '/foo': S_IFDIR }
+			);
+
+			await adapter.mkdir('/foo');
+
+			expect(spawned).toEqual([]);
 		});
 	});
 
@@ -169,14 +202,17 @@ describe('KernelSpawnAdapter', () => {
 
 		it('completes a half-done directory move from the source remainder', async () => {
 			const tree = { source: new Set(['qux']), target: new Set(['baz']) };
-			const { adapter } = createAdapter((argv) => {
-				const command = argv.join(' ');
-				if (command === 'mv -T /foo /bar') {
-					return { exitCode: 1, stderr: 'Directory not empty' };
-				}
-				if (command === 'test -d /foo') {
-					return { exitCode: 0 };
-				}
+			const { adapter } = createAdapter(
+				(argv) => {
+					const command = argv.join(' ');
+					if (command === 'mv -T /foo /bar') {
+						return { exitCode: 1, stderr: 'Directory not empty' };
+					}
+					return recover(command);
+				},
+				{ '/foo': S_IFDIR }
+			);
+			function recover(command: string): Outcome {
 				if (command === 'cp -R /foo/. /bar') {
 					tree.source.forEach((entry) => tree.target.add(entry));
 					return { exitCode: 0 };
@@ -186,7 +222,7 @@ describe('KernelSpawnAdapter', () => {
 					return { exitCode: 0 };
 				}
 				return { exitCode: 127 };
-			});
+			}
 
 			await adapter.mv('/foo', '/bar');
 
@@ -195,13 +231,14 @@ describe('KernelSpawnAdapter', () => {
 		});
 
 		it('copies a single file without the directory merge suffix', async () => {
-			const { adapter, spawned } = createAdapter((argv) => ({
-				exitCode: argv[0] === 'mv' || argv[0] === 'test' ? 1 : 0,
-			}));
+			const { adapter, spawned } = createAdapter(
+				(argv) => ({ exitCode: argv[0] === 'mv' ? 1 : 0 }),
+				{ '/foo': S_IFREG }
+			);
 
 			await adapter.mv('/foo', '/bar');
 
-			expect(spawned.slice(2)).toEqual([
+			expect(spawned.slice(1)).toEqual([
 				['cp', '/foo', '/bar'],
 				['rm', '-rf', '/foo'],
 			]);
@@ -241,14 +278,38 @@ describe('KernelSpawnAdapter', () => {
 		});
 	});
 
-	it.each([
-		[0, true],
-		[1, false],
-	])('reports isFile from test -f exit %s', async (exitCode, expected) => {
-		const { adapter, spawned } = createAdapter(() => ({ exitCode }));
+	it('reports isFile for a regular file only, without a spawn', async () => {
+		const { adapter, spawned } = createAdapter(() => ({ exitCode: 0 }), {
+			'/foo': S_IFREG | 0o644,
+			'/bar': S_IFDIR | 0o755,
+		});
 
-		expect(await adapter.isFile('/foo')).toBe(expected);
-		expect(spawned).toEqual([['test', '-f', '/foo']]);
+		expect(await adapter.isFile('/foo')).toBe(true);
+		expect(await adapter.isFile('/bar')).toBe(false);
+		expect(await adapter.isFile('/baz')).toBe(false);
+		expect(spawned).toEqual([]);
+	});
+
+	it('keeps the mode of the file that writeFile replaces', async () => {
+		const { adapter, written } = createAdapter(() => ({ exitCode: 0 }), {
+			'/foo': S_IFREG | 0o666,
+		});
+
+		await adapter.writeFile('/foo', 'qux');
+		await adapter.writeFile('/bar', 'qux');
+
+		expect(written).toEqual([
+			{ path: '/foo', mode: S_IFREG | 0o666 },
+			{ path: '/bar', mode: 0o644 },
+		]);
+	});
+
+	it('rejects a read of a missing file', async () => {
+		const { adapter } = createAdapter(() => ({ exitCode: 0 }));
+
+		await expect(adapter.readFileAsText('/foo')).rejects.toThrow(
+			'readFileAsBuffer(/foo) failed'
+		);
 	});
 
 	it('deletes the tree only when recursive', async () => {
@@ -263,9 +324,11 @@ describe('KernelSpawnAdapter', () => {
 		]);
 	});
 
-	it('lists an empty directory as no entries', async () => {
-		const { adapter } = createAdapter(() => ({ exitCode: 0, stdout: '' }));
+	it('rejects a listing of a missing directory', async () => {
+		const { adapter } = createAdapter(() => ({ exitCode: 0 }));
 
-		expect(await adapter.listFiles('/foo')).toEqual([]);
+		await expect(adapter.listFiles('/foo')).rejects.toThrow(
+			'listFiles(/foo) failed'
+		);
 	});
 });
