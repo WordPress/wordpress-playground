@@ -10,7 +10,7 @@ set -euo pipefail
 WP_PACKAGE_JSON_URL="https://raw.githubusercontent.com/WordPress/wordpress-develop/trunk/package.json"
 
 echo "Fetching WordPress Core package.json..."
-wp_package_json=$(curl -sf "$WP_PACKAGE_JSON_URL")
+wp_package_json=$(curl -fsS --retry 3 "$WP_PACKAGE_JSON_URL")
 
 wp_engines_node=$(echo "$wp_package_json" | jq -r '.engines.node')
 wp_engines_npm=$(echo "$wp_package_json" | jq -r '.engines.npm')

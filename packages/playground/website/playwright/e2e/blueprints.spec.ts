@@ -720,6 +720,11 @@ test('HTTPS requests via curl_exec() should fail when networking is disabled', a
 	);
 });
 
+// Serve the same 13,061-byte fixture over HTTPS with CORS enabled. GitHub's
+// raw endpoint intermittently returns 503 during parallel browser runs.
+const readmeUrl =
+	'https://cdn.jsdelivr.net/gh/WordPress/wordpress-playground@5e5ba3e0f5b984ceadd5cbe6e661828c14621d25/README.md';
+
 test('HTTPS requests via file_get_contents() should work', async ({
 	website,
 	wordpress,
@@ -737,24 +742,7 @@ test('HTTPS requests via file_get_contents() should work', async ({
 			{
 				step: 'writeFile',
 				path: '/wordpress/https-test.php',
-				/**
-				 * Dump the length of a known README.md file from the WordPress Playground repository.
-				 *
-				 * The URL:
-				 *
-				 * * Is served over HTTPS.
-				 * * References a specific commit to avoid the file changing underfoot.
-				 * * The server provides the CORS headers required for fetch() to work.
-				 */
-				data: `<?php
-					var_dump(
-						strlen(
-							file_get_contents(
-								'https://raw.githubusercontent.com/WordPress/wordpress-playground/5e5ba3e0f5b984ceadd5cbe6e661828c14621d25/README.md'
-							)
-						)
-					);
-				`,
+				data: `<?php var_dump(strlen(file_get_contents('${readmeUrl}')));`,
 			},
 		],
 	};
@@ -779,24 +767,7 @@ test('HTTPS requests via file_get_contents() should fail when networking is disa
 			{
 				step: 'writeFile',
 				path: '/wordpress/https-test.php',
-				/**
-				 * Dump the length of a known README.md file from the WordPress Playground repository.
-				 *
-				 * The URL:
-				 *
-				 * * Is served over HTTPS.
-				 * * References a specific commit to avoid the file changing underfoot.
-				 * * The server provides the CORS headers required for fetch() to work.
-				 */
-				data: `<?php
-					var_dump(
-						strlen(
-							file_get_contents(
-								'https://raw.githubusercontent.com/WordPress/wordpress-playground/5e5ba3e0f5b984ceadd5cbe6e661828c14621d25/README.md'
-							)
-						)
-					);
-				`,
+				data: `<?php var_dump(strlen(file_get_contents('${readmeUrl}')));`,
 			},
 		],
 	};

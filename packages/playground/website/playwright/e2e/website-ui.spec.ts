@@ -1282,10 +1282,8 @@ echo $wp_env['db']['path'];
 		await newPage
 			.getByRole('button', { name: 'Save', exact: true })
 			.click();
-		await newPage.waitForLoadState();
-
-		// Go back row listing and verify the updated content
-		await newPage.getByRole('link', { name: 'Select data' }).click();
+		// Save redirects to the row listing. Clicking Select data again starts
+		// a second navigation that can cancel the subsequent SQL command.
 		await newPage.waitForURL(
 			(url) => url.searchParams.get('select') === 'wp_posts'
 		);
