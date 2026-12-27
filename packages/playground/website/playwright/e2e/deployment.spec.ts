@@ -78,14 +78,11 @@ for (const cachingEnabled of [true, false]) {
 		await page.evaluate(async () => {
 			await navigator.serviceWorker.ready;
 		});
+		// Let the old release finish its background downloads before swapping
+		// the directory. Requests still in flight would see a mix of releases.
+		await page.waitForLoadState('networkidle');
 		server!.switchToNewVersion();
 		await page.reload();
-		// The new shell can render an empty iframe while the worker upgrades and
-		// WordPress boots. Check the document once the new client is ready.
-		await page.waitForFunction(() =>
-			Boolean((window as any).playgroundSites)
-		);
-		await page.evaluate(() => (window as any).playgroundSites.isReady());
 		await website.waitForNestedIframes();
 		await website.waitForPlaygroundShell();
 		await expect(wordpress.locator('body')).toContainText(

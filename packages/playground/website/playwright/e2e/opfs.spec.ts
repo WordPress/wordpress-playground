@@ -1782,6 +1782,13 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 			{ timeout: 90000 }
 		);
 
+		// The title changes before the saved site has finished booting.
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
+		const originalSite = await getActivePlaygroundSite(website.page);
+		await waitForInitialOpfsSync(website.page, originalSite.slug);
+
 		// Open the New pane where ZIP imports start.
 		await website.openDockPane('New Playground');
 		await website.page

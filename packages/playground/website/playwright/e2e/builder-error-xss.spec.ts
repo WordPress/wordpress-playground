@@ -37,8 +37,15 @@ test('Blueprint Builder must not execute markup from a schema error', async ({
 });
 
 test('Blueprint Builder error iframe keeps its sandbox', async ({ page }) => {
-	await page.goto('./builder/builder.html');
+	// Exercise the sandbox on a rendered error document instead of closing
+	// the page during the default Blueprint's WordPress startup.
+	const invalidBlueprint = JSON.stringify({ version: 2, unexpected: true });
+	await page.goto(`./builder/builder.html#${invalidBlueprint}`);
 
 	const errorFrame = page.locator('#error-output');
+	await expect(errorFrame).toHaveAttribute(
+		'srcdoc',
+		/must NOT have additional properties/
+	);
 	await expect(errorFrame).toHaveAttribute('sandbox', '');
 });
