@@ -1564,7 +1564,12 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 			`This test relies on OPFS which isn't available in Playwright's flavor of ${browserName}.`
 		);
 
-		await website.goto(getTemporaryPlaygroundUrl());
+		// ZIP import retains setup parameters but drops storage and random.
+		// Keep the new site independent of the remote Welcome Blueprint.
+		await website.goto('./?storage=temp&wp=latest');
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
 		const sourceSite = await getActivePlaygroundSite(website.page);
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
