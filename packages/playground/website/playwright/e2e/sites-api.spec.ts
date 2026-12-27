@@ -1,14 +1,18 @@
 import { test, expect } from '../playground-fixtures';
 
+// Exercise a real WordPress boot with default storage without fetching the
+// remote Welcome Blueprint while measuring client availability.
+const siteUrl = './?wp=latest';
+
 test('window.playgroundSites is exposed after boot', async ({ website }) => {
-	await website.goto('./');
+	await website.goto(siteUrl);
 	await website.page.waitForFunction(() =>
 		Boolean((window as any).playgroundSites?.getClient())
 	);
 });
 
 test('playgroundSites.list() returns the active site', async ({ website }) => {
-	await website.goto('./');
+	await website.goto(siteUrl);
 	await website.page.waitForFunction(() =>
 		Boolean((window as any).playgroundSites?.getClient())
 	);
@@ -386,7 +390,7 @@ test('playgroundSites.rename() renames a saved site', async ({
 		`This test relies on OPFS which isn't available in Playwright's flavor of ${browserName}.`
 	);
 
-	await website.goto('./');
+	await website.goto(siteUrl);
 	await website.page.waitForFunction(() =>
 		Boolean((window as any).playgroundSites?.getClient())
 	);
@@ -406,7 +410,7 @@ test('playgroundSites.rename() renames a saved site', async ({
 test('playgroundSites.getClient() returns a playground client', async ({
 	website,
 }) => {
-	await website.goto('./');
+	await website.goto(siteUrl);
 	await website.page.waitForFunction(() =>
 		Boolean((window as any).playgroundSites?.getClient())
 	);
@@ -421,7 +425,7 @@ test('playgroundSites.getClient() returns a playground client', async ({
 test('playgroundSites.isReady() resolves once the active site is ready', async ({
 	website,
 }) => {
-	await website.goto('./');
+	await website.goto(siteUrl);
 	await website.page.waitForFunction(() =>
 		Boolean((window as any).playgroundSites)
 	);
@@ -465,7 +469,7 @@ test('playgroundSites.isReady() waits when the client is not in the store yet', 
 			},
 		});
 	});
-	await page.goto('./');
+	await page.goto(siteUrl);
 	await page.waitForFunction(() => Boolean((window as any).playgroundSites));
 
 	const result = await page.evaluate(async () => {

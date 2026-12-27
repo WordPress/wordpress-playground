@@ -1076,13 +1076,13 @@ test('should copy blueprint link to clipboard when share button is clicked', asy
 	expect(Array.isArray(decodedBlueprint.steps)).toBe(true);
 });
 
-// The default URL starts an autosave while this test opens the mobile Dock.
+// Keep autosave enabled but avoid a remote Welcome Blueprint fetch on startup.
 test(
 	'should make every Dock tool reachable on mobile',
 	{ tag: '@storage' },
 	async ({ website }) => {
 		await website.page.setViewportSize({ width: 390, height: 844 });
-		await website.goto('./');
+		await website.goto('./?wp=latest');
 		const dock = website.page.getByRole('navigation', {
 			name: 'Playground tools',
 		});
