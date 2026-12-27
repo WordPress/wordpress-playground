@@ -130,6 +130,12 @@ export async function bootPlaygroundRemote() {
 
 	reportStartupProgress('Starting WordPress runtime');
 	const registrationUrl = new URL(serviceWorkerUrl);
+	// Archived releases registered /sw.js at the same scope. As in the WordPress
+	// bridge, a build-specific URL makes register() check the new loader before
+	// PHP starts, even when the previous worker still controls the refreshed tab.
+	if (usesMultiReleaseDirectoryLayout) {
+		registrationUrl.searchParams.set('build-version', remoteBuildVersion);
+	}
 	if (sharedMode) registrationUrl.searchParams.set('shared-worker', '1');
 	const registration = await sw.register(registrationUrl + '', {
 		type: 'module',

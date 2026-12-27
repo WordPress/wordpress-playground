@@ -1,6 +1,5 @@
 /* eslint-disable no-loop-func */
 import path from 'path';
-import type { Request } from '@playwright/test';
 import { test, expect } from '../playground-fixtures.ts';
 import { startVersionSwitchingServer as startServer } from '../version-switching-server.ts';
 
@@ -83,51 +82,8 @@ for (const cachingEnabled of [true, false]) {
 				await navigator.serviceWorker.ready;
 			});
 			server!.switchToNewVersion();
-			const startupErrors: string[] = [];
-			const pending = new Set<Request>();
-			page.on('request', (request) => pending.add(request));
-			page.on('requestfinished', (request) => pending.delete(request));
-			page.on('console', (message) => {
-				if (message.type() === 'error') {
-					startupErrors.push(message.text().slice(0, 300));
-				}
-			});
-			page.on('pageerror', (error) => startupErrors.push(error.message));
-			page.on('requestfailed', (request) => {
-				pending.delete(request);
-				const { pathname, port: requestPort } = new URL(request.url());
-				if (requestPort === String(port)) {
-					startupErrors.push(
-						`${pathname} ${request.failure()?.errorText}`
-					);
-				}
-			});
 			await page.reload();
-			try {
-				await website.waitForNestedIframes();
-			} catch (error) {
-				// Reports for attempts that pass on retry are not uploaded in CI.
-				// Include the stalled boot phase in the Playwright failure instead.
-				const frames = page
-					.frames()
-					.map((frame) => new URL(frame.url()).pathname);
-				const requests = Array.from(
-					pending,
-					(request) => new URL(request.url()).pathname
-				);
-				const shell = await page
-					.locator('body')
-					.innerText({ timeout: 2000 });
-				throw new Error(
-					JSON.stringify({
-						frames,
-						requests,
-						shell: shell.slice(0, 500),
-						startupErrors: startupErrors.slice(-5),
-					}),
-					{ cause: error }
-				);
-			}
+			await website.waitForNestedIframes();
 			await website.waitForPlaygroundShell();
 			await expect(wordpress.locator('body')).toContainText(
 				'My WordPress Website'
