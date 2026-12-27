@@ -1286,7 +1286,9 @@ echo $wp_env['db']['path'];
 
 		// Go back row listing and verify the updated content
 		await newPage.getByRole('link', { name: 'Select data' }).click();
-		await newPage.waitForLoadState();
+		await newPage.waitForURL(
+			(url) => url.searchParams.get('select') === 'wp_posts'
+		);
 		await expect(
 			newPage.locator('table.checkable tbody tr').first()
 		).toContainText('Updated post content.');
@@ -1296,7 +1298,7 @@ echo $wp_env['db']['path'];
 			.locator('#menu')
 			.getByRole('link', { name: 'SQL command' })
 			.click();
-		await newPage.waitForLoadState();
+		await newPage.waitForURL((url) => url.searchParams.has('sql'));
 		const sqlTextarea = newPage.locator('textarea[name="query"]');
 		await sqlTextarea.fill('SHOW TABLES', { force: true });
 		await newPage.getByRole('button', { name: 'Execute' }).click();
@@ -2844,6 +2846,9 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		).toBeVisible({ timeout: 120000 });
 		const firstSite = await getActivePlaygroundSite(website.page);
 
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
@@ -2865,6 +2870,9 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		).toBeVisible({ timeout: 120000 });
 		const firstBlankSite = await getActivePlaygroundSite(website.page);
 
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {

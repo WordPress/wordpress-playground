@@ -86,6 +86,17 @@ export default defineConfig(({ command, mode }) => {
 			'**/*.tar.zst',
 		],
 		cacheDir: '../../../node_modules/.vite/playground',
+		// Workers loaded by URL can discover new dependencies after the iframe has
+		// booted. Scan them with the HTML entries so Vite keeps the same chunk URLs.
+		optimizeDeps: {
+			entries: [
+				'*.html',
+				'service-worker.ts',
+				'src/lib/playground-worker-endpoint-blueprints.ts',
+				'src/lib/shared-playground-worker.ts',
+				'src/lib/capture-site-thumbnail.ts',
+			],
+		},
 		resolve: {
 			alias: [isomorphicGitBrowserAlias()],
 		},

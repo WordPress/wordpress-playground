@@ -780,7 +780,9 @@ function relaySharedRuntimeReloads(
 const SITE_THUMBNAIL_REQUEST = 'playground-capture-site-thumbnail';
 const SITE_THUMBNAIL_RESPONSE = 'playground-site-thumbnail-result';
 const SITE_THUMBNAIL_LOAD_TIMEOUT_MS = 20000;
-const SITE_THUMBNAIL_RENDER_TIMEOUT_MS = 3000;
+// Font loading and resource embedding can each take three seconds before
+// the renderer can encode the image and send it back across the frame boundary.
+const SITE_THUMBNAIL_RENDER_TIMEOUT_MS = 10000;
 
 /**
  * Loads the front page in a disposable iframe and asks that document to render

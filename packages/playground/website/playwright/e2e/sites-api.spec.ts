@@ -151,6 +151,7 @@ test('a concurrent autosave waits for pruning after persistence finishes', async
 
 	const result = await website.page.evaluate(async () => {
 		const api = (window as any).playgroundSites;
+		await api.isReady();
 		const siteSlug = api.list().find((site: any) => site.isActive).slug;
 		let notifyDeletionStarted!: () => void;
 		const deletionStarted = new Promise<void>((resolve) => {
@@ -174,7 +175,15 @@ test('a concurrent autosave waits for pruning after persistence finishes', async
 
 		try {
 			const firstSave = api.autosaveTemporarySite(siteSlug);
-			await deletionStarted;
+			// Surface an early failure instead of hanging if pruning never starts.
+			await Promise.race([
+				deletionStarted,
+				firstSave.then(() => {
+					throw new Error(
+						'Autosave finished without pruning the seeded sites'
+					);
+				}),
+			]);
 			// A second request for the same site must wait for the complete shared
 			// autosave instead of returning early based on the updated storage alone.
 			const secondSave = api.autosaveTemporarySite(siteSlug);

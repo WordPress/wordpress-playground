@@ -1876,11 +1876,15 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 		const urlObj = new URL(urlAfterSave);
 		const siteSlug = urlObj.searchParams.get('site-slug');
 		expect(siteSlug).toBeTruthy();
+		await waitForInitialOpfsSync(website.page, siteSlug!);
 
 		// Now reload the page directly with the site-slug parameter.
 		// This simulates starting fresh with just the saved site (no temporary site).
 		await website.page.goto(`./?site-slug=${siteSlug}`);
 		await website.waitForNestedIframes();
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
 		await website.ensureSiteManagerIsOpen();
 
 		// Verify we're on the saved site

@@ -74,8 +74,12 @@ for (const cachingEnabled of [true, false]) {
 			maxDiffPixels,
 		});
 
+		// Finish installing the old worker before switching the files it serves.
+		await page.evaluate(async () => {
+			await navigator.serviceWorker.ready;
+		});
 		server!.switchToNewVersion();
-		await page.goto(url.href);
+		await page.reload();
 		await website.waitForNestedIframes();
 		await website.waitForPlaygroundShell();
 		await expect(wordpress.locator('body')).toContainText(
