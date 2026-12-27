@@ -8,7 +8,10 @@ import type {
 } from '@wp-playground/client';
 import { resolveRuntimeConfiguration } from '@wp-playground/blueprints';
 import { InMemoryFilesystem } from '@wp-playground/storage';
-import { applyQueryOverrides } from './resolve-blueprint-from-url';
+import {
+	applyQueryOverrides,
+	resolveBlueprintFromURL,
+} from './resolve-blueprint-from-url';
 
 const createBlueprint = {
 	v1: (networking: boolean): Blueprint => ({ features: { networking } }),
@@ -26,6 +29,32 @@ const readNetworking = (blueprint: Blueprint) =>
 				'wordpress-playground'
 			]?.networkAccess
 		: (blueprint as BlueprintV1Declaration).features?.networking;
+
+it('recovers when the Welcome Blueprint is temporarily unavailable', async () => {
+	const url = 'https://example.com/welcome/blueprint.json';
+	const fetchBlueprint = vi
+		.fn()
+		.mockResolvedValueOnce(new Response(null, { status: 503 }))
+		.mockResolvedValueOnce(Response.json({ steps: [] }));
+	vi.useFakeTimers();
+	vi.stubGlobal('fetch', fetchBlueprint);
+	try {
+		const pending = resolveBlueprintFromURL(
+			new URL('https://example.org/'),
+			url
+		);
+		await vi.runAllTimersAsync();
+		const result = await pending;
+		expect(result.source).toEqual({ type: 'remote-url', url });
+		expect(fetchBlueprint).toHaveBeenCalledTimes(2);
+		expect(fetchBlueprint).toHaveBeenLastCalledWith(url, {
+			credentials: 'omit',
+		});
+	} finally {
+		vi.unstubAllGlobals();
+		vi.useRealTimers();
+	}
+});
 
 describe('applyQueryOverrides', () => {
 	describe.each(['v1', 'v2'] as const)('Blueprint %s', (version) => {

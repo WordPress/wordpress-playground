@@ -2309,6 +2309,7 @@ PHP;
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
 		const themeFunctionsPath = await website.page.evaluate(async () => {
+			await (window as any).playgroundSites.isReady();
 			const playground = (window as any).playgroundSites.getClient();
 			const result = await playground.run({
 				code: `<?php

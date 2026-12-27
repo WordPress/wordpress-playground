@@ -76,7 +76,18 @@ export async function resolveBlueprintFromURL(
 		defaultBlueprint
 	) {
 		return {
-			blueprint: await resolveRemoteBlueprint(defaultBlueprint),
+			blueprint: await resolveRemoteBlueprint(defaultBlueprint, {
+				// A temporary upstream outage should not strand the root page.
+				// Only retry the built-in Welcome Blueprint, never user URLs.
+				async fetch(input, init) {
+					const response = await window.fetch(input, init);
+					if (![502, 503, 504].includes(response.status)) {
+						return response;
+					}
+					await new Promise((resolve) => setTimeout(resolve, 1000));
+					return window.fetch(input, init);
+				},
+			}),
 			source: {
 				type: 'remote-url',
 				url: defaultBlueprint,
