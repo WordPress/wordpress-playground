@@ -899,29 +899,21 @@ test('should edit a file on mobile and see changes in the viewport', async ({
 		name: /^(Save|Saved|Saving…)$/,
 	});
 
-	// Click on the editor to focus it
-	await website.page.waitForTimeout(50);
-
-	await editor.click();
-
-	await website.page.waitForTimeout(250);
-
-	// Select all content in the editor (Cmd+A or Ctrl+A)
-	await website.page.keyboard.press(
-		process.platform === 'darwin' ? 'Meta+A' : 'Control+A'
+	// Wait for the file contents before replacing them without typing delays.
+	const content = editor.locator('.cm-content');
+	await expect(content).toContainText('<?php');
+	await content.fill('Edited file');
+	await expect(content).toHaveText('Edited file');
+	await expect(filesPane.getByRole('status')).toHaveText(
+		'Unsaved changes. Click to save now.'
 	);
-
-	await website.page.keyboard.press('Backspace');
-	await website.page.waitForTimeout(200);
-
-	// Type the new content with a delay between keystrokes
-	await website.page.keyboard.type('Edited file', { delay: 50 });
-
 	await expect(saveButton).toBeEnabled();
 
-	// Save immediately instead of waiting for the autosave debounce.
-	await saveButton.click();
-	await expect(saveButton).toHaveText('Saved');
+	// The manual save confirmation is transient. Observe it before the click returns.
+	await Promise.all([
+		expect(saveButton).toHaveText('Saved'),
+		saveButton.click(),
+	]);
 	await expect(filesPane.getByRole('status')).toHaveText(
 		'All changes saved.'
 	);
