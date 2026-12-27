@@ -3,9 +3,8 @@ import path from 'path';
 import { test, expect } from '../playground-fixtures.ts';
 import { startVersionSwitchingServer as startServer } from '../version-switching-server.ts';
 
-// Tests in this file share a server on port 7999, so they must run serially
-// to avoid EADDRINUSE errors from multiple tests trying to bind the same port.
-test.describe.configure({ mode: 'serial' });
+// Keep port 7999 on one worker, but retry each independent server fixture separately.
+test.describe.configure({ mode: 'default' });
 
 const port = 7999;
 const host =
@@ -55,14 +54,6 @@ test.afterEach(async () => {
 });
 
 for (const cachingEnabled of [true, false]) {
-	/**
-	 * These tests are failing in CI but not locally, so they are skipped for
-	 * now. We are working on fixing this, but in the meantime, let's avoid
-	 * living with failures on trunk.
-	 *
-	 * The PR for fixing this issue is here:
-	 * https://github.com/WordPress/wordpress-playground/pull/2065
-	 */
 	test(
 		`When a new website version is deployed, it should be loaded upon a regular page refresh (with HTTP caching ${
 			cachingEnabled ? 'enabled' : 'disabled'
@@ -73,6 +64,15 @@ for (const cachingEnabled of [true, false]) {
 
 			await page.goto(url.href);
 			await website.waitForNestedIframes();
+			// A nonempty body can still be parsing the old release. Wait for its
+			// WordPress document to load without waiting on unrelated network traffic.
+			await expect
+				.poll(() =>
+					wordpress
+						.locator('body')
+						.evaluate(() => document.readyState)
+				)
+				.toBe('complete');
 			await expect(page).toHaveScreenshot('website-old.png', {
 				maxDiffPixels,
 			});
@@ -82,8 +82,25 @@ for (const cachingEnabled of [true, false]) {
 				await navigator.serviceWorker.ready;
 			});
 			server!.switchToNewVersion();
+			const startupErrors: string[] = [];
+			page.on('pageerror', (error) => startupErrors.push(error.message));
+			page.on('requestfailed', (request) => {
+				const { pathname, port: requestPort } = new URL(request.url());
+				if (requestPort === String(port)) {
+					startupErrors.push(
+						`${pathname} ${request.failure()?.errorText}`
+					);
+				}
+			});
 			await page.reload();
-			await website.waitForNestedIframes();
+			try {
+				await website.waitForNestedIframes();
+			} catch (error) {
+				if (startupErrors.length) {
+					throw new Error(startupErrors.join('\n'), { cause: error });
+				}
+				throw error;
+			}
 			await website.waitForPlaygroundShell();
 			await expect(wordpress.locator('body')).toContainText(
 				'My WordPress Website'
