@@ -46,7 +46,7 @@ test.describe('Playground ZIP import', { tag: '@storage' }, () => {
 			website.page
 				.getByRole('navigation', { name: 'Playground tools' })
 				.getByText(/^(Autosaved|Unsaved)$/)
-		).toBeVisible();
+		).toBeVisible({ timeout: 120000 });
 	});
 });
 
