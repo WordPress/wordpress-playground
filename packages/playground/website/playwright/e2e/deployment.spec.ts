@@ -78,9 +78,6 @@ for (const cachingEnabled of [true, false]) {
 		await page.evaluate(async () => {
 			await navigator.serviceWorker.ready;
 		});
-		// Let the old release finish its background downloads before swapping
-		// the directory. Requests still in flight would see a mix of releases.
-		await page.waitForLoadState('networkidle');
 		server!.switchToNewVersion();
 		await page.reload();
 		await website.waitForNestedIframes();

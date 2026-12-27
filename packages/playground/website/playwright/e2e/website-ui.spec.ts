@@ -902,12 +902,16 @@ test('should edit a file on mobile and see changes in the viewport', async ({
 	// Wait for the file contents before replacing them without typing delays.
 	const content = editor.locator('.cm-content');
 	await expect(content).toContainText('<?php');
-	// Use CodeMirror's select-all command. WebKit's contenteditable fill
-	// can insert before the existing lines instead of replacing them.
-	await content.press('ControlOrMeta+a');
-	await content.press('Backspace');
-	await expect(content).toHaveText('');
-	await content.fill('Edited file');
+	// File selection can blur the editor while the mobile drawer closes.
+	// Verify the selection before sending the one edit that must be saved.
+	await expect(async () => {
+		await content.click();
+		await content.press('ControlOrMeta+a');
+		expect(
+			await content.evaluate(() => window.getSelection()?.toString())
+		).toContain('<?php');
+	}).toPass({ timeout: 10000 });
+	await website.page.keyboard.insertText('Edited file');
 	await expect(content).toHaveText('Edited file');
 	await expect(filesPane.getByRole('status')).toHaveText(
 		'Unsaved changes. Click to save now.'
