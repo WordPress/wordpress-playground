@@ -63,36 +63,40 @@ for (const cachingEnabled of [true, false]) {
 	 * The PR for fixing this issue is here:
 	 * https://github.com/WordPress/wordpress-playground/pull/2065
 	 */
-	test(`When a new website version is deployed, it should be loaded upon a regular page refresh (with HTTP caching ${
-		cachingEnabled ? 'enabled' : 'disabled'
-	})`, async ({ website, page, wordpress }) => {
-		server!.setHttpCacheEnabled(cachingEnabled);
+	test(
+		`When a new website version is deployed, it should be loaded upon a regular page refresh (with HTTP caching ${
+			cachingEnabled ? 'enabled' : 'disabled'
+		})`,
+		{ tag: '@storage' },
+		async ({ website, page, wordpress }) => {
+			server!.setHttpCacheEnabled(cachingEnabled);
 
-		await page.goto(url.href);
-		await website.waitForNestedIframes();
-		await expect(page).toHaveScreenshot('website-old.png', {
-			maxDiffPixels,
-		});
+			await page.goto(url.href);
+			await website.waitForNestedIframes();
+			await expect(page).toHaveScreenshot('website-old.png', {
+				maxDiffPixels,
+			});
 
-		// Finish installing the old worker before switching the files it serves.
-		await page.evaluate(async () => {
-			await navigator.serviceWorker.ready;
-		});
-		server!.switchToNewVersion();
-		await page.reload();
-		await website.waitForNestedIframes();
-		await website.waitForPlaygroundShell();
-		await expect(wordpress.locator('body')).toContainText(
-			'My WordPress Website'
-		);
-		if (process.env.PLAYWRIGHT_WORDPRESS_FRAME === '1') {
-			expect(
-				await wordpress
-					.locator('body')
-					.evaluate(() => window.location.origin)
-			).toBe(`http://wp.playground.localhost:${port}`);
+			// Finish installing the old worker before switching the files it serves.
+			await page.evaluate(async () => {
+				await navigator.serviceWorker.ready;
+			});
+			server!.switchToNewVersion();
+			await page.reload();
+			await website.waitForNestedIframes();
+			await website.waitForPlaygroundShell();
+			await expect(wordpress.locator('body')).toContainText(
+				'My WordPress Website'
+			);
+			if (process.env.PLAYWRIGHT_WORDPRESS_FRAME === '1') {
+				expect(
+					await wordpress
+						.locator('body')
+						.evaluate(() => window.location.origin)
+				).toBe(`http://wp.playground.localhost:${port}`);
+			}
 		}
-	});
+	);
 }
 
 /**

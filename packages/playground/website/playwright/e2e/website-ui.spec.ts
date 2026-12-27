@@ -1076,79 +1076,88 @@ test('should copy blueprint link to clipboard when share button is clicked', asy
 	expect(Array.isArray(decodedBlueprint.steps)).toBe(true);
 });
 
-test('should make every Dock tool reachable on mobile', async ({ website }) => {
-	await website.page.setViewportSize({ width: 390, height: 844 });
-	await website.goto('./');
-	const dock = website.page.getByRole('navigation', {
-		name: 'Playground tools',
-	});
-	const destinations = [
-		['New Playground', 'New Playground pane'],
-		['Your Playgrounds', 'Your Playgrounds pane'],
-		['Current Blueprint', 'Blueprint pane'],
-		['Site Settings', 'Site Settings pane'],
-		['Database', 'Database pane'],
-		['Files', 'Files pane'],
-		['Logs', 'Logs pane'],
-		['Export', 'Export pane'],
-	] as const;
+// The default URL starts an autosave while this test opens the mobile Dock.
+test(
+	'should make every Dock tool reachable on mobile',
+	{ tag: '@storage' },
+	async ({ website }) => {
+		await website.page.setViewportSize({ width: 390, height: 844 });
+		await website.goto('./');
+		const dock = website.page.getByRole('navigation', {
+			name: 'Playground tools',
+		});
+		const destinations = [
+			['New Playground', 'New Playground pane'],
+			['Your Playgrounds', 'Your Playgrounds pane'],
+			['Current Blueprint', 'Blueprint pane'],
+			['Site Settings', 'Site Settings pane'],
+			['Database', 'Database pane'],
+			['Files', 'Files pane'],
+			['Logs', 'Logs pane'],
+			['Export', 'Export pane'],
+		] as const;
 
-	for (const [toolName, paneName] of destinations) {
-		await website.openDockPane(toolName, paneName);
-		const pane = website.page.getByRole('dialog', { name: paneName });
-		await expect(pane).toBeVisible();
-		await expect(pane.getByRole('button', { name: 'Close' })).toBeVisible();
+		for (const [toolName, paneName] of destinations) {
+			await website.openDockPane(toolName, paneName);
+			const pane = website.page.getByRole('dialog', { name: paneName });
+			await expect(pane).toBeVisible();
+			await expect(
+				pane.getByRole('button', { name: 'Close' })
+			).toBeVisible();
+		}
+
+		await expect(
+			dock.getByRole('button', { name: 'Hide tools' })
+		).toBeVisible();
+		await expect(
+			dock.getByRole('button', { name: 'Full width' })
+		).toHaveCount(0);
+		await expect(
+			website.page.getByRole('dialog', { name: 'Export pane' })
+		).toBeFocused();
+		const exportPane = website.page.getByRole('dialog', {
+			name: 'Export pane',
+		});
+		const preview = website.page.locator('[class*="site-view-content"]');
+		await exportPane.getByRole('button', { name: 'Close' }).click();
+		await expect(exportPane).not.toBeVisible();
+		await expect(preview).not.toHaveAttribute('inert', /.*/);
+		await expect(
+			dock.getByRole('button', { name: 'Export' })
+		).toBeFocused();
+
+		await dock.getByRole('button', { name: 'Hide tools' }).click();
+		await expect(
+			dock.getByRole('button', { name: 'Show tools' })
+		).toBeVisible();
+		await expect(
+			dock.getByRole('button', { name: 'New Playground' })
+		).not.toBeVisible();
+		await expect(dock.getByRole('combobox')).toBeVisible();
+		await dock.getByRole('button', { name: 'Show tools' }).click();
+		await expect(
+			dock.getByRole('button', { name: 'New Playground' })
+		).toBeVisible();
+
+		await website.page.setViewportSize({ width: 320, height: 700 });
+		await website.openDockPane('Site Settings');
+		const siteDetailsPane = website.page.getByRole('dialog', {
+			name: 'Site Settings pane',
+		});
+		const closeBounds = await siteDetailsPane
+			.getByRole('button', { name: 'Close' })
+			.boundingBox();
+		expect(closeBounds).not.toBeNull();
+
+		const previewBounds = await preview.boundingBox();
+		const dockBounds = await dock.boundingBox();
+		expect(previewBounds).not.toBeNull();
+		expect(dockBounds).not.toBeNull();
+		expect(previewBounds!.y + previewBounds!.height).toBeLessThanOrEqual(
+			dockBounds!.y + 1
+		);
 	}
-
-	await expect(
-		dock.getByRole('button', { name: 'Hide tools' })
-	).toBeVisible();
-	await expect(dock.getByRole('button', { name: 'Full width' })).toHaveCount(
-		0
-	);
-	await expect(
-		website.page.getByRole('dialog', { name: 'Export pane' })
-	).toBeFocused();
-	const exportPane = website.page.getByRole('dialog', {
-		name: 'Export pane',
-	});
-	const preview = website.page.locator('[class*="site-view-content"]');
-	await exportPane.getByRole('button', { name: 'Close' }).click();
-	await expect(exportPane).not.toBeVisible();
-	await expect(preview).not.toHaveAttribute('inert', /.*/);
-	await expect(dock.getByRole('button', { name: 'Export' })).toBeFocused();
-
-	await dock.getByRole('button', { name: 'Hide tools' }).click();
-	await expect(
-		dock.getByRole('button', { name: 'Show tools' })
-	).toBeVisible();
-	await expect(
-		dock.getByRole('button', { name: 'New Playground' })
-	).not.toBeVisible();
-	await expect(dock.getByRole('combobox')).toBeVisible();
-	await dock.getByRole('button', { name: 'Show tools' }).click();
-	await expect(
-		dock.getByRole('button', { name: 'New Playground' })
-	).toBeVisible();
-
-	await website.page.setViewportSize({ width: 320, height: 700 });
-	await website.openDockPane('Site Settings');
-	const siteDetailsPane = website.page.getByRole('dialog', {
-		name: 'Site Settings pane',
-	});
-	const closeBounds = await siteDetailsPane
-		.getByRole('button', { name: 'Close' })
-		.boundingBox();
-	expect(closeBounds).not.toBeNull();
-
-	const previewBounds = await preview.boundingBox();
-	const dockBounds = await dock.boundingBox();
-	expect(previewBounds).not.toBeNull();
-	expect(dockBounds).not.toBeNull();
-	expect(previewBounds!.y + previewBounds!.height).toBeLessThanOrEqual(
-		dockBounds!.y + 1
-	);
-});
+);
 
 test('should stat the database size without reading the database into JavaScript', async ({
 	website,
