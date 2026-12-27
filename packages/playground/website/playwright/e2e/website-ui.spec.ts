@@ -1899,7 +1899,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			`Saved-by-default Playgrounds rely on OPFS, which is not available in Playwright's ${browserName}.`
 		);
 
-		await website.page.goto('./');
+		await website.goto('./?wp=latest');
 		await expect(
 			website.page.getByRole('button', { name: 'Autosaved' })
 		).toBeVisible({
@@ -3512,7 +3512,10 @@ echo get_option('blogname');
 			});
 		});
 
-		await website.goto('./');
+		await website.goto('./?wp=latest');
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
 		await website.ensureSiteManagerIsClosed();
 
 		expect(new URL(website.page.url()).searchParams.get('site-slug')).toBe(
