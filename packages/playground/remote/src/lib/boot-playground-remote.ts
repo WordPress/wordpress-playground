@@ -236,6 +236,7 @@ export async function bootPlaygroundRemote() {
 		);
 	}
 	const webMCPBridge = createWebMCPFrameBridge(wpFrame);
+	let staticAssetBackfill: Promise<void> | undefined;
 	const phpRemoteApi: PHPRemoteApi = {
 		async onDownloadProgress(fn) {
 			return phpWorkerApi.onDownloadProgress(fn);
@@ -542,7 +543,13 @@ export async function bootPlaygroundRemote() {
 		 * @see backfillStaticFilesRemovedFromMinifiedBuild in the worker-thread.ts
 		 */
 		async backfillStaticFilesRemovedFromMinifiedBuild() {
-			await phpWorkerApi.backfillStaticFilesRemovedFromMinifiedBuild();
+			// Frame loads and ZIP imports must wait for the same extraction.
+			staticAssetBackfill ??= phpWorkerApi
+				.backfillStaticFilesRemovedFromMinifiedBuild()
+				.finally(() => {
+					staticAssetBackfill = undefined;
+				});
+			await staticAssetBackfill;
 		},
 
 		/**

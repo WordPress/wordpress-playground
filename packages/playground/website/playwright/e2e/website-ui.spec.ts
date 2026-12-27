@@ -1997,12 +1997,13 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 				const metadata = await site.getFileHandle('wp-runtime.json');
 				return JSON.parse(await (await metadata.getFile()).text());
 			}, getDirectoryNameForSlug(originalSite.slug));
-		await expect
-			.poll(
-				async () => (await readSavedMetadata()).initialOpfsSyncPending
-			)
-			.toBe(false);
-		const savedMetadata = await readSavedMetadata();
+		// A background thumbnail write can replace the metadata between reads.
+		// Keep the complete snapshot that reported the end of the initial sync.
+		let savedMetadata: Awaited<ReturnType<typeof readSavedMetadata>>;
+		await expect(async () => {
+			savedMetadata = await readSavedMetadata();
+			expect(savedMetadata.initialOpfsSyncPending).toBe(false);
+		}).toPass({ timeout: 60000 });
 		expect(savedMetadata.runtimeConfiguration.networking).toBe(true);
 		expect(savedMetadata.playgroundDefinedConstants).toBeDefined();
 		expect(savedMetadata.playgroundDefinedConstants).not.toHaveProperty(
