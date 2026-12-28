@@ -675,6 +675,45 @@ describe('BlueprintBundleEditor Run barrier', () => {
 		expect(mocks.setDockPaneOpen).not.toHaveBeenCalled();
 	});
 
+	it('keeps a reopened Blueprint pane open if the user switches away and back while a temporary site Run is pending', async () => {
+		let resolveRuntime!: (value: Record<string, unknown>) => void;
+		mocks.resolveRuntimeConfiguration.mockReturnValue(
+			new Promise<Record<string, unknown>>((resolve) => {
+				resolveRuntime = resolve;
+			})
+		);
+		await renderEditor({ dockPresentation: true, site: temporarySite });
+
+		await act(async () => {
+			getRunButton().click();
+			await Promise.resolve();
+		});
+
+		expect(mocks.resolveRuntimeConfiguration).toHaveBeenCalledTimes(1);
+
+		mocks.ui = {
+			...mocks.ui,
+			dockPaneSection: 'settings',
+		};
+		await renderEditor({ dockPresentation: true, site: temporarySite });
+
+		mocks.ui = {
+			...mocks.ui,
+			dockPaneSection: 'blueprint',
+		};
+		await renderEditor({ dockPresentation: true, site: temporarySite });
+
+		await act(async () => {
+			resolveRuntime({});
+			await Promise.resolve();
+		});
+
+		await vi.waitFor(() => {
+			expect(mocks.updateSite).toHaveBeenCalledTimes(1);
+		});
+		expect(mocks.setDockPaneOpen).not.toHaveBeenCalled();
+	});
+
 	it('keeps the Dock pane open when recreating a temporary site fails', async () => {
 		const updateSiteAction = { type: 'update-site' };
 		mocks.updateSite.mockReturnValue(updateSiteAction);
