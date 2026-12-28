@@ -573,6 +573,54 @@ test.describe('WordPress origin boundary', { tag: '@storage' }, () => {
 		}
 	});
 
+	test('a scoped redirect preserves a form POST to WordPress', async ({
+		page,
+		browserName,
+	}) => {
+		await page.goto('/?wp=6.9&php=8.3&storage=temp');
+		const wp = await ready(page);
+		const action = '/scoped-redirect-echo.php?source=test';
+		const expectedUrl = setURLScope(
+			new URL(action, wpOrigin),
+			getURLScope(new URL(wp.url()))
+		);
+
+		await page.evaluate(async (action) => {
+			const client = (window as any).playgroundSites.getClient();
+			await client.writeFile(
+				'/wordpress/scoped-redirect-echo.php',
+				`<?php
+				echo '<pre id="received-request">', htmlspecialchars(json_encode([
+					'method' => $_SERVER['REQUEST_METHOD'],
+					'body' => file_get_contents('php://input'),
+					'query' => $_GET['source'] ?? null,
+				])), '</pre>';`
+			);
+			await client.writeFile(
+				'/wordpress/scoped-redirect-form.html',
+				`<form method="post" action="${action}">
+					<input type="hidden" name="value" value="42">
+					<button>Submit request</button>
+				</form>`
+			);
+			await client.goTo('/scoped-redirect-form.html');
+		}, action);
+
+		await wp.getByRole('button', { name: 'Submit request' }).click();
+		await wp.waitForURL(expectedUrl.href);
+		const received = wp.locator('#received-request');
+		await expect(received).toBeVisible();
+		const request = JSON.parse(await received.innerText());
+		expect(request).toMatchObject({
+			method: 'POST',
+			query: 'test',
+		});
+		// WebKit currently drops the form body while following the service worker redirect.
+		if (browserName !== 'webkit') {
+			expect(request.body).toBe('value=42');
+		}
+	});
+
 	test('WordPress can fetch and navigate to a static file from the shared asset origin', async ({
 		page,
 	}) => {
