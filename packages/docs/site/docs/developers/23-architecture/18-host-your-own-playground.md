@@ -18,7 +18,7 @@ Self-hosting Playground gives you full control, but requires understanding a few
 
 - **Initial setup complexity**: Building and deploying Playground involves multiple steps. Allow time for troubleshooting during your first deployment.
 - **Static file hosting**: Playground is primarily static files (HTML, JS, WASM) with minimal server-side requirements.
-- **Browser-based execution**: All WordPress processing happens in the user's browser via WebAssembly—your server only delivers files.
+- **Browser-based execution**: All WordPress processing happens in the user's browser via WebAssembly. Your server only delivers files.
 
 ### Performance considerations
 
@@ -87,7 +87,7 @@ and WordPress from the same origin (except when served from
 `playground.localhost`, where WordPress is served from `wp.playground.localhost`,
 so your server must serve that hostname too). For a public instance that runs
 untrusted plugins or Blueprints, WordPress scripts can read saved files on the app
-origin—use a separate WordPress origin to reduce exposure, as described in the
+origin. Use a separate WordPress origin to reduce exposure, as described in the
 [split-origin deployment guide](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/website-deployment/wordpress-frame/README.md).
 If the artifact has expired or you need custom build settings,
 [build locally](#build-locally).
@@ -241,37 +241,62 @@ To rebuild the WordPress builds after customizing the `Dockerfile`, run the foll
 npm run rebuild:wordpress-builds
 ```
 
+This builds the WordPress releases bundled with Playground. `trunk` (also called `nightly`) is not built here: Playground downloads it from GitHub as it is, so it doesn't get your `Dockerfile` changes.
+
 To rebuild the website to include the custom WordPress builds, follow the instructions [here](#build-locally).
 
 ### Install plugins
 
 Here's an example of installing plugins for the data bundle.
 
-Before the section titled `Strip whitespaces from PHP files`.
+Add it to the `php` stage (`FROM php:8.0-cli AS php`), after the `COPY --from=emscripten` line and before the section titled `Strip whitespaces from PHP files`. That image includes `curl` but not `unzip`, so the example installs `unzip` first. `set -eu` stops the build if a download or an extraction fails.
 
 ```docker
 # === Preinstall plugins ===
 
-RUN cd wordpress/wp-content/mu-plugins && \
-    # Install plugins
+# The php:8.0-cli image includes curl but not unzip.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends unzip && \
+    rm -rf /var/lib/apt/lists/*
+
+# Download each plugin, extract it, and create its entry file in the mu-plugins root.
+RUN set -eu; \
+    mkdir -p wordpress/wp-content/mu-plugins; \
+    cd wordpress/wp-content/mu-plugins; \
     for plugin_name in example-plugin-1 example-plugin-2; do \
-      curl -L https://downloads.wordpress.org/plugin/{$plugin_name}.latest-stable.zip -o {$plugin_name}.zip && \
-      unzip $plugin_file && \
-      rm $plugin_file && \
-      # Create entry file in mu-plugins root
-      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > $plugin_name.php; \
-    done;
+      curl -fL "https://downloads.wordpress.org/plugin/$plugin_name.latest-stable.zip" -o "$plugin_name.zip"; \
+      unzip -q "$plugin_name.zip"; \
+      rm "$plugin_name.zip"; \
+      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > "$plugin_name.php"; \
+    done
 ```
+
+The loader line assumes each plugin's main file has the same name as its folder, such as `example-plugin-1/example-plugin-1.php`. Some plugins use another name: Hello Dolly's main file is `hello-dolly/hello.php`. For those, change the `require_once` path to the plugin's main file.
 
 You can download plugins from URLs other than the WordPress plugin directory, or use Git to pull them from elsewhere.
 
-It's also possible to copy from a local folder. For example, before `RUN`:
+It's also possible to copy from a local folder. For example, before the second `RUN`:
 
 ```
 COPY ./build-assets/*.zip /root/
 ```
 
 Then put the plugin zip files in `build-assets`. In this case, you may want to add their paths to `.gitignore`.
+
+`COPY` only puts the ZIP files in `/root`. To install them, extract them in the plugin `RUN` instead of downloading them. Name each ZIP after the plugin's folder (for example, rename `my-private-plugin.1.2.zip` to `my-private-plugin.zip`), because the loop uses that name for the archive, the folder, and the loader. The `test -f` line stops the build if the main file isn't where the loader expects it:
+
+```docker
+RUN set -eu; \
+    mkdir -p wordpress/wp-content/mu-plugins; \
+    cd wordpress/wp-content/mu-plugins; \
+    for plugin_name in my-private-plugin; do \
+      unzip -q "/root/$plugin_name.zip"; \
+      test -f "$plugin_name/$plugin_name.php"; \
+      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > "$plugin_name.php"; \
+    done
+```
+
+If a plugin's main file has another name, such as Hello Dolly's `hello-dolly/hello.php`, use that path in both the `test -f` line and the `require_once` line. Otherwise `test -f` checks a file that doesn't exist and stops the build.
 
 ### Import content
 

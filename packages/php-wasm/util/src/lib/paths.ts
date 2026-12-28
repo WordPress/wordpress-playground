@@ -237,7 +237,9 @@ export function ensureAbsolutePath(path: string) {
  * 2. Windows drive letter `C:\` → `/C/` (colons are invalid in
  *    Emscripten VFS paths and cause ENOTDIR errno 28)
  *
- * On POSIX systems this is effectively a no-op.
+ * This is not a no-op on POSIX systems. A backslash is a valid file name
+ * byte there, and this function still rewrites it to a slash. Call it
+ * only for Windows paths when the path can contain such a file name.
  *
  * @see https://github.com/emscripten-core/emscripten/issues/17829
  */

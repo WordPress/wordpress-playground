@@ -199,7 +199,6 @@
 				"reportsDirectory": "../../../coverage/packages/php-wasm/node",
 				"testFiles": [
 					"php-request-handler.spec.ts",
-					"mount.spec.ts",
 					"rotate-php-runtime.spec.ts",
 					"php-fopen.spec.ts",
 					"php-file-get-contents.spec.ts",
@@ -215,7 +214,6 @@
 				"reportsDirectory": "../../../coverage/packages/php-wasm/node",
 				"testFiles": [
 					"php-request-handler.spec.ts",
-					"mount.spec.ts",
 					"rotate-php-runtime.spec.ts",
 					"php-fopen.spec.ts",
 					"php-file-get-contents.spec.ts",
@@ -385,6 +383,23 @@
 				]
 			}
 		},
+		"test-mount-asyncify": {
+			"executor": "@nx/vitest:test",
+			"outputs": ["{workspaceRoot}/coverage/packages/php-wasm/node"],
+			"options": {
+				"reportsDirectory": "../../../coverage/packages/php-wasm/node",
+				"testFiles": ["mount.spec.ts"]
+			}
+		},
+		"test-mount-jspi": {
+			"executor": "@nx/vitest:test",
+			"outputs": ["{workspaceRoot}/coverage/packages/php-wasm/node"],
+			"options": {
+				"configFile": "packages/php-wasm/node/vite.jspi.config.ts",
+				"reportsDirectory": "../../../coverage/packages/php-wasm/node",
+				"testFiles": ["mount.spec.ts"]
+			}
+		},
 		"test-php-asyncify-all": {
 			"executor": "nx:noop",
 			"dependsOn": [
@@ -394,7 +409,8 @@
 				"test-group-4-asyncify",
 				"test-group-5-asyncify",
 				"test-group-6-asyncify",
-				"test-file-locking-asyncify"
+				"test-file-locking-asyncify",
+				"test-mount-asyncify"
 			]
 		},
 		"lint": {

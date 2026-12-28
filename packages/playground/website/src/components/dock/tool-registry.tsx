@@ -6,6 +6,7 @@ import {
 	external,
 	grid,
 	list,
+	megaphone,
 	page,
 	plus,
 	wordpress,
@@ -285,6 +286,27 @@ const definitions = [
 		layout: 'default',
 		Panel: TransferTool,
 		panelClassName: `${css.tabContents} ${css.toolTabContents}`,
+	},
+	{
+		section: 'updates',
+		get label() {
+			return __('What’s new', 'playground-website');
+		},
+		get ariaLabel() {
+			return __('What’s new', 'playground-website');
+		},
+		icon: <Icon icon={megaphone} size={24} />,
+		group: 'hidden',
+		get title() {
+			return __('What’s new in Playground', 'playground-website');
+		},
+		get description() {
+			return __(
+				'From make.wordpress.org/playground',
+				'playground-website'
+			);
+		},
+		layout: 'compact',
 	},
 	{
 		section: 'save',

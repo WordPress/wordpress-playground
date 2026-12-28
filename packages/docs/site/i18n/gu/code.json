@@ -389,34 +389,6 @@
 		"message": "દસ્તાવેજો શોધો",
 		"description": "The placeholder of the input of the DocSearch pop-up modal"
 	},
-	"theme.IdealImageMessage.loading": {
-		"message": "લોડ થઈ રહ્યું છે...",
-		"description": "When the full-scale image is loading"
-	},
-	"theme.IdealImageMessage.load": {
-		"message": "લોડ કરવા માટે ક્લિક કરો{sizeMessage}",
-		"description": "To prompt users to load the full image. sizeMessage is a parenthesized size figure."
-	},
-	"theme.IdealImageMessage.offline": {
-		"message": "તમારો બ્રાઉઝર ઓફલાઇન છે. છબી લોડ થઈ નથી",
-		"description": "When the user is viewing an offline document"
-	},
-	"theme.IdealImageMessage.404error": {
-		"message": "404. છબી મળી નથી",
-		"description": "When the image is not found"
-	},
-	"theme.IdealImageMessage.error": {
-		"message": "Error. ફરીથી લોડ કરવા માટે ક્લિક કરો",
-		"description": "When the image fails to load for unknown error"
-	},
-	"theme.Playground.result": {
-		"message": "પરિણામ",
-		"description": "The result label of the live codeblocks"
-	},
-	"theme.Playground.liveEditor": {
-		"message": "લાઇવ એડિટર",
-		"description": "The live editor label of the live codeblocks"
-	},
 	"theme.blog.post.plurals": {
 		"message": "એક પોસ્ટ | {count} પોસ્ટ્સ",
 		"description": "Pluralized label for \"{count} posts\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"

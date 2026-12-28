@@ -72,12 +72,60 @@ describe('Blueprint step setSiteLanguage()', () => {
 		vi.mocked(unzipFile).mockReset();
 	});
 
+	it.each([
+		'missing locale',
+		'unavailable catalog',
+		'unavailable archive',
+		'invalid archive',
+	])('keeps the existing language when there is a %s', async (failure) => {
+		const catalog = Response.json({
+			translations:
+				failure === 'missing locale'
+					? []
+					: [
+							{
+								language: 'es_ES',
+								package: 'https://example.com/es_ES.zip',
+							},
+						],
+		});
+		global.fetch = vi
+			.fn()
+			.mockResolvedValueOnce(
+				failure === 'unavailable catalog' ? Response.error() : catalog
+			)
+			.mockResolvedValueOnce(
+				failure === 'unavailable archive'
+					? Response.error()
+					: new Response('broken')
+			);
+		vi.mocked(unzipFile).mockRejectedValue(new Error('Invalid ZIP'));
+		const run = vi.fn().mockResolvedValue({ text: '6.8' });
+		const defineConstant = vi.fn();
+		const playground = {
+			documentRoot: '/wordpress',
+			run,
+			defineConstant,
+		} as unknown as UniversalPHP;
+
+		await setSiteLanguage(playground, { language: 'es' });
+
+		expect(defineConstant).not.toHaveBeenCalled();
+		// Only read the core version. The site's WPLANG option must survive a failed switch.
+		expect(run).toHaveBeenCalledTimes(1);
+	});
+
 	it('persists the selected language in the WPLANG option', async () => {
 		global.fetch = vi
 			.fn()
 			.mockResolvedValueOnce({
+				ok: true,
 				json: async () => ({
 					translations: [
+						{
+							language: 'es_AR',
+							package: 'https://example.com/es_AR.zip',
+						},
 						{
 							language: 'es_ES',
 							package: 'https://example.com/es_ES.zip',
@@ -105,7 +153,7 @@ describe('Blueprint step setSiteLanguage()', () => {
 			mkdir: vi.fn(),
 		} as unknown as UniversalPHP;
 
-		await setSiteLanguage(playground, { language: 'es_ES' });
+		await setSiteLanguage(playground, { language: 'es' });
 
 		expect(defineConstant).toHaveBeenCalledWith('WPLANG', 'es_ES');
 		const updateLanguageCall = run.mock.calls[1][0] as { code: string };
@@ -165,6 +213,7 @@ describe('browser language selection', () => {
 		const fetch = vi
 			.fn()
 			.mockResolvedValueOnce({
+				ok: true,
 				json: async () => ({
 					translations: ['de_DE', 'pt_BR', 'pt_PT', 'en_GB'].map(
 						(language) => ({
@@ -201,7 +250,8 @@ describe('browser language selection', () => {
 		} else {
 			expect(fetch).toHaveBeenCalledTimes(2);
 			expect(fetch).toHaveBeenLastCalledWith(
-				`https://example.com/${expected}.zip`
+				`https://example.com/${expected}.zip`,
+				{ signal: expect.anything() }
 			);
 			expect(unzipFile).toHaveBeenCalled();
 		}

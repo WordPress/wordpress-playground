@@ -35,8 +35,6 @@ export async function getBlueprintDeclaration(
 	return JSON.parse(blueprintText);
 }
 
-export type BlueprintType = 'bundle' | 'declaration';
-
 export class BlueprintReflection {
 	private readonly declaration:
 		| BlueprintV1Declaration

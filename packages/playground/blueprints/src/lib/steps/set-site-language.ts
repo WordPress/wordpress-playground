@@ -1,7 +1,8 @@
 import type { StepHandler } from '.';
 import { unzipFile } from '@wp-playground/common';
 import { logger } from '@php-wasm/logger';
-import { phpVar, Semaphore } from '@php-wasm/util';
+import { installWordPressCoreTranslation } from '@wp-playground/wordpress';
+import { joinPaths, phpVar, Semaphore } from '@php-wasm/util';
 /**
  * @inheritDoc setSiteLanguage
  * @hasRunnableExample
@@ -24,62 +25,26 @@ export interface SetSiteLanguageStep {
 	language: string;
 }
 
-/**
- * Get the translation package URL for a given WordPress version and language.
- * The translation package URL is fetched from the WordPress.org API based on
- * the provided WordPress version.
- *
- * If the translation package is not found, an error is thrown.
- */
-export const getWordPressTranslationUrl = async (
-	wpVersion: string,
-	language: string
-): Promise<string> => {
-	const languageTranslations = await fetch(
-		`https://api.wordpress.org/translations/core/1.0/?version=${wpVersion}`
-	);
-	const languageTranslationsJson = await languageTranslations.json();
-	const languageTranslation = languageTranslationsJson.translations.find(
-		(translation: any) =>
-			translation.language.toLowerCase() === language.toLowerCase()
-	);
-
-	if (!languageTranslation) {
-		throw new Error(
-			`Failed to get ${language} translation package for WordPress ${wpVersion}.`
-		);
-	}
-
-	return languageTranslation.package;
-};
+export { getWordPressTranslationUrl } from '@wp-playground/wordpress';
 
 /**
  * Sets the site language and download translations.
  */
 export const setSiteLanguage: StepHandler<SetSiteLanguageStep> = async (
 	playground,
-	{ language },
+	{ language: requestedLanguage },
 	progress
 ) => {
 	progress?.tracker.setCaption(progress?.initialCaption || 'Translating');
 
 	const docroot = await playground.documentRoot;
 
-	const wpVersion = (
-		await playground.run({
-			code: `<?php
-			require '${docroot}/wp-includes/version.php';
-			echo $wp_version;
-		`,
-		})
-	).text;
-
-	const browserTranslation =
-		language === 'browser'
-			? await getBrowserTranslation(wpVersion)
-			: undefined;
-	if (language === 'browser') {
-		language = browserTranslation?.language ?? 'en_US';
+	const language = await installWordPressCoreTranslation(
+		playground,
+		requestedLanguage
+	);
+	if (!language) {
+		return;
 	}
 
 	await playground.defineConstant('WPLANG', language);
@@ -95,14 +60,7 @@ export const setSiteLanguage: StepHandler<SetSiteLanguageStep> = async (
 		return;
 	}
 
-	const translations = [
-		{
-			url:
-				browserTranslation?.package ??
-				(await getWordPressTranslationUrl(wpVersion, language)),
-			type: 'core',
-		},
-	];
+	const translations: { url: string; type: 'plugin' | 'theme' }[] = [];
 
 	const pluginListResponse = await playground.run({
 		code: `<?php
@@ -163,32 +121,25 @@ export const setSiteLanguage: StepHandler<SetSiteLanguageStep> = async (
 		});
 	}
 
-	if (!(await playground.isDir(`${docroot}/wp-content/languages/plugins`))) {
-		await playground.mkdir(`${docroot}/wp-content/languages/plugins`);
-	}
-	if (!(await playground.isDir(`${docroot}/wp-content/languages/themes`))) {
-		await playground.mkdir(`${docroot}/wp-content/languages/themes`);
-	}
-
 	// Fetch translations in parallel
 	const fetchQueue = new Semaphore({ concurrency: 5 });
 	const translationsQueue = translations.map(({ url, type }) =>
 		fetchQueue.run(async () => {
 			try {
-				const response = await fetch(url);
+				const response = await fetch(url, {
+					signal: AbortSignal.timeout(15000),
+				});
 				if (!response.ok) {
 					throw new Error(
 						`Failed to download translations for ${type}: ${response.statusText}`
 					);
 				}
 
-				let destination = `${docroot}/wp-content/languages`;
-				if (type === 'plugin') {
-					destination += '/plugins';
-				} else if (type === 'theme') {
-					destination += '/themes';
-				}
-
+				const destination = joinPaths(
+					docroot,
+					'wp-content/languages',
+					type === 'plugin' ? 'plugins' : 'themes'
+				);
 				await unzipFile(
 					playground,
 					new File(
@@ -198,28 +149,6 @@ export const setSiteLanguage: StepHandler<SetSiteLanguageStep> = async (
 					destination
 				);
 			} catch (error) {
-				/**
-				 * Throw an error when a core translation isn't found.
-				 *
-				 * The language slug used in the Blueprint is not recognized by the
-				 * WordPress.org API and will always return a 404. This is likely
-				 * unintentional – perhaps a typo or the API consumer guessed the
-				 * slug wrong.
-				 *
-				 * The least we can do is communicate the problem.
-				 */
-				if (type === 'core') {
-					throw new Error(
-						`Failed to download translations for WordPress. Please check if the language code ${language} is correct. You can find all available languages and translations on https://translate.wordpress.org/.`
-					);
-				}
-				/**
-				 * WordPress core has translations for the requested language,
-				 * but one of the installed plugins or themes doesn't.
-				 *
-				 * This is fine. Not all plugins and themes have translations for
-				 * every language. Let's just log a warning and move on.
-				 */
 				logger.warn(
 					`Error downloading translations for ${type}: ${error}`
 				);
@@ -228,53 +157,3 @@ export const setSiteLanguage: StepHandler<SetSiteLanguageStep> = async (
 	);
 	await Promise.all(translationsQueue);
 };
-
-/** Resolve browser preferences against translations available for this WordPress version. */
-async function getBrowserTranslation(
-	wpVersion: string
-): Promise<{ language: string; package?: string } | undefined> {
-	// Node.js also exposes navigator, but its locale is not a browser preference.
-	if (
-		typeof navigator === 'undefined' ||
-		!(typeof window !== 'undefined' || 'WorkerGlobalScope' in globalThis)
-	) {
-		return;
-	}
-
-	const preferences = navigator.languages?.length
-		? navigator.languages
-		: [navigator.language];
-	const response = await fetch(
-		`https://api.wordpress.org/translations/core/1.0/?version=${wpVersion}`
-	);
-	const { translations } = (await response.json()) as {
-		translations: { language: string; package: string }[];
-	};
-	const available = [
-		{ language: 'en_US', package: undefined },
-		...translations,
-	];
-	for (const preference of preferences) {
-		let tag = preference.toLowerCase();
-		while (tag) {
-			const exact = available.find(
-				({ language }) =>
-					language.replaceAll('_', '-').toLowerCase() === tag
-			);
-			const match =
-				exact ??
-				available.find(({ language }) =>
-					language
-						.replaceAll('_', '-')
-						.toLowerCase()
-						.startsWith(tag + '-')
-				);
-			if (match) {
-				return match;
-			}
-			const separator = tag.lastIndexOf('-');
-			tag = separator === -1 ? '' : tag.slice(0, separator);
-		}
-	}
-	return undefined;
-}

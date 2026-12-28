@@ -23,8 +23,6 @@ export const TLSExtensionsHandlers = {
 	renegotiation_info: RenegotiationInfoExtension,
 } as const;
 
-export type SupportedTLSExtension = keyof typeof TLSExtensionsHandlers;
-
 export type ParsedExtension =
 	| {
 			type: 'server_name';

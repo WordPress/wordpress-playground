@@ -21,25 +21,6 @@ export function _x(text: string, _context: string): string {
 }
 
 /**
- * Retrieve the singular or plural form based on the number.
- */
-export function _n(single: string, plural: string, number: number): string {
-	return number === 1 ? single : plural;
-}
-
-/**
- * Retrieve the singular or plural form with context.
- */
-export function _nx(
-	single: string,
-	plural: string,
-	number: number,
-	_context: string
-): string {
-	return number === 1 ? single : plural;
-}
-
-/**
  * Format a string with placeholders.
  */
 export function sprintf(format: string, ...args: unknown[]): string {

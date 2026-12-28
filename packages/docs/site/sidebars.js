@@ -162,7 +162,6 @@ const sidebars = {
 						id: 'developers/xdebug/introduction',
 					},
 					items: [
-						'developers/xdebug/introduction',
 						'developers/xdebug/getting-started',
 						'developers/xdebug/trace-and-profile',
 					],

@@ -1,127 +1,141 @@
-import type { PHP } from '@php-wasm/universal';
+import type { PHP, UniversalPHP } from '@php-wasm/universal';
+import { logger } from '@php-wasm/logger';
 import { joinPaths, phpVar } from '@php-wasm/util';
-import { unzipFile } from '@wp-playground/common';
+import {
+	findMatchingLocale,
+	getBrowserLanguages,
+	unzipFile,
+} from '@wp-playground/common';
+
+interface CoreTranslation {
+	language: string;
+	package?: string;
+}
 
 /** Preload core translations before the installer creates default content. */
 export async function prepareLocalizedInstallation(
 	php: PHP,
 	language: string
 ): Promise<{ language: string; title?: string }> {
-	if (language === 'en_US') {
-		return { language };
-	}
-
-	const preferences =
-		language === 'browser' ? getBrowserLanguages() : undefined;
-	if (preferences?.length === 0) {
+	const installed = await installWordPressCoreTranslation(php, language);
+	if (!installed || installed === 'en_US') {
 		return { language: 'en_US' };
 	}
-
-	const version = await php.run({
-		code: `<?php
-			require ${phpVar(joinPaths(php.documentRoot, 'wp-includes/version.php'))};
-			echo $wp_version;
-		`,
-	});
-	const response = await fetch(
-		`https://api.wordpress.org/translations/core/1.0/?version=${version.text}`
-	);
-	if (!response.ok) {
-		throw new Error(
-			`Failed to load WordPress translations: ${response.status}`
-		);
-	}
-	const { translations } = (await response.json()) as {
-		translations: { language: string; package: string }[];
-	};
-	const available: { language: string; package?: string }[] = [
-		{ language: 'en_US' },
-		...translations,
-	];
-	const translation = preferences
-		? matchBrowserLanguage(preferences, available)
-		: available.find(
-				(translation) =>
-					translation.language.toLowerCase() ===
-					language.toLowerCase()
-			);
-	if (!translation) {
-		if (preferences) {
-			return { language: 'en_US' };
-		}
-		throw new Error(
-			`No ${language} translation for WordPress ${version.text}.`
-		);
-	}
-	if (!translation.package) {
-		return { language: translation.language };
-	}
-
-	const archive = await fetch(translation.package);
-	if (!archive.ok) {
-		throw new Error(
-			`Failed to download ${translation.language} translations.`
-		);
-	}
-	const directory = joinPaths(php.documentRoot, 'wp-content/languages');
-	php.mkdir(directory);
-	await unzipFile(
-		php,
-		new File([await archive.arrayBuffer()], 'translations.zip'),
-		directory
-	);
 
 	// Use a separate PHP execution so the installer starts with a fresh locale.
 	const title = await php.run({
 		code: `<?php
 			define('WP_INSTALLING', true);
 			require ${phpVar(joinPaths(php.documentRoot, 'wp-load.php'))};
-			load_default_textdomain(${phpVar(translation.language)});
+			load_default_textdomain(${phpVar(installed)});
 			echo __('My Site');
 		`,
 	});
-	return { language: translation.language, title: title.text };
+	return { language: installed, title: title.text };
 }
 
-/** Read browser preferences without using Node.js's navigator locale. */
-function getBrowserLanguages(): readonly string[] {
+/** Return a locale only once WordPress can use it. A missing pack leaves the site as it was. */
+export async function installWordPressCoreTranslation(
+	php: UniversalPHP,
+	language: string
+): Promise<string | undefined> {
+	const useBrowser = language === 'browser';
+	const preferences = useBrowser ? getBrowserLanguages() : [language];
 	if (
-		typeof navigator === 'undefined' ||
-		!(typeof window !== 'undefined' || 'WorkerGlobalScope' in globalThis)
+		!preferences.length ||
+		(!useBrowser && findMatchingLocale(preferences, ['en_US']))
 	) {
-		return [];
+		return 'en_US';
 	}
-	return navigator.languages?.length
-		? navigator.languages
-		: [navigator.language];
+
+	const docroot = await php.documentRoot;
+	const version = await php.run({
+		code: `<?php
+			require ${phpVar(joinPaths(docroot, 'wp-includes/version.php'))};
+			echo $wp_version;
+		`,
+	});
+	try {
+		const translation = await findCoreTranslation(
+			version.text,
+			preferences,
+			useBrowser
+		);
+		if (!translation) {
+			if (useBrowser) {
+				return 'en_US';
+			}
+			throw new Error(
+				`No matching translation for WordPress ${version.text}.`
+			);
+		}
+		if (translation.language !== 'en_US') {
+			if (!translation.package) {
+				throw new Error(
+					`Missing translation package for ${translation.language}.`
+				);
+			}
+			const archive = await fetch(translation.package, {
+				signal: AbortSignal.timeout(15000),
+			});
+			if (!archive.ok) {
+				throw new Error(
+					`Translation download returned HTTP ${archive.status}.`
+				);
+			}
+			await unzipFile(
+				php,
+				new File([await archive.arrayBuffer()], 'translations.zip'),
+				joinPaths(docroot, 'wp-content/languages')
+			);
+		}
+		return translation.language;
+	} catch (error) {
+		logger.warn(
+			`Could not install WordPress language "${language}". Keeping the site language.`,
+			error
+		);
+		return undefined;
+	}
 }
 
-/** Try preferred locales in order, including less specific regional fallbacks. */
-function matchBrowserLanguage<T extends { language: string }>(
-	preferences: readonly string[],
-	available: T[]
-): T | undefined {
-	for (const preference of preferences) {
-		let tag = preference.toLowerCase();
-		while (tag) {
-			const exact = available.find(
-				({ language }) =>
-					language.replaceAll('_', '-').toLowerCase() === tag
-			);
-			const match =
-				exact ??
-				available.find(({ language }) =>
-					language
-						.replaceAll('_', '-')
-						.toLowerCase()
-						.startsWith(tag + '-')
-				);
-			if (match) {
-				return match;
-			}
-			const separator = tag.lastIndexOf('-');
-			tag = separator === -1 ? '' : tag.slice(0, separator);
-		}
+/** Look up the core package URL for consumers that explicitly require a downloadable pack. */
+export async function getWordPressTranslationUrl(
+	wpVersion: string,
+	language: string
+): Promise<string> {
+	const translation = await findCoreTranslation(wpVersion, [language], false);
+	if (!translation?.package) {
+		throw new Error(
+			`Failed to get ${language} translation package for WordPress ${wpVersion}.`
+		);
 	}
-	return undefined;
+	return translation.package;
+}
+
+async function findCoreTranslation(
+	wpVersion: string,
+	preferences: readonly string[],
+	useBrowser: boolean
+): Promise<CoreTranslation | undefined> {
+	const response = await fetch(
+		`https://api.wordpress.org/translations/core/1.0/?version=${encodeURIComponent(wpVersion)}`,
+		{ signal: AbortSignal.timeout(15000) }
+	);
+	if (!response.ok) {
+		throw new Error(
+			`Translation catalog returned HTTP ${response.status}.`
+		);
+	}
+	const { translations } = (await response.json()) as {
+		translations: CoreTranslation[];
+	};
+	const locale = findMatchingLocale(
+		preferences,
+		['en_US', ...translations.map(({ language }) => language)],
+		useBrowser
+	);
+	return locale === 'en_US'
+		? { language: locale }
+		: translations.find((translation) => translation.language === locale);
 }

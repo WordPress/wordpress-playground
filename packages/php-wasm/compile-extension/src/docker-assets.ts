@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -197,7 +197,10 @@ export function getDockerAssetsCacheRoot(): string {
 	}
 	const home = os.homedir();
 	if (home) {
-		return path.join(home, '.cache/php-wasm/compile-extension/docker-assets');
+		return path.join(
+			home,
+			'.cache/php-wasm/compile-extension/docker-assets'
+		);
 	}
 	return path.join(os.tmpdir(), 'php-wasm/compile-extension/docker-assets');
 }
@@ -212,16 +215,6 @@ function readPackageJson(packageRoot: string): { version?: string } {
 		// paths; keeping the API sync avoids threading async through ref helpers.
 		readFileSync(packageJsonPath, 'utf8')
 	) as { version?: string };
-}
-
-export async function readDockerAssetSource(
-	phpWasmRoot: string
-): Promise<{ repository: string; ref: string } | undefined> {
-	const sourceFile = path.join(phpWasmRoot, 'source.json');
-	if (!existsSync(sourceFile)) {
-		return undefined;
-	}
-	return readJsonFile(sourceFile);
 }
 
 function stableHash(value: string): string {
@@ -265,19 +258,12 @@ function pathSegmentMatchesPattern(segment: string, pattern: string): boolean {
 		return segment === pattern;
 	}
 	return new RegExp(
-		`^${pattern
-			.split('*')
-			.map(escapeRegExp)
-			.join('.*')}$`
+		`^${pattern.split('*').map(escapeRegExp).join('.*')}$`
 	).test(segment);
 }
 
 function escapeRegExp(value: string): string {
 	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-async function readJsonFile<T>(filename: string): Promise<T> {
-	return JSON.parse(await readFile(filename, 'utf8')) as T;
 }
 
 function isExistingPathError(error: unknown): boolean {

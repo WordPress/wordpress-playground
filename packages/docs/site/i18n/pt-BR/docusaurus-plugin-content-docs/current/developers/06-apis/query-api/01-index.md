@@ -1,36 +1,33 @@
 ---
+title: Configure o WordPress Playground com uma URL (Query API)
 sidebar_position: 5
 slug: /developers/apis/query-api
-description: Esta página detalha a Query API do WordPress Playground, permitindo configurar uma instância WP via parâmetros de URL.
+description: Use a Query API para compartilhar uma URL do WordPress Playground que define as versões do WordPress e do PHP, instala plugins ou temas ou carrega um Blueprint.
 ---
 
 <!--
-# Query API
+# Configure WordPress Playground with a URL (Query API)
 -->
 
-# API de Query
+# Configure o WordPress Playground com uma URL (Query API)
 
 <!--
-WordPress Playground exposes a simple API that you can use to configure the Playground in the browser.
+Use a URL to open WordPress Playground with a specific setup. Add query parameters to choose a WordPress or PHP version, install a plugin or theme, or load a Blueprint. Share that URL so someone else can start with the same configuration.
 -->
 
-O WordPress Playground expõe uma API simples que você pode usar para configurar o Playground no navegador.
+Use uma URL para abrir o WordPress Playground com uma configuração específica. Adicione parâmetros de consulta à URL para escolher a versão do WordPress ou do PHP, instalar um plugin ou tema ou carregar um Blueprint. Compartilhe a URL para que outras pessoas possam começar com a mesma configuração.
 
 <!--
-It works by passing configuration options as query parameters to the Playground URL. For example, to install the pendant theme, you would use the following URL:
+When you open [https://playground.wordpress.net/?theme=pendant](https://playground.wordpress.net/?theme=pendant), Playground installs and activates the Pendant theme and logs you in as an administrator.
 -->
 
-Ela funciona passando opções de configuração como parâmetros de consulta (query) para a URL do Playground. Por exemplo, para instalar o tema pendant, você usaria a seguinte URL:
-
-```text
-https://playground.wordpress.net/?theme=pendant
-```
+Quando você abre [https://playground.wordpress.net/?theme=pendant](https://playground.wordpress.net/?theme=pendant), o Playground instala e ativa o tema Pendant e dá a você acesso automático ao WordPress como administrador.
 
 <!--
-You can go ahead and try it out. The Playground will automatically install the theme and log you in as an admin. You may even embed this URL in your website using an `<iframe>` tag:
+You can also embed Playground on your website using the same URL in an `<iframe>`.
 -->
 
-Você pode testar isso agora mesmo. O Playground instalará automaticamente o tema e fará login como administrador. Você pode até incorporar essa URL no seu site usando uma tag `<iframe>`:
+Você também pode usar a mesma URL em um `<iframe>` para incorporar o Playground ao seu site.
 
 ```html
 <iframe src="https://playground.wordpress.net/?theme=pendant"></iframe>

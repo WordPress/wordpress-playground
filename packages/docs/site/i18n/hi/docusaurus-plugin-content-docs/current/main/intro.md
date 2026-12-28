@@ -2,10 +2,10 @@
 title: परिचय
 slug: /
 id: introduction
-description: WordPress Playground डॉक्स में आपका स्वागत है! यह पेज दस्तावेज़ों की संरचना का परिचय देता है और आपको सही जगह तक पहुंचने में मदद करता है।
+description: WordPress Playground दस्तावेज़ीकरण में आपका स्वागत है! यह पृष्ठ दस्तावेज़ीकरण की संरचना बताता है और सही जगह तक पहुँचने में आपकी मदद करता है।
 ---
 
-# WordPress Playground डॉक्स
+# WordPress Playground दस्तावेज़ीकरण
 
 <!--
 # WordPress Playground Docs
@@ -13,7 +13,7 @@ description: WordPress Playground डॉक्स में आपका स्�
 
 <div class="callout callout-info">
 
-**क्या आप आधिकारिक Playground वेबसाइट ढूंढ रहे हैं?**
+**क्या आप आधिकारिक Playground वेबसाइट ढूँढ रहे हैं?**
 
 <!--
 <div class="callout callout-info">
@@ -25,20 +25,20 @@ WordPress Playground website moved to [wordpress.org/playground/](https://wordpr
 </div>
 -->
 
-WordPress Playground वेबसाइट अब [wordpress.org/playground/](https://wordpress.org/playground/) पर है। आप जिस साइट पर अभी हैं, वह दस्तावेज़ों के लिए है।
+WordPress Playground वेबसाइट अब [wordpress.org/playground/](https://wordpress.org/playground/) पर है। आप अभी जिस साइट पर हैं, उस पर दस्तावेज़ीकरण है।
 
 </div>
 
-👋नमस्कार! WordPress Playground के दस्तावेज़ों में आपका हार्दिक स्वागत है।
+👋 हैलो! WordPress Playground दस्तावेज़ीकरण में आपका स्वागत है।
 
 <!--
 👋 Hi! Welcome to WordPress Playground documentation.
 Playground is an online tool to experiment and learn about WordPress. This site (Documentation) is where you will find all the information you need to start using Playground.
 -->
 
-Playground, WordPress के साथ प्रयोग करने और सीखने का एक ऑनलाइन टूल है। यह साइट (Documentation) वह जगह है जहां आपको Playground का उपयोग शुरू करने के लिए सभी जरूरी जानकारी मिलेगी।
+Playground, वर्डप्रेस के साथ प्रयोग करने और उसके बारे में सीखने का एक ऑनलाइन टूल है। यह साइट (Documentation) वह जगह है, जहाँ आपको Playground का उपयोग शुरू करने के लिए ज़रूरी सारी जानकारी मिलेगी।
 
-<p class="docs-hubs">WordPress Playground दस्तावेज़ 4 अलग-अलग हब (सब-साइट्स) में विभाजित हैं:</p>
+<p class="docs-hubs">WordPress Playground दस्तावेज़ीकरण चार अलग-अलग हब (सब-साइट) में बँटा है:</p>
 
 <!--
 <p class="docs-hubs">The WordPress Playground documentation is distributed across four separate hubs (subsites):</p>
@@ -48,19 +48,19 @@ Playground, WordPress के साथ प्रयोग करने और �
 - [**API Reference**](/api) – All the APIs exposed by WordPress Playground
 -->
 
-- 👉 [**Documentation**](/) (आप यहां हैं) – WP Playground का परिचय, शुरुआती गाइड और WP Playground डॉक्स के लिए आपका प्रवेश बिंदु।
-- [**Blueprints**](/blueprints) – Blueprints JSON फाइलें हैं जो आपके WordPress Playground इंस्टेंस को सेटअप करती हैं। उनकी संभावनाओं के बारे में Blueprints डॉक्स हब में जानें।
-- [**Developers**](/developers) – WordPress Playground को एक प्रोग्रामेबल टूल के रूप में बनाया गया है। Developers डॉक्स हब में जानें कि आप इसे अपने कोड से क्या-क्या कर सकते हैं।
-- [**API Reference**](/api) – WordPress Playground द्वारा उपलब्ध कराए गए सभी APIs
+- 👉 [**Documentation**](/) (आप यहाँ हैं) – WP Playground का परिचय, शुरुआती गाइड और WP Playground दस्तावेज़ीकरण में आपका प्रवेश बिंदु।
+- [**Blueprints**](/blueprints) – ब्लूप्रिंट JSON फ़ाइलें हैं, जिनसे आप अपना WordPress Playground इंस्टेंस सेट अप करते हैं। Blueprints हब में इनकी संभावनाओं के बारे में जानें।
+- [**Developers**](/developers) – WordPress Playground को एक प्रोग्राम करने योग्य टूल के रूप में बनाया गया था। Developers हब में जानें कि आप अपने कोड से इसके साथ क्या-क्या कर सकते हैं।
+- [**API Reference**](/api) – WordPress Playground द्वारा उपलब्ध कराए गए सभी API
 
-## इस डॉक्यूमेंटेशन हब में नेविगेट करना
+## इस दस्तावेज़ीकरण हब में नेविगेट करना {#navigating-this-documentation-hub}
 
 <!--
 ## Navigating this documentation hub
 This docs hub is focused on starting with WordPress Playground and is divided into the following major sections.
 -->
 
-यह डॉक्स हब WordPress Playground की शुरुआत पर केंद्रित है और नीचे दिए गए प्रमुख सेक्शनों में विभाजित है।
+यह दस्तावेज़ीकरण हब WordPress Playground से शुरुआत करने पर केंद्रित है और नीचे दिए गए मुख्य सेक्शन में बँटा है।
 
 <!--
 - **[Quick Start Guide](/quick-start-guide)**: For those just starting out with WordPress Playground, this is where you can get up and running with WordPress Playground quickly to [start a new WordPress site](/quick-start-guide#start-a-new-wordpress-site) and [try a block/theme/plugin](/quick-start-guide#try-a-block-a-theme-or-a-plugin) or [test a specific WordPress/PHP version](/quick-start-guide#use-a-specific-wordpress-or-php-version).
@@ -72,21 +72,21 @@ This docs hub is focused on starting with WordPress Playground and is divided in
 - **[Links and resources](/links-and-resources)**: A nice compilation of useful links and resources related to WordPress Playground.
 -->
 
-- **[Quick Start Guide](/quick-start-guide)**: जो लोग WordPress Playground के साथ अभी शुरुआत कर रहे हैं, उनके लिए यह सबसे सही जगह है जहां आप जल्दी से शुरू कर सकते हैं: [नई WordPress साइट शुरू करें](/quick-start-guide#start-a-new-wordpress-site), [ब्लॉक/थीम/प्लगइन आज़माएं](/quick-start-guide#try-a-block-a-theme-or-a-plugin), या [किसी खास WordPress/PHP वर्शन का परीक्षण करें](/quick-start-guide#use-a-specific-wordpress-or-php-version)।
+- **[Quick Start Guide](/quick-start-guide)**: अगर आप WordPress Playground के साथ अभी शुरुआत कर रहे हैं, तो यहाँ से जल्दी शुरू करें: [नई वर्डप्रेस साइट शुरू करें](/quick-start-guide#start-a-new-wordpress-site), [कोई ब्लॉक/थीम/प्लगइन आज़माएँ](/quick-start-guide#try-a-block-a-theme-or-a-plugin) या [किसी खास वर्डप्रेस/PHP संस्करण का परीक्षण करें](/quick-start-guide#use-a-specific-wordpress-or-php-version)।
 
-- **[Playground web instance](/web-instance)**: https://playground.wordpress.net/ पर मिलने वाले Playground इंस्टेंस के बारे में और जानें।
+- **[Playground web instance](/web-instance)**: https://playground.wordpress.net/ पर मिलने वाले Playground इंस्टेंस के बारे में और जानें
 
-- **[About Playground](/about)**: WordPress Playground क्या है, यह कितना सुरक्षित है, आप इसके साथ क्या कर सकते हैं और इसकी कुछ वर्तमान सीमाओं के बारे में जानने के लिए इस सेक्शन में जाएं।
+- **[About Playground](/about)**: WordPress Playground क्या है, यह कितना सुरक्षित है, आप इससे क्या कर सकते हैं और इसकी मौजूदा सीमाएँ क्या हैं, यह जानने के लिए यह सेक्शन देखें।
 
-    जानें कि आप WordPress Playground का उपयोग करके अपने प्रोडक्ट [Build](./about/build), [Test](./about/test), और [Launch](./about/launch) कैसे कर सकते हैं।
+    जानें कि आप अपने प्रोडक्ट को [बिल्ड](./about/build), [टेस्ट](./about/test) और [लॉन्च](./about/launch) करने के लिए WordPress Playground का उपयोग कैसे कर सकते हैं।
 
-- **[Guides](/guides)**: नई स्किल्स सीखने, चरण-दर-चरण निर्देश पाने और उपयोगी समझ विकसित करने के लिए हमारे विस्तृत गाइड्स देखें। सीखने और आगे बढ़ने के लिए अभी शुरू करें!
+- **[Guides](/guides)**: नई स्किल सीखने, चरण-दर-चरण निर्देश पाने और काम की जानकारी के लिए हमारी विस्तृत गाइड देखें। सीखने और आगे बढ़ने के लिए शुरू करें!
 
-- **[Contributing](/contributing)**: WordPress Playground एक ओपन-सोर्स प्रोजेक्ट है जो हर तरह के योगदानकर्ताओं का स्वागत करता है—कोड से डिज़ाइन तक, दस्तावेज़ों से ट्रायेज तक। योगदान कैसे करना है, यहां जानें।
+- **[Contributing](/contributing)**: WordPress Playground एक ओपन-सोर्स प्रोजेक्ट है, जो कोड से डिज़ाइन तक और दस्तावेज़ीकरण से ट्रायेज तक, हर तरह के योगदानकर्ताओं का स्वागत करता है। योगदान करने का तरीका यहाँ जानें।
 
-- **[Links and resources](/links-and-resources)**: WordPress Playground से संबंधित उपयोगी लिंक और संसाधनों का एक अच्छा संग्रह।
+- **[Links and resources](/links-and-resources)**: WordPress Playground से जुड़े उपयोगी लिंक और संसाधनों का एक अच्छा संग्रह।
 
-## शुरुआती कदम
+## शुरुआती कदम {#first-steps}
 
 <!--
 ## First steps
@@ -98,11 +98,11 @@ Whether you're a developer, a non-technical user, or a contributor, these docs w
 - [WordCamp Contributor Day](/contributing/contributor-day)
 -->
 
-चाहे आप डेवलपर हों, गैर-तकनीकी उपयोगकर्ता हों, या योगदानकर्ता हों, ये डॉक्स आपकी सीखने की यात्रा की शुरुआत में आपका मार्गदर्शन करेंगे:
+चाहे आप डेवलपर हों, गैर-तकनीकी उपयोगकर्ता हों या योगदानकर्ता, यह दस्तावेज़ीकरण सीखने की आपकी शुरुआत में आपका मार्गदर्शन करेगा:
 
 - [5 मिनट में WordPress Playground का उपयोग शुरू करें](/quick-start-guide) (और [डेमो साइट](https://playground.wordpress.net/) भी देखें)
 - WordPress Playground के साथ [डेवलपमेंट शुरू करें](https://developer.wordpress.org/playground/developers/build-an-app/)
-- Playground को zero-setup [लोकल डेवलपमेंट एनवायरनमेंट](/developers/local-development/) के रूप में उपयोग करें
+- Playground को बिना सेटअप वाले [लोकल डेवलपमेंट एनवायरनमेंट](/developers/local-development/) के रूप में उपयोग करें
 - [सीमाओं](/developers/limitations) के बारे में पढ़ें
 - [WordCamp Contributor Day](/contributing/contributor-day)
 
@@ -112,18 +112,18 @@ Whether you're a developer, a non-technical user, or a contributor, these docs w
 Read [**Introduction to Playground: running WordPress in the browser**](https://developer.wordpress.org/news/2024/04/05/introduction-to-playground-running-wordpress-in-the-browser/) blog post in the [WordPress Developer Blog](https://developer.wordpress.org/news) for a great introduction to WordPress Playground
 -->
 
-[**Introduction to Playground: running WordPress in the browser**](https://developer.wordpress.org/news/2024/04/05/introduction-to-playground-running-wordpress-in-the-browser/) ब्लॉग पोस्ट को [WordPress Developer Blog](https://developer.wordpress.org/news) पर पढ़ें। यह WordPress Playground का बेहतरीन परिचय देता है।
+WordPress Playground के बेहतरीन परिचय के लिए [WordPress Developer Blog](https://developer.wordpress.org/news) पर [**Introduction to Playground: running WordPress in the browser**](https://developer.wordpress.org/news/2024/04/05/introduction-to-playground-running-wordpress-in-the-browser/) ब्लॉग पोस्ट पढ़ें
 
 </div>
 
-## गहराई से समझें
+## गहराई से समझें {#take-a-deep-dive}
 
 <!--
 ## Take a deep dive
 If you're a developer or tech user, you may want to check directly the APIs available:
 -->
 
-यदि आप डेवलपर या तकनीकी उपयोगकर्ता हैं, तो आप उपलब्ध APIs को सीधे देखना चाहेंगे:
+अगर आप डेवलपर या तकनीकी उपयोगकर्ता हैं, तो आप उपलब्ध API सीधे देखना चाहेंगे:
 
 <!--
 - Read about [Playground APIs](/developers/apis/) and basic concepts
@@ -135,15 +135,15 @@ If you're a developer or tech user, you may want to check directly the APIs avai
 - Dive into the [architecture](/developers/architecture) and learn how it all works
 -->
 
-- [Playground APIs](/developers/apis/) और बुनियादी अवधारणाओं के बारे में पढ़ें
-- [लिंक्स और संसाधन](/links-and-resources) देखें
+- [Playground API](/developers/apis/) और बुनियादी अवधारणाओं के बारे में पढ़ें
+- [लिंक और संसाधन](/links-and-resources) देखें
 - अपने ऐप के लिए सही API चुनें:
-    - [Query API](/developers/apis/query-api) enables basic operations using only query parameters
-    - [Blueprints API](/blueprints) gives you a great degree of control with a simple JSON file
-    - [JavaScript API](/developers/apis/javascript-api) gives you full control via a JavaScript client from an npm package
-- [आर्किटेक्चर](/developers/architecture) में गहराई से जाएं और समझें कि यह सब कैसे काम करता है
+    - [Query API](/developers/apis/query-api) से सिर्फ़ क्वेरी पैरामीटर के ज़रिए बुनियादी काम किए जा सकते हैं
+    - [Blueprints API](/blueprints) एक सरल JSON फ़ाइल से काफ़ी नियंत्रण देता है
+    - [JavaScript API](/developers/apis/javascript-api) npm पैकेज के JavaScript क्लाइंट के ज़रिए पूरा नियंत्रण देता है
+- [आर्किटेक्चर](/developers/architecture) में गहराई से जाएँ और समझें कि यह सब कैसे काम करता है
 
-## जुड़ें और योगदान दें
+## जुड़ें और योगदान दें {#get-involved}
 
 <!--
 ## Get Involved
@@ -153,20 +153,38 @@ WordPress Playground is an open-source project and welcomes all contributors fro
 As with all WordPress projects, we want to ensure a welcoming environment for everyone. With that in mind, all contributors are expected to follow our [Code of Conduct](https://make.wordpress.org/handbook/community-code-of-conduct/).
 -->
 
-WordPress Playground एक open-source प्रोजेक्ट है और कोड से लेकर डिज़ाइन तक, तथा दस्तावेज़ों से लेकर ट्रायेज तक, सभी योगदानकर्ताओं का स्वागत करता है। चिंता न करें, योगदान करने के लिए _WebAssembly जानना जरूरी नहीं है_!
+WordPress Playground एक ओपन-सोर्स प्रोजेक्ट है और कोड से डिज़ाइन तक, और दस्तावेज़ीकरण से ट्रायेज तक, सभी योगदानकर्ताओं का स्वागत करता है। चिंता न करें, योगदान करने के लिए _WebAssembly जानना ज़रूरी नहीं है_!
 
-- योगदान कैसे करें इसकी पूरी जानकारी के लिए [Contributors Handbook](/contributing) देखें।
-- Slack में `#playground` चैनल में जुड़ें (साइनअप जानकारी के लिए [WordPress Slack पेज](https://make.wordpress.org/chat/) देखें)
+- योगदान कैसे करें, इसकी पूरी जानकारी के लिए [Contributors Handbook](/contributing) देखें।
+- Slack के `#playground` चैनल में हमसे जुड़ें (साइन अप की जानकारी के लिए [WordPress Slack पृष्ठ](https://make.wordpress.org/chat/) देखें)
 
-सभी WordPress प्रोजेक्ट्स की तरह, हम सभी के लिए एक स्वागतपूर्ण माहौल सुनिश्चित करना चाहते हैं। इसी उद्देश्य से, सभी योगदानकर्ताओं से अपेक्षा की जाती है कि वे हमारे [Code of Conduct](https://make.wordpress.org/handbook/community-code-of-conduct/) का पालन करें।
+वर्डप्रेस के सभी प्रोजेक्ट की तरह, हम सबके लिए स्वागत भरा माहौल चाहते हैं। इसलिए सभी योगदानकर्ताओं से हमारी [Code of Conduct](https://make.wordpress.org/handbook/community-code-of-conduct/) का पालन करने की अपेक्षा की जाती है।
 
-## लाइसेंस
+## AI असिस्टेंट के साथ Playground का उपयोग {#using-playground-with-ai-assistants}
+
+<!--
+## Using Playground with AI assistants
+
+WordPress Playground is designed to work with AI coding agents and AI-powered tools. In the browser, it runs entirely client-side in WebAssembly, with no authentication and no backend required. The browser instance is isolated, with no persistent side effects outside the sandbox, which makes it a safe, reliable environment for AI-generated demos and prototypes. The Playground CLI works differently: when an agent runs `server --auto-mount`, the CLI mounts your local project into the site, so the site works on your real files.
+
+- **[Using Playground with AI agents](/guides/agent-skill-wp-playground)** — Install the `wp-playground` skill for Claude Code, Cursor, Gemini CLI, GitHub Copilot, and other coding agents. Describe what you need; the agent runs the commands.
+- **[AI-readable site index](https://playground.wordpress.net/llms.txt)** — Machine-readable summary of Playground's capabilities, APIs, and docs in `llms.txt` format.
+- **[AGENTS.md](https://github.com/WordPress/wordpress-playground/blob/trunk/AGENTS.md)** — Guidance for AI coding agents contributing to this codebase.
+-->
+
+WordPress Playground को AI कोडिंग एजेंट और AI से चलने वाले टूल के साथ काम करने के लिए बनाया गया है। ब्राउज़र में यह पूरी तरह क्लाइंट-साइड पर WebAssembly में चलता है, और इसके लिए न ऑथेंटिकेशन चाहिए, न बैकएंड। ब्राउज़र वाला इंस्टेंस अलग-थलग रहता है, यानी सैंडबॉक्स के बाहर इसका कोई स्थायी असर नहीं होता। इसलिए यह AI से बने डेमो और प्रोटोटाइप के लिए एक सुरक्षित और भरोसेमंद एनवायरनमेंट है। Playground CLI अलग तरह से काम करता है: जब एजेंट `server --auto-mount` चलाता है, तो CLI आपके लोकल प्रोजेक्ट को साइट में माउंट कर देता है, इसलिए साइट आपकी असली फ़ाइलों पर काम करती है।
+
+- **[AI एजेंट के साथ Playground का उपयोग](/guides/agent-skill-wp-playground)**: Claude Code, Cursor, Gemini CLI, GitHub Copilot और दूसरे कोडिंग एजेंट के लिए `wp-playground` स्किल स्थापित करें। बताएँ कि आपको क्या चाहिए; एजेंट आदेश चलाता है।
+- **[AI के पढ़ने लायक साइट इंडेक्स](https://playground.wordpress.net/llms.txt)**: `llms.txt` प्रारूप में Playground की सुविधाओं, API और दस्तावेज़ीकरण का मशीन के पढ़ने लायक सारांश।
+- **[AGENTS.md](https://github.com/WordPress/wordpress-playground/blob/trunk/AGENTS.md)**: इस कोडबेस में योगदान करने वाले AI कोडिंग एजेंट के लिए मार्गदर्शन।
+
+## लाइसेंस {#license}
 
 <!--
 ## License
 WordPress Playground is free software released under the terms of the GNU General Public License version 2 or (at your option) any later version. For a complete license, see [LICENSE.md](https://github.com/WordPress/wordpress-playground/blob/trunk/LICENSE).
 -->
 
-WordPress Playground एक मुक्त सॉफ्टवेयर है, जिसे GNU General Public License version 2 या (आपकी पसंद के अनुसार) उसके किसी बाद के संस्करण की शर्तों के तहत जारी किया गया है। पूर्ण लाइसेंस के लिए [LICENSE.md](https://github.com/WordPress/wordpress-playground/blob/trunk/LICENSE) देखें।
+WordPress Playground मुक्त सॉफ़्टवेयर है, जो GNU General Public License version 2 या (आपकी पसंद पर) उसके किसी बाद के संस्करण की शर्तों के तहत जारी किया गया है। पूरे लाइसेंस के लिए [LICENSE.md](https://github.com/WordPress/wordpress-playground/blob/trunk/LICENSE) देखें।
 
 <br/><br/><p align="center"><img src="https://s.w.org/style/images/codeispoetry.png?1" alt="Code is Poetry." /></p>

@@ -208,7 +208,9 @@ Si tu plugin está alojado en GitHub, puedes agregar automáticamente botones de
 ### Plugin from code in a file or gist in GitHub
 -->
 
-### Plugin desde código en un archivo o gist en GitHub
+<a id="plugin-desde-código-en-un-archivo-o-gist-en-github"></a>
+
+### Plugin desde código en un archivo o gist en GitHub {#plugin-from-code-in-a-file-or-gist-in-github}
 
 <!--
 By combining the [`writeFile`](/blueprints/steps#WriteFileStep) and [`activatePlugin`](/blueprints/steps#activatePlugin) steps you can also launch a WP Playground instance with a plugin built on the fly from code stored on a gist or [a file in GitHub](https://raw.githubusercontent.com/WordPress/blueprints/trunk/blueprints/custom-post/books.php):

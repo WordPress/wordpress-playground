@@ -54,7 +54,8 @@ describe('installation language resolution', () => {
 				expect(fetch).toHaveBeenCalledTimes(1);
 			} else {
 				expect(fetch).toHaveBeenLastCalledWith(
-					`https://example.com/${expected}.zip`
+					`https://example.com/${expected}.zip`,
+					{ signal: expect.anything() }
 				);
 			}
 		}

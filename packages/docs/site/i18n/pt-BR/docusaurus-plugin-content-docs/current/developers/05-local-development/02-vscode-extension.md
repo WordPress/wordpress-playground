@@ -49,7 +49,6 @@ A extensão do VS Code é mantida em um repositório GitHub diferente, [Playgrou
 
 A extensão vem com uma versão portátil WebAssembly do PHP e configura o WordPress para usar SQLite. Uma vez instalada, tudo que você precisa fazer é clicar no botão **Start WordPress Server** no VS Code:
 
-import Image from '@theme/IdealImage';
 import vsCodeScreenshot from '@site/static/img/start-wordpress-server.webp';
 
-<div style={{maxWidth:350}}><Image img={vsCodeScreenshot} /></div>
+<div style={{maxWidth:350}}><img src={vsCodeScreenshot} alt="Botão Start WordPress Server na extensão do VS Code" /></div>

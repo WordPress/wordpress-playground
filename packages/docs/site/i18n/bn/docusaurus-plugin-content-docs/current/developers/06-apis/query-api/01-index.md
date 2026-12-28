@@ -1,37 +1,33 @@
 ---
+title: URL দিয়ে ওয়ার্ডপ্রেস প্লেগ্রাউন্ড কনফিগার করুন (Query API)
 sidebar_position: 5
-title: কোয়েরি API (Query API)
 slug: /developers/apis/query-api
-description: এই পৃষ্ঠায় ওয়ার্ডপ্রেস প্লেগ্রাউন্ড কোয়েরি API (Query API) এর বিস্তারিত বিবরণ দেওয়া হয়েছে, যা আপনাকে URL কোয়েরি প্যারামিটারের মাধ্যমে একটি WP ইনস্ট্যান্স কনফিগার করতে দেয়।
+description: Query API দিয়ে ওয়ার্ডপ্রেস প্লেগ্রাউন্ডের এমন একটি URL শেয়ার করুন যা ওয়ার্ডপ্রেস ও PHP-এর সংস্করণ নির্ধারণ করে, প্লাগইন বা থিম ইনস্টল করে অথবা ব্লুপ্রিন্ট লোড করে।
 ---
 
 <!--
-# Query API
+# Configure WordPress Playground with a URL (Query API)
 -->
 
-# কোয়েরি API (Query API) {#query-api}
+# URL দিয়ে ওয়ার্ডপ্রেস প্লেগ্রাউন্ড কনফিগার করুন (Query API) {#query-api}
 
 <!--
-WordPress Playground exposes a simple API that you can use to configure the Playground in the browser.
+Use a URL to open WordPress Playground with a specific setup. Add query parameters to choose a WordPress or PHP version, install a plugin or theme, or load a Blueprint. Share that URL so someone else can start with the same configuration.
 -->
 
-ওয়ার্ডপ্রেস প্লেগ্রাউন্ড একটি সহজ ও ব্যবহারবান্ধব API প্রদান করে যা আপনি ব্রাউজারে প্লেগ্রাউন্ড কনফিগার করার জন্য ব্যবহার করতে পারেন।
+নির্দিষ্ট সেটিংস দিয়ে ওয়ার্ডপ্রেস প্লেগ্রাউন্ড খুলতে একটি URL ব্যবহার করুন। ওয়ার্ডপ্রেস বা PHP-এর সংস্করণ বেছে নিতে, প্লাগইন বা থিম ইনস্টল করতে অথবা ব্লুপ্রিন্ট লোড করতে URL-এ কোয়েরি প্যারামিটার যোগ করুন। URL-টি শেয়ার করুন যাতে অন্যরাও একই সেটিংস দিয়ে শুরু করতে পারেন।
 
 <!--
-It works by passing configuration options as query parameters to the Playground URL. For example, to install the pendant theme, you would use the following URL:
+When you open [https://playground.wordpress.net/?theme=pendant](https://playground.wordpress.net/?theme=pendant), Playground installs and activates the Pendant theme and logs you in as an administrator.
 -->
 
-এটি প্লেগ্রাউন্ড URL-এ কোয়েরি প্যারামিটার হিসেবে কনফিগারেশন অপশন পাস করার মাধ্যমে কাজ করে। উদাহরণস্বরূপ, pendant থিম ইনস্টল করতে আপনি নিচের URL ব্যবহার করবেন:
-
-```text
-https://playground.wordpress.net/?theme=pendant
-```
+আপনি [https://playground.wordpress.net/?theme=pendant](https://playground.wordpress.net/?theme=pendant) খুললে প্লেগ্রাউন্ড Pendant থিমটি ইনস্টল ও সক্রিয় করে এবং আপনাকে অ্যাডমিন হিসেবে লগইন করায়।
 
 <!--
-You can go ahead and try it out. The Playground will automatically install the theme and log you in as an admin. You may even embed this URL in your website using an `<iframe>` tag:
+You can also embed Playground on your website using the same URL in an `<iframe>`.
 -->
 
-আপনি এখনই এটি পরীক্ষা করে দেখতে পারেন। প্লেগ্রাউন্ড স্বয়ংক্রিয়ভাবে থিমটি ইনস্টল করবে এবং অ্যাডমিন হিসেবে আপনাকে লগইন করাবে। এমনকি আপনি একটি `<iframe>` ট্যাগ ব্যবহার করে আপনার ওয়েবসাইটে এই URL-টি এম্বেডও করতে পারেন:
+একই URL একটি `<iframe>` ট্যাগে ব্যবহার করে আপনি আপনার ওয়েবসাইটেও প্লেগ্রাউন্ড এম্বেড করতে পারেন।
 
 ```html
 <iframe src="https://playground.wordpress.net/?theme=pendant"></iframe>

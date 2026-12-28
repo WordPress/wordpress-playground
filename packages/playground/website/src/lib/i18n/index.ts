@@ -1,3 +1,4 @@
+import { findMatchingLocale, getBrowserLanguages } from '@wp-playground/common';
 import { logger } from '@php-wasm/logger';
 import { resetLocaleData } from '@wordpress/i18n';
 
@@ -19,25 +20,20 @@ interface LocaleJson {
 	>;
 }
 
-let availableLocales: Record<string, string> = {
-	'en-us': DEFAULT_LOCALE,
-};
+let availableLocales = [DEFAULT_LOCALE];
 let activeLocale = DEFAULT_LOCALE;
 
 export async function initializeI18n(requestedLocale?: string) {
 	let locale = DEFAULT_LOCALE;
 	try {
 		const response = await fetch(
-			`${import.meta.env.BASE_URL}assets/translations/index.json`
+			`${import.meta.env.BASE_URL}assets/translations/index.json`,
+			{ signal: AbortSignal.timeout(15000) }
 		);
 		if (!response.ok)
 			throw new Error(`Locale discovery failed: HTTP ${response.status}`);
 		const locales: Record<string, string> = await response.json();
-		availableLocales = { 'en-us': DEFAULT_LOCALE };
-		for (const wpLocale of Object.values(locales)) {
-			availableLocales[wpLocale.toLowerCase().replaceAll('_', '-')] =
-				wpLocale;
-		}
+		availableLocales = [DEFAULT_LOCALE, ...Object.values(locales)];
 		locale = requestedLocale
 			? normalizeLocale(requestedLocale) || DEFAULT_LOCALE
 			: getInitialLocale();
@@ -73,41 +69,13 @@ export function normalizeLocale(locale: string | null | undefined) {
 	if (!locale) {
 		return null;
 	}
-	const normalized = locale.trim().toLowerCase().replace(/_/g, '-');
-	if (!normalized) {
-		return null;
+	if (locale.trim().toLowerCase() === 'browser') {
+		return (
+			findMatchingLocale(getBrowserLanguages(), availableLocales, true) ??
+			DEFAULT_LOCALE
+		);
 	}
-	if (normalized === 'browser') {
-		return getBrowserLocale();
-	}
-	return availableLocales[normalized] || null;
-}
-
-function getBrowserLocale() {
-	// Node.js also exposes navigator; only use preferences in a browser.
-	if (typeof window === 'undefined' || typeof navigator === 'undefined') {
-		return DEFAULT_LOCALE;
-	}
-	const preferences = navigator.languages?.length
-		? navigator.languages
-		: [navigator.language];
-	for (const preference of preferences) {
-		let tag = preference.toLowerCase().replaceAll('_', '-');
-		while (tag) {
-			const regionalPrefix = tag + '-';
-			const match =
-				availableLocales[tag] ||
-				Object.entries(availableLocales).find(([available]) =>
-					available.startsWith(regionalPrefix)
-				)?.[1];
-			if (match) {
-				return match;
-			}
-			const separator = tag.lastIndexOf('-');
-			tag = separator === -1 ? '' : tag.slice(0, separator);
-		}
-	}
-	return DEFAULT_LOCALE;
+	return findMatchingLocale([locale], availableLocales) ?? null;
 }
 
 export function getActiveLocale() {
@@ -125,7 +93,8 @@ async function loadLocale(locale: string) {
 	}
 
 	const response = await fetch(
-		`${import.meta.env.BASE_URL}assets/translations/${locale}.json`
+		`${import.meta.env.BASE_URL}assets/translations/${locale}.json`,
+		{ signal: AbortSignal.timeout(15000) }
 	);
 	if (!response.ok) {
 		throw new Error(`Locale download failed: HTTP ${response.status}`);

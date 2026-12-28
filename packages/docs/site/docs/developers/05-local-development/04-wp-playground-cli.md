@@ -356,7 +356,7 @@ For local development, point the flag at a local manifest:
 
 ```bash
 npx @wp-playground/cli@latest server \
-	--php=8.5 \
+	--php=8.4 \
 	--php-extension=./dist/wp_mysql_parser/manifest.json
 ```
 

@@ -21,18 +21,14 @@
 			"WebFetch(domain:wordpress.github.io)",
 			"WebFetch(domain:nx.dev)"
 		],
-		"deny": [
+		"ask": [
 			"Bash(*npm run release*)",
 			"Bash(*npm run deploy*)",
-			"Bash(*npx nx publish*)",
-			"Bash(*git push*)",
-			"Bash(*git reset*--hard*)",
-			"Bash(*git clean*)",
-			"Bash(*rm *)",
+			"Bash(*npx nx publish*)"
+		],
+		"deny": [
 			"Bash(*sudo *)",
-			"Bash(*sudo)",
-			"Bash(*gh pr merge*)",
-			"Bash(*gh pr close*)"
+			"Bash(*sudo)"
 		]
 	},
 	"extraKnownMarketplaces": {
