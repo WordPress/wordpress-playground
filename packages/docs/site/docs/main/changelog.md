@@ -13,6 +13,41 @@ All notable changes to this project are documented in this file by a CI job
 that runs on every NPM release. The file follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 format.
 
+## [v3.1.73] (2026-12-28) 
+
+### Documentation
+
+- \[Docs\] Clarify how to exclude the \`sqlite3\` extension from PHP builds\. ([#5019](https://github.com/WordPress/wordpress-playground/pull/5019))
+- \[i18n\] Add French translation for blueprints\/intro\.md\. ([#4993](https://github.com/WordPress/wordpress-playground/pull/4993))
+- \[i18n\] Add Marathi \(mr\) translation for 5 Guides pages\. ([#4981](https://github.com/WordPress/wordpress-playground/pull/4981))
+- \[i18n\] Add Turkish \(tr\) translations\: Introduction\, Quick Start Guide and Web Instance\. ([#5006](https://github.com/WordPress/wordpress-playground/pull/5006))
+- \[i18n\] Sync Bengali translation for blueprints\/05\-steps\.md with English\. ([#5014](https://github.com/WordPress/wordpress-playground/pull/5014))
+- \[i18n\] Sync Bengali translation for developers\/23\-architecture\/01\-index\.md with English\. ([#5013](https://github.com/WordPress/wordpress-playground/pull/5013))
+- \[i18n\] Sync Bengali translation for main\/intro\.md with English\. ([#5012](https://github.com/WordPress/wordpress-playground/pull/5012))
+
+### Experiments
+
+
+#### Blueprints
+
+- Remove unused Playground library and CLI code\. ([#4966](https://github.com/WordPress/wordpress-playground/pull/4966))
+
+### PHP WebAssembly
+
+- \[PHP\] Bump to 8\.5\.14\, 8\.4\.29\, 8\.3\.38 and 8\.2\.37\. ([#4986](https://github.com/WordPress/wordpress-playground/pull/4986))
+
+### Various
+
+- Relax Claude Code command restrictions\. ([#5009](https://github.com/WordPress/wordpress-playground/pull/5009))
+- chore\(deps\)\: Remove four unused root dependencies\. ([#5017](https://github.com/WordPress/wordpress-playground/pull/5017))
+
+### Contributors
+
+The following contributors merged PRs in this release:
+
+@felipe1fan @fellyph @JanJakes @mayankmajeji @meyiLNET @mho22 @mountaa @shamiulbishal @snehal-kashid
+
+
 ## [v3.1.72] (2026-12-21) 
 
 ### Tools
