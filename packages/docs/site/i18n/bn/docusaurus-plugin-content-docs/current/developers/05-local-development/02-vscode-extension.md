@@ -1,4 +1,6 @@
 ---
+title: VS Code-এর জন্য WordPress Playground
+description: Apache বা MySQL চালু না করেই লোকালভাবে কোনো প্লাগইন বা থিম তৈরি করতে VS Code-এর WordPress Playground এক্সটেনশন ব্যবহার করুন।
 slug: /developers/local-development/vscode-extension
 ---
 
@@ -6,13 +8,13 @@ slug: /developers/local-development/vscode-extension
 # VS Code extension
 -->
 
-# ভিএস কোড (VS Code) এক্সটেনশন
+# ভিএস কোড (VS Code) এক্সটেনশন {#vs-code-extension}
 
 <!--
 Start a zero-setup development environment using the [VS Code extension](https://marketplace.visualstudio.com/items?itemName=WordPressPlayground.wordpress-playground), and develop your plugin or theme locally without installing Apache or MySQL.
 -->
 
-[VS Code এক্সটেনশন](https://marketplace.visualstudio.com/items?itemName=WordPressPlayground.wordpress-playground) ব্যবহার করে কোনো জটিল সেটআপ ছাড়াই একটি ডেভেলপমেন্ট এনভায়রনমেন্ট শুরু করুন, এবং Apache বা MySQL ইনস্টল না করেই লোকালভাবে আপনার প্লাগইন বা থিম তৈরি করুন।
+[VS Code এক্সটেনশন](https://marketplace.visualstudio.com/items?itemName=WordPressPlayground.wordpress-playground) ব্যবহার করে কোনো জটিল সেটআপ ছাড়াই একটি ডেভেলপমেন্ট এনভায়রনমেন্ট শুরু করুন, এবং Apache বা MySQL ইনস্টল না করেই লোকালভাবে আপনার প্লাগইন বা থিম তৈরি করুন।
 
 <!--
 Key Features:
@@ -26,7 +28,7 @@ Key Features:
 -->
 
 - **সমন্বিত ডেভেলপমেন্ট (Integrated Development)**: সরাসরি VS Code-এর ভেতরেই ওয়ার্ডপ্রেস সাইট তৈরি ও পরিচালনা করুন।
-- **ব্যবহারে সহজ**: সমন্বিত টুলসের মাধ্যমে ডেভেলপমেন্টের কাজের প্রক্রিয়াকে সহজ করে তোলে।
+- **ব্যবহারে সহজ**: সমন্বিত টুলসের মাধ্যমে ডেভেলপমেন্টের কাজের প্রক্রিয়াকে সহজ করে তোলে।
 
 <!--
 <div class="callout callout-info">
@@ -47,10 +49,12 @@ VS Code এক্সটেনশনটি একটি ভিন্ন গিট
 </div>
 
 <!--
-## Installation and Usage:
+## Installation and Usage
 -->
 
-## ইনস্টলেশন এবং ব্যবহার:
+<a id="ইনস্টলেশন-এবং-ব্যবহার"></a>
+
+## ইনস্টলেশন এবং ব্যবহার {#installation-and-usage}
 
 <!--
 1.  **Install the Extension**: Search for “WordPress Playground” in the VS Code extensions marketplace and install it.
@@ -63,9 +67,13 @@ VS Code এক্সটেনশনটি একটি ভিন্ন গিট
 3. **ডেভেলপ এবং ডিবাগ**: আপনার ওয়ার্ডপ্রেস সাইট ডেভেলপ ও ডিবাগ করতে ইন্টিগ্রেটেড টুলস ব্যবহার করুন।
 
 <!--
-The extension ships with a portable WebAssembly version of PHP and sets up WordPress to use SQLite. Once installed, all you have to do is click the **Start WordPress Server** button in VS Code:
+The extension ships with a portable WebAssembly version of PHP and sets up WordPress to use SQLite. Once installed, click the WordPress icon in the VS Code Activity Bar, then click the **Start WordPress Server** button:
 -->
 
-এই এক্সটেনশনটিতে PHP-এর একটি পোর্টেবল WebAssembly সংস্করণ অন্তর্ভুক্ত রয়েছে এবং এটি SQLite ব্যবহার করার জন্য ওয়ার্ডপ্রেস কনফিগার করে নেয়। একবার ইনস্টল করা হলে, আপনাকে কেবল VS Code-এ **Start WordPress Server** বোতামে ক্লিক করতে হবে:
+এই এক্সটেনশনটিতে PHP-এর একটি পোর্টেবল WebAssembly সংস্করণ রয়েছে এবং এটি SQLite ব্যবহার করার জন্য ওয়ার্ডপ্রেস সেট আপ করে। ইনস্টল করার পর, VS Code-এর Activity Bar-এ থাকা WordPress আইকনে ক্লিক করুন, তারপর **Start WordPress Server** বোতামে ক্লিক করুন:
 
+<!--
 ![Start WordPress Server button in the VS Code extension](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/start-wordpress-server.webp)
+-->
+
+![VS Code এক্সটেনশনে Start WordPress Server বোতাম](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/start-wordpress-server.webp)
