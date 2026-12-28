@@ -505,7 +505,7 @@ self.addEventListener('fetch', (event) => {
 		// and the service worker won't be able to match the request with
 		// the right WordPress instance.
 		const scopedRedirectTarget = setURLScope(event.request.url, scope);
-		return event.respondWith(Response.redirect(scopedRedirectTarget));
+		return event.respondWith(Response.redirect(scopedRedirectTarget, 307));
 	}
 
 	// The directory listing needs an offline fallback, but arbitrary upstream
