@@ -38,9 +38,10 @@ const ACTIVATION_OPTIONS_PAYLOAD_PREFIX = 'PLAYGROUND_ACTIVATION_OPTIONS:';
  * 		"step": "installPlugin",
  * 		"pluginData": {
  * 			"resource": "git:directory",
- * 			"url": "https://github.com/wordpress/wordpress-playground.git",
- * 				"ref": "HEAD",
- * 				"path": "wp-content/plugins/hello-dolly"
+ * 			"url": "https://github.com/WordPress/block-development-examples.git",
+ * 				"ref": "31fdff26f7e1e0dfb4104294d55ab59ad9e3488b",
+ * 				"refType": "commit",
+ * 				"path": "plugins/minimal-block-no-build-e621a6"
  * 		},
  * 		"options": {
  * 			"activate": true

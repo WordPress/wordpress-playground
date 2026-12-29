@@ -6,7 +6,7 @@ import { logger } from '@php-wasm/logger';
 /**
  * @inheritDoc writeFiles
  * @hasRunnableExample
- * @landingPage /test.php
+ * @landingPage /wp-content/plugins/my-plugin/index.php
  * @example
  *
  * <code>
