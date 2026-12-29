@@ -290,6 +290,31 @@ export async function compileBlueprintV2(
 }
 
 /**
+ * Returns the same resource-bearing steps and WordPress source used by the V2
+ * runner, without resolving runtime versions or executing any steps. A caller
+ * preparing a persistent bundle must not assume an unsupported plan is complete.
+ */
+export function getBlueprintV2ResourceReferences(
+	declaration: BlueprintV2Declaration
+): Array<StepDefinition | FileReference | DirectoryReference> {
+	const { steps, unsupportedPlan } = lowerBlueprintV2ExecutionPlan(
+		createBlueprintV2ExecutionPlan(declaration)
+	);
+	if (unsupportedPlan.length) {
+		throw new UnsupportedBlueprintV2FeatureError(
+			'executionPlan',
+			getUnsupportedPlanMessage(unsupportedPlan)
+		);
+	}
+	const wordpress = getCustomWordPressDataReference(
+		declaration.wordpressVersion
+	);
+	return wordpress
+		? [...steps, convertV2DataReferenceToV1(wordpress, 'wordpress')]
+		: steps;
+}
+
+/**
  * Loads a custom WordPress source into the file expected by the boot API.
  *
  * Built-in versions and HTTP(S) ZIP URLs already use each consumer's normal

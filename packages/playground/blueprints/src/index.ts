@@ -66,6 +66,7 @@ export type {
 export {
 	compileBlueprintV2,
 	createBlueprintV2ExecutionPlan,
+	getBlueprintV2ResourceReferences,
 	resolveBlueprintV2WordPressSource,
 } from './lib/v2/compile';
 export type {

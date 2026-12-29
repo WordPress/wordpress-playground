@@ -24,6 +24,7 @@ import {
 const mocks = vi.hoisted(() => ({
 	dispatch: vi.fn(),
 	initializeAutosaveBlueprint: vi.fn(),
+	renderEditor: vi.fn(),
 }));
 
 vi.mock('../../lib/state/opfs/opfs-site-storage', () => ({
@@ -40,7 +41,11 @@ vi.mock('../../lib/state/redux/store', () => ({
 vi.mock('./BlueprintBundleEditor', async () => {
 	const { forwardRef } = await import('react');
 	return {
-		BlueprintBundleEditor: forwardRef(function BlueprintBundleEditorMock() {
+		BlueprintBundleEditor: forwardRef(function BlueprintBundleEditorMock(
+			props: Record<string, unknown>,
+			ref
+		) {
+			mocks.renderEditor(props, ref);
 			return null;
 		}),
 	};
@@ -84,6 +89,7 @@ describe('SiteBlueprintBundleEditor', () => {
 		root = createRoot(container);
 		mocks.dispatch.mockReset();
 		mocks.initializeAutosaveBlueprint.mockReset();
+		mocks.renderEditor.mockReset();
 	});
 
 	afterEach(() => {
@@ -138,6 +144,127 @@ describe('SiteBlueprintBundleEditor', () => {
 		expect(mocks.dispatch).toHaveBeenCalledOnce();
 		expect(mocks.dispatch).toHaveBeenCalledWith(
 			sitesSlice.actions.updateSiteMetadata({ slug: site.slug, metadata })
+		);
+	});
+	function autosavedSite(
+		originalBlueprint: SiteInfo['metadata']['originalBlueprint']
+	) {
+		return {
+			slug: 'autosaved-site',
+			metadata: {
+				id: 'autosaved-site',
+				name: 'Autosaved Playground',
+				storage: 'opfs',
+				persistence: 'autosave',
+				originalBlueprint,
+				originalBlueprintSource: { type: 'none' },
+			},
+		} as SiteInfo;
+	}
+
+	it('preserves the original bundle until all referenced files can be copied, then retries', async () => {
+		const backend = new InMemoryFilesystemBackend();
+		await backend.writeFile(
+			'/blueprint.json',
+			new TextEncoder().encode(
+				JSON.stringify({
+					steps: [
+						{
+							step: 'writeFile',
+							path: '/wordpress/content.txt',
+							data: {
+								resource: 'bundled',
+								path: './content.txt',
+							},
+						},
+					],
+				})
+			)
+		);
+		const site = autosavedSite({
+			read: (path: string) => backend.read(path),
+		});
+		mocks.initializeAutosaveBlueprint.mockResolvedValue(site);
+		await act(async () =>
+			root.render(createElement(SiteBlueprintBundleEditor, { site }))
+		);
+		await vi.waitFor(() =>
+			expect(container.querySelector('button')?.textContent).toBe('Retry')
+		);
+		expect(mocks.initializeAutosaveBlueprint).not.toHaveBeenCalled();
+		expect(mocks.dispatch).not.toHaveBeenCalled();
+		await backend.writeFile(
+			'/content.txt',
+			new TextEncoder().encode('recovered')
+		);
+		await act(async () => container.querySelector('button')!.click());
+		await vi.waitFor(() =>
+			expect(mocks.initializeAutosaveBlueprint).toHaveBeenCalledOnce()
+		);
+		const draft = mocks.initializeAutosaveBlueprint.mock.calls[0][2];
+		expect(await (await draft.read('/content.txt')).text()).toBe(
+			'recovered'
+		);
+	});
+
+	it('copies V2 execution-context archives through the runtime resource contract', async () => {
+		const backend = new InMemoryFilesystemBackend();
+		const declaration = {
+			version: 2,
+			plugins: ['./plugin.zip'],
+			wordpressVersion: '/wordpress.zip',
+			siteOptions: { blogname: '/not-a-resource' },
+		};
+		await backend.writeFile(
+			'/blueprint.json',
+			new TextEncoder().encode(JSON.stringify(declaration))
+		);
+		await backend.writeFile(
+			'/wordpress.zip',
+			new TextEncoder().encode('wordpress')
+		);
+		await backend.writeFile(
+			'/plugin.zip',
+			new TextEncoder().encode('plugin')
+		);
+		const site = autosavedSite({
+			read: (path: string) => backend.read(path),
+		});
+		mocks.initializeAutosaveBlueprint.mockResolvedValue(site);
+		await act(async () =>
+			root.render(createElement(SiteBlueprintBundleEditor, { site }))
+		);
+		await vi.waitFor(() =>
+			expect(mocks.initializeAutosaveBlueprint).toHaveBeenCalledOnce()
+		);
+		const draft = mocks.initializeAutosaveBlueprint.mock.calls[0][2];
+		expect(await (await draft.read('/plugin.zip')).text()).toBe('plugin');
+		expect(await (await draft.read('/wordpress.zip')).text()).toBe(
+			'wordpress'
+		);
+		expect(
+			JSON.parse(await (await draft.read('/blueprint.json')).text())
+		).toEqual(declaration);
+		expect(await draft.fileExists('/not-a-resource')).toBe(false);
+	});
+
+	it('opens an already-loaded autosave bundle without reading metadata again', async () => {
+		const backend = new InMemoryFilesystemBackend();
+		await backend.writeFile(
+			'/blueprint.json',
+			new TextEncoder().encode('{"steps":[]}')
+		);
+		const site = autosavedSite(backend);
+		mocks.initializeAutosaveBlueprint.mockRejectedValue(
+			new Error('metadata unreadable')
+		);
+		await act(async () =>
+			root.render(createElement(SiteBlueprintBundleEditor, { site }))
+		);
+		await vi.waitFor(() => expect(mocks.renderEditor).toHaveBeenCalled());
+		expect(mocks.initializeAutosaveBlueprint).not.toHaveBeenCalled();
+		expect(mocks.renderEditor.mock.calls[0][0].filesystem.backend).toBe(
+			backend
 		);
 	});
 });
