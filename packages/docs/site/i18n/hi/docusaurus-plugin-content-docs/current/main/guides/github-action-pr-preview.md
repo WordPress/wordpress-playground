@@ -273,8 +273,9 @@ Playground एनवायरनमेंट कॉन्फ़िगर कर�
                 "step": "installPlugin",
                 "pluginData": {
                   "resource": "git:directory",
-                  "url": "https://github.com/${{ github.repository }}.git",
-                  "ref": "${{ github.event.pull_request.head.ref }}",
+                  "url": "https://github.com/${{ github.event.pull_request.head.repo.full_name }}.git",
+                  "ref": "${{ github.event.pull_request.head.sha }}",
+                  "refType": "commit",
                   "path": "/"
                 },
                 "options": { "activate": true }
@@ -292,6 +293,12 @@ Playground एनवायरनमेंट कॉन्फ़िगर कर�
           }
       github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
+
+<!--
+Use the pull request's head repository and commit SHA to preview the exact revision, even when the branch belongs to a fork. The token restrictions for public fork PRs still apply. Use the [build-step setup](#with-a-build-step) for those PRs.
+-->
+
+सटीक संशोधन का प्रीव्यू देखने के लिए पुल रिक्वेस्ट के मूल रिपॉज़िटरी और कमिट SHA का उपयोग करें, भले ही ब्रांच किसी फ़ोर्क की हो। सार्वजनिक फ़ोर्क के PR पर टोकन की पाबंदियाँ अभी भी लागू हैं। उन PR के लिए [बिल्ड चरण वाला सेटअप](#with-a-build-step) उपयोग करें।
 
 <!-- Or reference a hosted Blueprint: -->
 
