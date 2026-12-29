@@ -82,7 +82,11 @@ import {
 } from '@php-wasm/util';
 import type { Emscripten } from './emscripten-types';
 import { FSHelpers } from './fs-helpers';
-import type { EmscriptenOptions, PHPRuntime } from './load-php-runtime';
+import {
+	normalizePreRunHooks,
+	type EmscriptenOptions,
+	type PHPRuntime,
+} from './load-php-runtime';
 import validatePHPExtensionManifest from '../../public/php-extension-manifest-schema-validator';
 
 /**
@@ -491,11 +495,11 @@ export function withResolvedPHPExtensions(
 			env['PHP_INI_SCAN_DIR'] = paths.join(':');
 		}
 	}
-	const preRun = options['preRun'] ?? [];
+	const preRun = normalizePreRunHooks(options.preRun);
 	return {
 		...options,
 		ENV: env,
-		['preRun']: [
+		preRun: [
 			...preRun,
 			(phpRuntime: PHPRuntime) => {
 				for (const extension of extensions) {

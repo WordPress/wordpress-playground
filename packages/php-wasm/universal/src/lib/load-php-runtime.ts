@@ -1,5 +1,9 @@
 import { logger } from '@php-wasm/logger';
 import type { IncomingMessage, Server, ServerResponse } from 'http';
+import {
+	createOpenSslConfigPreRunStep,
+	DEFAULT_OPENSSL_CONF_PATH,
+} from './openssl-config';
 
 const RuntimeId = Symbol('RuntimeId');
 const loadedRuntimes: Map<number, PHPRuntime> = new Map();
@@ -130,6 +134,8 @@ export async function loadPHPRuntime(
 	...options: EmscriptenOptions[]
 ): Promise<number> {
 	const phpModuleArgs = Object.assign({}, ...options);
+	const callerEnv = phpModuleArgs.ENV;
+	const callerPreRun = normalizePreRunHooks(phpModuleArgs.preRun);
 
 	const [phpReady, resolvePHP, rejectPHP] = makePromise();
 
@@ -140,12 +146,20 @@ export async function loadPHPRuntime(
 			// let's just log it.
 			logger.error(reason);
 		},
-		ENV: {},
 		// Emscripten sometimes prepends a '/' to the path, which
 		// breaks vite dev mode. An identity `locateFile` function
 		// fixes it.
 		locateFile: (path) => path,
 		...phpModuleArgs,
+		ENV: {
+			...(callerEnv || {}),
+			...(callerEnv?.['OPENSSL_CONF'] === undefined
+				? { OPENSSL_CONF: DEFAULT_OPENSSL_CONF_PATH }
+				: {}),
+		},
+		// Seed default runtime config files before PHP SAPI startup while
+		// keeping caller-provided preRun hooks authoritative afterwards.
+		preRun: [createOpenSslConfigPreRunStep(), ...callerPreRun],
 		noInitialRun: true,
 		onRuntimeInitialized() {
 			if (phpModuleArgs.onRuntimeInitialized) {
@@ -183,6 +197,22 @@ export async function loadPHPRuntime(
 	PHPRuntime[RuntimeId] = id;
 	loadedRuntimes.set(id, PHPRuntime);
 	return id;
+}
+
+/**
+ * Normalizes Emscripten's `preRun` option (function, array, or undefined)
+ * into an array of hooks.
+ */
+export function normalizePreRunHooks(
+	preRun?: EmscriptenPreRunHook | EmscriptenPreRunHook[]
+): EmscriptenPreRunHook[] {
+	if (Array.isArray(preRun)) {
+		return preRun;
+	}
+	if (typeof preRun === 'function') {
+		return [preRun];
+	}
+	return [];
 }
 
 export type RuntimeType = 'NODE' | 'WEB' | 'WORKER';
@@ -288,6 +318,8 @@ export type DataModule = {
 	default: (phpRuntime: PHPRuntime) => void;
 };
 
+export type EmscriptenPreRunHook = (phpRuntime: PHPRuntime) => void;
+
 export type EmscriptenOptions = {
 	onAbort?: (message: string) => void;
 	/**
@@ -297,6 +329,7 @@ export type EmscriptenOptions = {
 	ENV?: Record<string, string>;
 	locateFile?: (path: string) => string;
 	noInitialRun?: boolean;
+	preRun?: EmscriptenPreRunHook | EmscriptenPreRunHook[];
 	print?: (message: string) => void;
 	printErr?: (message: string) => void;
 	quit?: (status: number, toThrow: any) => void;

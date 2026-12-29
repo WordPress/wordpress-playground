@@ -7,6 +7,7 @@ import {
 	createLegacyPhpIniPreRunStep,
 	isLegacyPHPVersion,
 	loadPHPRuntime,
+	normalizePreRunHooks,
 } from '@php-wasm/universal';
 import { getPHPLoaderModule } from './get-php-loader-module';
 import type { TCPOverFetchOptions } from './tcp-over-fetch-websocket';
@@ -110,11 +111,10 @@ export async function loadWebRuntime(
 	// PHP SAPI starts.
 	if (isLegacy) {
 		const resolvedOptions = await emscriptenOptions;
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
-		const existingPreRun: Function[] = resolvedOptions['preRun'] || [];
+		const existingPreRun = normalizePreRunHooks(resolvedOptions.preRun);
 		emscriptenOptions = {
 			...resolvedOptions,
-			['preRun']: [...existingPreRun, createLegacyPhpIniPreRunStep()],
+			preRun: [createLegacyPhpIniPreRunStep(), ...existingPreRun],
 		};
 	}
 
