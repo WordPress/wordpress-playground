@@ -189,7 +189,7 @@ export class PlaygroundCliBlueprintV1Worker extends PHPWorker {
 						await mountResources(php, options.mountsAfterWpInstall);
 					}
 				},
-				sapiName: 'cli',
+				sapiName: 'cli-server',
 				cookieStore: false,
 				pathAliases: options.pathAliases,
 				spawnHandler: () =>
