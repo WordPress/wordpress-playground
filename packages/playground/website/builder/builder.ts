@@ -873,6 +873,7 @@ function onLoaded() {
 }
 
 const defaultBlueprint = {
+	$schema: 'https://playground.wordpress.net/blueprint-schema.json',
 	landingPage: '/wp-admin/',
 	preferredVersions: {
 		php: '7.4',
