@@ -345,8 +345,9 @@ Para una vista previa sin compilación, proporciona un Blueprint completo a la a
                 "step": "installPlugin",
                 "pluginData": {
                   "resource": "git:directory",
-                  "url": "https://github.com/${{ github.repository }}.git",
-                  "ref": "${{ github.event.pull_request.head.ref }}",
+                  "url": "https://github.com/${{ github.event.pull_request.head.repo.full_name }}.git",
+                  "ref": "${{ github.event.pull_request.head.sha }}",
+                  "refType": "commit",
                   "path": "/"
                 },
                 "options": { "activate": true }
@@ -364,6 +365,12 @@ Para una vista previa sin compilación, proporciona un Blueprint completo a la a
           }
       github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
+
+<!--
+Use the pull request's head repository and commit SHA to preview the exact revision, even when the branch belongs to a fork. The token restrictions for public fork PRs still apply. Use the [build-step setup](#with-a-build-step) for those PRs.
+-->
+
+Usa el repositorio de origen y el SHA del commit de la pull request para previsualizar la revisión exacta, incluso cuando la rama pertenece a un fork. Las restricciones del token para PR de forks públicos siguen vigentes. Usa la [configuración con un paso de compilación](#with-a-build-step) para esos PR.
 
 <!--
 Or reference a hosted Blueprint:

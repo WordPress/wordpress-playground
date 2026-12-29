@@ -345,8 +345,9 @@ For a no-build preview, provide a full Blueprint with the direct action:
                 "step": "installPlugin",
                 "pluginData": {
                   "resource": "git:directory",
-                  "url": "https://github.com/${{ github.repository }}.git",
-                  "ref": "${{ github.event.pull_request.head.ref }}",
+                  "url": "https://github.com/${{ github.event.pull_request.head.repo.full_name }}.git",
+                  "ref": "${{ github.event.pull_request.head.sha }}",
+                  "refType": "commit",
                   "path": "/"
                 },
                 "options": { "activate": true }
@@ -364,6 +365,12 @@ For a no-build preview, provide a full Blueprint with the direct action:
           }
       github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
+
+<!--
+Use the pull request's head repository and commit SHA to preview the exact revision, even when the branch belongs to a fork. The token restrictions for public fork PRs still apply. Use the [build-step setup](#with-a-build-step) for those PRs.
+-->
+
+अचूक रिव्हिजनचा प्रिव्ह्यू पाहण्यासाठी पुल रिक्वेस्टचे मूळ रिपॉझिटरी आणि कमिट SHA वापरा, ब्रांच फोर्कची असली तरीही. सार्वजनिक फोर्कच्या PR साठी टोकनवरील निर्बंध अजूनही लागू आहेत. अशा PR साठी [बिल्ड स्टेपसह सेटअप](#with-a-build-step) वापरा.
 
 <!--
 Or reference a hosted Blueprint:
