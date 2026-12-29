@@ -39,17 +39,30 @@ const cliServer = await runCLI({
   wp: 'latest',
   login: true,
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
-वरील कोड तुमच्या पसंतीच्या TypeScript रनटाइमने चालवा, उदा. `tsx`:
+ECMAScript मॉड्यूल वापरण्यासाठी वरील कोड `my-script.mts` म्हणून सेव्ह करा, नंतर `tsx` ने चालवा:
 
 <!--
-Run the code above using your preferred TypeScript runtime, e.g. `tsx`:
+Save the code above as `my-script.mts` to use ECMAScript modules, then run it with `tsx`:
 -->
 
 ```sh
-npx tsx my-script.ts
+npx tsx my-script.mts
 ```
+
+हे उदाहरण साइटच्या होम पेजसाठी विनंती करते, त्याचा HTTP स्टेटस कोड प्रिंट करते आणि सर्व्हर बंद करते. तुमच्या टर्मिनलमध्ये `200` दिसायला हवा. सर्व्हर चालू ठेवायचा असल्यास तुमच्या ॲप्लिकेशनला त्याची गरज संपल्यावरच `cliServer[Symbol.asyncDispose]()` कॉल करा. विनंती अयशस्वी झाली तरी `finally` ब्लॉक सर्व्हर बंद होईल याची खात्री करतो.
+
+<!--
+The example requests the site's home page, prints its HTTP status code, and stops the server. You should see `200` in your terminal. For a server that must keep running, call `cliServer[Symbol.asyncDispose]()` only when your application no longer needs it. The `finally` block ensures the server stops even if the request fails.
+-->
 
 ## Blueprint सेट करणे {#setting-a-blueprint}
 
@@ -82,6 +95,13 @@ const cliServer: RunCLIServer = await runCLI({
     ],
   },
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 तुमचा Blueprint ऑब्जेक्ट परिभाषित करताना संपूर्ण टाइप-सेफ्टी मिळवण्यासाठी, तुम्ही `@wp-playground/blueprints` पॅकेजमधून `BlueprintDeclaration` टाइप इम्पोर्ट करून वापरू शकता:
@@ -135,6 +155,13 @@ const cliServer = await runCLI({
     },
   ],
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 ## माउंट्स आणि Blueprints एकत्र वापरणे {#combining-mounts-with-blueprints}
@@ -173,6 +200,13 @@ const cliServer: RunCLIServer = await runCLI({
         ]
     }
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 ## स्वयंचलित चाचणी {#automated-testing}

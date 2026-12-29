@@ -39,17 +39,30 @@ const cliServer = await runCLI({
   wp: 'latest',
   login: true,
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
-Run the code above using your preferred TypeScript runtime, e.g. `tsx`:
+Save the code above as `my-script.mts` to use ECMAScript modules, then run it with `tsx`:
 -->
 
-আপনার পছন্দের TypeScript রানটাইম (যেমন `tsx`) ব্যবহার করে উপরের কোডটি চালান:
+ECMAScript মডিউল ব্যবহার করতে উপরের কোডটি `my-script.mts` নামে সেভ করুন, তারপর `tsx` দিয়ে চালান:
 
 ```sh
-npx tsx my-script.ts
+npx tsx my-script.mts
 ```
+
+<!--
+The example requests the site's home page, prints its HTTP status code, and stops the server. You should see `200` in your terminal. For a server that must keep running, call `cliServer[Symbol.asyncDispose]()` only when your application no longer needs it. The `finally` block ensures the server stops even if the request fails.
+-->
+
+উদাহরণটি সাইটের হোম পেজের জন্য রিকোয়েস্ট করে, এর HTTP স্ট্যাটাস কোড প্রিন্ট করে এবং সার্ভার বন্ধ করে। আপনার টার্মিনালে `200` দেখা উচিত। সার্ভারটি চালু রাখতে হলে আপনার অ্যাপ্লিকেশনে আর প্রয়োজন না হলেই কেবল `cliServer[Symbol.asyncDispose]()` কল করুন। `finally` ব্লক রিকোয়েস্ট ব্যর্থ হলেও সার্ভার বন্ধ হওয়া নিশ্চিত করে।
 
 <!--
 ## Setting a blueprint
@@ -82,6 +95,13 @@ const cliServer: RunCLIServer = await runCLI({
     ],
   },
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
@@ -135,6 +155,13 @@ const cliServer = await runCLI({
     },
   ],
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
@@ -173,6 +200,13 @@ const cliServer: RunCLIServer = await runCLI({
         ]
     }
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--

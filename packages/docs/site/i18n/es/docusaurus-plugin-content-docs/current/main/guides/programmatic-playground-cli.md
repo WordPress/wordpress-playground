@@ -39,17 +39,30 @@ const cliServer = await runCLI({
   wp: 'latest',
   login: true,
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
-Run the code above using your preferred TypeScript runtime, e.g. `tsx`:
+Save the code above as `my-script.mts` to use ECMAScript modules, then run it with `tsx`:
 -->
 
-Ejecuta el código anterior con tu runtime de TypeScript preferido, por ejemplo `tsx`:
+Guarda el código anterior como `my-script.mts` para usar módulos ECMAScript y ejecútalo con `tsx`:
 
 ```sh
-npx tsx my-script.ts
+npx tsx my-script.mts
 ```
+
+<!--
+The example requests the site's home page, prints its HTTP status code, and stops the server. You should see `200` in your terminal. For a server that must keep running, call `cliServer[Symbol.asyncDispose]()` only when your application no longer needs it. The `finally` block ensures the server stops even if the request fails.
+-->
+
+El ejemplo solicita la página de inicio del sitio, imprime su código de estado HTTP y detiene el servidor. Deberías ver `200` en la terminal. Si el servidor debe seguir en ejecución, llama a `cliServer[Symbol.asyncDispose]()` solo cuando tu aplicación ya no lo necesite. El bloque `finally` garantiza que el servidor se detenga aunque la solicitud falle.
 
 <!--
 ## Setting a blueprint
@@ -82,6 +95,13 @@ const cliServer: RunCLIServer = await runCLI({
     ],
   },
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
@@ -135,6 +155,13 @@ const cliServer = await runCLI({
     },
   ],
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
@@ -173,6 +200,13 @@ const cliServer: RunCLIServer = await runCLI({
         ]
     }
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--

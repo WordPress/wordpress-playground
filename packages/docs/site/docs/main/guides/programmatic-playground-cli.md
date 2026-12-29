@@ -23,13 +23,22 @@ const cliServer = await runCLI({
   wp: 'latest',
   login: true,
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
-Run the code above using your preferred TypeScript runtime, e.g. `tsx`:
+Save the code above as `my-script.mts` to use ECMAScript modules, then run it with `tsx`:
 
 ```sh
-npx tsx my-script.ts
+npx tsx my-script.mts
 ```
+
+The example requests the site's home page, prints its HTTP status code, and stops the server. You should see `200` in your terminal. For a server that must keep running, call `cliServer[Symbol.asyncDispose]()` only when your application no longer needs it. The `finally` block ensures the server stops even if the request fails.
 
 ## Setting a blueprint
 
@@ -54,6 +63,13 @@ const cliServer: RunCLIServer = await runCLI({
     ],
   },
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 For full type-safety when defining your blueprint object, you can import and use the `BlueprintDeclaration` type from the `@wp-playground/blueprints` package:
@@ -95,6 +111,13 @@ const cliServer = await runCLI({
     },
   ],
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 ## Combining mounts with blueprints
@@ -125,6 +148,13 @@ const cliServer: RunCLIServer = await runCLI({
         ]
     }
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 ## Automated testing

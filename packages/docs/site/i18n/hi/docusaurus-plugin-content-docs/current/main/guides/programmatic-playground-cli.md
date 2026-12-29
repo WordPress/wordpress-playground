@@ -31,15 +31,28 @@ const cliServer = await runCLI({
   wp: 'latest',
   login: true,
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
-<!-- Run the code above using your preferred TypeScript runtime, e.g. `tsx`: -->
+<!-- Save the code above as `my-script.mts` to use ECMAScript modules, then run it with `tsx`: -->
 
-ऊपर दिया गया कोड अपने पसंदीदा TypeScript रनटाइम से चलाएँ, जैसे `tsx`:
+ECMAScript मॉड्यूल का उपयोग करने के लिए ऊपर दिया गया कोड `my-script.mts` के रूप में सहेजें, फिर इसे `tsx` से चलाएँ:
 
 ```sh
-npx tsx my-script.ts
+npx tsx my-script.mts
 ```
+
+<!--
+The example requests the site's home page, prints its HTTP status code, and stops the server. You should see `200` in your terminal. For a server that must keep running, call `cliServer[Symbol.asyncDispose]()` only when your application no longer needs it. The `finally` block ensures the server stops even if the request fails.
+-->
+
+यह उदाहरण साइट का होम पेज अनुरोध करता है, उसका HTTP स्टेटस कोड प्रिंट करता है और सर्वर को बंद कर देता है। आपके टर्मिनल में `200` दिखना चाहिए। अगर सर्वर को चालू रखना है, तो `cliServer[Symbol.asyncDispose]()` को तभी कॉल करें जब आपके ऐप्लिकेशन को उसकी ज़रूरत नहीं रहे। `finally` ब्लॉक अनुरोध विफल होने पर भी सर्वर को बंद करना सुनिश्चित करता है।
 
 <!-- ## Setting a blueprint -->
 
@@ -68,6 +81,13 @@ const cliServer: RunCLIServer = await runCLI({
     ],
   },
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!-- For full type-safety when defining your blueprint object, you can import and use the `BlueprintDeclaration` type from the `@wp-playground/blueprints` package: -->
@@ -115,6 +135,13 @@ const cliServer = await runCLI({
     },
   ],
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!-- ## Combining mounts with blueprints -->
@@ -149,6 +176,13 @@ const cliServer: RunCLIServer = await runCLI({
         ]
     }
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!-- ## Automated testing -->
