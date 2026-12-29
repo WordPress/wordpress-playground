@@ -42,24 +42,32 @@ export const enableMultisite: StepHandler<EnableMultisiteStep> = async (
 	});
 
 	const url = new URL(await playground.absoluteUrl);
-	if (url.port !== '') {
-		let errorMessage = `The current host is ${url.host}, but WordPress multisites do not support custom ports.`;
-		if (url.hostname === 'localhost') {
-			errorMessage += ` For development, you can set up a playground.test domain using the instructions at https://wordpress.github.io/wordpress-playground/contributing/code.`;
-		}
-		throw new Error(errorMessage);
+	// WordPress Multisite only sees the host that Playground passes to PHP.
+	// Loopback ports belong to the local dev server and never reach PHP, so
+	// they are safe to ignore. Public custom ports are not supported by
+	// WordPress Multisite and must still be rejected.
+	const isLoopback =
+		url.hostname === 'localhost' ||
+		url.hostname === '127.0.0.1' ||
+		url.hostname === '[::1]';
+	if (url.port !== '' && !isLoopback) {
+		throw new Error(
+			`The current host is ${url.host}, but WordPress multisites do not support custom ports.`
+		);
 	}
 	const sitePath = url.pathname.replace(/\/$/, '') + '/';
 	const siteUrl = `${url.protocol}//${url.hostname}${sitePath}`;
+	await defineWpConfigConsts(playground, {
+		consts: {
+			WP_HOME: siteUrl,
+			WP_SITEURL: siteUrl,
+		},
+	});
 	await setSiteOptions(playground, {
 		options: {
 			siteurl: siteUrl,
 			home: siteUrl,
 		},
-	});
-
-	await wpCLI(playground, {
-		command: `wp core multisite-convert --base="${sitePath}"`,
 	});
 
 	// Set $_SERVER['HTTP_HOST'] in wp-config.php for multisite support.
@@ -75,4 +83,8 @@ export const enableMultisite: StepHandler<EnableMultisiteStep> = async (
 		);
 	}
 	await playground.writeFile(wpConfigPath, newWpConfig);
+
+	await wpCLI(playground, {
+		command: `wp core multisite-convert --base="${sitePath}" --url="${siteUrl}"`,
+	});
 };
