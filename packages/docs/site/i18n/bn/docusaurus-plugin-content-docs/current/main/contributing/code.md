@@ -8,7 +8,7 @@ description: কোড কন্ট্রিবিউশনের জন্য �
 # Code contributions
 -->
 
-# কোড কন্ট্রিবিউশন
+# কোড কন্ট্রিবিউশন {#code-contributions}
 
 <!--
 Like all WordPress projects, Playground uses GitHub to manage code and track issues. The main repository is at [https://github.com/WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) and the Playground Tools repository is at [https://github.com/WordPress/playground-tools/](https://github.com/WordPress/playground-tools/).
@@ -60,7 +60,9 @@ Be sure to review the following resources before you begin:
 ## Contribute Pull Requests
 -->
 
-## পুল রিকোয়েস্ট কন্ট্রিবিউট করুন
+<a id="পুল-রিকোয়েস্ট-কন্ট্রিবিউট-করুন"></a>
+
+## পুল রিকোয়েস্ট কন্ট্রিবিউট করুন {#contribute-pull-requests}
 
 <!--
 [Fork the Playground repository](https://github.com/WordPress/wordpress-playground/fork) and clone it to your local machine. To do that, copy and paste these commands into your terminal:
@@ -69,10 +71,8 @@ Be sure to review the following resources before you begin:
 [প্লেগ্রাউন্ড রিপোজিটরি ফর্ক করুন](https://github.com/WordPress/wordpress-playground/fork) এবং এটি আপনার লোকাল মেশিনে ক্লোন করুন। এটি করতে, এই কমান্ডগুলি আপনার টার্মিনালে কপি এবং পেস্ট করুন:
 
 ```bash
-git clone -b trunk --single-branch --depth 1 --recurse-submodules
-
 # আপনার গিটহাব ইউজারনেম দিয়ে `YOUR-GITHUB-USERNAME` রিপ্লেস করুন:
-git@github.com:YOUR-GITHUB-USERNAME/wordpress-playground.git
+git clone -b trunk --single-branch --depth 1 --recurse-submodules git@github.com:YOUR-GITHUB-USERNAME/wordpress-playground.git
 cd wordpress-playground
 npm install
 ```
@@ -109,8 +109,6 @@ To fix this, first check your current limit:
 
 Linux-এ, `npm run dev` রান করার সময় আপনি `ENOSPC: System limit for number of file watchers reached` এর মতো একটি এরর দেখতে পারেন। এটি হয় কারণ প্লেগ্রাউন্ড রিপোজিটরিতে ডিফল্ট সিস্টেম লিমিটের চেয়ে বেশি ফাইল রয়েছে যা ওয়াচ করার অনুমতি দেয়।
 
-</div>
-
 এটি ফিক্স করতে, প্রথমে আপনার বর্তমান লিমিট চেক করুন:
 
 ```bash
@@ -125,17 +123,20 @@ If it's around 65,536 or lower, increase it by running:
 
 ```bash
 sudo sysctl fs.inotify.max_user_watches=131070
-sudo sysctl -p
 ```
 
 <!--
 Then try `npm run dev` again. This is a common issue on Debian, Ubuntu, and other Linux distributions.
+
+</div>
 -->
 
 তারপর আবার `npm run dev` ট্রাই করুন। এটি Debian, Ubuntu এবং অন্যান্য Linux ডিস্ট্রিবিউশনে একটি কমন ইস্যু।
 
+</div>
+
 <!--
-When your'e ready, commit the changes and submit a Pull Request.
+When you're ready, commit the changes and submit a Pull Request.
 -->
 
 যখন আপনি রেডি, চেঞ্জগুলো কমিট করুন এবং একটি পুল রিকোয়েস্ট সাবমিট করুন।
@@ -162,22 +163,25 @@ We handle code formatting and linting automatically. Relax, type away, and let t
 ### Running a local Multisite
 -->
 
-### লোকাল মাল্টিসাইট রান করা
+<a id="লোকাল-মাল্টিসাইট-রান-করা"></a>
+
+### লোকাল মাল্টিসাইট রান করা {#running-a-local-multisite}
 
 <!--
-WordPress Multisite has a few [restrictions when run locally](https://developer.wordpress.org/advanced-administration/multisite/prepare-network/#restrictions). If you plan to test a Multisite network using Playground's `enableMultisite` step, make sure you either change `wp-now`'s default port or set a local test domain running via HTTPS.
+WordPress Multisite has a few [restrictions when run locally](https://developer.wordpress.org/advanced-administration/multisite/prepare-network/#restrictions). If you plan to test a Multisite network using Playground's `enableMultisite` step, make sure you either change Playground CLI's default port or set a local test domain running via HTTPS.
 -->
 
-ওয়ার্ডপ্রেস মাল্টিসাইট-এর লোকালি রান করার সময় কিছু [রেস্ট্রিকশন](https://developer.wordpress.org/advanced-administration/multisite/prepare-network/#restrictions) রয়েছে। আপনি যদি প্লেগ্রাউন্ড-এর `enableMultisite` স্টেপ ব্যবহার করে একটি মাল্টিসাইট নেটওয়ার্ক টেস্ট করার প্ল্যান করেন, নিশ্চিত করুন যে আপনি হয় `wp-now`-এর ডিফল্ট পোর্ট চেঞ্জ করেছেন অথবা HTTPS-এর মাধ্যমে একটি লোকাল টেস্ট ডোমেইন সেট করেছেন।
+ওয়ার্ডপ্রেস মাল্টিসাইট-এর লোকালি রান করার সময় কিছু [রেস্ট্রিকশন](https://developer.wordpress.org/advanced-administration/multisite/prepare-network/#restrictions) রয়েছে। আপনি যদি প্লেগ্রাউন্ড-এর `enableMultisite` স্টেপ ব্যবহার করে একটি মাল্টিসাইট নেটওয়ার্ক টেস্ট করার প্ল্যান করেন, নিশ্চিত করুন যে আপনি হয় Playground CLI-এর ডিফল্ট পোর্ট চেঞ্জ করেছেন অথবা HTTPS-এর মাধ্যমে একটি লোকাল টেস্ট ডোমেইন সেট করেছেন।
 
 <!--
-To change `wp-now`'s default port to the one supported by WordPress Multisite, run it using the `--port=80` flag:
+To change Playground CLI's default port to the one supported by WordPress
+Multisite, run it using the `--port=80` flag:
 -->
 
-ওয়ার্ডপ্রেস মাল্টিসাইট দ্বারা সাপোর্টেড পোর্টে `wp-now`-এর ডিফল্ট পোর্ট চেঞ্জ করতে, এটি `--port=80` ফ্ল্যাগ ব্যবহার করে রান করুন:
+ওয়ার্ডপ্রেস মাল্টিসাইট দ্বারা সাপোর্টেড পোর্টে Playground CLI-এর ডিফল্ট পোর্ট চেঞ্জ করতে, এটি `--port=80` ফ্ল্যাগ ব্যবহার করে রান করুন:
 
 ```bash
-npx @wp-now/wp-now start --port=80
+npx @wp-playground/cli@latest start --port=80
 ```
 
 <!--
@@ -194,19 +198,23 @@ valet proxy playground.test http://127.0.0.1:5400 --secure
 Your dev server is now available on https://playground.test.
 -->
 
-আপনার ডেভ সার্ভার এখন https://playground.test-এ অ্যাভেইলেবল।
+আপনার ডেভ সার্ভার এখন (https://playground.test)-এ অ্যাভেইলেবল।
 
 <!--
 ## Debugging
 -->
 
-## ডিবাগিং
+<a id="ডিবাগিং"></a>
+
+## ডিবাগিং {#debugging}
 
 <!--
 ### Use VS Code and Chrome
 -->
 
-### VS Code এবং Chrome ব্যবহার করুন
+<a id="vs-code-এবং-chrome-ব্যবহার-করুন"></a>
+
+### VS Code এবং Chrome ব্যবহার করুন {#use-vs-code-and-chrome}
 
 <!--
 If you're using VS Code and have Chrome installed, you can debug Playground in the code editor:
@@ -224,7 +232,9 @@ If you're using VS Code and have Chrome installed, you can debug Playground in t
 ### Debugging PHP
 -->
 
-### PHP ডিবাগিং
+<a id="php-ডিবাগিং"></a>
+
+### PHP ডিবাগিং {#debugging-php}
 
 <!--
 Playground logs PHP errors in the browser console after every PHP request.
