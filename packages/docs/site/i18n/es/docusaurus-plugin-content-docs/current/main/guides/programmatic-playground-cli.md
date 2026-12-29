@@ -38,6 +38,7 @@ const cliServer = await runCLI({
   php: '8.3',
   wp: 'latest',
   login: true,
+  internalCookieStore: true,
 });
 
 try {
@@ -148,6 +149,7 @@ import { runCLI } from "@wp-playground/cli";
 const cliServer = await runCLI({
   command: 'server',
   login: true,
+  internalCookieStore: true,
   'mount-before-install': [
     {
       hostPath: './[my-plugin-local-path]',
@@ -185,6 +187,7 @@ const cliServer: RunCLIServer = await runCLI({
     php: '8.3',
     wp: 'latest',
     login: true,
+    internalCookieStore: true,
     mount: [
         {
             "hostPath": "./plugin/",
