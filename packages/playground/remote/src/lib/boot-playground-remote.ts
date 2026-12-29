@@ -17,6 +17,7 @@ import type {
 } from './playground-worker-endpoint';
 export type { MountDescriptor, WorkerBootOptions };
 import type { SiteThumbnail, WebClientMixin } from './playground-client';
+import { sandboxForSiteThumbnailCapture } from './wp-frame-sandbox';
 // @ts-ignore -- Provided by Vite.
 import { buildVersion as remoteBuildVersion } from 'virtual:remote-config';
 import { RELOAD_REQUIRED } from './shared-runtime';
@@ -478,7 +479,9 @@ export async function bootPlaygroundRemote() {
 		async captureSiteThumbnail() {
 			return await captureSiteThumbnailFromWordPress({
 				frontPageUrl: await playground.pathToInternalUrl('/'),
-				sandbox: wpFrame.getAttribute('sandbox'),
+				sandbox: sandboxForSiteThumbnailCapture(
+					wpFrame.getAttribute('sandbox')
+				),
 			});
 		},
 		async setIframeSandboxFlags(flags: string[]) {
@@ -809,7 +812,7 @@ async function captureSiteThumbnailFromWordPress({
 	iframe.style.height = '768px';
 	iframe.style.opacity = '0';
 	iframe.style.pointerEvents = 'none';
-	if (sandbox) {
+	if (sandbox !== null) {
 		iframe.setAttribute('sandbox', sandbox);
 	}
 	iframe.src = frontPageUrl;
