@@ -170,8 +170,24 @@ export async function convertFetchEventToPHPRequest(
 		}
 	}
 
+	// Header values must be ByteStrings: send anything above U+00FF as its UTF-8 bytes.
+	const headers: Record<string, string> = {};
+	for (const [name, values] of Object.entries<string[]>(
+		phpResponse.headers
+	)) {
+		headers[name] = values
+			.map((value) =>
+				/[\u0100-\uffff]/.test(value)
+					? Array.from(new TextEncoder().encode(value), (byte) =>
+							String.fromCharCode(byte)
+						).join('')
+					: value
+			)
+			.join(',');
+	}
+
 	return new Response(responseBody as BodyInit | null, {
-		headers: phpResponse.headers,
+		headers,
 		status: phpResponse.httpStatusCode,
 	});
 }
