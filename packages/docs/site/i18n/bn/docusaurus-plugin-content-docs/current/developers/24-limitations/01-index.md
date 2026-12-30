@@ -1,4 +1,5 @@
 ---
+title: ওয়ার্ডপ্রেস প্লেগ্রাউন্ডের সীমাবদ্ধতা
 slug: /developers/limitations
 description: ওয়ার্ডপ্রেস প্লেগ্রাউন্ডের বর্তমান সীমাবদ্ধতাগুলো জানুন, যেমন ব্রাউজারভেদে আলাদা আচরণ, ব্রাউজারে ডেটা সেভ ও রিকভারির সীমা, iframe-এর কিছু ঝামেলা এবং WP-CLI সাপোর্ট।
 ---
@@ -7,7 +8,7 @@ description: ওয়ার্ডপ্রেস প্লেগ্রাউন
 # Limitations
 -->
 
-# সীমাবদ্ধতা
+# সীমাবদ্ধতা {#limitations}
 
 <!--
 WordPress Playground is under active development and has some limitations you should keep in mind when running it and developing with it.
@@ -25,13 +26,17 @@ You can track the status of these issues on the [Playground Project board](https
 ## In the browser
 -->
 
-## ব্রাউজারে
+<a id="ব্রাউজারে"></a>
+
+## ব্রাউজারে {#in-the-browser}
 
 <!--
 ### Browser storage and recovery
 -->
 
-### ব্রাউজার স্টোরেজ এবং রিকভারি
+<a id="ব্রাউজার-স্টোরেজ-এবং-রিকভারি"></a>
+
+### ব্রাউজার স্টোরেজ এবং রিকভারি {#browser-storage-and-recovery}
 
 <!--
 Playground runs WordPress in the browser. New Playgrounds are autosaved when
@@ -86,7 +91,9 @@ Browser storage still belongs to the browser. Storage pressure, private browsing
 ### Browser support
 -->
 
-### ব্রাউজার সাপোর্ট
+<a id="ব্রাউজার-সাপোর্ট"></a>
+
+### ব্রাউজার সাপোর্ট {#browser-support}
 
 <!--
 WordPress Playground is designed to work across all major desktop and mobile browsers. This includes:
@@ -110,7 +117,9 @@ Playground leverages modern web technologies and should function consistently ac
 ### Performance expectations
 -->
 
-### পারফরম্যান্স কেমন হবে
+<a id="পারফরম্যান্স-কেমন-হবে"></a>
+
+### পারফরম্যান্স কেমন হবে {#performance-expectations}
 
 <!--
 Loading times vary based on what Playground needs to set up:
@@ -133,25 +142,25 @@ Loading times vary based on what Playground needs to set up:
 | মোবাইল ডিভাইসে                         | ডেস্কটপের চেয়ে ১.৫-২ গুণ ধীর |
 
 <!--
-![Playground performance graph](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/playground-performance-graph.webp)
+![Graph showing typical WordPress Playground load times](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/playground-performance-graph.webp)
 -->
 
-![প্লেগ্রাউন্ডের পারফরম্যান্স গ্রাফ](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/playground-performance-graph.webp)
+![সাধারণ ওয়ার্ডপ্রেস প্লেগ্রাউন্ড লোড টাইম দেখানো গ্রাফ](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/playground-performance-graph.webp)
 
 <!--
 **Factors that affect performance:**
 
 - **Plugin size**: Large plugins take longer to install at runtime
-- **Network speed**: WASM files are 15-30MB
-- **Device memory**: Low-memory devices may experience slowdowns
+- **Network speed**: The first load downloads the PHP WebAssembly runtime. Download size varies by PHP version and build
+- **Device memory**: Initial WASM memory allocation is 64MB, growing dynamically as needed. Low-memory devices may experience slowdowns
 - **Browser**: Chrome/Edge perform best; Safari slightly slower
 -->
 
 **যেসব বিষয় পারফরম্যান্সে প্রভাব ফেলে:**
 
 - **প্লাগইনের সাইজ**: রানটাইমে বড় প্লাগইন ইনস্টল হতে বেশি সময় লাগে
-- **নেটওয়ার্কের গতি**: WASM ফাইলগুলোর সাইজ ১৫-৩০MB
-- **ডিভাইসের মেমরি**: কম মেমরির ডিভাইসে স্লো চলতে পারে
+- **নেটওয়ার্কের গতি**: প্রথমবার লোডের সময় PHP WebAssembly রানটাইম ডাউনলোড হয়। PHP ভার্সন ও বিল্ডভেদে ডাউনলোডের সাইজ আলাদা হয়
+- **ডিভাইসের মেমরি**: শুরুতে WASM মেমরি বরাদ্দ থাকে ৬৪MB, যা প্রয়োজন অনুযায়ী বাড়তে থাকে। কম মেমরির ডিভাইসে স্লো চলতে পারে
 - **ব্রাউজার**: Chrome/Edge সবচেয়ে ভালো পারফর্ম করে; Safari একটু ধীর
 
 <!--
@@ -168,16 +177,20 @@ Loading times vary based on what Playground needs to set up:
 ## When developing with Playground
 -->
 
-## প্লেগ্রাউন্ড দিয়ে ডেভেলপ করার সময়
+<a id="প্লেগ্রাউন্ড-দিয়ে-ডেভেলপ-করার-সময়"></a>
+
+## প্লেগ্রাউন্ড দিয়ে ডেভেলপ করার সময় {#when-developing-with-playground}
 
 <!--
 ### Iframe quirks
 -->
 
-### Iframe-এর কিছু ঝামেলা
+<a id="iframe-এর-কিছু-ঝামেলা"></a>
+
+### Iframe-এর কিছু ঝামেলা {#iframe-quirks}
 
 <!--
-Playground renders WordPress in an [`iframe`](/developers/architecture/browser-iframe-rendering) so clicking links with `target="_top"` will reload the page you’re working on.
+Playground renders WordPress in an [`iframe`](/developers/architecture/browser-iframe-rendering) so clicking links with `target="_top"` will reload the page you're working on.
 Also, JavaScript popups originating in the `iframe` may not always display.
 -->
 
@@ -188,10 +201,12 @@ Also, JavaScript popups originating in the `iframe` may not always display.
 ### Run WordPress PHP functions
 -->
 
-### ওয়ার্ডপ্রেসের PHP ফাংশন চালানো
+<a id="ওয়ার্ডপ্রেসের-php-ফাংশন-চালানো"></a>
+
+### ওয়ার্ডপ্রেসের PHP ফাংশন চালানো {#run-wordpress-php-functions}
 
 <!--
-Playground supports running PHP code in Blueprints using the [`runPHP` step](/blueprints/steps#RunPHPStep). To run WordPress-specific PHP functions, you’d need to first require [wp-load.php](https://github.com/WordPress/WordPress/blob/master/wp-load.php):
+Playground supports running PHP code in Blueprints using the [`runPHP` step](/blueprints/steps#RunPHPStep). To run WordPress-specific PHP functions, you'd need to first require [wp-load.php](https://github.com/WordPress/WordPress/blob/master/wp-load.php):
 -->
 
 প্লেগ্রাউন্ডে [`runPHP` স্টেপ](/blueprints/steps#RunPHPStep) দিয়ে ব্লুপ্রিন্টের ভেতরে PHP কোড চালানো যায়। ওয়ার্ডপ্রেসের নিজস্ব PHP ফাংশন চালাতে হলে আগে [wp-load.php](https://github.com/WordPress/WordPress/blob/master/wp-load.php) require করে নিতে হবে:
@@ -207,10 +222,42 @@ Playground supports running PHP code in Blueprints using the [`runPHP` step](/bl
 ### Using WP-CLI
 -->
 
-### WP-CLI ব্যবহার
+<a id="wp-cli-ব্যবহার"></a>
+
+### WP-CLI ব্যবহার {#using-wp-cli}
 
 <!--
 You can execute `wp-cli` commands via the Blueprints [`wp-cli`](/blueprints/steps#WPCLIStep) step. However, since Playground runs in the browser, it doesn't support the [full array](https://developer.wordpress.org/cli/commands/) of available commands. While there is no definite list of supported commands, experimenting in [the online demo](https://playground.wordpress.net/demos/wp-cli.html) will help you assess what's possible.
 -->
 
 ব্লুপ্রিন্টের [`wp-cli`](/blueprints/steps#WPCLIStep) স্টেপের মাধ্যমে আপনি `wp-cli` কমান্ড চালাতে পারেন। তবে প্লেগ্রাউন্ড ব্রাউজারে চলে বলে এটি [সব কমান্ড](https://developer.wordpress.org/cli/commands/) সাপোর্ট করে না। কোন কোন কমান্ড চলে তার কোনো পাকা লিস্ট নেই, তবে [অনলাইন ডেমোতে](https://playground.wordpress.net/demos/wp-cli.html) চালিয়ে দেখলেই বুঝবেন কী কী করা যায়।
+
+<!--
+When using the [Playground CLI](/developers/local-development/wp-playground-cli), the `php` command can run PHP scripts, including a mounted `wp-cli.phar`, directly in the WASM PHP runtime.
+-->
+
+[Playground CLI](/developers/local-development/wp-playground-cli) ব্যবহার করার সময় `php` কমান্ডের মাধ্যমে মাউন্ট করা `wp-cli.phar`-সহ PHP স্ক্রিপ্ট সরাসরি WASM PHP রানটাইমে চালানো যায়।
+
+<!--
+## Resolved limitations
+-->
+
+## সমাধানকৃত সীমাবদ্ধতা {#resolved-limitations}
+
+<!--
+Several previous limitations have been addressed:
+-->
+
+আগের কয়েকটি সীমাবদ্ধতা ইতিমধ্যে সমাধান করা হয়েছে:
+
+<!--
+- **Large file downloads in Playground CLI (>2 GB)**: The CLI can now stream responses directly instead of buffering them in memory, enabling large site exports (e.g., All-in-One WP Migration backups) that previously failed.
+- **PHP cURL file uploads**: Multipart form uploads via `CURLFile` now work correctly in the browser. The `Expect: 100-continue` deadlock and CORS proxy multipart forwarding issues have been resolved.
+- **Long-running PHP responses**: The service worker now streams the response body after receiving the headers instead of buffering the entire response. This keeps the response body outside the 25-second message timeout, so site imports and other long-running operations can continue after the headers are received.
+- **Download error handling**: When a required WASM or script download fails because of a network issue, an ad blocker, or a similar problem, Playground displays a helpful error modal instead of a blank page.
+-->
+
+- **Playground CLI-তে বড় ফাইল ডাউনলোড (>২ GB)**: CLI এখন রেসপন্স মেমরিতে বাফার না করে সরাসরি স্ট্রিম করতে পারে, ফলে বড় সাইট এক্সপোর্ট (যেমন All-in-One WP Migration ব্যাকআপ) যেগুলো আগে ব্যর্থ হতো, এখন সেগুলো কাজ করে।
+- **PHP cURL ফাইল আপলোড**: `CURLFile`-এর মাধ্যমে মাল্টিপার্ট ফর্ম আপলোড এখন ব্রাউজারে সঠিকভাবে কাজ করে। `Expect: 100-continue` ডেডলক এবং CORS proxy মাল্টিপার্ট ফরওয়ার্ডিংয়ের সমস্যাগুলো সমাধান করা হয়েছে।
+- **দীর্ঘ সময় ধরে চলা PHP রেসপন্স**: সার্ভিস ওয়ার্কার এখন পুরো রেসপন্স বাফার না করে হেডার পাওয়ার পরই রেসপন্স বডি স্ট্রিম করে। এতে রেসপন্স বডি ২৫ সেকেন্ডের মেসেজ টাইমআউটের বাইরে থাকে, ফলে হেডার পাওয়ার পরও সাইট ইমপোর্ট এবং অন্যান্য দীর্ঘ কাজ চালিয়ে নেওয়া যায়।
+- **ডাউনলোড ত্রুটি ব্যবস্থাপনা**: নেটওয়ার্ক সমস্যা, অ্যাড ব্লকার বা এ ধরনের কোনো কারণে প্রয়োজনীয় WASM বা স্ক্রিপ্ট ডাউনলোড ব্যর্থ হলে, প্লেগ্রাউন্ড এখন ফাঁকা পেজের বদলে একটি সহায়ক ত্রুটির মোডাল দেখায়।
