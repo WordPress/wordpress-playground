@@ -36,10 +36,10 @@ For example, the following link will load the [“pendant” theme](https://word
 
 [https://playground.wordpress.net/?theme=pendant&plugin=gutenberg](https://playground.wordpress.net/?theme=pendant&plugin=gutenberg)
 
-ただし、[ブループリントを使用したより複雑な構成](https://developer.wordpress.org/playground/blueprints/examples/)をテストすることもできます。たとえば、gist からプラグインのコードをテストします ([ブループリント](https://github.com/wordpress/blueprints/blob/trunk/blueprints/install-plugin-from-gist/blueprint.json) と [ライブ デモ](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-plugin-from-gist/blueprint.json) を参照)
+ただし、[ブループリントを使用したより複雑な構成](https://github.com/WordPress/blueprints/blob/trunk/GALLERY.md)をテストすることもできます。たとえば、gist からプラグインのコードをテストします ([ブループリント](https://github.com/wordpress/blueprints/blob/trunk/blueprints/install-plugin-from-gist/blueprint.json) と [ライブ デモ](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-plugin-from-gist/blueprint.json) を参照)
 
 <!--
-But you can also test [more elaborate configurations using blueprints](https://developer.wordpress.org/playground/blueprints/examples/), for example testing a plugin’s code from a gist (see [blueprint](https://github.com/wordpress/blueprints/blob/trunk/blueprints/install-plugin-from-gist/blueprint.json) and [live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-plugin-from-gist/blueprint.json))
+But you can also test [more elaborate configurations using blueprints](https://github.com/WordPress/blueprints/blob/trunk/GALLERY.md), for example testing a plugin’s code from a gist (see [blueprint](https://github.com/wordpress/blueprints/blob/trunk/blueprints/install-plugin-from-gist/blueprint.json) and [live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-plugin-from-gist/blueprint.json))
 -->
 
 ## ライブプレビューのプルリクエスト
@@ -60,10 +60,10 @@ Testing pull requests is one of the most exciting use cases for the Playground p
 There are some public implementations of this use case such as [WordPress Core PR previewer](https://playground.wordpress.net/wordpress.html) and [Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). Users can input the PR number or URL to be redirected to a WordPress instance, powered by Playground, where the changes from the PR are applied.
 -->
 
-[WP Playground PR Preview](https://github.com/vcanales/action-wp-playground-pr-preview) などの GitHub アクションを使用すると、WP Playground を利用した PR プレビューを任意のリポジトリに追加できます。例えば、この機能は[WordPress/twentytwentyfive](https://github.com/WordPress/twentytwentyfive)リポジトリで[有効化](https://github.com/WordPress/twentytwentyfive/pull/359)されています。
+「WordPress Playground PR Preview GitHub Action」を利用することで、自身のプラグインやテーマのリポジトリに、自動化されたPRプレビューボタンを追加できます。プルリクエストが作成されると、このアクションによってボタンが自動的に追加されます。このボタンをクリックすると、変更内容が反映されたWordPressインスタンスが起動し、すぐにテストを開始できる状態になります。詳細なセットアップ手順や高度な設定については、「GitHub Actionsを使用したPRプレビューボタンの追加（[Adding PR Preview Buttons with GitHub Actions](/guides/github-action-pr-preview)）」ガイド（/guides/github-action-pr-preview）を参照してください。
 
 <!--
-GitHub actions such as [WP Playground PR Preview](https://github.com/vcanales/action-wp-playground-pr-preview) allows you to add PR previews powered by WP Playground on any repository. For example, this feature [was enabled](https://github.com/WordPress/twentytwentyfive/pull/359) in the [WordPress/twentytwentyfive](https://github.com/WordPress/twentytwentyfive) repository.
+You can add automated PR preview buttons to your own plugin or theme repository using the WordPress Playground PR Preview GitHub Action. When someone opens a pull request, the action automatically adds a button that launches a configured WordPress instance with the changes ready to test. For detailed setup instructions and advanced configurations, see the [Adding PR Preview Buttons with GitHub Actions](/guides/github-action-pr-preview) guide.
 -->
 
 ## サイトのクローンを作成し、プライベート サンドボックスで実験します。
