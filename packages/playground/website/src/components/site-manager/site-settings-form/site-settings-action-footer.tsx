@@ -21,13 +21,11 @@ export function SiteSettingsActionFooter({
 	values,
 	defaultValues,
 	submit,
-	onApply,
 	onCreateFresh,
 	isPending,
 	error,
 }: SiteSettingsFormFooterContext & {
 	sitePersistence: SitePersistence;
-	onApply: (data: SiteFormData) => void | Promise<void>;
 	onCreateFresh: (data: SiteFormData) => void | Promise<void>;
 	isPending: boolean;
 	error?: string;

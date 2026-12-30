@@ -175,7 +175,6 @@ describe('createSitesAPI', () => {
 			site.slug,
 			'opfs',
 			{
-				skipRenameModal: true,
 				persistence: 'autosave',
 				updateUrl: false,
 			}

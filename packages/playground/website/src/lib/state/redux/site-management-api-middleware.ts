@@ -340,7 +340,6 @@ export function createSitesAPI(
 			await dispatch(
 				persistTemporarySite(site.slug, 'opfs', {
 					siteName: name,
-					skipRenameModal: true,
 					updateUrl: true,
 				})
 			);
@@ -437,7 +436,6 @@ export function createSitesAPI(
 				try {
 					await dispatch(
 						persistTemporarySite(siteToAutosave.slug, 'opfs', {
-							skipRenameModal: true,
 							persistence: 'autosave',
 							// The shared operation combines routing requests separately.
 							updateUrl: false,
@@ -625,7 +623,6 @@ export function createSitesAPI(
 				persistTemporarySite(site.slug, 'local-fs', {
 					siteName: name,
 					localFsHandle,
-					skipRenameModal: true,
 					updateUrl: true,
 				})
 			);

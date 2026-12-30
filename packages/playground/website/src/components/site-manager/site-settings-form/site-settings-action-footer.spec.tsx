@@ -64,7 +64,6 @@ describe('settings action footer', () => {
 					defaultValues={defaults}
 					submit={submit}
 					sitePersistence="autosave"
-					onApply={vi.fn()}
 					onCreateFresh={vi.fn()}
 					isPending
 				/>
@@ -84,7 +83,6 @@ describe('settings action footer', () => {
 					defaultValues={defaults}
 					submit={submit}
 					sitePersistence="autosave"
-					onApply={vi.fn()}
 					onCreateFresh={onCreateFresh}
 					isPending={false}
 				/>
@@ -105,7 +103,6 @@ describe('settings action footer', () => {
 					defaultValues={defaults}
 					submit={submit}
 					sitePersistence="autosave"
-					onApply={vi.fn()}
 					onCreateFresh={vi.fn()}
 					isPending={false}
 				/>
@@ -123,7 +120,6 @@ describe('settings action footer', () => {
 					defaultValues={defaults}
 					submit={submit}
 					sitePersistence="autosave"
-					onApply={vi.fn()}
 					onCreateFresh={vi.fn()}
 					isPending={false}
 				/>

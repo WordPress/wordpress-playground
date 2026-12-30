@@ -58,7 +58,6 @@ export function AutosavedSiteSettingsForm({
 				<SiteSettingsActionFooter
 					{...context}
 					sitePersistence="autosave"
-					onApply={(data) => submission.run(updateSite, data)}
 					onCreateFresh={(data) =>
 						submission.run(createFreshSite, data)
 					}

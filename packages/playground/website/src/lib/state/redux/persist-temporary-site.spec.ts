@@ -26,10 +26,6 @@ const mocks = vi.hoisted(() => ({
 	selectClientBySiteSlug: vi.fn(),
 	selectClientInfoBySiteSlug: vi.fn(),
 	selectSiteBySlug: vi.fn(),
-	setActiveModal: vi.fn((modal) => ({
-		type: 'ui/setActiveModal',
-		payload: modal,
-	})),
 	updateClientInfo: vi.fn((payload) => ({
 		type: 'clients/updateClientInfo',
 		payload,
@@ -87,10 +83,6 @@ vi.mock('./slice-sites', () => ({
 	updateSite: mocks.updateSite,
 }));
 
-vi.mock('./slice-ui', () => ({
-	setActiveModal: mocks.setActiveModal,
-}));
-
 describe('persistTemporarySite', () => {
 	beforeEach(() => {
 		if (!mocks.opfsSiteStorageMock) {
@@ -113,7 +105,6 @@ describe('persistTemporarySite', () => {
 		mocks.selectClientBySiteSlug.mockReset();
 		mocks.selectClientInfoBySiteSlug.mockReset();
 		mocks.selectSiteBySlug.mockReset();
-		mocks.setActiveModal.mockClear();
 		mocks.updateClientInfo.mockClear();
 		mocks.updateSite.mockReset();
 		mocks.updateSite.mockReturnValue(async () => undefined);

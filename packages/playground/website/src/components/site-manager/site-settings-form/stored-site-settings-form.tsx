@@ -53,7 +53,6 @@ export function StoredSiteSettingsForm({
 				<SiteSettingsActionFooter
 					{...context}
 					sitePersistence="explicit"
-					onApply={(data) => submission.run(updateSite, data)}
 					onCreateFresh={(data) =>
 						submission.run(createFreshSite, data)
 					}
