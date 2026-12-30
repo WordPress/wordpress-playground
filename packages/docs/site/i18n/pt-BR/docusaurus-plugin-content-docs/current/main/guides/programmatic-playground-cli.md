@@ -66,10 +66,10 @@ The example requests the site's home page, prints its HTTP status code, and stop
 O exemplo solicita a página inicial do site, imprime seu código de status HTTP e encerra o servidor. Você deve ver `200` no terminal. Para um servidor que precisa continuar em execução, chame `cliServer[Symbol.asyncDispose]()` apenas quando sua aplicação não precisar mais dele. O bloco `finally` garante que o servidor seja encerrado mesmo se a solicitação falhar.
 
 <!--
-Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session.
+Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session. For a shared server, also disable automatic login (`login: false`) and restrict access to trusted clients. With `login: true`, new clients can be logged in automatically as administrators.
 -->
 
-Use `internalCookieStore: true` em scripts com um único cliente, como nestes exemplos. Para um servidor compartilhado por vários clientes, deixe `internalCookieStore` desativado e permita que cada cliente gerencie seus próprios cookies. O armazenamento interno de cookies é compartilhado entre as solicitações e pode substituir os cookies enviados pelos clientes. Por isso, o login ou logout de um cliente pode afetar a sessão de outro.
+Use `internalCookieStore: true` em scripts com um único cliente, como nestes exemplos. Para um servidor compartilhado por vários clientes, deixe `internalCookieStore` desativado e permita que cada cliente gerencie seus próprios cookies. O armazenamento interno de cookies é compartilhado entre as solicitações e pode substituir os cookies enviados pelos clientes. Por isso, o login ou logout de um cliente pode afetar a sessão de outro. Para um servidor compartilhado, desative também o login automático (`login: false`) e restrinja o acesso a clientes confiáveis. Com `login: true`, novos clientes podem ser autenticados automaticamente como administradores.
 
 <!--
 ## Setting a blueprint

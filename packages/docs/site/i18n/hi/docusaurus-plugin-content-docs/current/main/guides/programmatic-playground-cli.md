@@ -56,10 +56,10 @@ The example requests the site's home page, prints its HTTP status code, and stop
 यह उदाहरण साइट का होम पेज अनुरोध करता है, उसका HTTP स्टेटस कोड प्रिंट करता है और सर्वर को बंद कर देता है। आपके टर्मिनल में `200` दिखना चाहिए। अगर सर्वर को चालू रखना है, तो `cliServer[Symbol.asyncDispose]()` को तभी कॉल करें जब आपके ऐप्लिकेशन को उसकी ज़रूरत नहीं रहे। `finally` ब्लॉक अनुरोध विफल होने पर भी सर्वर को बंद करना सुनिश्चित करता है।
 
 <!--
-Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session.
+Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session. For a shared server, also disable automatic login (`login: false`) and restrict access to trusted clients. With `login: true`, new clients can be logged in automatically as administrators.
 -->
 
-इन उदाहरणों जैसे एक ही क्लाइंट वाले स्क्रिप्ट के लिए `internalCookieStore: true` का उपयोग करें। कई क्लाइंट के बीच साझा किए गए सर्वर के लिए `internalCookieStore` को बंद रखें और प्रत्येक क्लाइंट को अपने कुकीज़ स्वयं प्रबंधित करने दें। आंतरिक कुकी स्टोर सभी अनुरोधों में साझा होता है और क्लाइंट द्वारा भेजी गई कुकीज़ को बदल सकता है, इसलिए किसी एक क्लाइंट का लॉगिन या लॉगआउट दूसरे क्लाइंट के सेशन को प्रभावित कर सकता है।
+इन उदाहरणों जैसे एक ही क्लाइंट वाले स्क्रिप्ट के लिए `internalCookieStore: true` का उपयोग करें। कई क्लाइंट के बीच साझा किए गए सर्वर के लिए `internalCookieStore` को बंद रखें और प्रत्येक क्लाइंट को अपने कुकीज़ स्वयं प्रबंधित करने दें। आंतरिक कुकी स्टोर सभी अनुरोधों में साझा होता है और क्लाइंट द्वारा भेजी गई कुकीज़ को बदल सकता है, इसलिए किसी एक क्लाइंट का लॉगिन या लॉगआउट दूसरे क्लाइंट के सेशन को प्रभावित कर सकता है। साझा सर्वर के लिए स्वचालित लॉगिन (`login: false`) भी बंद करें और केवल विश्वसनीय क्लाइंट को एक्सेस दें। `login: true` होने पर नए क्लाइंट व्यवस्थापक के रूप में स्वचालित रूप से लॉगिन हो सकते हैं।
 
 <!-- ## Setting a blueprint -->
 

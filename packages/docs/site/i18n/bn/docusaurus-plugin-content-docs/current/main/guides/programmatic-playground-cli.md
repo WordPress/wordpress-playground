@@ -66,10 +66,10 @@ The example requests the site's home page, prints its HTTP status code, and stop
 উদাহরণটি সাইটের হোম পেজের জন্য রিকোয়েস্ট করে, এর HTTP স্ট্যাটাস কোড প্রিন্ট করে এবং সার্ভার বন্ধ করে। আপনার টার্মিনালে `200` দেখা উচিত। সার্ভারটি চালু রাখতে হলে আপনার অ্যাপ্লিকেশনে আর প্রয়োজন না হলেই কেবল `cliServer[Symbol.asyncDispose]()` কল করুন। `finally` ব্লক রিকোয়েস্ট ব্যর্থ হলেও সার্ভার বন্ধ হওয়া নিশ্চিত করে।
 
 <!--
-Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session.
+Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session. For a shared server, also disable automatic login (`login: false`) and restrict access to trusted clients. With `login: true`, new clients can be logged in automatically as administrators.
 -->
 
-এই উদাহরণগুলোর মতো একটি মাত্র ক্লায়েন্টের স্ক্রিপ্টে `internalCookieStore: true` ব্যবহার করুন। একাধিক ক্লায়েন্টের ব্যবহৃত সার্ভারের জন্য `internalCookieStore` নিষ্ক্রিয় রাখুন এবং প্রতিটি ক্লায়েন্টকে নিজস্ব কুকি পরিচালনা করতে দিন। অভ্যন্তরীণ কুকি স্টোর সব রিকোয়েস্টের মধ্যে শেয়ার করা হয় এবং ক্লায়েন্টদের পাঠানো কুকি প্রতিস্থাপন করতে পারে। ফলে একটি ক্লায়েন্টের লগইন বা লগআউট অন্য ক্লায়েন্টের সেশনকে প্রভাবিত করতে পারে।
+এই উদাহরণগুলোর মতো একটি মাত্র ক্লায়েন্টের স্ক্রিপ্টে `internalCookieStore: true` ব্যবহার করুন। একাধিক ক্লায়েন্টের ব্যবহৃত সার্ভারের জন্য `internalCookieStore` নিষ্ক্রিয় রাখুন এবং প্রতিটি ক্লায়েন্টকে নিজস্ব কুকি পরিচালনা করতে দিন। অভ্যন্তরীণ কুকি স্টোর সব রিকোয়েস্টের মধ্যে শেয়ার করা হয় এবং ক্লায়েন্টদের পাঠানো কুকি প্রতিস্থাপন করতে পারে। ফলে একটি ক্লায়েন্টের লগইন বা লগআউট অন্য ক্লায়েন্টের সেশনকে প্রভাবিত করতে পারে। শেয়ার করা সার্ভারের জন্য স্বয়ংক্রিয় লগইনও নিষ্ক্রিয় করুন (`login: false`) এবং শুধুমাত্র বিশ্বস্ত ক্লায়েন্টদের অ্যাক্সেসের অনুমতি দিন। `login: true` থাকলে নতুন ক্লায়েন্টরা স্বয়ংক্রিয়ভাবে অ্যাডমিনিস্ট্রেটর হিসেবে লগইন করতে পারে।
 
 <!--
 ## Setting a blueprint
