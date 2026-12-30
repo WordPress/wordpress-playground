@@ -813,13 +813,22 @@ export class PHP implements Disposable {
 					this.#setEnv(key, env[key]);
 				}
 
-				return await this[__private__dont__use].ccall(
+				// exit() may delete the handle while the request is still
+				// finishing, so hold on to the runtime.
+				const runtime = this[__private__dont__use];
+				const exitCode = await runtime.ccall(
 					'wasm_sapi_handle_request',
 					NUMBER,
 					[],
 					[],
 					{ async: true }
 				);
+				/*
+				 * Asyncify drops that return value when PHP switches stacks
+				 * (Fibers), so read it back. Binaries built before this
+				 * export existed only have the return value.
+				 */
+				return runtime._wasm_sapi_get_last_exit_status?.() ?? exitCode;
 			}
 		);
 

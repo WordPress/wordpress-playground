@@ -1715,6 +1715,20 @@ void wasm_sapi_request_shutdown()
 	wasm_init_server_context();
 }
 
+static int wasm_sapi_last_exit_status = 0;
+
+/**
+ * Function: wasm_sapi_get_last_exit_status
+ * ----------------------------
+ *   The result of the last wasm_sapi_handle_request() call. Asyncify drops
+ *   that return value when PHP switches stacks (Fibers) during the request,
+ *   so JavaScript reads it from here.
+ */
+int EMSCRIPTEN_KEEPALIVE wasm_sapi_get_last_exit_status()
+{
+	return wasm_sapi_last_exit_status;
+}
+
 /**
  * Function: wasm_sapi_handle_request
  * ----------------------------
@@ -1780,6 +1794,7 @@ int EMSCRIPTEN_KEEPALIVE wasm_sapi_handle_request()
 	result = EG(exit_status);
 wasm_request_done:
 	wasm_sapi_request_shutdown();
+	wasm_sapi_last_exit_status = result;
 	return result;
 }
 
