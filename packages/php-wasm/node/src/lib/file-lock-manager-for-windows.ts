@@ -447,14 +447,13 @@ export class FileLockManagerForWindows implements FileLockManager {
 		targetFd: number,
 		targetPath: string
 	): void {
-		const storedLock = this.wholeFileLockMap.get(targetPid)?.get(targetFd);
-		if (storedLock) {
-			this.lockWholeFile(storedLock.path, {
-				...storedLock,
-				type: 'unlock',
-			});
+		// fd_close has already closed the native handle, releasing its
+		// whole-file lock. UnlockFileEx cannot use the closed descriptor.
+		const locks = this.wholeFileLockMap.get(targetPid);
+		locks?.delete(targetFd);
+		if (locks?.size === 0) {
+			this.wholeFileLockMap.delete(targetPid);
 		}
-		this.wholeFileLockMap.get(targetPid)?.delete(targetFd);
 
 		const lockedRangeTree = this.rangeLockedFds.get(targetPath);
 		for (const op of lockedRangeTree?.findLocksForProcess(targetPid) ??

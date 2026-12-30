@@ -1,3 +1,4 @@
+import { logger } from '@php-wasm/logger';
 import { fstatSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
@@ -745,6 +746,50 @@ error_log = ${errorLogPath}
 	}, 5000);
 
 	describe('PHP flock()', () => {
+		it('appends under an exclusive lock and releases it on close', async ({
+			onTestFinished,
+		}) => {
+			const warn = vi.spyOn(logger, 'warn');
+			onTestFinished(() => warn.mockRestore());
+			using php = await createPhpRuntimeWithFileLockingAndTestMount();
+			const result = await php.run({
+				code: `<?php
+					$file = '${vfsMountPoint}/report.txt';
+					$flags = FILE_APPEND | LOCK_EX;
+					$first = file_put_contents($file, 'a', $flags);
+					$second = file_put_contents($file, 'b', $flags);
+					$writer = fopen($file, 'a');
+					$other = fopen($file, 'r+');
+					$locked = flock($writer, LOCK_EX | LOCK_NB);
+					$contended = flock($other, LOCK_EX | LOCK_NB);
+					fclose($writer);
+					$relocked = flock($other, LOCK_EX | LOCK_NB);
+					fclose($other);
+					echo json_encode([$first, $second, file_get_contents($file),
+						$locked, $contended, $relocked]);
+				`,
+			});
+
+			expect(warn).not.toHaveBeenCalledWith(
+				expect.stringContaining('lockWholeFile:')
+			);
+			const log = `${vfsMountPoint}/error.log`;
+			if (php.fileExists(log)) {
+				expect(php.readFileAsText(log)).not.toMatch(
+					/flock|file_put_contents|lock failed/i
+				);
+			}
+			expect(result.exitCode).toBe(0);
+			expect(JSON.parse(result.text)).toEqual([
+				1,
+				1,
+				'ab',
+				true,
+				false,
+				true,
+			]);
+		});
+
 		it('should be able to acquire an exclusive lock on a file', async () => {
 			using php = await createPhpRuntimeWithFileLockingAndTestMount();
 
