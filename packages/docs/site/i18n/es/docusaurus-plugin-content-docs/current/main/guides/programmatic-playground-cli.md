@@ -66,10 +66,16 @@ The example requests the site's home page, prints its HTTP status code, and stop
 El ejemplo solicita la página de inicio del sitio, imprime su código de estado HTTP y detiene el servidor. Deberías ver `200` en la terminal. Si el servidor debe seguir en ejecución, llama a `cliServer[Symbol.asyncDispose]()` solo cuando tu aplicación ya no lo necesite. El bloque `finally` garantiza que el servidor se detenga aunque la solicitud falle.
 
 <!--
-Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session. For a shared server, also disable automatic login (`login: false`) and restrict access to trusted clients. With `login: true`, new clients can be logged in automatically as administrators.
+Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session.
 -->
 
-Usa `internalCookieStore: true` en scripts con un solo cliente, como en estos ejemplos. Para un servidor compartido por varios clientes, deja `internalCookieStore` desactivado y permite que cada cliente gestione sus propias cookies. El almacén interno de cookies se comparte entre las solicitudes y puede sustituir las cookies enviadas por los clientes, por lo que el inicio o cierre de sesión de un cliente puede afectar a la sesión de otro. Para un servidor compartido, desactiva también el inicio de sesión automático (`login: false`) y restringe el acceso a clientes de confianza. Con `login: true`, los clientes nuevos pueden iniciar sesión automáticamente como administradores.
+Usa `internalCookieStore: true` en scripts con un solo cliente, como en estos ejemplos. Para un servidor compartido por varios clientes, deja `internalCookieStore` desactivado y permite que cada cliente gestione sus propias cookies. El almacén interno de cookies se comparte entre las solicitudes y puede sustituir las cookies enviadas por los clientes, por lo que el inicio o cierre de sesión de un cliente puede afectar a la sesión de otro.
+
+<!--
+On shared servers, restrict access to trusted clients and set `login: false` in `runCLI`. If you use a blueprint, remove its `login` option and any `login` steps. The blueprint’s `login` option overrides the CLI setting, so `login: true` can still sign new clients in automatically as administrators.
+-->
+
+En servidores compartidos, restringe el acceso a clientes de confianza y configura `login: false` en `runCLI`. Si usas un blueprint, elimina la opción `login` y todos los pasos `login`. La opción `login` del blueprint tiene prioridad sobre la de la CLI, por lo que `login: true` puede hacer que los nuevos clientes inicien sesión automáticamente como administradores.
 
 <!--
 ## Setting a blueprint
