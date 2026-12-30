@@ -66,6 +66,12 @@ The example requests the site's home page, prints its HTTP status code, and stop
 L'exemple demande la page d'accueil du site, affiche son code de statut HTTP et arrête le serveur. Vous devriez voir `200` dans le terminal. Si le serveur doit rester en cours d'exécution, appelez `cliServer[Symbol.asyncDispose]()` uniquement lorsque votre application n'en a plus besoin. Le bloc `finally` garantit l'arrêt du serveur même si la requête échoue.
 
 <!--
+Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session.
+-->
+
+Utilisez `internalCookieStore: true` pour les scripts à client unique, comme dans ces exemples. Pour un serveur partagé par plusieurs clients, laissez `internalCookieStore` désactivé et laissez chaque client gérer ses propres cookies. Le stockage interne des cookies est partagé entre les requêtes et peut remplacer les cookies envoyés par les clients. La connexion ou la déconnexion d'un client peut donc affecter la session d'un autre.
+
+<!--
 ## Setting a blueprint
 -->
 

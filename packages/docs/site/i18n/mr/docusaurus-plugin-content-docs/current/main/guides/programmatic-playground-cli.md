@@ -65,6 +65,12 @@ npx tsx my-script.mts
 The example requests the site's home page, prints its HTTP status code, and stops the server. You should see `200` in your terminal. For a server that must keep running, call `cliServer[Symbol.asyncDispose]()` only when your application no longer needs it. The `finally` block ensures the server stops even if the request fails.
 -->
 
+या उदाहरणांप्रमाणे एकाच क्लायंटसाठी असलेल्या स्क्रिप्टमध्ये `internalCookieStore: true` वापरा. अनेक क्लायंट वापरत असलेल्या सर्व्हरसाठी `internalCookieStore` बंद ठेवा आणि प्रत्येक क्लायंटला स्वतःच्या कुकीज व्यवस्थापित करू द्या. अंतर्गत कुकी स्टोअर सर्व विनंत्यांमध्ये सामायिक असतो आणि क्लायंटने पाठवलेल्या कुकीज बदलू शकतो. त्यामुळे एका क्लायंटचे लॉग इन किंवा लॉग आउट दुसऱ्या क्लायंटच्या सेशनवर परिणाम करू शकते.
+
+<!--
+Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session.
+-->
+
 ## Blueprint सेट करणे {#setting-a-blueprint}
 
 <!--
