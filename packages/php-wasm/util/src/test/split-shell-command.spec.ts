@@ -79,4 +79,22 @@ describe('splitShellCommand', () => {
 			'args',
 		]);
 	});
+
+	it.each([
+		[
+			"wp search-replace 'http://old.test' '' --all-tables",
+			['wp', 'search-replace', 'http://old.test', '', '--all-tables'],
+		],
+		['"" wp', ['', 'wp']],
+		["wp ''", ['wp', '']],
+		['wp --title=""', ['wp', '--title=']],
+		[
+			"wp option update blogname '  x  '",
+			['wp', 'option', 'update', 'blogname', '  x  '],
+		],
+		["wp '  ' next", ['wp', '  ', 'next']],
+		["wp a''b", ['wp', 'ab']],
+	])('Should preserve arguments in %s', (command, expected) => {
+		expect(splitShellCommand(command)).toEqual(expected);
+	});
 });

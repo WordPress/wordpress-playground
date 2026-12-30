@@ -16,6 +16,7 @@ export function splitShellCommand(command: string) {
 
 	const parts: string[] = [];
 	let currentPart = '';
+	let hasQuotedPart = false;
 	for (let i = 0; i < command.length; i++) {
 		const char = command[i];
 		if (char === '\\') {
@@ -30,16 +31,13 @@ export function splitShellCommand(command: string) {
 			if (char === '"' || char === "'") {
 				mode = MODE_IN_QUOTE;
 				quote = char;
+				hasQuotedPart = true;
 			} else if (char.match(/\s/)) {
-				if (currentPart.trim().length) {
-					parts.push(currentPart.trim());
+				if (currentPart || hasQuotedPart) {
+					parts.push(currentPart);
 				}
-				currentPart = char;
-			} else if (parts.length && !currentPart) {
-				// We just closed a quote to continue the same
-				// argument with different escaping style, e.g.:
-				// php -r 'require '\''vendor/autoload.php'\''
-				currentPart = parts.pop()! + char;
+				currentPart = '';
+				hasQuotedPart = false;
 			} else {
 				currentPart += char;
 			}
@@ -52,8 +50,12 @@ export function splitShellCommand(command: string) {
 			}
 		}
 	}
-	if (currentPart) {
-		parts.push(currentPart.trim());
+	if (currentPart || hasQuotedPart) {
+		parts.push(currentPart);
+	} else if (/\s$/.test(command)) {
+		// Trailing whitespace adds an empty entry. The sandboxed spawn handler
+		// needs it for a blank command.
+		parts.push('');
 	}
 	return parts;
 }
