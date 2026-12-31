@@ -10,6 +10,7 @@ import {
 // @ts-ignore
 import { corsProxyUrl } from 'virtual:cors-proxy-url';
 import {
+	approveGitHubRepository,
 	createGitAuthHeaders,
 	isGitHubUrl,
 } from '../../../github/git-auth-helpers';
@@ -91,6 +92,7 @@ export function SiteFileBrowser({
 		setMountError(null);
 		try {
 			const url = normalizeGitUrl(submission.url);
+			approveGitHubRepository(url);
 			const resource = {
 				resource: 'git:directory' as const,
 				url,

@@ -16,10 +16,13 @@ export const oAuthState = signal<GitHubOAuthState>({
 	token: shouldStoreToken ? localStorage.getItem(TOKEN_KEY) || '' : '',
 });
 
+export const approvedGitHubRepositories = new Set<string>();
+
 export function setOAuthToken(token?: string) {
 	if (shouldStoreToken) {
 		localStorage.setItem(TOKEN_KEY, token || '');
 	}
+	approvedGitHubRepositories.clear();
 	oAuthState.value = {
 		...oAuthState.value,
 		token,
