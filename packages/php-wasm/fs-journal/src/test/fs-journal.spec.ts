@@ -2,6 +2,7 @@
 import { __private__dont__use, PHP } from '@php-wasm/universal';
 import type { FilesystemOperation } from '../lib/fs-journal';
 import {
+	hydrateUpdateFileOps,
 	journalFSEvents,
 	normalizeFilesystemOperations,
 	recordExistingPath,
@@ -225,6 +226,71 @@ describe('Journal MemFS', () => {
 			unbind();
 		}
 	});
+	it('does not remove a file renamed to itself', () => {
+		php.mkdir('/test');
+		php.writeFile('/test/a', 'keep');
+		const events: FilesystemOperation[] = [];
+		const unbind = journalFSEvents(php, '/test', (op) => events.push(op));
+		try {
+			php.mv('/test/a', '/test/a');
+			expect(events).toEqual([]);
+			expect(php.readFileAsText('/test/a')).toBe('keep');
+		} finally {
+			unbind();
+		}
+	});
+
+	it.each([true, false])(
+		'replays a replacement followed by a move (previous move: %s)',
+		async (moved) => {
+			php.mkdir('/test');
+			const from = moved ? '/test/a' : '/test/b';
+			const to = moved ? '/test/a' : '/test/c';
+			php.writeFile(from, 'original');
+			const events: FilesystemOperation[] = [];
+			const unbind = journalFSEvents(php, '/test', (op) =>
+				events.push(op)
+			);
+			try {
+				if (moved) {
+					php.writeFile(from, 'edited');
+					php.mv(from, '/test/b');
+				}
+				php.writeFile('/test/tmp', 'replacement');
+				php.mv('/test/tmp', '/test/b');
+				php.mv('/test/b', to);
+				const ops = normalizeFilesystemOperations(events);
+				await hydrateUpdateFileOps(php, ops);
+				php.unlink(to);
+				php.writeFile(from, 'original');
+				replayFSJournal(php, ops);
+				expect(php.listFiles('/test')).toEqual([moved ? 'a' : 'c']);
+				expect(php.readFileAsText(to)).toBe('replacement');
+			} finally {
+				unbind();
+			}
+		}
+	);
+
+	it.each(['directory', 'symlink'])('stops at a replacement %s', (type) => {
+		const file = { nodeType: 'file', path: '/a' } as const;
+		const node =
+			type === 'directory'
+				? { nodeType: 'directory' as const }
+				: { nodeType: 'symlink' as const, target: './target' };
+		expect(
+			normalizeFilesystemOperations([
+				{ ...file, operation: 'WRITE' },
+				{ ...file, operation: 'DELETE' },
+				{ ...node, operation: 'CREATE', path: '/a' },
+				{ ...node, operation: 'RENAME', path: '/a', toPath: '/b' },
+			])
+		).toEqual([
+			{ ...file, operation: 'DELETE' },
+			{ ...node, operation: 'CREATE', path: '/b' },
+		]);
+	});
+
 	it('replays link creation, rename, and deletion without deleting the target', () => {
 		php.mkdir('/test');
 		php.writeFile('/test/target', 'keep');

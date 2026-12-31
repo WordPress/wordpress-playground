@@ -322,6 +322,27 @@ const createFSHooks = (
 				parent: true,
 			}).path;
 
+			// A later move may be folded into a CREATE at another path.
+			// Keep the removal of the overwritten destination in the journal.
+			let destination;
+			try {
+				destination = FS.lookupPath(new_path, { follow: false });
+			} catch {
+				// A new destination has no entry to remove.
+			}
+			if (destination?.node === oldLookup.node) {
+				return;
+			}
+			if (destination?.node && !FS.isDir(destination.node.mode)) {
+				recordEntry({
+					operation: 'DELETE',
+					path: destination.path,
+					nodeType: FS.isLink(destination.node.mode)
+						? 'symlink'
+						: 'file',
+				});
+			}
+
 			recordEntry({
 				operation: 'RENAME',
 				...(FS.isLink(oldLookup.node.mode)
@@ -536,6 +557,15 @@ export function normalizeFilesystemOperations(
 				const former = journal[j];
 				if (
 					latter.operation === 'RENAME' &&
+					formerType === 'same_node' &&
+					former.operation === 'DELETE' &&
+					former.nodeType !== 'directory'
+				) {
+					break;
+				}
+
+				if (
+					latter.operation === 'RENAME' &&
 					former.operation === 'RENAME'
 				) {
 					// Normalizing a double rename is a complex scenario so let's just give
@@ -591,10 +621,7 @@ export function normalizeFilesystemOperations(
 								),
 							];
 							// Earlier writes at this path belonged to a different file.
-							if (
-								former.operation === 'CREATE' &&
-								former.nodeType === 'file'
-							) {
+							if (former.operation === 'CREATE') {
 								break;
 							}
 						} else if (formerType === 'descendant') {
