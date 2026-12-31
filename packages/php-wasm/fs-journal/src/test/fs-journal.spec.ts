@@ -457,6 +457,25 @@ describe('Journal MemFS', () => {
 });
 
 describe('normalizeFilesystemOperations()', () => {
+	it('moves an existing file before writing its updated contents', () => {
+		const rename = {
+			operation: 'RENAME',
+			nodeType: 'file',
+			path: '/old',
+			toPath: '/new',
+		} as const;
+		const data = new TextEncoder().encode('updated');
+		expect(
+			normalizeFilesystemOperations([
+				{ operation: 'WRITE', nodeType: 'file', path: '/old' },
+				{ operation: 'WRITE', nodeType: 'file', path: '/old', data },
+				rename,
+			])
+		).toEqual([
+			rename,
+			{ operation: 'WRITE', nodeType: 'file', path: '/new', data },
+		]);
+	});
 	it('keeps an existing directory move after rewriting a child write', () => {
 		expect(
 			normalizeFilesystemOperations([

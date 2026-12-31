@@ -575,10 +575,11 @@ export function normalizeFilesystemOperations(
 				) {
 					if (latter.operation === 'RENAME') {
 						if (formerType === 'same_node') {
-							// Creating a node and then renaming it is equivalent to creating
-							// it in the new location.
+							// A WRITE may update a file already on disk. Keep its move
+							// unless we encounter a CREATE while scanning backwards.
 							substitutions[j] = [];
 							substitutions[i] = [
+								...(former.operation === 'WRITE' ? [latter] : []),
 								{
 									...former,
 									path: latter.toPath,
