@@ -13,19 +13,17 @@ description: steps પ્રોપર્ટીનો મુખ્ય API સં�
 
 બ્લુપ્રિન્ટની `steps` પ્રોપર્ટી એ ચલાવવાના સ્ટેપ્સનો એરે છે. ઉદાહરણ તરીકે, આ બ્લુપ્રિન્ટ વપરાશકર્તાને એડમિન તરીકે લૉગ ઇન કરે છે:
 
-```jsx
 import BlueprintExample from '@site/src/components/Blueprints/BlueprintExample.mdx';
 
 <BlueprintExample blueprint={{
-  "steps": [
-    {
-      "step": "login",
-      "username": "admin",
-      "password": "password"
-    }
-  ]
+	"steps": [
+		{
+			"step": "login",
+			"username": "admin",
+			"password": "password"
+		}
+	]
 }} />
-```
 
 <!-- Each step is an object that contains a `step` property that specifies the type of step to run. The rest of the properties depend on the type of step. Learn and try each step type below. -->
 
@@ -58,29 +56,27 @@ import BlueprintExample from '@site/src/components/Blueprints/BlueprintExample.m
 </div>
 
 ---
-```jsx
+
 import BlueprintStep from '@site/src/components/BlueprintsAPI/BlueprintStep';
 import { BlueprintSteps, getStepAPI } from '@site/src/components/BlueprintsAPI/model';
 import UpdateTopLevelToc from '@site/src/components/UpdateTopLevelToc';
 
 <UpdateTopLevelToc
-  toc={toc}
-  tocItems={
-  BlueprintSteps
-    .map(name => ({
-      value: getStepAPI(name).stepId,
-      id: name,
-      level: 2
-    }))
-  } 
-/>
+toc={toc}
+tocItems={
+BlueprintSteps
+.map(name => ({
+value: getStepAPI(name).stepId,
+id: name,
+level: 2
+}))
+} />
 
 <span>
-  {BlueprintSteps.map((name) => (
-    <>
-      <BlueprintStep name={name} key={name} />
-      <hr/>
-    </>
-  ))}
+	{BlueprintSteps.map((name) => (
+		<>
+			<BlueprintStep name={name} key={name} />
+			<hr/>
+		</>
+	))}
 </span>
-```
