@@ -579,7 +579,9 @@ export function normalizeFilesystemOperations(
 							// unless we encounter a CREATE while scanning backwards.
 							substitutions[j] = [];
 							substitutions[i] = [
-								...(former.operation === 'WRITE' ? [latter] : []),
+								...(former.operation === 'WRITE'
+									? [latter]
+									: []),
 								{
 									...former,
 									path: latter.toPath,
@@ -588,6 +590,13 @@ export function normalizeFilesystemOperations(
 									(op: FilesystemOperation) => op !== latter
 								),
 							];
+							// Earlier writes at this path belonged to a different file.
+							if (
+								former.operation === 'CREATE' &&
+								former.nodeType === 'file'
+							) {
+								break;
+							}
 						} else if (formerType === 'descendant') {
 							// Creating a node and then renaming its parent directory is
 							// equivalent to creating it in the new location.

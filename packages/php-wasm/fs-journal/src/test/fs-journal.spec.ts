@@ -457,6 +457,23 @@ describe('Journal MemFS', () => {
 });
 
 describe('normalizeFilesystemOperations()', () => {
+	it('does not move the deleted version of a recreated file', () => {
+		const file = { nodeType: 'file', path: '/old' } as const;
+		const data = new TextEncoder().encode('replacement');
+		expect(
+			normalizeFilesystemOperations([
+				{ ...file, operation: 'WRITE' },
+				{ ...file, operation: 'DELETE' },
+				{ ...file, operation: 'CREATE' },
+				{ ...file, operation: 'WRITE', data },
+				{ ...file, operation: 'RENAME', toPath: '/new' },
+			])
+		).toEqual([
+			{ ...file, operation: 'DELETE' },
+			{ operation: 'WRITE', nodeType: 'file', path: '/new', data },
+		]);
+	});
+
 	it('moves an existing file before writing its updated contents', () => {
 		const rename = {
 			operation: 'RENAME',
