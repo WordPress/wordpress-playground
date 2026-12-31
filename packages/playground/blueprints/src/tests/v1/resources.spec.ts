@@ -47,6 +47,42 @@ describe('UrlResource', () => {
 	});
 });
 
+describe('Plugin download caching', () => {
+	it.each([
+		[{ resource: 'wordpress.org/plugins', slug: 'fewer-tags' }, 'reload'],
+		[
+			{
+				resource: 'url',
+				url: 'https://downloads.wordpress.org/plugin/fewer-tags.latest-stable.zip?source=blueprint',
+			},
+			'reload',
+		],
+		[
+			{ resource: 'wordpress.org/plugins', slug: 'fewer-tags.1.5.1.zip' },
+			'default',
+		],
+		[
+			{
+				resource: 'url',
+				url: 'https://example.org/plugin/fewer-tags.latest-stable.zip',
+			},
+			'default',
+		],
+	] as const)('fetches %j with cache mode %s', async (reference, cache) => {
+		const fetchSpy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(new Response('plugin'));
+		try {
+			await Resource.create(reference, {}).resolve();
+			expect(fetchSpy).toHaveBeenCalledWith(
+				expect.objectContaining({ cache })
+			);
+		} finally {
+			fetchSpy.mockRestore();
+		}
+	});
+});
+
 describe('GitDirectoryResource', () => {
 	describe('resolve', () => {
 		it.each([
