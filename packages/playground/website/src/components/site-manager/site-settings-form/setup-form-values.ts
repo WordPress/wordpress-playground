@@ -1,3 +1,4 @@
+import { getSiteLanguagePreference } from '../../../lib/state/url/site-language-preference';
 import type { SiteInfo } from '../../../lib/state/redux/slice-sites';
 import type { SiteSettings } from '../../../lib/state/redux/site-management-api-middleware';
 import type { SiteFormData } from './unconnected-site-settings-form';
@@ -7,9 +8,9 @@ import type { SiteFormData } from './unconnected-site-settings-form';
  *
  * Site creation resolves the Blueprint and Query API into
  * `metadata.runtimeConfiguration`, which records boot settings such as PHP,
- * WordPress, and networking. Raw setup URL fields that are not part of runtime
- * configuration, such as `language` and `multisite`, stay in
- * `originalUrlParams`. The form reads both so it can compare edits with the
+ * WordPress, networking and the language used for a fresh installation.
+ * Older sites may only have a language in `originalUrlParams`.
+ * The form reads both so it can compare edits with the
  * current setup before applying runtime changes or creating a fresh Playground.
  */
 export function getSetupFormDefaultValues(
@@ -17,14 +18,18 @@ export function getSetupFormDefaultValues(
 ): Partial<SiteFormData> {
 	const searchParams = siteInfo.originalUrlParams?.searchParams || {};
 	const runtimeConf = siteInfo.metadata?.runtimeConfiguration || {};
-	const language = searchParams.language;
+	const language =
+		runtimeConf.preInstallSteps?.[0]?.language ?? searchParams.language;
 	const multisite = searchParams.multisite;
 	return {
 		// @TODO: Handle an unsupported PHP version coming up here.
 		phpVersion: runtimeConf?.phpVersion as any,
 		wpVersion: runtimeConf?.wpVersion as any,
 		withNetworking: runtimeConf?.networking,
-		language: typeof language === 'string' ? language : '',
+		language:
+			typeof language === 'string' && language
+				? language
+				: getSiteLanguagePreference(),
 		multisite: multisite === 'yes',
 	};
 }
@@ -41,7 +46,11 @@ export function getSiteSettingsFromFormData(data: SiteFormData): SiteSettings {
 		phpVersion: data.phpVersion,
 		wpVersion: data.wpVersion,
 		networking: data.withNetworking,
-		language: data.language,
+		// Clear any inherited language query when the new site cannot fetch packs.
+		language:
+			data.withNetworking && globalThis.navigator?.onLine !== false
+				? data.language
+				: '',
 		multisite: data.multisite,
 	};
 }
