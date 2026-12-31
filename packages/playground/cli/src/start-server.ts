@@ -73,6 +73,14 @@ export async function startServer(
 	});
 
 	app.use('/', async (req, res) => {
+		const hostHeaderCount = req.rawHeaders.filter(
+			(value, index) => index % 2 === 0 && value.toLowerCase() === 'host'
+		).length;
+		if (hostHeaderCount > 1) {
+			res.statusCode = 400;
+			res.end('Bad Request: more than one Host header.');
+			return;
+		}
 		if (!isAllowedHost(req.headers.host, siteHostname)) {
 			res.statusCode = 403;
 			res.end(
