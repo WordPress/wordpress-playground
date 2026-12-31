@@ -44,12 +44,9 @@ import { getLoadedWordPressVersion } from '@wp-playground/wordpress';
  *
  * ## Prevent backfilling if assets are already available
  *
- * Running this function twice, or running it on a non-minified build will have no effect.
- *
- * The backfilling only runs when a non-empty `wordpress-remote-asset-paths` file
- * exists. When one is missing, we're not running a minified build. When one is empty,
- * it means the backfilling process was already done – this function empties the file
- * after the backfilling is done.
+ * Background downloads only run when the remote asset list is nonempty.
+ * For export, verify against the archive even if an older site lost the list
+ * or cleared it after a partial write. A failed download must block publication.
  *
  * ### Downloading assets during backfill
  *
@@ -57,16 +54,22 @@ import { getLoadedWordPressVersion } from '@wp-playground/wordpress';
  * Playground.WordPress.net server. The file is downloaded from the server and unzipped into the
  * WordPress document root.
  *
- * ### Skipping existing files during unzipping
+ * ### Preserving existing files during installation
  *
  * If any of the files already exist, they are skipped and not overwritten.
  * By skipping existing files, we ensure that the backfill process doesn't overwrite any user
  * changes.
  */
-export async function backfillStaticFilesRemovedFromMinifiedBuild(php?: PHP) {
+export async function backfillStaticFilesRemovedFromMinifiedBuild(
+	php?: PHP,
+	mode: 'background' | 'export' = 'background'
+): Promise<string[]> {
 	if (!php?.requestHandler) {
+		if (mode === 'export') {
+			throw new Error('No PHP request handler available');
+		}
 		logger.warn('No PHP request handler available');
-		return;
+		return [];
 	}
 
 	try {
@@ -74,22 +77,19 @@ export async function backfillStaticFilesRemovedFromMinifiedBuild(php?: PHP) {
 			php.requestHandler.documentRoot,
 			'wordpress-remote-asset-paths'
 		);
-
-		if (
-			!php.fileExists(remoteAssetListPath) ||
-			php.readFileAsText(remoteAssetListPath) === ''
-		) {
-			return;
+		const hasList = php.fileExists(remoteAssetListPath);
+		const pending =
+			hasList && php.readFileAsText(remoteAssetListPath) !== '';
+		if (!pending && mode === 'background') {
+			return [];
 		}
 
 		const staticAssetsUrl = await getWordPressStaticZipUrl(php);
 		if (!staticAssetsUrl) {
-			return;
+			// Custom builds without a Playground asset pack contain their own assets.
+			return [];
 		}
 
-		// We don't have the WordPress assets cached yet. Let's fetch them and cache them without
-		// awaiting the response. We're awaiting the backfillStaticFilesRemovedFromMinifiedBuild()
-		// call in the web app and we don't want to block the initial load on this download.
 		const response = await fetch(staticAssetsUrl);
 
 		// We have the WordPress assets already cached, let's unzip them and finish.
@@ -98,21 +98,101 @@ export async function backfillStaticFilesRemovedFromMinifiedBuild(php?: PHP) {
 				`Failed to fetch WordPress static assets: ${response.status} ${response.statusText}`
 			);
 		}
-		await unzipFile(
-			php,
-			// We use .arrayBuffer() and not .blob() here because blob() throws when the
-			// client is low on disk space. Blobs tend to be stored as temporary files,
-			// array buffers tend to be stored in memory.
-			// @see https://github.com/WordPress/wordpress-playground/issues/2769
-			new File([await response!.arrayBuffer()], 'wordpress-static.zip'),
-			php.requestHandler!.documentRoot,
-			false
+		// An interrupted extraction must not leave a partial file that retries
+		// mistake for a user-owned asset. Publish only after extraction succeeds.
+		const staging = joinPaths(
+			'/tmp',
+			'wordpress-static-' + crypto.randomUUID()
 		);
-		// Clear the remote asset list to indicate that the assets are downloaded.
-		php.writeFile(remoteAssetListPath, '');
+		php.mkdir(staging);
+		try {
+			// Blobs can fail on low disk space. See issue #2769.
+			const archive = new File(
+				[await response.arrayBuffer()],
+				'wordpress-static.zip'
+			);
+			await unzipFile(php, archive, staging);
+			// The package can include the list itself. An empty installed list is
+			// intentional and must never be treated as a truncated asset.
+			const packagedList = joinPaths(
+				staging,
+				'wordpress-remote-asset-paths'
+			);
+			if (php.fileExists(packagedList)) {
+				php.unlink(packagedList);
+			}
+			const incomplete = installMissingAssets(
+				php,
+				staging,
+				php.requestHandler.documentRoot,
+				'.asset-' + crypto.randomUUID()
+			);
+			if (incomplete.length && mode === 'background') {
+				throw new Error(
+					`Restore or remove incomplete WordPress assets before retrying: ${incomplete.join(', ')}`
+				);
+			}
+			// A decision to include a suspected partial file applies only to
+			// this download. It cannot certify the saved installation.
+			if (!incomplete.length && (pending || !hasList)) {
+				php.writeFile(remoteAssetListPath, '');
+			}
+			return incomplete;
+		} finally {
+			php.rmdir(staging, { recursive: true });
+		}
 	} catch (e) {
+		if (mode === 'export') {
+			throw e;
+		}
 		logger.warn('Failed to download WordPress assets', e);
+		return [];
 	}
+}
+
+function installMissingAssets(
+	php: PHP,
+	source: string,
+	destination: string,
+	temporaryName: string
+): string[] {
+	const incomplete: string[] = [];
+	for (const name of php.listFiles(source)) {
+		const from = joinPaths(source, name);
+		const to = joinPaths(destination, name);
+		if (php.isDir(from)) {
+			if (!php.fileExists(to)) {
+				php.mkdir(to);
+			}
+			incomplete.push(
+				...installMissingAssets(php, from, to, temporaryName)
+			);
+		} else if (php.fileExists(to)) {
+			// A browser can close after storage creates the file but before it writes
+			// all the bytes. Report a strict prefix for review, including an empty
+			// file. Never overwrite what could also be a deliberate edit.
+			const existing = php.readFileAsBuffer(to);
+			const expected = php.readFileAsBuffer(from);
+			if (
+				existing.length < expected.length &&
+				existing.every((byte, i) => byte === expected[i])
+			) {
+				incomplete.push(to);
+			}
+		} else {
+			// Moving across mounts may copy bytes. Only the final sibling rename is atomic.
+			const temporary = joinPaths(destination, temporaryName);
+			try {
+				php.mv(from, temporary);
+				php.mv(temporary, to);
+			} finally {
+				if (php.fileExists(temporary)) {
+					php.unlink(temporary);
+				}
+			}
+		}
+	}
+	return incomplete;
 }
 
 export async function hasCachedStaticFilesRemovedFromMinifiedBuild(php?: PHP) {

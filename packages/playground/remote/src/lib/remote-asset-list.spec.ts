@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import type { PHP } from '@php-wasm/universal';
 import type { EmscriptenDownloadMonitor } from '@php-wasm/progress';
 
 const config = vi.hoisted(() => ({
@@ -71,16 +72,35 @@ it.each([404, 500])(
 	}
 );
 
+it('can export an official full release offline even when its version has an asset pack', async () => {
+	const fetch = vi.fn().mockRejectedValue(new Error('Offline'));
+	vi.stubGlobal('fetch', fetch);
+	const { endpoint, php } = await createEndpointFixture();
+	await endpoint.recoverAssetList(new Set(), true);
+	await expect(endpoint.verifyStaticAssets()).resolves.toEqual([]);
+	php.readFileAsBuffer.mockReturnValue(new Uint8Array(1));
+	await expect(endpoint.verifyStaticAssets()).resolves.toEqual([
+		'/wordpress/wp-includes/style.css',
+	]);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
 async function createEndpointFixture() {
 	vi.stubGlobal('caches', { open: vi.fn(async () => ({})) });
 	let savedList: string | undefined;
 	const writeFile = vi.fn((_path: string, contents: string) => {
 		savedList = contents;
 	});
+	const style = '/wordpress/wp-includes/style.css';
 	const php = {
+		documentRoot: '/wordpress',
+		listFiles: (dir: string) =>
+			dir === '/wordpress/wp-includes' ? [style] : [],
+		isDir: () => false,
+		readFileAsBuffer: vi.fn(() => new Uint8Array(10)),
 		fileExists: () => savedList !== undefined,
 		writeFile,
-		isFile: () => savedList !== undefined,
+		isFile: (path: string) => path === style || savedList !== undefined,
 		readFileAsText: () => savedList!,
 	};
 	const handler = {
@@ -94,11 +114,13 @@ async function createEndpointFixture() {
 		async boot() {}
 
 		/** Run the post-boot asset recovery without downloading a PHP runtime. */
-		async recoverAssetList(paths: Set<string>) {
+		async recoverAssetList(paths: Set<string>, fullRelease = false) {
+			if (fullRelease)
+				this.recordFullReleaseAssets(php as unknown as PHP);
 			return this.finalizeAfterBoot(handler, false, paths);
 		}
 	}
 	const endpoint = new TestEndpoint({} as EmscriptenDownloadMonitor);
 	endpoint.requestedWordPressVersion = '6.9';
-	return { endpoint, writeFile };
+	return { endpoint, writeFile, php };
 }
