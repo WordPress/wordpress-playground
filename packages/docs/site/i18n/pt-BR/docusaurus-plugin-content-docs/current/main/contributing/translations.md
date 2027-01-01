@@ -160,7 +160,7 @@ Para que um idioma funcione corretamente, sua estrutura de arquivos deve espelha
 
 <!--
 For example, the Spanish (es) translation for `docs/main/intro.md` must be placed at:
-packages`/docs/site/i18n/es/docusaurus-plugin-content-docs/current/main/intro.md`.
+`packages/docs/site/i18n/es/docusaurus-plugin-content-docs/current/main/intro.md`.
 -->
 
 Por exemplo, a tradução em espanhol (es) de `docs/main/intro.md` deve ser colocada em:
@@ -339,40 +339,32 @@ Siga estes passos para traduzir uma página:
 3. **Translate the File**:
 -->
 
-1. **Verificar se existe uma issue de tradução existente**: Primeiro, [pesquise as issues do repositório](https://github.com/WordPress/wordpress-playground/issues?q=is%3Aissue%20state%3Aopen%20%5Btranslation%5D%20progress) para ver se já existe uma issue de rastreamento para o idioma desejado. Se existir, comente na issue para reivindicar a(s) página(s) que você gostaria de traduzir.
-2. **Criar uma nova issue de tradução**: Se não existir nenhuma issue, por favor crie uma nova para rastrear o progresso da tradução para o idioma. Você pode modelá-la de acordo com a issue [#2202](https://github.com/WordPress/wordpress-playground/issues/2202) e usar a lista de verificação em markdown abaixo para rastrear o progresso.
-3. **Traduzir o arquivo**:
-
 <!--
--   Check if you have the latest version of the documentation
--   Copy the original .md file from `packages/docs/site/docs/...` to the corresponding path in the language directory (e.g., `packages/docs/site/i18n/<LANGUAGE_CODE>/...`). It is crucial to replicate the original file structure.
--   Translate the content of the new file, keeping the original content commented out `<!-- English Content -->`.
-
-- The assets are listed at `packages/docs/site/static/img/` only place assets inside the translation folder when it requires localized content.
+- Check if you have the latest version of the documentation
+- Copy the original .md file from `packages/docs/site/docs/...` to the corresponding path in the language directory (e.g., `packages/docs/site/i18n/<LANGUAGE_CODE>/...`). It is crucial to replicate the original file structure.
+- Translate the content of the new file, keeping the original content commented out `&lt;!-- English Content --&gt;`.
+- The assets are listed at `packages/docs/site/static/img/`. Only place assets inside the translation folder when they require localized content.
 - Once the translations are ready, check if the docs build script is running properly `npm run build:docs`.
-  -->
 
-- Verifique se você tem a versão mais recente da documentação
-- Copie o arquivo .md original de `packages/docs/site/docs/...` para o caminho correspondente no diretório do idioma (por exemplo, `packages/docs/site/i18n/<LANGUAGE_CODE>/...`). É crucial replicar a estrutura de arquivos original.
-- Traduza o conteúdo do novo arquivo, mantendo o conteúdo original comentado `<!-- English Content -->`.
-- Os recursos estão listados em `packages/docs/site/static/img/` apenas coloque recursos dentro da pasta de tradução quando necessitar de conteúdo localizado.
-- Assim que as traduções estiverem prontas, verifique se o script de compilação de documentação está sendo executado corretamente `npm run build:docs`.
-
-<!--
 4. **Create a pull request with your changes**
+
+- Add a prefix to the title `[i18n]` to help to identify the translations
+- Describe the pages that you translated
+- Request a review at `#playground` or `#polyglots` at `wordpress.slack.com`
 -->
 
-4. **Criar um pull request com suas alterações**
-
-<!--
--   Add a prefix to the title `[i18n]` to help to identify the translations
--   Describe the pages that you translated
--   Request a review at `#playground` or `#polyglots` at `wordpress.slack.com`
--->
-
-- Adicione um prefixo ao título `[i18n]` para ajudar a identificar as traduções
-- Descreva as páginas que você traduziu
-- Solicite uma revisão em `#playground` ou `#polyglots` no `wordpress.slack.com`
+1. **Procure uma issue de tradução.** [Pesquise as issues do repositório](https://github.com/WordPress/wordpress-playground/issues?q=is%3Aissue%20state%3Aopen%20%5Btranslation%5D%20progress) para saber se alguém já está acompanhando a tradução para o seu idioma. Se encontrar uma issue, deixe um comentário indicando quais páginas você pretende traduzir.
+2. **Crie uma issue se ainda não houver uma.** Use a issue [#2202](https://github.com/WordPress/wordpress-playground/issues/2202) como modelo e copie a lista de verificação em Markdown abaixo para acompanhar o progresso da tradução.
+3. **Traduza o arquivo.**
+    - Verifique se você tem a versão mais recente da documentação.
+    - Copie o arquivo `.md` original de `packages/docs/site/docs/...` para o caminho correspondente no diretório do idioma (por exemplo, `packages/docs/site/i18n/<LANGUAGE_CODE>/...`). Preserve a estrutura de arquivos original.
+    - Traduza o conteúdo do novo arquivo e mantenha o texto original em um comentário, como em `<!-- English Content -->`.
+    - Use as imagens de `packages/docs/site/static/img/`. Coloque uma imagem na pasta de tradução somente se precisar de uma versão adaptada ao idioma.
+    - Execute `npm run build:docs` para verificar se a documentação é compilada sem erros.
+4. **Abra um pull request com as alterações.**
+    - Comece o título com `[i18n]` para identificar a tradução.
+    - Descreva quais páginas você traduziu.
+    - Solicite uma revisão no canal `#playground` ou `#polyglots` em `wordpress.slack.com`.
 
 <!--
 <div class="callout callout-info">
@@ -629,18 +621,6 @@ Este guia mostrará como atualizar uma tradução existente e adicionar uma nova
 
 <!--
 4.  **Add the translated content.** The editor will open with an empty file. For the convenience of reviewers, please copy the content from the original English file and paste it into your new file, wrapping it in comment tags. Add your translation below it.
-
-    ```markdown
-    <!--
-    This is the original English content.
-    It helps reviewers understand the context of the translation.
-    -->
-
-    Ceci est le contenu traduit en français.
-    ```
-
-    ![GitHub UI Editor](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/editor-github-ui.webp)
-
 -->
 
 4.  **Adicione o conteúdo traduzido.** O editor abrirá com um arquivo vazio. Para a conveniência dos revisores, por favor copie o conteúdo do arquivo original em inglês e cole-o em seu novo arquivo, envolvendo-o em tags de comentário. Adicione sua tradução abaixo.
