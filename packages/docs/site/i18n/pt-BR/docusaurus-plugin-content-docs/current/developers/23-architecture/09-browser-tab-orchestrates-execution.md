@@ -1,112 +1,137 @@
 ---
 slug: /developers/architecture/browser-tab-orchestrates-execution
-title: A aba do navegador orquestra a execução
+title: Como a aba do navegador inicia o WordPress Playground
 description: Como o index.html principal inicia os processos concorrentes do WordPress Playground e exibe as respostas do PHP.
 ---
 
-<!-- # Browser tab orchestrates the execution -->
+<!--
+# Browser tab orchestrates the execution
+-->
 
-# A aba do navegador orquestra a execução
+# Como a aba do navegador coordena a execução
 
 <!--
 The main `index.html` ties the entire application together. It starts all the concurrent processes and displays the PHP responses. The app only lives as long as the main `index.html`.
 -->
 
-O `index.html` principal amarra toda a aplicação. Ele inicia todos os processos concorrentes e exibe as respostas do PHP. A aplicação só existe enquanto o `index.html` principal existir.
+O arquivo `index.html` principal conecta as partes do aplicativo. Ele inicia os processos simultâneos e exibe as respostas do PHP. O aplicativo só existe enquanto esse `index.html` estiver aberto.
 
 <!--
-Keep this point in mind as you read through the rest of the docs. At this point it may seem obvious, by the lines may get blurry later on. This package runs code outside of the browser tab using Web Workers, Service Workers, and, in the future, Shared Workers. Some of these workers may keep running even after the browser tab with `index.html` is closed.
+Keep this point in mind as you read through the rest of the docs. At this point it may seem obvious, but the lines may get blurry later on. This package runs code outside of the browser tab using Web Workers, Service Workers, and Shared Workers (Personal WP already runs PHP in a Shared Worker). Some of these workers may keep running even after the browser tab with `index.html` is closed.
 -->
 
-Tenha isso em mente ao ler o restante da documentação. Agora pode parecer óbvio, mas os limites podem ficar menos claros mais adiante. Este pacote executa código fora da aba do navegador usando Web Workers, Service Workers e, no futuro, Shared Workers. Alguns desses workers podem continuar em execução mesmo depois que a aba do navegador com o `index.html` for fechada.
-
-<!-- ## Boot sequence -->
-
-## Sequência de inicialização {#boot-sequence}
-
-<!-- Here's what a boot sequence for a minimal app looks like: -->
-
-Veja como é a sequência de inicialização de uma aplicação mínima:
-
-<!-- ![The boot sequence](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/boot-sequence.webp) -->
-
-![A sequência de inicialização](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/boot-sequence.webp)
+Tenha isso em mente ao continuar a leitura. A distinção pode parecer óbvia agora, mas fica menos clara adiante. O pacote executa código fora da aba do navegador com web workers, service workers e shared workers. O Personal WP já executa o PHP em um shared worker. Alguns desses workers podem continuar em execução mesmo depois que você fecha a aba com o `index.html`.
 
 <!--
-The main app initiates the Iframe, the Service Worker, and the Worker Thread. Note how the main app doesn't use the PHP stack directly – it's all handled in the Worker Thread.
+## Boot sequence
 -->
 
-A aplicação principal inicia o iframe, o Service Worker e o Worker Thread. Repare que a aplicação principal não usa a pilha do PHP diretamente: tudo é tratado no Worker Thread.
+## Sequência de inicialização
 
-<!-- Here's what that boot sequence looks like in code: -->
+<!--
+Here's what a boot sequence for a minimal app looks like:
+-->
 
-Veja como essa sequência de inicialização fica em código:
+Veja como um aplicativo mínimo é iniciado.
+
+<!--
+![The boot sequence](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/boot-sequence.webp)
+-->
+
+![Sequência de inicialização](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/boot-sequence.webp)
+
+<!--
+The main app initiates the Iframe, the Service Worker, and the Worker Thread. Note how the main app doesn't use the PHP stack directly: it's all handled in the Worker Thread.
+-->
+
+O aplicativo principal inicia o iframe, o service worker e a thread do worker. Essa thread cuida de toda a interação com o PHP.
+
+<!--
+Here's a simplified sketch of that boot sequence in code. It leaves out how the browser tab passes the Service Worker's requests to the Worker Thread. Playground's full version is in [`boot-playground-remote.ts`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/src/lib/boot-playground-remote.ts).
+-->
+
+O exemplo simplificado a seguir omite a etapa em que a aba repassa as requisições do service worker à thread do worker. Veja a implementação completa do Playground em [`boot-playground-remote.ts`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/src/lib/boot-playground-remote.ts).
 
 **/index.html**:
 
-```js
-<script src="/app.ts"></script>
+```html
+<script type="module" src="/app.js"></script>
 <iframe id="my-app"></iframe>
 ```
+
+<!--
+`app.ts` and both worker scripts import npm packages such as `@php-wasm/web`, which the browser cannot load by name. Build each of them as its own entry with a bundler such as Vite, then load the built `/app.js` and point the worker URLs at the built worker files.
+-->
+
+O arquivo `app.ts` e os dois scripts de worker importam pacotes npm como `@php-wasm/web`, que o navegador não consegue carregar pelo nome. Use um empacotador como o Vite para compilar cada script como um ponto de entrada separado. Depois, carregue o arquivo `/app.js` gerado e aponte as URLs dos workers para os respectivos arquivos compilados.
 
 **/app.ts**:
 
 ```ts
-import { consumeAPI, PHPClient, registerServiceWorker, spawnPHPWorkerThread } from '@php-wasm/web';
+import { consumeAPI, type PHPWorker } from '@php-wasm/universal';
+import { spawnPHPWorkerThread } from '@php-wasm/web';
 
 const workerUrl = '/worker-thread.js';
 
 export async function startApp() {
-	const phpClient = consumeAPI<PlaygroundWorkerEndpoint>(
+	// Must point to a valid Service Worker script:
+	await navigator.serviceWorker.register('/service-worker.js', {
+		type: 'module',
+	});
+	await navigator.serviceWorker.ready;
+
+	const phpClient = consumeAPI<PHPWorker>(
 		await spawnPHPWorkerThread(
-			workerUrl, // Valid Worker script URL
-			{
-				wpVersion: 'latest',
-				phpVersion: '8.3', // Startup options
-			}
+			workerUrl // Valid Worker script URL, see the Scopes page.
 		)
 	);
 
 	// Await the two-way communication channel
 	await phpClient.isReady();
 
-	// Must point to a valid Service Worker script:
-	await registerServiceWorker(
-		phpClient,
-		'default', // PHP instance scope, keep reading to learn more.
-		'/sw.js', // Valid Service Worker script URL.
-		'1' // Service worker version, used for reloading the script.
-	);
-
 	// Create a few PHP files to browse:
-	await workerThread.writeFile('/index.php', '<a href="page.php">Go to page.php</a>');
-	await workerThread.writeFile('/page.php', '<?php echo "Hello from PHP!"; ?>');
+	await phpClient.writeFile('/index.php', '<a href="page.php">Go to page.php</a>');
+	await phpClient.writeFile('/page.php', '<?php echo "Hello from PHP!"; ?>');
 
 	// Navigate to index.php:
-	document.getElementById('my-app').src = playground.pathToInternalUrl('/index.php');
+	const frame = document.getElementById('my-app');
+	if (!(frame instanceof HTMLIFrameElement)) {
+		throw new Error('Expected an iframe with id="my-app".');
+	}
+	frame.src = await phpClient.pathToInternalUrl('/index.php');
 }
 startApp();
 ```
 
-<!-- Keep reading to learn how all these pieces fit together. -->
+<!--
+Keep reading to learn how all these pieces fit together.
+-->
 
-Continue lendo para entender como todas essas peças se encaixam.
+Continue a leitura para entender como essas partes se encaixam.
 
-<!-- ### Data flow -->
+<!--
+### Data flow
+-->
 
-### Fluxo de dados {#data-flow}
+### Fluxo de dados
 
-<!-- Here's what happens whenever the iframe issues a same-domain request: -->
+<!--
+Here's what happens whenever the iframe issues a same-domain request:
+-->
 
-Veja o que acontece sempre que o iframe faz uma requisição para o mesmo domínio:
+Veja o que acontece quando o iframe envia uma requisição para o mesmo domínio.
 
-<!-- ![The data flow](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/data-flow.webp) -->
+<!--
+![The data flow](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/data-flow.webp)
+-->
 
-![O fluxo de dados](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/data-flow.webp)
+![Fluxo de dados](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/data-flow.webp)
 
-<!-- A step-by-step breakdown: -->
+<!--
+A step-by-step breakdown:
+-->
 
-Passo a passo:
+Acompanhe cada etapa.
 
 <!--
 1.  The request is intercepted by the Service Worker
@@ -116,14 +141,14 @@ Passo a passo:
 5.  The Service Worker provides the browser with a response
 -->
 
-1.  A requisição é interceptada pelo Service Worker
-2.  O Service Worker a repassa para o Worker Thread
-3.  O Worker Thread chama `PHP.request` para converter essa requisição em uma resposta
-4.  O Worker Thread repassa a resposta para o Service Worker
-5.  O Service Worker entrega a resposta ao navegador
+1. O service worker intercepta a requisição.
+2. O service worker repassa a requisição à thread do worker.
+3. A thread do worker chama `PHP.request` para gerar uma resposta.
+4. A thread do worker devolve a resposta ao service worker.
+5. O service worker entrega a resposta ao navegador.
 
 <!--
 At this point, if the request was triggered by user clicking on a link, the browser will render PHPRequestHandler's response inside the iframe.
 -->
 
-Nesse ponto, se a requisição foi disparada pelo usuário ao clicar em um link, o navegador renderiza a resposta do PHPRequestHandler dentro do iframe.
+Se um clique em um link originou a requisição, o navegador exibe a resposta do PHPRequestHandler no iframe.

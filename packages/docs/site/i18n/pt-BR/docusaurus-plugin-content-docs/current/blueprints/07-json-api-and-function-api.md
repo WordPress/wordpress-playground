@@ -10,9 +10,26 @@ description: Aprenda sobre a relação entre o formato JSON de Blueprint e a API
 
 Blueprints são definidos em formato JSON, mas a implementação subjacente usa funções JavaScript para executar as etapas. Embora JSON seja a maneira mais conveniente de interagir com Blueprints, você também pode usar as funções subjacentes diretamente.
 
-<!-- JSON is merely a wrapper around the functions. Whether you use the JSON steps or the exported functions, you'll have to provide the same parameters (except for the step name): -->
+<!--
+JSON is merely a wrapper around the functions. Whether you use the JSON steps or the exported functions, you pass the same step parameters (without the `step` property in the function call), except that a direct function call takes the Playground client as its first argument and the step options object as its second. For example, the following JSON step and function call are equivalent:
+-->
 
-JSON é apenas um invólucro ao redor das funções. Se você usar as etapas JSON ou as funções exportadas, terá que fornecer os mesmos parâmetros (exceto pelo nome da etapa):
+O JSON representa as funções. As etapas em JSON e as funções exportadas usam os mesmos parâmetros, com exceção da propriedade `step`, que você omite ao chamar a função. Na chamada direta, passe o cliente do Playground como primeiro argumento e o objeto de opções da etapa como segundo. A etapa em JSON e a chamada de função a seguir são equivalentes.
+
+```json
+{
+	"step": "writeFile",
+	"path": "/wordpress/example.txt",
+	"data": "hello"
+}
+```
+
+```ts
+await writeFile(playground, {
+	path: '/wordpress/example.txt',
+	data: 'hello',
+});
+```
 
 <!-- You can use Blueprints both with the web and the node.js versions of WordPress Playground. -->
 

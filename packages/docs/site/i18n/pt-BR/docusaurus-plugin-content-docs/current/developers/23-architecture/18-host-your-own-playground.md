@@ -1,4 +1,5 @@
 ---
+title: Como hospedar o WordPress Playground
 slug: /developers/architecture/host-your-own-playground
 description: Hospede o WordPress Playground no seu domínio. Configure o NGINX e adicione plugins, temas e conteúdo para demonstração.
 ---
@@ -28,7 +29,9 @@ Hospedar o Playground por conta própria dá controle total, mas requer entender
 ### O que esperar
 
 <!-- - **Initial setup complexity**: Building and deploying Playground involves multiple steps. Allow time for troubleshooting during your first deployment. -->
+
 <!-- - **Static file hosting**: Playground is primarily static files (HTML, JS, WASM) with minimal server-side requirements. -->
+
 <!-- - **Browser-based execution**: All WordPress processing happens in the user's browser via WebAssembly—your server only delivers files. -->
 
 - **Complexidade de configuração inicial**: Construir e implantar o Playground envolve múltiplas etapas. Reserve tempo para solução de problemas durante sua primeira implantação.
@@ -44,10 +47,15 @@ Hospedar o Playground por conta própria dá controle total, mas requer entender
 Os tempos de carregamento dependem de vários fatores:
 
 <!-- | Factor            | Impact                                                              | Optimization                                | -->
+
 <!-- | ----------------- | ------------------------------------------------------------------- | ------------------------------------------- | -->
+
 <!-- | **Plugin size**   | Large plugins (e.g., WooCommerce) can take 30-60 seconds to install | Pre-install plugins in your WordPress build | -->
+
 <!-- | **Network speed** | WASM files are ~15-30MB                                             | Use CDN with proper caching headers         | -->
+
 <!-- | **Browser**       | Chrome/Edge perform best; Safari uses fallback mechanisms           | Test across browsers                        | -->
+
 <!-- | **Device**        | Mobile devices load slower than desktop                             | Warn mobile users about longer load times   | -->
 
 | Fator                  | Impacto                                                               | Otimização                                          |
@@ -66,10 +74,15 @@ Os tempos de carregamento dependem de vários fatores:
 O Playground funciona em navegadores modernos, mas com algumas diferenças:
 
 <!-- | Browser         | Status              | Notes                                                                              | -->
+
 <!-- | --------------- | ------------------- | ---------------------------------------------------------------------------------- | -->
+
 <!-- | Chrome/Edge     | ✅ Best performance | Full support for all features                                                      | -->
+
 <!-- | Firefox         | ✅ Good             | Reliable performance                                                               | -->
+
 <!-- | Safari          | ✅ Good             | Recent improvements significantly enhanced reliability                             | -->
+
 <!-- | Mobile browsers | ⚠️ Limited          | Works, but with higher memory usage, and a 4G connection can impact the experience | -->
 
 | Navegador          | Status               | Notas                                                                                |
@@ -102,8 +115,11 @@ Ou carregado dinamicamente passando a URL remota para o [Cliente Playground](/de
 ```ts
 import { startPlaygroundWeb } from '@wp-playground/client';
 
+const iframe = document.createElement('iframe');
+document.body.append(iframe);
+
 const client = await startPlaygroundWeb({
-	iframe: document.getElementById('wp'),
+	iframe,
 	remoteUrl: `https://my-playground.com/remote.html`,
 });
 ```
@@ -273,8 +289,11 @@ Ao relatar o resultado de um teste, inclua a saída de `git rev-parse HEAD`, `no
 Os recursos estáticos incluem:
 
 <!-- - Data and WASM files for all available PHP and WordPress versions -->
+
 <!-- - `remote.html` - the core of Playground -->
+
 <!-- - `index.html` - the shell, or browser chrome -->
+
 <!-- - Web Worker script -->
 
 - Arquivos de dados e WASM para todas as versões disponíveis de PHP e WordPress
@@ -307,7 +326,9 @@ Para que estes funcionem, você precisa de um ambiente de servidor com Apache e 
 Como alternativa ao Apache, aqui está um exemplo de uso do NGINX para servir o Playground.
 
 <!-- :::info Refer to the source file -->
+
 <!-- The example may be outdated. Please check [the source file](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/.htaccess) for the latest version. -->
+
 <!-- ::: -->
 
 <div class="callout callout-info">
@@ -370,6 +391,12 @@ Para reconstruir os builds do WordPress após personalizar o `Dockerfile`, execu
 npm run rebuild:wordpress-builds
 ```
 
+<!--
+This builds the WordPress releases bundled with Playground. `trunk` (also called `nightly`) is not built here: Playground downloads it from GitHub as it is, so it doesn't get your `Dockerfile` changes.
+-->
+
+Este comando compila as versões do WordPress incluídas no Playground. O Playground baixa `trunk` (também chamado de `nightly`) diretamente do GitHub. Por isso, essa versão não passa pela compilação nem recebe as alterações do seu `Dockerfile`.
+
 <!-- To rebuild the website to include the custom WordPress builds, follow the instructions [here](#build-locally). -->
 
 Para reconstruir o site para incluir os builds personalizados do WordPress, siga as instruções [aqui](#build-locally).
@@ -382,39 +409,82 @@ Para reconstruir o site para incluir os builds personalizados do WordPress, siga
 
 Aqui está um exemplo de instalação de plugins para o pacote de dados.
 
-<!-- Before the section titled `Strip whitespaces from PHP files`. -->
+<!--
+Add it to the `php` stage (`FROM php:8.0-cli AS php`), after the `COPY --from=emscripten` line and before the section titled `Strip whitespaces from PHP files`. That image includes `curl` but not `unzip`, so the example installs `unzip` first. `set -eu` stops the build if a download or an extraction fails.
+-->
 
-Antes da seção intitulada `Strip whitespaces from PHP files`.
+Adicione o código à etapa `php` (`FROM php:8.0-cli AS php`), após a linha `COPY --from=emscripten` e antes da seção `Strip whitespaces from PHP files`. A imagem já inclui `curl`, mas o exemplo precisa instalar `unzip` primeiro. O comando `set -eu` interrompe a compilação se houver falha no download ou na extração.
 
 ```docker
 # === Preinstall plugins ===
 
-RUN cd wordpress/wp-content/mu-plugins && \
-    # Install plugins
+# The php:8.0-cli image includes curl but not unzip.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends unzip && \
+    rm -rf /var/lib/apt/lists/*
+
+# Download each plugin, extract it, and create its entry file in the mu-plugins root.
+RUN set -eu; \
+    mkdir -p wordpress/wp-content/mu-plugins; \
+    cd wordpress/wp-content/mu-plugins; \
     for plugin_name in example-plugin-1 example-plugin-2; do \
-      curl -L https://downloads.wordpress.org/plugin/{$plugin_name}.latest-stable.zip -o {$plugin_name}.zip && \
-      unzip $plugin_file && \
-      rm $plugin_file && \
-      # Create entry file in mu-plugins root
-      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > $plugin_name.php; \
-    done;
+      curl -fL "https://downloads.wordpress.org/plugin/$plugin_name.latest-stable.zip" -o "$plugin_name.zip"; \
+      unzip -q "$plugin_name.zip"; \
+      rm "$plugin_name.zip"; \
+      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > "$plugin_name.php"; \
+    done
 ```
 
-<!-- You can download plugins from URLs other than the WordPress plugin directory, or use Git to pull them from elsewhere. -->
+<!--
+The loader line assumes each plugin's main file has the same name as its folder, such as `example-plugin-1/example-plugin-1.php`. Some plugins use another name: Hello Dolly's main file is `hello-dolly/hello.php`. For those, change the `require_once` path to the plugin's main file.
+-->
 
-Você pode baixar plugins de URLs diferentes do diretório de plugins do WordPress, ou usar Git para obtê-los de outro lugar.
+O carregador pressupõe que o arquivo principal tenha o mesmo nome da pasta do plugin, como `example-plugin-1/example-plugin-1.php`. Alguns plugins usam outro nome. O arquivo principal do Hello Dolly, por exemplo, é `hello-dolly/hello.php`. Nesses casos, ajuste o caminho em `require_once`.
 
-<!-- It's also possible to copy from a local folder. For example, before `RUN`: -->
+<!--
+You can download plugins from URLs other than the WordPress plugin directory, or use Git to pull them from elsewhere.
+-->
 
-Também é possível copiar de uma pasta local. Por exemplo, antes de `RUN`:
+Você pode baixar plugins de outras URLs além do diretório de plugins do WordPress ou usar o Git para obtê-los de outros repositórios.
+
+<!--
+It's also possible to copy from a local folder. For example, before the second `RUN`:
+-->
+
+Também é possível copiar arquivos de uma pasta local. Por exemplo, adicione esta instrução antes do segundo `RUN`.
 
 ```
 COPY ./build-assets/*.zip /root/
 ```
 
-<!-- Then put the plugin zip files in `build-assets`. In this case, you may want to add their paths to `.gitignore`. -->
+<!--
+Then put the plugin zip files in `build-assets`. In this case, you may want to add their paths to `.gitignore`.
+-->
 
-Então coloque os arquivos zip dos plugins em `build-assets`. Neste caso, você pode querer adicionar seus caminhos ao `.gitignore`.
+Depois, coloque os arquivos ZIP dos plugins em `build-assets`. Nesse caso, vale a pena adicionar os caminhos ao `.gitignore`.
+
+<!--
+`COPY` only puts the ZIP files in `/root`. To install them, extract them in the plugin `RUN` instead of downloading them. Name each ZIP after the plugin's folder (for example, rename `my-private-plugin.1.2.zip` to `my-private-plugin.zip`), because the loop uses that name for the archive, the folder, and the loader. The `test -f` line stops the build if the main file isn't where the loader expects it:
+-->
+
+A instrução `COPY` apenas coloca os arquivos ZIP em `/root`. Para instalar os plugins, substitua o download pela extração no comando `RUN`. Dê a cada ZIP o nome da pasta do plugin. Por exemplo, renomeie `my-private-plugin.1.2.zip` para `my-private-plugin.zip`. O laço usa esse nome para o arquivo, a pasta e o carregador. A linha `test -f` interrompe a compilação se o arquivo principal não estiver no local esperado pelo carregador.
+
+```docker
+RUN set -eu; \
+    mkdir -p wordpress/wp-content/mu-plugins; \
+    cd wordpress/wp-content/mu-plugins; \
+    for plugin_name in my-private-plugin; do \
+      unzip -q "/root/$plugin_name.zip"; \
+      test -f "$plugin_name/$plugin_name.php"; \
+      echo "<?php require_once __DIR__.'/$plugin_name/$plugin_name.php';" > "$plugin_name.php"; \
+    done
+```
+
+<!--
+If a plugin's main file has another name, such as Hello Dolly's `hello-dolly/hello.php`, use that path in both the `test -f` line and the `require_once` line. Otherwise `test -f` checks a file that doesn't exist and stops the build.
+-->
+
+Se o arquivo principal tiver outro nome, como `hello-dolly/hello.php` no Hello Dolly, use esse caminho tanto em `test -f` quanto em `require_once`. Caso contrário, `test -f` procurará um arquivo inexistente e interromperá a compilação.
 
 <!-- ### Import content -->
 
@@ -450,9 +520,13 @@ Antes de ir para produção, verifique se seu Playground auto-hospedado atende a
 ### Configuração do servidor
 
 <!-- - [ ] **MIME types**: Ensure `.wasm` files are served with `application/wasm` content type -->
+
 <!-- - [ ] **CORS headers**: If embedding cross-origin, configure appropriate CORS headers -->
+
 <!-- - [ ] **Caching**: Set long cache times for WASM and static assets (they're versioned) -->
+
 <!-- - [ ] **Compression**: Enable gzip/brotli for faster file transfers -->
+
 <!-- - [ ] **HTTPS**: Required for service workers and some browser features -->
 
 - [ ] **Tipos MIME**: Garanta que arquivos `.wasm` sejam servidos com tipo de conteúdo `application/wasm`
@@ -466,7 +540,9 @@ Antes de ir para produção, verifique se seu Playground auto-hospedado atende a
 ### Otimização de desempenho
 
 <!-- - [ ] **CDN**: Serve static assets from a CDN for faster global delivery -->
+
 <!-- - [ ] **Pre-installed plugins**: Bundle frequently-used plugins in your WordPress build -->
+
 <!-- - [ ] **Minimal blueprints**: Keep runtime plugin installations to a minimum -->
 
 - [ ] **CDN**: Sirva recursos estáticos de um CDN para entrega global mais rápida
@@ -490,7 +566,9 @@ Antes de ir para produção, verifique se seu Playground auto-hospedado atende a
 **Possíveis causas:**
 
 <!-- - Server doesn't serve WASM files with correct MIME type -->
+
 <!-- - Deployment missing required files -->
+
 <!-- - JavaScript errors in browser console -->
 
 - Servidor não serve arquivos WASM com tipo MIME correto
@@ -502,7 +580,9 @@ Antes de ir para produção, verifique se seu Playground auto-hospedado atende a
 **Soluções:**
 
 <!-- 1. Check browser console for errors (F12 → Console tab) -->
+
 <!-- 2. Verify `.wasm` files return `application/wasm` content type -->
+
 <!-- 3. Verify you deployed all build files -->
 
 1. Verifique o console do navegador para erros (F12 → aba Console)
@@ -518,7 +598,9 @@ Antes de ir para produção, verifique se seu Playground auto-hospedado atende a
 **Possíveis causas:**
 
 <!-- - Installing large plugins at runtime -->
+
 <!-- - Missing CDN or caching configuration -->
+
 <!-- - User on slow network connection -->
 
 - Instalando plugins grandes em tempo de execução
@@ -530,7 +612,9 @@ Antes de ir para produção, verifique se seu Playground auto-hospedado atende a
 **Soluções:**
 
 <!-- 1. Pre-install plugins in your WordPress build instead of runtime installation -->
+
 <!-- 2. Configure CDN with proper caching headers -->
+
 <!-- 3. Show loading indicators to set user expectations -->
 
 1. Pré-instale plugins no seu build do WordPress ao invés de instalação em tempo de execução

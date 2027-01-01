@@ -85,10 +85,7 @@ For example, the following code embeds a Playground with a preinstalled Gutenber
 Por exemplo, o código a seguir incorpora um Playground com o plugin Gutenberg pré-instalado e abre o editor de posts:
 
 ```html
-<iframe
-	src="https://playground.wordpress.net/?plugin=gutenberg&url=/wp-admin/post-new.php&mode=seamless"
->
-</iframe>
+<iframe src="https://playground.wordpress.net/?plugin=gutenberg&url=/wp-admin/post-new.php&mode=seamless"> </iframe>
 ```
 
 <!--
@@ -148,6 +145,13 @@ Se o catálogo solicitado estiver indisponível, a interface usa o inglês dos E
 Quando `language` define o idioma de um novo site WordPress, o Playground baixa as traduções do núcleo do WordPress pelo navegador antes da instalação, mesmo com `networking=no`.
 O WordPress precisa de `networking=yes` para baixar traduções via PHP após a instalação. Por exemplo, o WordPress usa PHP para instalar um idioma em **Configurações → Geral → Idioma do site**.
 
+<!--
+You can also use a language code such as `es`, `hi`, or `ru`. WordPress first looks for an exact match, then for a regional translation. Use a full locale such as `es_MX` to select a specific region.
+If the code is unknown or the core translation cannot be downloaded, a new site starts in US English and an existing site keeps its current language.
+-->
+
+Você também pode usar um código de idioma, como `es`, `hi` ou `ru`. O WordPress procura primeiro uma correspondência exata e depois uma tradução regional. Para escolher uma região específica, use uma localidade completa, como `es_MX`. Se o código for desconhecido ou o download da tradução do núcleo falhar, um site novo inicia em inglês dos Estados Unidos e um site existente mantém o idioma atual.
+
 Com `language=browser`, o site do Playground consulta `navigator.languages` na ordem de preferência e compara cada opção com os catálogos incluídos no site.
 Para cada opção, ele procura primeiro a variante exata e depois um catálogo para o mesmo idioma.
 O WordPress verifica as preferências do navegador separadamente, usando suas próprias traduções disponíveis.
@@ -179,6 +183,25 @@ tempo de execução antes de o Playground iniciar.
 ```text
 https://playground.wordpress.net/?php=8.5&php-extension=https://wordpress.github.io/sqlite-database-integration/wp_mysql_parser-wasm-extension/latest/manifest.json
 ```
+
+<!--
+A PHP extension is native code that runs inside the PHP runtime, so Playground
+asks the visitor for permission before it downloads the manifest. If the visitor
+declines, Playground starts without the extension. A Playground embedded in an
+iframe does not ask and does not load the extension; embedders can pass
+`extensions` to `startPlaygroundWeb()` instead.
+-->
+
+Uma extensão PHP contém código nativo executado no ambiente do PHP. Por isso, o Playground pede permissão ao visitante antes de baixar o manifesto. Se o visitante recusar, o Playground inicia sem a extensão. Quando incorporado em um iframe, o Playground não pede permissão nem carrega essa extensão. Quem faz a incorporação pode passar `extensions` a `startPlaygroundWeb()`.
+
+<!--
+Playground loads the extensions published by the
+[SQLite Database Integration](https://wordpress.github.io/sqlite-database-integration/native-extension/)
+and [PHP Toolkit](https://github.com/WordPress/php-toolkit/tree/gh-pages/wp_native_apis-wasm-extension)
+projects without asking, including inside an iframe.
+-->
+
+O Playground carrega as extensões publicadas pelos projetos [SQLite Database Integration](https://wordpress.github.io/sqlite-database-integration/native-extension/) e [PHP Toolkit](https://github.com/WordPress/php-toolkit/tree/gh-pages/wp_native_apis-wasm-extension) sem pedir permissão, inclusive em um iframe.
 
 <!--
 Use `/latest/manifest.json` for a quick demo. Use a pinned manifest from the

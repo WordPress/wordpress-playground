@@ -38,7 +38,7 @@ control how imported authors map to local users. This example assigns imported
 content to the existing `admin` user and leaves attachment downloads disabled:
 -->
 
-Com o [passo `importWxr`](/blueprints/steps), você pode importar conteúdo de um
+Com o [passo `importWxr`](/blueprints/steps#importWxr), você pode importar conteúdo de um
 arquivo `.xml` WordPress eXtended RSS (WXR) previamente
 [exportado de uma instalação existente do WordPress](https://wordpress.org/documentation/article/tools-export-screen/).
 

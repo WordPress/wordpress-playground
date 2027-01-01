@@ -41,8 +41,14 @@ Antes de instalar a skill, confirme que você tem:
 
 | Requisito | Versão mínima        | Comando de verificação |
 | --------- | -------------------- | ---------------------- |
-| Node.js   | 20.18                | `node -v`              |
+| Node.js   | 22.20                | `node -v`              |
 | npm / npx | Incluído com Node.js | `npx --version`        |
+
+<!--
+The `npx skills` CLI needs Node.js 22.20 or later. The Playground CLI itself runs on Node.js 20.18 or later.
+-->
+
+A CLI `npx skills` requer Node.js 22.20 ou posterior. Para executar também a CLI do Playground, confira os [requisitos da versão atual](/developers/local-development/wp-playground-cli).
 
 <!--
 You also need a coding agent that supports agent skills: Antigravity, Claude Code, Codex, Copilot, Cursor, or Gemini CLI. Make sure your CLI or IDE runs the latest version. Output quality depends on your chosen model.
@@ -63,94 +69,99 @@ Você também precisa de um agente de codificação que suporte skills de agente
 ### 1. Instalar via terminal
 
 <!--
-Install the skill using the `npx skills` CLI:
-
-```bash
-npx skills add wordpress/agent-skills --skill wp-playground
-```
+Install the skill using the `npx skills` CLI. Add the `blueprint` skill too: the wp-playground skill hands Blueprint authoring to it.
 -->
 
-Instale a skill usando o CLI `npx skills`:
+Instale a skill com a CLI `npx skills`. Inclua também a skill `blueprint`, que a wp-playground usa para criar Blueprints.
 
 ```bash
-npx skills add wordpress/agent-skills --skill wp-playground
+npx skills add wordpress/agent-skills --skill wp-playground blueprint
 ```
+
+<!--
+The CLI asks which coding agents to install to, and whether to install in the project or globally. In a project install, Claude Code skills go into `.claude/skills/`. Codex, Cursor, GitHub Copilot, Gemini CLI, and Antigravity share `.agents/skills/`.
+-->
+
+A CLI pergunta quais agentes de programação você usa e se deseja instalar as skills no projeto ou globalmente. No projeto, o Claude Code usa `.claude/skills/`. Codex, Cursor, GitHub Copilot, Gemini CLI e Antigravity compartilham `.agents/skills/`.
 
 <!--
 ### 2. Install manually
 -->
 
-### 2. Instalar manualmente
+### 2. Instalação manual
 
 <!--
+Without `--skills`, the install command installs all skills. It replaces each matching skill folder, so back up any local changes in those folders first. To install only `wp-playground` and `blueprint`, add `--skills=wp-playground,blueprint` to the install command.
+-->
+
+Sem `--skills`, o comando instala todas as skills e substitui as pastas correspondentes. Faça antes uma cópia de segurança das alterações locais nessas pastas. Para instalar apenas `wp-playground` e `blueprint`, acrescente `--skills=wp-playground,blueprint` ao comando de instalação.
+
 ```bash
 # Clone agent-skills
 git clone https://github.com/WordPress/agent-skills.git
 cd agent-skills
 
 # Build the distribution
-node shared/scripts/skillpack-build.mjs --clean
+node shared/scripts/skillpack-build.mjs --clean --targets=codex,vscode,claude,cursor,antigravity
 
 # Install into your WordPress project
-node shared/scripts/skillpack-install.mjs --dest=../your-wp-project --targets=codex,vscode,claude,cursor,antigravity,gemini
-```
--->
+node shared/scripts/skillpack-install.mjs --dest=../your-wp-project --targets=codex,vscode,claude,cursor,antigravity
 
-```bash
-# Clone agent-skills
-git clone https://github.com/WordPress/agent-skills.git
-cd agent-skills
-
-# Construir a distribuição
-node shared/scripts/skillpack-build.mjs --clean
-
-# Instalar no seu projeto WordPress
-node shared/scripts/skillpack-install.mjs --dest=../your-wp-project --targets=codex,vscode,claude,cursor,antigravity,gemini
+# Go to your WordPress project
+cd ../your-wp-project
 ```
 
 <!--
-This copies skills into:
+This copies all skills, including `blueprint`, into:
+-->
 
+Esse procedimento copia todas as skills, inclusive `blueprint`, para os diretórios a seguir.
+
+<!--
 - `.github/skills/` for VS Code / GitHub Copilot
 - `.claude/skills/` for Claude Code
 - `.cursor/skills/` for Cursor
-- `.agent/skills/` for Antigravity
-- `.gemini/skills/` for Gemini CLI
+- `.agents/skills/` for Antigravity and Gemini CLI
 - `.codex/skills/` for Codex
 -->
 
-Isso copia as skills para:
-
-- `.github/skills/` para VS Code / GitHub Copilot
+- `.github/skills/` para VS Code e GitHub Copilot
 - `.claude/skills/` para Claude Code
 - `.cursor/skills/` para Cursor
-- `.agent/skills/` para Antigravity
-- `.gemini/skills/` para Gemini CLI
+- `.agents/skills/` para Antigravity e Gemini CLI
 - `.codex/skills/` para Codex
 
 <!--
-Verify installation by checking the skill directory exists for your agent:
+After a manual install, verify that the skill directory exists for your agent:
+-->
 
+Após a instalação manual, verifique se o diretório da skill existe para seu agente.
+
+<!--
 | Agent          | Skill directory                 |
 | -------------- | ------------------------------- |
 | Claude Code    | `.claude/skills/wp-playground/` |
-| Gemini CLI     | `.gemini/skills/wp-playground/` |
+| Gemini CLI     | `.agents/skills/wp-playground/` |
 | GitHub Copilot | `.github/skills/wp-playground/` |
 | Cursor         | `.cursor/skills/wp-playground/` |
-| Antigravity    | `.agent/skills/wp-playground/`  |
+| Antigravity    | `.agents/skills/wp-playground/` |
 | Codex          | `.codex/skills/wp-playground/`  |
 -->
-
-Verifique a instalação conferindo se o diretório da skill existe para seu agente:
 
 | Agente         | Diretório da skill              |
 | -------------- | ------------------------------- |
 | Claude Code    | `.claude/skills/wp-playground/` |
-| Gemini CLI     | `.gemini/skills/wp-playground/` |
+| Gemini CLI     | `.agents/skills/wp-playground/` |
 | GitHub Copilot | `.github/skills/wp-playground/` |
 | Cursor         | `.cursor/skills/wp-playground/` |
-| Antigravity    | `.agent/skills/wp-playground/`  |
+| Antigravity    | `.agents/skills/wp-playground/` |
 | Codex          | `.codex/skills/wp-playground/`  |
+
+<!--
+After a project install with `npx skills`, check `.claude/skills/wp-playground/` for Claude Code and `.agents/skills/wp-playground/` for the other agents. A global install puts skills in your home directory instead. Run `npx skills list`, or `npx skills ls -g` for a global install, to see what is installed.
+-->
+
+Se você usou `npx skills` no projeto, confira `.claude/skills/wp-playground/` para o Claude Code e `.agents/skills/wp-playground/` para os demais agentes. A instalação global usa seu diretório pessoal. Execute `npx skills list` para listar as skills do projeto ou `npx skills ls -g` para as globais.
 
 <!--
 Some agents also support listing skills directly:
@@ -362,25 +373,33 @@ O agente divide isso na sequência correta de passos do Blueprint e flags do CLI
 
 <!--
 The wp-playground skill is a set of Markdown files that your coding agent loads into its context when your request matches Playground-related patterns. The skill includes:
-
-- **SKILL.MD** — The main procedure: guardrails, step-by-step workflows, verification checks, and failure modes.
-- **references/cli-commands.md** — A CLI cheatsheet with every flag and default value.
-- **references/blueprint.md** — Blueprint structure, common steps, and authoring tips.
-- **references/debugging.md** — Xdebug setup, path mapping, and troubleshooting steps.
 -->
 
-A skill wp-playground é um conjunto de arquivos Markdown que seu agente de codificação carrega em seu contexto quando sua solicitação corresponde a padrões relacionados ao Playground. A skill inclui:
-
-- **SKILL.MD** — O procedimento principal: guardrails, fluxos de trabalho passo a passo, verificações e modos de falha.
-- **references/cli-commands.md** — Uma cheatsheet do CLI com todas as flags e valores padrão.
-- **references/blueprint.md** — Estrutura do Blueprint, passos comuns e dicas de criação.
-- **references/debugging.md** — Configuração do Xdebug, mapeamento de caminhos e etapas de solução de problemas.
+A skill wp-playground reúne arquivos Markdown que o agente de programação carrega no contexto quando você pede algo relacionado ao Playground. Conheça os principais arquivos.
 
 <!--
-Your coding agent reads these files before generating commands, ensuring correct flags and warning you about common pitfalls.
+- **SKILL.md** — The routing procedure: it identifies the workflow you need and loads only the matching reference, plus guardrails, verification checks, and failure modes.
+- **references/cli.md** — Local runs with `@wp-playground/cli`: server, mounts, Blueprint execution, snapshots, and version switching.
+- **references/debugging.md** — Xdebug setup, path mapping, logs, and stuck CLI runs.
+- **references/website.md** — Browser-only workflows on playground.wordpress.net, such as Blueprint URLs and share links.
 -->
 
-Seu agente de codificação lê esses arquivos antes de gerar comandos, garantindo flags corretas e alertando sobre armadilhas comuns.
+- **SKILL.md** — Identifica o fluxo de trabalho e carrega apenas a referência necessária, com precauções, verificações e possíveis falhas.
+- **references/cli.md** — Explica como usar `@wp-playground/cli` localmente para iniciar o servidor, montar diretórios, executar Blueprints, criar cópias do site e alternar versões.
+- **references/debugging.md** — Explica a configuração do Xdebug, o mapeamento de caminhos, os registros e como resolver travamentos da CLI.
+- **references/website.md** — Descreve tarefas no navegador em playground.wordpress.net, como criar URLs de Blueprints e links de compartilhamento.
+
+<!--
+The `references/webmcp.md`, `references/mcp.md`, and `references/sites-api.md` files cover the ways an agent can work with an open Playground site. Blueprint structure, steps, and authoring live in the separate `blueprint` skill, which the wp-playground skill uses for any Blueprint work.
+-->
+
+Os arquivos `references/webmcp.md`, `references/mcp.md` e `references/sites-api.md` explicam como um agente pode trabalhar com um site aberto no Playground. A skill `blueprint` trata da estrutura, das etapas e da criação de Blueprints. A wp-playground recorre a ela para todas as tarefas relacionadas a Blueprints.
+
+<!--
+Your coding agent reads the files it needs before generating commands, ensuring correct flags and warning you about common pitfalls.
+-->
+
+Antes de gerar os comandos, o agente lê os arquivos necessários para escolher as opções corretas e avisar sobre problemas comuns.
 
 <!--
 ## Next steps
@@ -391,9 +410,9 @@ Seu agente de codificação lê esses arquivos antes de gerar comandos, garantin
 <!--
 - [WordPress Playground for Plugin Developers](/guides/for-plugin-developers) — Showcase and develop plugins with Playground
 - [WordPress Playground for Theme Developers](/guides/for-theme-developers) — Build and demo themes using Playground
-- [Upstream Playground documentation](https://wordpress.github.io/wordpress-playground/) — Full reference for APIs, architecture, and advanced configuration
+- [Playground documentation](/) — Full reference for APIs, architecture, and advanced configuration
 -->
 
-- [WordPress Playground para Desenvolvedores de Plugins](/guides/for-plugin-developers) — Apresente e desenvolva plugins com Playground
-- [WordPress Playground para Desenvolvedores de Temas](/guides/for-theme-developers) — Construa e demonstre temas usando Playground
-- [Documentação upstream do Playground](https://wordpress.github.io/wordpress-playground/) — Referência completa para APIs, arquitetura e configuração avançada
+- [WordPress Playground para quem desenvolve plugins](/guides/for-plugin-developers) — Desenvolva e apresente plugins com o Playground.
+- [WordPress Playground para quem desenvolve temas](/guides/for-theme-developers) — Crie e demonstre temas com o Playground.
+- [Documentação do Playground](/) — Consulte as APIs, a arquitetura e as configurações avançadas.

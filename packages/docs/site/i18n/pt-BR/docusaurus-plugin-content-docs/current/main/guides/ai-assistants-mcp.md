@@ -41,28 +41,30 @@ MCP, or Model Context Protocol, gives your AI assistant control over the Playgro
 O MCP, ou Model Context Protocol, dá ao seu assistente de IA controle sobre o site do Playground aberto no seu navegador. Em vez de apenas descrever uma tarefa, o assistente pode agir sobre o site:
 
 <!--
-- Open the exact Playground URL needed to connect to the MCP server
+- Get the exact Playground URL to open in your browser
 - List your available Playground sites
 - Open, rename, or save a Playground site
-- Switch between browser-managed Playground sites
+- Open another browser-managed Playground site in a new tab
 - Navigate to WordPress admin and front-end URLs
 - Follow redirects and report the final URL
 - Make authenticated WordPress REST API requests
 - Read and write files inside the Playground filesystem
 - Run PHP inside the Playground site
 - Request pages and inspect the response
+- List the emails the site has sent
 -->
 
-- Abrir a URL exata do Playground necessária para se conectar ao servidor MCP
-- Listar os seus sites do Playground disponíveis
-- Abrir, renomear ou salvar um site do Playground
-- Alternar entre sites do Playground gerenciados pelo navegador
-- Navegar até URLs do painel administrativo e do front-end do WordPress
-- Seguir redirecionamentos e informar a URL final
-- Fazer solicitações autenticadas à API REST do WordPress
-- Ler e gravar arquivos dentro do sistema de arquivos do Playground
-- Executar PHP dentro do site do Playground
-- Solicitar páginas e inspecionar a resposta
+- Obter a URL exata do Playground para abrir no navegador.
+- Listar os sites disponíveis no Playground.
+- Abrir, renomear ou salvar um site.
+- Abrir outro site gerenciado pelo navegador em uma nova aba.
+- Acessar a área administrativa e as páginas públicas do WordPress.
+- Seguir redirecionamentos e informar a URL final.
+- Fazer requisições autenticadas à API REST do WordPress.
+- Ler e gravar arquivos no sistema de arquivos do Playground.
+- Executar PHP no site.
+- Solicitar páginas e examinar a resposta.
+- Listar os e-mails enviados pelo site.
 
 <!--
 This is especially useful when the task depends on the browser state: logged-in admin screens, settings pages, REST API requests, and redirects.
@@ -86,7 +88,7 @@ Use o MCP quando você quiser que um assistente trabalhe com um site WordPress v
 - Guide you through a settings screen: "Show me how to configure this WooCommerce option."
 - Create a browser-based demo: "Build a simple recipe page and show me the result."
 - Build a block theme: "Create a block theme with a custom header and front-page template, activate it, and show me the result."
-- Work with a persistent site: "Use my saved Playground site" or "Use the My WordPress site connected to my subscription."
+- Work with a persistent site: "Use my saved Playground site" or "Use my site on My WordPress."
 - Reproduce a bug: "Follow these steps and summarize the error."
 - Test a redirect or URL: "Open this page and tell me where the browser ends up."
 - Inspect a running site: "Find the admin screen that matches this plugin feature."
@@ -95,16 +97,16 @@ Use o MCP quando você quiser que um assistente trabalhe com um site WordPress v
 - Orientar você por uma tela de configurações: "Mostre-me como configurar esta opção do WooCommerce."
 - Criar uma demonstração baseada no navegador: "Crie uma página de receita simples e mostre-me o resultado."
 - Criar um tema de blocos: "Crie um tema de blocos com um cabeçalho personalizado e um modelo de página inicial, ative-o e mostre o resultado."
-- Trabalhar com um site persistente: "Use o meu site do Playground salvo" ou "Use o site My WordPress conectado à minha assinatura."
+- Trabalhar com um site persistente: "Use o meu site do Playground salvo" ou "Use meu site no My WordPress."
 - Reproduzir um bug: "Siga estes passos e resuma o erro."
 - Testar um redirecionamento ou uma URL: "Abra esta página e diga-me onde o navegador termina."
 - Inspecionar um site em execução: "Encontre a tela administrativa correspondente a este recurso do plugin."
 
 <!--
-MCP is less useful when the job is mostly local automation, such as running the same Blueprint repeatedly, mounting a plugin from your filesystem, or testing a version matrix. Use the Playground CLI for those workflows or [write tests using runCli](https://wordpress.github.io/wordpress-playground/guides/e2e-testing-with-playwright#first-test-file).
+MCP is less useful when the job is mostly local automation, such as running the same Blueprint repeatedly, mounting a plugin from your filesystem, or testing a version matrix. Use the Playground CLI for those workflows or [write tests using `runCLI`](/guides/e2e-testing-with-playwright#first-test-file).
 -->
 
-O MCP é menos útil quando o trabalho é principalmente automação local, como executar repetidamente o mesmo Blueprint, montar um plugin a partir do seu sistema de arquivos ou testar uma matriz de versões. Use a Playground CLI para esses fluxos de trabalho ou [escreva testes com runCli](https://wordpress.github.io/wordpress-playground/guides/e2e-testing-with-playwright#first-test-file).
+O MCP é menos útil para automações locais, como executar o mesmo Blueprint várias vezes, montar um plugin do sistema de arquivos ou testar uma matriz de versões. Para essas tarefas, use a CLI do Playground ou [escreva testes com `runCLI`](/guides/e2e-testing-with-playwright#first-test-file).
 
 <!--
 ## Before you start
@@ -146,7 +148,11 @@ If you are preparing a demo, ask your assistant to save the current Playground s
 
 **Salve as demonstrações importantes primeiro**
 
-Se você estiver preparando uma demonstração, peça ao seu assistente para salvar o site atual do Playground no armazenamento do navegador antes de fazer muitas alterações. Playgrounds salvos podem ser reabertos a partir do Painel de Lançamento do Playground.
+<!--
+If you are preparing a demo, ask your assistant to save the current Playground site to browser storage before making many changes. Saved Playgrounds can be reopened from **Your Playgrounds** in the Dock.
+-->
+
+Se estiver preparando uma demonstração, peça ao assistente que salve o site no navegador antes de fazer muitas alterações. Para reabrir um site salvo, acesse **Your Playgrounds** no Dock.
 
 </div>
 
@@ -179,6 +185,12 @@ Choose the configuration for your AI assistant. The assistant starts `@wp-playgr
 -->
 
 Escolha a configuração para o seu assistente de IA. O assistente inicia `@wp-playground/mcp` como um processo local e se comunica com ele via stdio.
+
+<!--
+By default, the MCP server works with the Playground website at `playground.wordpress.net` and does not connect to My WordPress. To use a My WordPress site, add `--url=https://my.wordpress.net/` after `@wp-playground/mcp`, in the command or in the `args` list.
+-->
+
+Por padrão, o servidor MCP usa o site do Playground em `playground.wordpress.net` e não se conecta ao My WordPress. Para usar um site do My WordPress, adicione `--url=https://my.wordpress.net/` após `@wp-playground/mcp` no comando ou na lista `args`.
 
 <!--
 ### Claude Code

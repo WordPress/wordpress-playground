@@ -349,6 +349,16 @@ expande em etapas antes de executar o Blueprint. Use `steps` explícitas quando
 a ordem for importante.
 
 <!--
+The step number is the position in the compiled list of steps, which can include
+steps that Playground adds itself. For example, if the only declared step is
+`wp-cli`, Playground first inserts a `writeFile` step that installs WP-CLI, so a
+failure in the command is reported as step 2. This can happen even in a
+Blueprint without shorthands.
+-->
+
+O número indica a posição na lista compilada, que pode incluir etapas adicionadas pelo Playground. Por exemplo, se você declarar apenas a etapa `wp-cli`, o Playground inserirá antes dela uma etapa `writeFile` para instalar a WP-CLI. Se o comando falhar, o erro indicará a etapa 2. Isso pode acontecer mesmo em um Blueprint sem abreviações.
+
+<!--
 URL query parameters such as `?plugin=...`, `?theme=...`, `?php=...`,
 `?wp=...`, and `?networking=yes` also create an implicit Blueprint. Errors from
 those URLs are still Blueprint execution errors, and the generated steps affect
@@ -753,6 +763,15 @@ connection." Isso acontece porque o WordPress Playground carrega o plugin de
 integração de banco de dados SQLite a partir de seus arquivos internos por
 padrão, não do diretório montado.
 
+<!--
+If the mounted directory already contains `wp-content/db.php`, Playground skips
+its SQLite preload and uses that drop-in instead. A broken drop-in stops
+WordPress from loading, so the plugin activation below never runs. Before you
+try the Blueprint, check that the existing drop-in can connect to its database.
+-->
+
+Se o diretório montado já contiver `wp-content/db.php`, o Playground usará esse drop-in e pulará o carregamento prévio do SQLite. Uma falha no drop-in impede o carregamento do WordPress e a ativação do plugin no exemplo abaixo. Antes de testar o Blueprint, verifique se o drop-in consegue se conectar ao banco de dados.
+
 <!-- Add the SQLite integration plugin to the mounted WordPress site explicitly: -->
 
 Adicione explicitamente o plugin de integração SQLite ao site WordPress montado:
@@ -829,16 +848,34 @@ alteram o sistema de arquivos interno. Outras, como
 [`runSql`](/blueprints/steps), alteram o banco de dados.
 
 <!--
-To inspect the final state, install plugins such as
-[`SQL Buddy`](https://wordpress.org/plugins/sql-buddy/) and
-[`WPide`](https://wordpress.org/plugins/wpide/). You can see them in action at
-https://playground.wordpress.net/?plugin=sql-buddy&plugin=wpide.
+To inspect the final state, use **Files**, **Database**, and **Logs** from the Dock.
 -->
 
-Para inspecionar o estado final, instale plugins como
-[`SQL Buddy`](https://wordpress.org/plugins/sql-buddy/) e
-[`WPide`](https://wordpress.org/plugins/wpide/). Você pode vê-los em ação em
-https://playground.wordpress.net/?plugin=sql-buddy&plugin=wpide.
+Para conferir o resultado, abra os painéis **Files**, **Database** e **Logs** no Dock.
+
+<!--
+Use **Files** to confirm the Blueprint created, moved, or edited the expected files.
+-->
+
+Em **Files**, confira se o Blueprint criou, moveu ou editou os arquivos esperados.
+
+<!--
+![The Files pane showing a selected WordPress file and its contents](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/files.webp)
+-->
+
+![Painel Files com um arquivo do WordPress selecionado e seu conteúdo](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/files.webp)
+
+<!--
+Use **Database** to inspect tables and records changed by SQL or WordPress steps.
+-->
+
+Em **Database**, examine as tabelas e os registros alterados pelas etapas de SQL ou do WordPress.
+
+<!--
+![The Database pane showing database inspection tools](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/database.webp)
+-->
+
+![Painel Database com as ferramentas de inspeção do banco de dados](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/database.webp)
 
 <!--
 You can also inspect a Playground instance from the browser console through
@@ -902,23 +939,19 @@ Você pode gravar suas próprias mensagens com `error_log()` em uma etapa
 [`runPHP`](/blueprints/steps) e depois conferir o painel **Logs** do Playground
 ou o console do navegador.
 
-<!-- ![Log errors snapshot](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/blueprints/log-errors.webp) -->
-
-![Captura de logs de erro](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/blueprints/log-errors.webp)
-
 <!--
-<div class="callout callout-info">
-
-When you download your Playground instance as a ZIP through the
-["Download as zip"](/web-instance) option, the archive
-also includes `debug.log`.
-</div>
+![The PHP error log pane showing PHP log output](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/logs.webp)
 -->
 
+![Painel com o registro de erros do PHP](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/logs.webp)
+
 <div class="callout callout-info">
 
-Ao baixar sua instância do Playground como ZIP pela opção
-["Download as zip"](/web-instance), o arquivo também inclui `debug.log`.
+<!--
+When you download your Playground as a ZIP through **Export → Download as .zip**, the archive also includes `debug.log`.
+-->
+
+Ao baixar o Playground em **Export → Download as .zip**, o arquivo ZIP também inclui `debug.log`.
 
 </div>
 

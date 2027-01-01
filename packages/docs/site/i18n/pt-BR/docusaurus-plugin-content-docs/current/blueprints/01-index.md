@@ -26,7 +26,7 @@ Blueprints são arquivos JSON para configurar sua própria instância do WordPre
 		{
 			"step": "login",
 			"username": "admin",
-			"password": "senha"
+			"password": "password"
 		}
 	]
 }
@@ -64,31 +64,29 @@ Blueprints buscam quaisquer recursos que você declarar para você. Você não p
 
 Como os Blueprints podem ser colados na URL, você pode incorporar ou vincular a um Playground com uma configuração específica. Por exemplo, clicar neste botão abrirá um Playground com PHP 8.3 e um tema pendant instalado:
 
-```javascript
 import BlueprintExample from '@site/src/components/Blueprints/BlueprintExample.mdx';
 
 <BlueprintExample
-	justButton={true}
-	blueprint={{
-		preferredVersions: {
-			php: '8.3',
-			wp: 'latest',
-		},
-		steps: [
-			{
-				step: 'installTheme',
-				themeData: {
-					resource: 'wordpress.org/themes',
-					slug: 'pendant',
-				},
-				options: {
-					activate: true,
-				},
-			},
-		],
-	}}
-/>;
-```
+justButton={true}
+blueprint={{
+        preferredVersions: {
+            php: '8.3',
+            wp: 'latest',
+        },
+        steps: [
+            {
+                step: 'installTheme',
+                themeData: {
+                    resource: 'wordpress.org/themes',
+                    slug: 'pendant',
+                },
+                options: {
+                    activate: true,
+                },
+            },
+        ],
+    }}
+/>
 
 ### Confiável por padrão
 

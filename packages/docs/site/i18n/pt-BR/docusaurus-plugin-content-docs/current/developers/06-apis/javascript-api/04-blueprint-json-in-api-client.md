@@ -1,4 +1,5 @@
 ---
+title: Como usar Blueprints em JSON com o cliente da API
 slug: /developers/apis/javascript-api/blueprint-json-in-api-client
 description: Use um Blueprint JSON para configurar o WordPress Playground, escolher as versões de PHP e WordPress e instalar plugins.
 ---

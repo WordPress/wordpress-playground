@@ -61,6 +61,12 @@ Documentation translations follow the same workflow as any other documentation c
 As traduções da documentação seguem o mesmo fluxo que qualquer outra alteração na documentação. Você pode fazer um fork do repositório [WordPress/wordpress-playground](https://github.com/WordPress/wordpress-playground) e abrir um pull request (PR) com suas alterações. Você também pode editar as páginas diretamente na interface do GitHub.
 
 <!--
+Before you translate, read your locale's glossary and style guide, if available. The Polyglots handbook lists available resources by locale on [Glossaries and style guides per locale](https://make.wordpress.org/polyglots/handbook/translating/glossaries-and-style-guides-per-locale/).
+-->
+
+Antes de traduzir, consulte o glossário e o guia de estilo do seu idioma, se disponíveis. O manual da equipe de Poliglotas reúne esses recursos na [lista de glossários e guias de estilo por localidade](https://make.wordpress.org/polyglots/handbook/translating/glossaries-and-style-guides-per-locale/).
+
+<!--
 <div class="callout callout-info">
 
 For a detailed guide on the contribution workflow (forking, creating PRs, etc.), please see our [documentation contribution guide](/contributing/documentation#how-can-i-contribute)
@@ -70,7 +76,11 @@ For a detailed guide on the contribution workflow (forking, creating PRs, etc.),
 
 <div class="callout callout-info">
 
-Para um guia detalhado sobre o fluxo de trabalho de contribuição (fork, criação de PRs, etc.), consulte nosso [guia de contribuição para documentação](/contributing/documentation#how-can-i-contribute)
+<!--
+For a detailed guide on the contribution workflow (forking, creating PRs, etc.), please see our [documentation contribution guide](/contributing/documentation#how-can-i-contribute). To make changes directly in GitHub, see [Contribute with the GitHub web interface](/contributing/github-ui).
+-->
+
+Consulte o [guia de contribuição para a documentação](/contributing/documentation#how-can-i-contribute) para saber como criar um fork e abrir um PR. Para editar diretamente no GitHub, veja [Como contribuir pela interface web do GitHub](/contributing/github-ui).
 
 </div>
 
@@ -390,7 +400,6 @@ You can use the following markdown in your tracking issue:
 
 Você pode usar o seguinte markdown em sua issue de rastreamento:
 
-<!--
 ```
 ## Remaining translation pages
 
@@ -409,20 +418,31 @@ Você pode usar o seguinte markdown em sua issue de rastreamento:
   - [ ] contributor-day.md
   - [ ] contributor-day-table-lead.md
   - [ ] documentation.md
+  - [ ] github-ui.md
   - [ ] index.md
   - [ ] releases.md
   - [ ] translations.md
 - guides
+  - [ ] agent-skill-wp-playground.md
+  - [ ] ai-assistants-mcp.md
+  - [ ] e2e-testing-with-playwright.md
   - [ ] for-plugin-developers.md
   - [ ] for-theme-developers.md
   - [ ] github-action-pr-preview.md
+  - [ ] import-content-with-blueprints.md
   - [ ] index.md
+  - [ ] php-code-snippets.md
+  - [ ] php-frameworks.md
+  - [ ] phpunit-testing.md
+  - [ ] playground-for-everyone.md
+  - [ ] programmatic-playground-cli.md
   - [ ] providing-content-for-your-demo.md
   - [ ] wordpress-native-ios-app.md
-- [ ] changelog.md
+- `changelog.md` is generated in English on each release.
 - [ ] intro.md
 - [ ] quick-start-guide.md
 - [ ] resources.md
+- [ ] troubleshooting.md
 - [ ] web-instance.md
 
 </details>
@@ -469,17 +489,24 @@ Você pode usar o seguinte markdown em sua issue de rastreamento:
     - [ ] 04-blueprint-json-in-api-client.md
     - [ ] 05-blueprint-functions-in-api-client.md
     - [ ] 06-mount-data.md
+    - [ ] 07-php-extensions.md
+    - [ ] 08-build-php-extensions.md
+    - [ ] 09-php-extension-dependencies.md
   - query-api
+    - [ ] 01-index.md
+  - sites-api
     - [ ] 01-index.md
 - 07-xdebug
   - [ ] 01-introduction.md
   - [ ] 02-getting-started.md
+  - [ ] 03-trace-and-profile.md
 - 23-architecture
   - [ ] 01-index.md
   - [ ] 02-wasm-php-overview.md
   - [ ] 03-wasm-php-compiling.md
   - [ ] 04-wasm-php-javascript-module.md
   - [ ] 05-wasm-php-filesystem.md
+  - [ ] 06-php-wasm-packages.md
   - [ ] 07-wasm-asyncify.md
   - [ ] 08-browser-concepts.md
   - [ ] 09-browser-tab-orchestrates-execution.md
@@ -492,115 +519,7 @@ Você pode usar o seguinte markdown em sua issue de rastreamento:
   - [ ] 16-wordpress-database.md
   - [ ] 17-browser-wordpress.md
   - [ ] 18-host-your-own-playground.md
-- 24-limitations
-  - [ ] 01-index.md
-- [ ] intro-devs.md
-
-</details>
-```
--->
-
-```
-## Remaining translation pages
-
-<details open>
-<summary><h3>Main</h3></summary>
-
-- about
-  - [ ] build.md
-  - [ ] index.md
-  - [ ] launch.md
-  - [ ] test.md
-- contributing
-  - [ ] code.md
-  - [ ] coding-standards.md
-  - [ ] contributor-badge.md
-  - [ ] contributor-day.md
-  - [ ] contributor-day-table-lead.md
-  - [ ] documentation.md
-  - [ ] index.md
-  - [ ] releases.md
-  - [ ] translations.md
-- guides
-  - [ ] for-plugin-developers.md
-  - [ ] for-theme-developers.md
-  - [ ] github-action-pr-preview.md
-  - [ ] index.md
-  - [ ] providing-content-for-your-demo.md
-  - [ ] wordpress-native-ios-app.md
-- [ ] changelog.md
-- [ ] intro.md
-- [ ] quick-start-guide.md
-- [ ] resources.md
-- [ ] web-instance.md
-
-</details>
-
-<details open>
-<summary><h3>Blueprints</h3></summary>
-
-- [ ] 01-index.md
-- [ ] 02-using-blueprints.md
-- [ ] 03-data-format.md
-- [ ] 04-resources.md
-- [ ] 05-steps.md
-- [ ] 05-steps-shorthands.md
-- [ ] 06-bundles.md
-- [ ] 07-json-api-and-function-api.md
-- [ ] 08-examples.md
-- [ ] 09-troubleshoot-and-debug-blueprints.md
-- [ ] intro.md
-- tutorial
-  - [ ] 01-what-are-blueprints-what-you-can-do-with-them.md
-  - [ ] 02-how-to-load-run-blueprints.md
-  - [ ] 03-build-your-first-blueprint.md
-  - [ ] index.md
-
-</details>
-
-<details open>
-<summary><h3>Developers</h3></summary>
-
-- 03-build-an-app
-  - [ ] 01-index.md
-- 05-local-development
-  - [ ] 01-wp-now.md
-  - [ ] 02-vscode-extension.md
-  - [ ] 03-php-wasm-node.md
-  - [ ] 04-wp-playground-cli.md
-  - [ ] intro.md
-- 06-apis
-  - [ ] 01-index.md
-  - javascript-api
-    - [ ] 01-index.md
-    - [ ] 02-index-html-vs-remote-html.md
-    - [ ] 03-playground-api-client.md
-    - [ ] 04-blueprint-json-in-api-client.md
-    - [ ] 05-blueprint-functions-in-api-client.md
-    - [ ] 06-mount-data.md
-  - query-api
-    - [ ] 01-index.md
-- 07-xdebug
-  - [ ] 01-introduction.md
-  - [ ] 02-getting-started.md
-- 23-architecture
-  - [ ] 01-index.md
-  - [ ] 02-wasm-php-overview.md
-  - [ ] 03-wasm-php-compiling.md
-  - [ ] 04-wasm-php-javascript-module.md
-  - [ ] 05-wasm-php-filesystem.md
-  - [ ] 07-wasm-asyncify.md
-  - [ ] 08-browser-concepts.md
-  - [ ] 09-browser-tab-orchestrates-execution.md
-  - [ ] 10-browser-iframe-rendering.md
-  - [ ] 11-browser-php-worker-threads.md
-  - [ ] 12-browser-service-workers.md
-  - [ ] 13-browser-scopes.md
-  - [ ] 14-browser-cross-process-communication.md
-  - [ ] 15-wordpress.md
-  - [ ] 16-wordpress-database.md
-  - [ ] 17-browser-wordpress.md
-  - [ ] 18-host-your-own-playground.md
+  - [ ] 19-universal-packages.md
 - 24-limitations
   - [ ] 01-index.md
 - [ ] intro-devs.md
@@ -761,33 +680,12 @@ To simplify the review process, please keep the original English text as a comme
 
 Para simplificar o processo de revisão, mantenha o texto original em inglês como um comentário diretamente acima do conteúdo traduzido.
 
-<!--
-```
-<!--
-👋 Hi! Welcome to WordPress Playground documentation.
-
-Playground is an online tool to experiment and learn about WordPress. This site (Documentation) is where you will find all the information you need to start using Playground.
--->
-
-👋 Olá! Bem vindo a documentação oficial do WordPress Playground.
-
-WordPress Playground é uma ferramenta online onde podes testar e aprender mais sobre o WordPress. Nesta página(Documentação) irá encontrar todas as informações necessárias para começar a trabalhar com o Playground.
-
-```
--->
-
-```
-
+```markdown
 <!--
 👋 Hi! Welcome to WordPress Playground documentation.
-
-Playground is an online tool to experiment and learn about WordPress. This site (Documentation) is where you will find all the information you need to start using Playground.
 -->
 
-👋 Olá! Bem-vindo à documentação oficial do WordPress Playground.
-
-WordPress Playground é uma ferramenta online onde você pode testar e aprender mais sobre o WordPress. Nesta página (Documentação) você encontrará todas as informações necessárias para começar a trabalhar com o Playground.
-
+👋 Boas-vindas à documentação do WordPress Playground!
 ```
 
 <!--
@@ -815,4 +713,3 @@ When the PR is merged, the translated version of that page should appear under `
 -->
 
 Quando o PR for mesclado, a versão traduzida dessa página deve aparecer em `https://wordpress.github.io/wordpress-playground/{%LANGUAGE%}`, se você está contribuindo pela primeira vez, solicite seu [Emblema de Contribuidor](/contributing/contributor-badge).
-```

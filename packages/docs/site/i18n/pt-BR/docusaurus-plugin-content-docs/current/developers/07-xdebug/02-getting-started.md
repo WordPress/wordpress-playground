@@ -81,13 +81,107 @@ function sam_display_admin_message() {
 add_action('admin_notices', 'sam_display_admin_message');
 ```
 
-<!-- ## Starting with DevTools -->
+## Iniciando com integração IDE
 
-## Iniciando com DevTools
+<!-- To debug the sample plugin with VS Code, use the `--experimental-unsafe-ide-integration=vscode` flag. For PhpStorm, open `test-xdebug` as a PhpStorm project first and make sure it contains an `.idea/` directory. In the command below, replace the VS Code flag with `--experimental-unsafe-ide-integration=phpstorm`. -->
 
-<!-- To debug with Chrome DevTools, add the `--experimental-devtools` flag: -->
+Para depurar o plugin de exemplo com o VS Code, use a opção `--experimental-unsafe-ide-integration=vscode`. Se estiver usando o PhpStorm, abra primeiro a pasta `test-xdebug` como um projeto do PhpStorm e verifique se ela contém a pasta `.idea/`. No comando a seguir, substitua a opção do VS Code por `--experimental-unsafe-ide-integration=phpstorm`.
 
-Para depurar com Chrome DevTools, adicione a flag `--experimental-devtools`:
+<div class="callout callout-info">
+
+<!--
+This flag is marked as `unsafe` because it edits the IDE config files to set Xdebug path mappings and web server details. **CAUTION:** If there are bugs, this feature may cause your IDE configuration files to break. Please consider backing up your IDE configs before using this feature.
+-->
+
+A opção tem a marca `unsafe` porque modifica os arquivos de configuração da IDE para definir o mapeamento de caminhos do Xdebug e os dados do servidor web. **Atenção!** Uma falha pode danificar esses arquivos. Faça uma cópia de segurança antes de usar a opção.
+
+</div>
+
+<!-- To debug in VSCode you'll need the following prerequisites: -->
+
+Para depurar no VSCode você precisará dos seguintes pré-requisitos:
+
+1. Instale uma extensão de depuração de PHP compatível com o Xdebug, como o [PHP Debug](https://marketplace.visualstudio.com/items?itemName=xdebug.php-debug).
+2. Uma pasta `.vscode/`.
+3. Habilite os pontos de interrupção (breakpoints) em seu IDE. Alguns IDEs vêm com este recurso desativado, então preste atenção a este detalhe.
+
+<!-- Run the following command from the plugin directory. -->
+
+Execute o comando a seguir na pasta do plugin.
+
+```bash
+npx @wp-playground/cli@latest server --xdebug --experimental-unsafe-ide-integration=vscode --auto-mount
+```
+
+<!--
+If you don't have a `.vscode/launch.json` file, the CLI creates one similar to this:
+-->
+
+Se você ainda não tiver um arquivo `.vscode/launch.json`, a CLI criará um semelhante a este.
+
+```JSON
+{
+    "configurations": [
+        {
+            "name": "WP Playground CLI - Listen for Xdebug",
+            "type": "php",
+            "request": "launch",
+            "port": 9003,
+            "pathMappings": {
+                "/": "${workspaceFolder}/.playground-xdebug-root",
+                "/wordpress/wp-content/plugins/test-xdebug": "${workspaceFolder}/"
+            }
+        }
+    ]
+}
+```
+
+<!-- Start the **WP Playground CLI - Listen for Xdebug** configuration in your IDE and set a breakpoint inside `sam_display_admin_message()`. Append `/wp-admin/plugins.php` to the WordPress URL printed by the CLI and open the resulting URL in your browser to hit the breakpoint. If WordPress asks you to sign in, use `admin` as the username and `password` as the password. -->
+
+Inicie a configuração **WP Playground CLI - Listen for Xdebug** no seu IDE e adicione um ponto de interrupção em `sam_display_admin_message()`. Para atingir o ponto de interrupção, acrescente `/wp-admin/plugins.php` à URL do WordPress exibida pelo Playground CLI e abra o endereço resultante no navegador. Se o WordPress solicitar que você acesse sua conta, use `admin` como nome de usuário e `password` como senha.
+
+![Xdebug em execução no VSCode](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/developers/xdebug/xdebug-in-action-on-vscode.webp)
+
+<!-- ### PhpStorm troubleshooting -->
+
+### Solução de problemas no PhpStorm
+
+<!-- If PhpStorm pauses on the first line of unmapped files or scripts outside your project, you can disable these optional settings under **Settings > PHP > Debug > Xdebug**: -->
+
+Se o PhpStorm pausa na primeira linha de arquivos sem mapeamento de caminho ou de scripts fora do seu projeto, você pode desativar estas configurações opcionais em **Settings > PHP > Debug > Xdebug**:
+
+- **Force break at first line when no path mapping specified**.
+- **Force break at first line when a script is outside the project**.
+
+<!-- If requests that do not hit a breakpoint produce unwanted notifications, disable **Notify if debug session was finished without being paused** under **Settings > PHP > Debug > Settings** (called **Advanced settings** in the current JetBrains documentation). When this setting is disabled and no breakpoint is hit, PhpStorm runs the script without pausing or establishing a debugging session. -->
+
+Se as requisições que não atingem um ponto de interrupção geram notificações indesejadas, desative **Notify if debug session was finished without being paused** em **Settings > PHP > Debug > Settings** (chamado de **Advanced settings** na documentação atual da JetBrains). Quando essa configuração está desativada e nenhum ponto de interrupção é atingido, o PhpStorm executa o script sem pausar nem iniciar uma sessão de depuração.
+
+<!-- These options suppress unwanted pauses or notifications. They do not fix path mappings or configure breakpoints: you still need correct path mappings and enabled breakpoints in the code you want to debug. -->
+
+Essas opções evitam pausas ou notificações indesejadas. Elas não corrigem os mapeamentos de caminhos nem configuram os pontos de interrupção: você ainda precisa de mapeamentos de caminhos corretos e pontos de interrupção ativados no código que deseja depurar.
+
+<!-- For more details, see [JetBrains' debug settings reference](https://www.jetbrains.com/help/phpstorm/debug.html) and the [PhpStorm examples](https://github.com/WordPress/wordpress-playground/blob/trunk/examples/xdebug/ide/README.md#phpstorm). -->
+
+Para mais detalhes, consulte a [referência de configurações de depuração da JetBrains](https://www.jetbrains.com/help/phpstorm/debug.html) e os [exemplos para PhpStorm](https://github.com/WordPress/wordpress-playground/blob/trunk/examples/xdebug/ide/README.md#phpstorm).
+
+<!--
+## Early Access: DevTools debugger
+-->
+
+## Acesso antecipado ao depurador do DevTools
+
+<!--
+Playground CLI ships an **unstable, highly exploratory** workflow that enables debugging PHP programs using Chrome DevTools.
+-->
+
+A CLI do Playground oferece um recurso **experimental e instável** para depurar programas PHP no Chrome DevTools.
+
+<!--
+To try it, use the `--experimental-devtools` flag:
+-->
+
+Para testá-lo, use a opção `--experimental-devtools`.
 
 ```bash
 npx @wp-playground/cli@latest server --xdebug --experimental-devtools
@@ -128,59 +222,6 @@ npx @wp-playground/cli@latest server --xdebug --experimental-devtools --auto-mou
 O Playground CLI monta e ativa o plugin automaticamente. Abra a URL do DevTools exibida no terminal e adicione um ponto de interrupção em `sam_display_admin_message()`. Para atingir o ponto de interrupção, acrescente `/wp-admin/plugins.php` à URL do WordPress exibida pelo Playground CLI e abra o endereço resultante no navegador. Se o WordPress solicitar que você acesse sua conta, use `admin` como nome de usuário e `password` como senha.
 
 ![Chrome Devtools integrated with Xdebug](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/developers/xdebug/playground-cli-running-xdebug-on-devtools.webp)
-
-<!-- ## Starting with IDE integration -->
-
-## Iniciando com integração IDE
-
-<!-- To debug the sample plugin with VS Code, use the `--experimental-unsafe-ide-integration=vscode` flag. For PhpStorm, open `test-xdebug` as a PhpStorm project first and make sure it contains an `.idea/` directory. In the command below, replace the VS Code flag with `--experimental-unsafe-ide-integration=phpstorm`. -->
-
-Para depurar o plugin de exemplo com o VS Code, use a opção `--experimental-unsafe-ide-integration=vscode`. Se estiver usando o PhpStorm, abra primeiro a pasta `test-xdebug` como um projeto do PhpStorm e verifique se ela contém a pasta `.idea/`. No comando a seguir, substitua a opção do VS Code por `--experimental-unsafe-ide-integration=phpstorm`.
-
-<!-- To debug in VSCode you'll need the following prerequisites: -->
-
-Para depurar no VSCode você precisará dos seguintes pré-requisitos:
-
-1. Instale uma extensão de depuração de PHP compatível com o Xdebug, como o [PHP Debug](https://marketplace.visualstudio.com/items?itemName=xdebug.php-debug).
-2. Uma pasta `.vscode/`. Se o arquivo `launch.json` não existir, não se preocupe, o `@wp-playground/cli` o criará.
-3. Habilite os pontos de interrupção (breakpoints) em seu IDE. Alguns IDEs vêm com este recurso desativado, então preste atenção a este detalhe.
-
-<!-- Run the following command from the plugin directory. -->
-
-Execute o comando a seguir na pasta do plugin.
-
-```bash
-npx @wp-playground/cli@latest server --xdebug --experimental-unsafe-ide-integration=vscode --auto-mount
-```
-
-<!-- Start the **WP Playground CLI - Listen for Xdebug** configuration in your IDE and set a breakpoint inside `sam_display_admin_message()`. Append `/wp-admin/plugins.php` to the WordPress URL printed by the CLI and open the resulting URL in your browser to hit the breakpoint. If WordPress asks you to sign in, use `admin` as the username and `password` as the password. -->
-
-Inicie a configuração **WP Playground CLI - Listen for Xdebug** no seu IDE e adicione um ponto de interrupção em `sam_display_admin_message()`. Para atingir o ponto de interrupção, acrescente `/wp-admin/plugins.php` à URL do WordPress exibida pelo Playground CLI e abra o endereço resultante no navegador. Se o WordPress solicitar que você acesse sua conta, use `admin` como nome de usuário e `password` como senha.
-
-![Xdebug em execução no VSCode](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/developers/xdebug/xdebug-in-action-on-vscode.webp)
-
-<!-- ### PhpStorm troubleshooting -->
-
-### Solução de problemas no PhpStorm
-
-<!-- If PhpStorm pauses on the first line of unmapped files or scripts outside your project, you can disable these optional settings under **Settings > PHP > Debug > Xdebug**: -->
-
-Se o PhpStorm pausa na primeira linha de arquivos sem mapeamento de caminho ou de scripts fora do seu projeto, você pode desativar estas configurações opcionais em **Settings > PHP > Debug > Xdebug**:
-
-- **Force break at first line when no path mapping specified**.
-- **Force break at first line when a script is outside the project**.
-
-<!-- If requests that do not hit a breakpoint produce unwanted notifications, disable **Notify if debug session was finished without being paused** under **Settings > PHP > Debug > Settings** (called **Advanced settings** in the current JetBrains documentation). When this setting is disabled and no breakpoint is hit, PhpStorm runs the script without pausing or establishing a debugging session. -->
-
-Se as requisições que não atingem um ponto de interrupção geram notificações indesejadas, desative **Notify if debug session was finished without being paused** em **Settings > PHP > Debug > Settings** (chamado de **Advanced settings** na documentação atual da JetBrains). Quando essa configuração está desativada e nenhum ponto de interrupção é atingido, o PhpStorm executa o script sem pausar nem iniciar uma sessão de depuração.
-
-<!-- These options suppress unwanted pauses or notifications. They do not fix path mappings or configure breakpoints: you still need correct path mappings and enabled breakpoints in the code you want to debug. -->
-
-Essas opções evitam pausas ou notificações indesejadas. Elas não corrigem os mapeamentos de caminhos nem configuram os pontos de interrupção: você ainda precisa de mapeamentos de caminhos corretos e pontos de interrupção ativados no código que deseja depurar.
-
-<!-- For more details, see [JetBrains' debug settings reference](https://www.jetbrains.com/help/phpstorm/debug.html) and the [PhpStorm examples](https://github.com/WordPress/wordpress-playground/blob/trunk/examples/xdebug/ide/README.md#phpstorm). -->
-
-Para mais detalhes, consulte a [referência de configurações de depuração da JetBrains](https://www.jetbrains.com/help/phpstorm/debug.html) e os [exemplos para PhpStorm](https://github.com/WordPress/wordpress-playground/blob/trunk/examples/xdebug/ide/README.md#phpstorm).
 
 <!-- This feature is in experimental mode. Until it is completed, we will need your feedback. Please connect with us in the [#playground Slack channel](https://wordpress.slack.com/archives/C04EWKGDJ0K) and share your thoughts. -->
 

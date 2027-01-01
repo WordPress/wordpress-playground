@@ -77,13 +77,10 @@ Se você é atualmente um contribuidor e tem estado ativamente envolvido no proj
 ## Solicitando um Badge de Perfil
 
 <!--
-If you meet the criteria, you can request a badge. Please include links to resources (such as GitHub pull requests, issues, or translated strings) that show you have met the criteria. Send a request at the links bellow:
-
--   [Contributor Badge](https://profiles.wordpress.org/associations/playground-contributor/)
--   [Team Badge](https://profiles.wordpress.org/associations/playground-team/)
+If you meet the criteria, you can request a badge. Please include links to resources (such as GitHub pull requests, issues, or translated strings) that show you have met the criteria. Send a request using the links below:
 -->
 
-Se você atende aos critérios, pode solicitar um badge. Por favor, inclua links para recursos (como pull requests do GitHub, issues ou strings traduzidas) que mostrem que você atendeu aos critérios. Envie uma solicitação nos links abaixo:
+Se você atende aos critérios, solicite o distintivo por um dos links abaixo. Inclua links que comprovem suas contribuições, como pull requests, issues no GitHub ou textos traduzidos.
 
 - [Contributor Badge](https://profiles.wordpress.org/associations/playground-contributor/)
 - [Team Badge](https://profiles.wordpress.org/associations/playground-team/)

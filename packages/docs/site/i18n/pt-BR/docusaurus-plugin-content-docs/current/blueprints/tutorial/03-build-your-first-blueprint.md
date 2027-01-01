@@ -1,5 +1,5 @@
 ---
-title: Build your first Blueprint
+title: Crie seu primeiro Blueprint
 slug: /blueprints/tutorial/build-your-first-blueprint
 description: Crie seu primeiro Blueprint no WordPress Playground. Escolha o título do site, instale temas e plugins e edite conteúdo.
 ---

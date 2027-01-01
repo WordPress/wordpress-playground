@@ -116,9 +116,9 @@ As capturas de tela abaixo usam arquivos de tradução como exemplo, mas os mesm
 3. Se o GitHub pedir para você fazer um fork do repositório, siga as instruções. Isso cria uma cópia na sua conta do GitHub.
 4. Faça suas alterações no editor.
 
-<!-- ![Editing a documentation file in GitHub](/img/contributing/editing-translations.webp) -->
+<!-- ![Editing a documentation file in GitHub](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/editing-translations.webp) -->
 
-![Editando um arquivo da documentação no GitHub](/img/contributing/editing-translations.webp)
+![Editando um arquivo da documentação no GitHub](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/editing-translations.webp)
 
 <!--
 GitHub's web editor is best for small, focused changes. If your update is large or needs local preview, use the local workflow in [Documentation contributions](/contributing/documentation).
@@ -148,9 +148,9 @@ O editor web do GitHub é mais indicado para alterações pequenas e focadas. Se
    Se você se sentir à vontade para editar outro arquivo, também pode adicionar a página em
    [`packages/docs/site/sidebars.js`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/docs/site/sidebars.js).
 
-<!-- ![Creating a new documentation file in GitHub](/img/contributing/adding-file-github-ui.webp) -->
+<!-- ![Creating a new documentation file in GitHub](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/adding-file-github-ui.webp) -->
 
-![Criando um novo arquivo da documentação no GitHub](/img/contributing/adding-file-github-ui.webp)
+![Criando um novo arquivo da documentação no GitHub](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/adding-file-github-ui.webp)
 
 <!-- For new English documentation pages, add front matter at the top of the file: -->
 
@@ -182,17 +182,15 @@ Mantenha o conteúdo original em inglês em um comentário acima da tradução, 
 
 <!--
 Before submitting, use the **Preview** tab in GitHub to check basic Markdown formatting. This is not
-a full Docusaurus preview, so also review links and images carefully. Site-relative paths such as
-`/img/contributing/example.webp` may not behave the same way in GitHub's Markdown preview.
+a full Docusaurus preview, so also review links and images carefully. For screenshots, use the raw
+GitHub URL of the committed image so it also loads in the WordPress.org handbook.
 -->
 
-Antes de enviar, use a aba **Preview** do GitHub para verificar a formatação básica do Markdown. Essa não é
-uma pré-visualização completa do Docusaurus, então revise também os links e as imagens com atenção. Caminhos relativos ao site, como
-`/img/contributing/example.webp`, podem não funcionar da mesma forma na pré-visualização de Markdown do GitHub.
+Antes de enviar as alterações, confira a formatação básica do Markdown na aba **Preview** do GitHub. Como essa prévia não reproduz todos os recursos do Docusaurus, confira também os links e as imagens. Para as capturas de tela, use a URL do arquivo original no GitHub (raw) para que a imagem também apareça no manual do WordPress.org.
 
-<!-- ![Editing content in the GitHub web editor](/img/contributing/editor-github-ui.webp) -->
+<!-- ![Editing content in the GitHub web editor](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/editor-github-ui.webp) -->
 
-![Editando conteúdo no editor web do GitHub](/img/contributing/editor-github-ui.webp)
+![Editando conteúdo no editor web do GitHub](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/contributing/editor-github-ui.webp)
 
 <!-- Look for: -->
 
@@ -215,18 +213,18 @@ Verifique se há:
 ## Proponha a alteração {#propose-the-change}
 
 <!--
-1. Scroll to the **Commit changes** section.
-2. Add a short commit message, such as `Fix typo in documentation guide`.
+1. Select the **Commit changes...** button above the editor to open the commit dialog.
+2. In the dialog, enter a short commit message in the **Commit message** field, such as `Fix typo in documentation guide`.
 3. Add a short description if the change needs context.
-4. Select the option to create a new branch for the commit.
+4. If prompted, select the option to create a new branch for the commit.
 5. Select **Propose changes**.
 6. On the next page, select **Create pull request**.
 -->
 
-1. Role até a seção **Commit changes**.
-2. Adicione uma mensagem de commit curta, como `Fix typo in documentation guide`.
-3. Adicione uma breve descrição se a alteração precisar de contexto.
-4. Selecione a opção para criar um novo branch para o commit.
+1. Selecione **Commit changes...** acima do editor para abrir a caixa de diálogo.
+2. No campo **Commit message**, escreva uma mensagem curta, como `Fix typo in documentation guide`.
+3. Se a alteração precisar de contexto, adicione uma breve descrição.
+4. Se solicitado, selecione a opção para criar um novo branch para o commit.
 5. Selecione **Propose changes**.
 6. Na próxima página, selecione **Create pull request**.
 

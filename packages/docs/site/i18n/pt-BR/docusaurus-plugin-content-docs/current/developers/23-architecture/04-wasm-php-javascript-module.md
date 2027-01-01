@@ -25,7 +25,7 @@ export const dependenciesTotalSize = 5644199;
 export const dependencyFilename = 'php.wasm';
 
 // Run Emscripten's generated module:
-export default function (jsEnv, emscriptenModuleArgs) {}
+export function init(RuntimeName, PHPLoader) {}
 ```
 
 <!-- The generated JavaScript module is not meant for direct use. Instead, it can be consumed through the `PHP` class: -->
@@ -34,8 +34,10 @@ O módulo JavaScript gerado não é destinado ao uso direto. Em vez disso, pode 
 
 ```js
 // In Node.js:
-const php = new PHP(await loadNodeRuntime('8.0'));
+const php = new PHP(await loadNodeRuntime('8.0', { emscriptenOptions: { processId: 1 } }));
+```
 
+```js
 // On the web:
 const php = new PHP(await loadWebRuntime('8.0'));
 ```

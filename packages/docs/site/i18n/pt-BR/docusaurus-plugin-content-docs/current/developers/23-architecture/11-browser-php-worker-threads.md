@@ -1,47 +1,55 @@
 ---
 slug: /developers/architecture/browser-php-worker-threads
-title: Worker Threads do PHP
+title: Como executar PHP em um web worker
 description: Como o WordPress Playground executa o PHP em um web worker para não deixar lenta a interface do site principal.
 ---
 
-<!-- # PHP Worker Threads -->
-
-# Worker Threads do PHP
-
 <!--
-PHP is always ran in a [web worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) to ensure the PHP runtime doesn't slow down the user interface of the main website.
+# PHP Worker Threads
 -->
 
-O PHP sempre é executado em um [web worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API), para garantir que o ambiente de execução do PHP não deixe lenta a interface do site principal.
+# Execução do PHP em um web worker
 
-<!-- Imagine the following code: -->
+<!--
+PHP always runs in a [web worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) to ensure the PHP runtime doesn't slow down the user interface of the main website.
+-->
 
-Imagine o seguinte código:
+O PHP sempre é executado em um [web worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) para manter a interface do site principal responsiva.
 
-```js
-<button onclick="for(let i=0;i<100000000;i++>) {}">Freeze the page</button>
-<input type="text" />
+<!--
+Imagine the following code:
+-->
+
+Considere o código a seguir.
+
+```html
+<button onclick="for(let i=0;i<100000000;i++) {}">Freeze the page</button> <input type="text" />
 ```
 
 <!--
 As soon as you click that button the browser will freeze and you won't be able to type in the input. That's just how browsers work. Whether it's a for loop or a PHP server, running intensive tasks slows down the user interface.
 -->
 
-Assim que você clica nesse botão, o navegador congela e você não consegue digitar no campo. É simplesmente assim que os navegadores funcionam. Seja um loop `for` ou um servidor PHP, executar tarefas pesadas deixa a interface lenta.
+Assim que você clicar no botão, o navegador vai travar e você não conseguirá digitar no campo. É assim que os navegadores funcionam. Tarefas intensivas, como um laço `for` ou a execução de um servidor PHP, deixam a interface mais lenta.
 
-<!-- ### Initiating web workers -->
+<!--
+### Initiating web workers
+-->
 
-### Iniciando web workers {#initiating-web-workers}
+### Como iniciar web workers
 
 <!--
 Web workers are separate programs that can process heavy tasks outside of the main application. They must be initiated by the main JavaScript program living in the browser tab. Here's how:
 -->
 
-Web workers são programas separados que podem processar tarefas pesadas fora da aplicação principal. Eles precisam ser iniciados pelo programa JavaScript principal que roda na aba do navegador. Veja como:
+Web workers são programas independentes que podem executar tarefas pesadas fora do aplicativo principal. O programa JavaScript principal na aba do navegador precisa iniciá-los. Veja como fazer isso.
 
 ```ts
-const phpClient = consumeAPI<PHPClient>(
-	spawnPHPWorkerThread(
+import { consumeAPI, type PHPWorker } from '@php-wasm/universal';
+import { spawnPHPWorkerThread } from '@php-wasm/web';
+
+const phpClient = consumeAPI<PHPWorker>(
+	await spawnPHPWorkerThread(
 		'/worker-thread.js' // Valid Worker script URL
 	)
 );
@@ -49,18 +57,46 @@ await phpClient.isReady();
 await phpClient.run({ code: `<?php echo "Hello from the thread!";` });
 ```
 
-<!-- ### Controlling web workers -->
+<!--
+The worker script has two jobs. `spawnPHPWorkerThread()` resolves only after the script posts the `worker-script-started` message, and `phpClient.isReady()` resolves only after the script calls the ready callback that `exposeAPI()` returns. Here is a minimal `/worker-thread.js`, written in TypeScript like the [worker in Playground's tests](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/web/src/test/playwright/sendmail-worker.ts):
+-->
 
-### Controlando web workers {#controlling-web-workers}
+O script do worker tem duas tarefas. A promessa retornada por `spawnPHPWorkerThread()` só é resolvida quando o script envia a mensagem `worker-script-started`. Já a de `phpClient.isReady()` só é resolvida quando o script chama a função de retorno que `exposeAPI()` fornece para indicar que a API está pronta. Veja um exemplo mínimo de `/worker-thread.js` em TypeScript, como o [worker dos testes do Playground](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/web/src/test/playwright/sendmail-worker.ts).
+
+```ts
+import { exposeAPI, PHP, PHPWorker } from '@php-wasm/universal';
+import { loadWebRuntime } from '@php-wasm/web';
+
+// Tells spawnPHPWorkerThread() that the worker script is running.
+self.postMessage('worker-script-started');
+
+class MyPHPWorker extends PHPWorker {
+	async initialize() {
+		const php = new PHP(await loadWebRuntime('8.4'));
+		await this.setPrimaryPHP(php);
+	}
+}
+
+const endpoint = new MyPHPWorker();
+const [setApiReady, setAPIError] = exposeAPI(endpoint);
+// Resolves phpClient.isReady() in the main thread once PHP is loaded.
+endpoint.initialize().then(setApiReady, setAPIError);
+```
+
+<!--
+### Controlling web workers
+-->
+
+### Como controlar web workers
 
 <!--
 Exchanging messages is the only way to control web workers. The main application has no access to functions or variables inside of a web worker. It can only send and receive messages using `worker.postMessage` and `worker.onmessage = function(msg) { }`.
 -->
 
-Trocar mensagens é a única forma de controlar web workers. A aplicação principal não tem acesso às funções nem às variáveis dentro de um web worker. Ela só pode enviar e receber mensagens usando `worker.postMessage` e `worker.onmessage = function(msg) { }`.
+A troca de mensagens é a única forma de controlar web workers. O aplicativo principal não tem acesso às funções ou variáveis do worker. Ele só pode enviar e receber mensagens com `worker.postMessage` e `worker.onmessage = function(msg) { }`.
 
 <!--
 This can be tedious, which is why Playground provides a convenient [consumeAPI](/api/universal/function/consumeAPI) function that abstracts the message exchange and exposes specific functions from the web worker. This is why we can call `phpClient.run` in the example above.
 -->
 
-Isso pode ser trabalhoso, e por isso o Playground oferece a função [consumeAPI](/api/universal/function/consumeAPI), que abstrai a troca de mensagens e expõe funções específicas do web worker. É por isso que podemos chamar `phpClient.run` no exemplo acima.
+Para simplificar essa tarefa, o Playground oferece a função [consumeAPI](/api/universal/function/consumeAPI), que cuida da troca de mensagens e expõe funções específicas do web worker. É isso que permite chamar `phpClient.run` no exemplo anterior.

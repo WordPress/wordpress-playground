@@ -58,10 +58,10 @@ npx tsx my-script.ts
 ## Definindo um blueprint
 
 <!--
-You can provide a blueprint in two ways: either as an object literal directly passed to the `blueprint` property, or as a string containing the path to an external `.json` file.
+You can provide a blueprint in two ways: either as an object literal directly passed to the `blueprint` property, or as a string containing the path to an external `.json` file. The string form works at runtime, but the exported `RunCLIArgs` type does not include it, so TypeScript reports a type error for it.
 -->
 
-Você pode fornecer um blueprint de duas formas: como um objeto literal passado diretamente à propriedade `blueprint`, ou como uma string com o caminho para um arquivo `.json` externo.
+Você pode passar um Blueprint como objeto literal na propriedade `blueprint` ou como string com o caminho de um arquivo `.json` externo. A string funciona em tempo de execução, mas o tipo exportado `RunCLIArgs` não inclui essa opção. Por isso, o TypeScript indica um erro de tipo.
 
 ```TypeScript
 import { runCLI } from "@wp-playground/cli";
@@ -117,10 +117,10 @@ const myBlueprint: BlueprintDeclaration = {
 ## Montando um plugin de forma programática
 
 <!--
-You can mount local directories programmatically using `runCLI`. The options `mount` and `mount-before-install` are available. The `hostPath` property expects a path to a directory on your local machine. This path should be relative to where your script is being executed.
+You can mount local directories programmatically using `runCLI`. The options `mount` and `mount-before-install` are available. The `hostPath` property expects a path to a directory on your local machine. A relative path is resolved from the current working directory, the directory you run the script from.
 -->
 
-Você pode montar diretórios locais de forma programática usando `runCLI`. As opções `mount` e `mount-before-install` estão disponíveis. A propriedade `hostPath` espera um caminho para um diretório na sua máquina local. Esse caminho deve ser relativo ao local de onde seu script está sendo executado.
+Use as opções `mount` e `mount-before-install` de `runCLI` para montar diretórios locais de forma programática. A propriedade `hostPath` recebe o caminho de um diretório na sua máquina. Caminhos relativos são resolvidos a partir do diretório de trabalho atual, de onde você executa o script.
 
 ```TypeScript
 import { runCLI } from "@wp-playground/cli";
@@ -194,22 +194,12 @@ The programmatic API is excellent for automated testing. Here's a complete examp
 A API programática é excelente para testes automatizados. Aqui está um exemplo completo usando Vitest:
 
 ```TypeScript
-import { describe, test, expect, afterEach } from 'vitest';
+import { describe, test, expect } from 'vitest';
 import { runCLI } from "@wp-playground/cli";
-import type { RunCLIServer } from "@wp-playground/cli";
 
 describe('My Plugin Tests', () => {
-  let cliServer: RunCLIServer | undefined;
-
-  afterEach(async () => {
-    if (cliServer) {
-      await cliServer[Symbol.asyncDispose]();
-      cliServer = undefined;
-    }
-  });
-
   test('plugin activates successfully', async () => {
-    cliServer = await runCLI({
+    const cliServer = await runCLI({
       command: 'server',
       mount: [
         {
@@ -227,16 +217,21 @@ describe('My Plugin Tests', () => {
       }
     });
 
-    const homeUrl = new URL('/', cliServer.serverUrl);
-    const response = await fetch(homeUrl);
+    try {
+      const homeUrl = new URL('/', cliServer.serverUrl);
+      const response = await fetch(homeUrl);
 
-    expect(response.status).toBe(200);
-    const html = await response.text();
-    expect(html).toContain('My Plugin');
+      expect(response.status).toBe(200);
+      const html = await response.text();
+      expect(html).toContain('My Plugin');
+    } finally {
+      // RunCLIServer exposes Symbol.asyncDispose as its public async cleanup API.
+      await cliServer[Symbol.asyncDispose]();
+    }
   }, 30_000);
 
   test('plugin settings page loads', async () => {
-    cliServer = await runCLI({
+    const cliServer = await runCLI({
       command: 'server',
       login: true, // Auto-login as admin
       internalCookieStore: true, // Preserve login cookies across Node.js fetch requests.
@@ -256,16 +251,20 @@ describe('My Plugin Tests', () => {
       }
     });
 
-    const settingsUrl = new URL(
-      '/wp-admin/options-general.php?page=my-plugin',
-      cliServer.serverUrl
-    );
-    const response = await fetch(settingsUrl);
+    try {
+      const settingsUrl = new URL(
+        '/wp-admin/options-general.php?page=my-plugin',
+        cliServer.serverUrl
+      );
+      const response = await fetch(settingsUrl);
 
-    expect(response.status).toBe(200);
-    expect(response.url).toBe(settingsUrl.href);
-    const html = await response.text();
-    expect(html).toContain('My Plugin');
+      expect(response.status).toBe(200);
+      expect(response.url).toBe(settingsUrl.href);
+      const html = await response.text();
+      expect(html).toContain('My Plugin');
+    } finally {
+      await cliServer[Symbol.asyncDispose]();
+    }
   }, 30_000);
 });
 ```
@@ -340,16 +339,20 @@ const cliServer = await runCLI({
     skipSqliteSetup: true,
 });
 
-// Test PHP version
-await cliServer.playground.writeFile(
-  '/wordpress/version.php',
-  '<?php echo phpversion(); ?>'
-);
+try {
+  // Test PHP version
+  await cliServer.playground.writeFile(
+    '/wordpress/version.php',
+    '<?php echo phpversion(); ?>'
+  );
 
-const versionUrl = new URL('/version.php', cliServer.serverUrl);
-const response = await fetch(versionUrl);
-const version = await response.text();
-console.log('PHP Version:', version); // Outputs: 8.3.x
+  const versionUrl = new URL('/version.php', cliServer.serverUrl);
+  const response = await fetch(versionUrl);
+  const version = await response.text();
+  console.log('PHP Version:', version); // Outputs: 8.3.x
+} finally {
+  await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
@@ -364,11 +367,14 @@ import { runCLI } from "@wp-playground/cli";
 try {
   const cliServer = await runCLI({
     command: 'server',
-    debug: true // Enable PHP error logging
+    verbosity: 'debug', // If boot fails, the thrown error includes the PHP error log.
   });
 
-  // Your test code here
-
+  try {
+    // Your test code here
+  } finally {
+    await cliServer[Symbol.asyncDispose]();
+  }
 } catch (error) {
   console.error('Server failed to start:', error);
 }

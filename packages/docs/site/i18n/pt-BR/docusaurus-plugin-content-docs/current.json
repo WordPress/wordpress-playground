@@ -50,5 +50,9 @@
 	"sidebar.developersSidebar.category.Architecture": {
 		"message": "Arquitetura",
 		"description": "O rótulo para a categoria Arquitetura na barra lateral developersSidebar"
+	},
+	"sidebar.developersSidebar.category.Xdebug on Playground": {
+		"message": "Xdebug no Playground",
+		"description": "O rótulo da categoria Xdebug no Playground na barra lateral developersSidebar"
 	}
 }

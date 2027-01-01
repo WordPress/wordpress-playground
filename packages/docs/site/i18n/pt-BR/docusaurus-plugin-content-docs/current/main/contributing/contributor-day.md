@@ -155,10 +155,10 @@ A [extensão Playground para Visual Studio Code](https://marketplace.visualstudi
 #### Pré-requisitos
 
 <!--
-`@wp-playground/cli` requires Node.js 20.18 or newer and NPM. If you haven't yet, [download and install](https://nodejs.org/en/download) both before you begin.
+`@wp-playground/cli` requires Node.js 24.18 or newer and NPM. If you haven’t yet, [download and install](https://nodejs.org/en/download) both before you begin.
 -->
 
-`@wp-playground/cli` requer Node.js 20.18 ou mais recente e NPM. Se você ainda não fez isso, [baixe e instale](https://nodejs.org/en/download) ambos antes de começar.
+O `@wp-playground/cli` requer Node.js 24.18 ou posterior e npm. Se necessário, [baixe e instale](https://nodejs.org/en/download) os dois antes de começar.
 
 <!--
 Depending on the Make WordPress team you contribute to, you may need a different Node.js version than the one you have installed. You can use Node Version Manager (NVM) to switch between versions. [Find the installation guide here](https://github.com/nvm-sh/nvm#installing-and-updating).
@@ -206,7 +206,8 @@ npx @wp-playground/cli@latest server --auto-mount
 3. Instale as dependências necessárias e compile o código em modo de desenvolvimento.
 
 ```bash
-git clone git@github.com:WordPress/gutenberg.git
+# replace <your-username> with your GitHub username #
+git clone git@github.com:<your-username>/gutenberg.git
 cd gutenberg
 npm install
 npm run dev
@@ -250,21 +251,22 @@ Quando estiver pronto, faça commit e push das suas alterações para o seu repo
 ### Testar um PR do Gutenberg
 
 <!--
-1. To test other Gutenberg PRs, checkout the branch associated with it.
-2. Pull the latest changes to ensure your local copy is up to date.
+1. To test other Gutenberg PRs, fetch the pull request and check it out.
+2. Fetch the latest changes of the PR to ensure your local copy is up to date.
 3. Next, install the necessary dependencies, ensuring your testing environment matches the latest changes.
 4. Finally, build the code in development mode.
 -->
 
-1. Para testar outros PRs do Gutenberg, faça checkout para a branch associada a ele.
-2. Faça pull das últimas alterações para garantir que sua cópia local esteja atualizada.
-3. Em seguida, instale as dependências necessárias, garantindo que seu ambiente de teste corresponda às últimas alterações.
-4. Finalmente, compile o código em modo de desenvolvimento.
+1. Para testar outro PR do Gutenberg, busque o pull request e faça checkout dele.
+2. Busque as alterações mais recentes do PR para manter a cópia local atualizada.
+3. Instale as dependências para que o ambiente de teste corresponda às alterações.
+4. Compile o código em modo de desenvolvimento.
 
 ```bash
-# copy the branch-name from GitHub #
-git checkout branch-name
-git pull
+# copy the PR number from GitHub, then fetch and check out its latest changes #
+# run these two commands again to test another PR or to update the same PR #
+git fetch https://github.com/WordPress/gutenberg.git pull/<pr-number>/head
+git checkout FETCH_HEAD
 npm install
 npm run dev
 

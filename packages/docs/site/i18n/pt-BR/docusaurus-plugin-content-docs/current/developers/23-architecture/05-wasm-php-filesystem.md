@@ -1,4 +1,5 @@
 ---
+title: Sistema de arquivos virtual do PHP
 slug: /developers/architecture/wasm-php-filesystem
 description: Aprenda a criar pastas, ler e gravar arquivos no sistema de arquivos virtual do PHP e acessar pastas locais com Node.js.
 ---
@@ -25,7 +26,7 @@ Aqui está como interagir com o sistema de arquivos no WordPress Playground:
 
 ```js
 // Recursively create a /var/www directory
-php.mkdirTree('/var/www');
+php.mkdir('/var/www');
 
 console.log(php.fileExists('/var/www/file.txt'));
 // false
@@ -35,8 +36,8 @@ php.writeFile('/var/www/file.txt', 'Hello from the filesystem!');
 console.log(php.fileExists('/var/www/file.txt'));
 // true
 
-console.log(php.readFile('/var/www/file.txt'));
-// "Hello from the filesystem!
+console.log(php.readFileAsText('/var/www/file.txt'));
+// "Hello from the filesystem!"
 
 // Delete the file:
 php.unlink('/var/www/file.txt');

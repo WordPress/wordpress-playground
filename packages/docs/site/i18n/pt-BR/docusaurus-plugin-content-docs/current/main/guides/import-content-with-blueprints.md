@@ -20,13 +20,9 @@ demo-building strategies. For more options, see
 [Providing content for your demo with Playground](/guides/providing-content-for-your-demo).
 -->
 
-Um novo site do WordPress Playground começa com um conteúdo básico. Uma Blueprint
-pode ajudar a preencher este gap a partir de um arquivo de exportação do WordPress, gerar
-conteúdo com as APIs do WordPress ou restaurar um snapshot ZIP do Playground.
+Um novo site do WordPress Playground começa com conteúdo básico. Com um Blueprint, você pode importar um arquivo de exportação do WordPress, gerar conteúdo com as APIs do WordPress ou restaurar uma cópia do Playground em ZIP.
 
-Este guia se concentra na escolha dos métodos de importação de conteúdo via blueprints criar um pequeno benchmark comparando estes três métodos de
-importação. Importação de dados podem ser úties para conteúdo inicial de temas, base de testes e conteúdo educacional para outras estratégias
-de criação de demonstrações, consulte [Fornecer conteúdo para sua demonstração com o Playground](/guides/providing-content-for-your-demo).
+Este guia compara três métodos de importação de conteúdo com Blueprints e apresenta os resultados de um teste de desempenho. Você pode importar dados para oferecer conteúdo inicial em um tema, preparar dados de teste, criar material didático ou montar uma demonstração. Para conhecer outras opções, consulte [Como preparar conteúdo para uma demonstração com o Playground](/guides/providing-content-for-your-demo).
 
 <!-- These approaches solve different problems: -->
 
@@ -40,11 +36,11 @@ Essas abordagens resolvem problemas diferentes:
 | [`importWordPressFiles`](#restore-a-playground-zip-with-importwordpressfiles) | Restoring a complete Playground demo                              | The database and any WordPress files present in the ZIP, such as plugins, themes, and uploads |
 -->
 
-| Método                                                                             | Melhor opção para                                                                                                           | O que transfere                                                                                    |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| [`importWxr`](#importar-uma-exportação-xml-do-wordpress-com-importwxr)             | Conteúdo portátil compartilhado entre sites WordPress ideal para importar o conteúdo sem sobrescrever o conteúdo antecessor | Posts, páginas, tipos de post personalizados, termos, autores, comentários e referências de anexos |
-| [`runPHP`](#gerar-conteúdo-com-runphp)                                             | Pequenos conjuntos de dados determinísticos e lógica personalizada                                                          | Tudo o que o código PHP criar por meio das APIs do WordPress                                       |
-| [`importWordPressFiles`](#restaurar-um-zip-do-playground-com-importwordpressfiles) | Restaurar uma demonstração completa do Playground                                                                           | O banco de dados e os arquivos WordPress presentes no ZIP, como plugins, temas e arquivos enviados |
+| Método                                                                        | Quando usar                                                                              | O que transfere                                                                                       |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [`importWxr`](#import-a-wordpress-xml-export-with-importwxr)                  | Compartilhar conteúdo entre sites WordPress sem sobrescrever o conteúdo existente        | Posts, páginas, tipos de post personalizados, termos, autores, comentários e referências a anexos     |
+| [`runPHP`](#generate-content-with-runphp)                                     | Criar pequenos conjuntos de dados previsíveis ou conteúdo que exige lógica personalizada | Tudo o que o código PHP criar com as APIs do WordPress                                                |
+| [`importWordPressFiles`](#restore-a-playground-zip-with-importwordpressfiles) | Restaurar uma demonstração completa do Playground                                        | O banco de dados e todos os arquivos do WordPress presentes no ZIP, incluindo plugins, temas e envios |
 
 <!--
 If you only need posts and terms, start with WXR. If the content is generated or
@@ -59,7 +55,9 @@ juntos, use um snapshot ZIP.
 
 <!-- ## Import a WordPress XML export with `importWxr` -->
 
-## Importar uma exportação XML do WordPress com `importWxr`
+<a id="importar-uma-exportação-xml-do-wordpress-com-importwxr"></a>
+
+## Importar uma exportação XML do WordPress com `importWxr` {#import-a-wordpress-xml-export-with-importwxr}
 
 <!--
 WordPress calls its XML export format WordPress eXtended RSS, or WXR. Create one
@@ -83,7 +81,7 @@ Este exemplo espera encontrar `content.xml` ao lado de `blueprint.json` em um
 	"landingPage": "/wp-admin/edit.php",
 	"preferredVersions": {
 		"php": "8.3",
-		"wp": "7.0"
+		"wp": "latest"
 	},
 	"login": true,
 	"steps": [
@@ -178,7 +176,9 @@ domínio.
 
 <!-- ## Generate content with `runPHP` -->
 
-## Gerar conteúdo com `runPHP`
+<a id="gerar-conteúdo-com-runphp"></a>
+
+## Gerar conteúdo com `runPHP` {#generate-content-with-runphp}
 
 <!--
 The [`runPHP` step](/blueprints/steps) can call WordPress APIs directly.
@@ -272,7 +272,9 @@ funcionando.
 
 <!-- ## Restore a Playground ZIP with `importWordPressFiles` -->
 
-## Restaurar um ZIP do Playground com `importWordPressFiles`
+<a id="restaurar-um-zip-do-playground-com-importwordpressfiles"></a>
+
+## Restaurar um ZIP do Playground com `importWordPressFiles` {#restore-a-playground-zip-with-importwordpressfiles}
 
 <!--
 The [`importWordPressFiles` step](/blueprints/steps) is a
@@ -301,7 +303,7 @@ recurso `bundled`:
 	"landingPage": "/",
 	"preferredVersions": {
 		"php": "8.3",
-		"wp": "7.0"
+		"wp": "latest"
 	},
 	"login": true,
 	"steps": [

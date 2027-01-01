@@ -1,4 +1,5 @@
 ---
+title: Como usar funções de etapas de Blueprints com o cliente da API
 slug: /developers/apis/javascript-api/blueprint-functions-in-api-client
 description: Use funções de Blueprint em JavaScript para fazer login e instalar um plugin a partir de um ZIP no WordPress Playground.
 ---
@@ -26,14 +27,16 @@ await client.isReady();
 
 await login(client, {
 	username: 'admin',
-	password: 'password',
 });
 
+// The URL of your plugin's ZIP file.
+const pluginUrl = 'https://example.com/my-plugin.zip';
+const response = await fetch(pluginUrl);
 await installPlugin(client, {
 	// Resources can only be used with JSON Blueprints.
 	// If you use functions, you must provide the resolved
 	// file.
-	pluginData: await fetch(pluginUrl),
+	pluginData: new File([await response.blob()], 'my-plugin.zip'),
 });
 ```
 

@@ -1,5 +1,5 @@
 ---
-title: Escopos
+title: Escopos de URL entre abas do navegador
 description: Veja como o WordPress Playground usa escopos de URL para encaminhar cada requisição HTTP à sessão de PHP da aba correta.
 ---
 
@@ -32,20 +32,20 @@ Os escopos permitem que cada aba do navegador:
 -   Ignore any `BroadcastChannel` messages with a different id
 -->
 
--   Marque as requisições HTTP que envia com um id único da aba
--   Ignore qualquer mensagem do `BroadcastChannel` com um id diferente
+- Marque as requisições HTTP que envia com um id único da aba
+- Ignore qualquer mensagem do `BroadcastChannel` com um id diferente
 
 <!-- Technically, a scope is a string included in the `PHPRequestHandler.absoluteUrl`. For example: -->
 
 Tecnicamente, um escopo é uma string incluída no `PHPRequestHandler.absoluteUrl`. Por exemplo:
 
 <!--
--   In an **unscoped app**, `/index.php` would be available at `http://localhost:8778/wp-login.php`
--   In an **scoped app**, `/index.php` would be available at `http://localhost:8778/scope:96253/wp-login.php`
+-   In an **unscoped app**, `/wp-login.php` would be available at `http://localhost:8778/wp-login.php`
+-   In a **scoped app**, `/wp-login.php` would be available at `http://localhost:8778/scope:96253/wp-login.php`
 -->
 
--   Em uma **aplicação sem escopo**, `/index.php` ficaria disponível em `http://localhost:8778/wp-login.php`
--   Em uma **aplicação com escopo**, `/index.php` ficaria disponível em `http://localhost:8778/scope:96253/wp-login.php`
+- Em um **aplicativo sem escopo**, `/wp-login.php` estaria disponível em `http://localhost:8778/wp-login.php`.
+- Em um **aplicativo com escopo**, `/wp-login.php` estaria disponível em `http://localhost:8778/scope:96253/wp-login.php`.
 
 <!--
 The service worker is aware of this concept and will attach the `/scope:` found in the request URL to the related `BroadcastChannel` communication.
@@ -58,29 +58,33 @@ O Service Worker conhece esse conceito e anexa o `/scope:` encontrado na URL da 
 Um Worker Thread iniciado com um `absoluteUrl` com escopo é chamado de **worker com escopo**:
 
 ```js
-import {
-	PHP,
-	setURLScope,
-	exposeAPI,
-	parseWorkerStartupOptions,
-} from '@php-wasm/web';
+import { setURLScope } from '@php-wasm/scopes';
+import { exposeAPI, PHP, PHPRequestHandler, PHPWorker } from '@php-wasm/universal';
+import { loadWebRuntime } from '@php-wasm/web';
 
-// Don't use the absoluteURL directly:
-const absoluteURL = 'http://127.0.0.1'
+// Don't use the absoluteUrl directly:
+const absoluteUrl = 'http://localhost:8778';
 
 // Instead, set the scope first:
-const scope = Math.random().toFixed(16)
-const scopedURL = setURLScope(absoluteURL, scope).toString()
+const scope = Math.random().toFixed(16);
+const scopedUrl = setURLScope(absoluteUrl, scope).toString();
 
-const { phpVersion } = parseWorkerStartupOptions<{ phpVersion?: string }>();
-const php = await PHP.load('8.0', {
-	requestHandler: {
-		documentRoot: '/',
-		absoluteUrl: scopedSiteUrl
-	}
+const requestHandler = new PHPRequestHandler({
+	phpFactory: async () => new PHP(await loadWebRuntime('8.4')),
+	documentRoot: '/',
+	absoluteUrl: scopedUrl,
+	// Keep every request on the primary PHP instance and its filesystem:
+	maxPhpInstances: 1,
 });
+const endpoint = new PHPWorker(requestHandler);
 
-// Expose the API to app.ts:
-const [setApiReady, ] = exposeAPI( php );
-setApiReady();
+// Expose the API to app.ts before announcing the worker:
+const [setApiReady, setAPIError] = exposeAPI(endpoint);
+self.postMessage('worker-script-started');
+
+// Report the API as ready once PHP has loaded:
+requestHandler
+	.getPrimaryPhp()
+	.then((php) => endpoint.setPrimaryPHP(php))
+	.then(setApiReady, setAPIError);
 ```

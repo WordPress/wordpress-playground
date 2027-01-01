@@ -53,10 +53,10 @@ O Playground CLI inclui dois comandos principais para executar WordPress localme
 ## Requisitos
 
 <!--
-The Playground CLI requires Node.js 20.18 or higher, which is the recommended Long-Term Support (LTS) version. You can download it from the [Node.js website](https://nodejs.org/en/download).
+The Playground CLI requires Node.js 24.18 or higher. You can download it from the [Node.js website](https://nodejs.org/en/download).
 -->
 
-O Playground CLI requer Node.js 20.18 ou superior, que é a versão recomendada de Suporte de Longo Prazo (LTS). Você pode baixá-la no [site do Node.js](https://nodejs.org/en/download).
+A CLI do Playground requer o Node.js 24.18 ou posterior. Baixe uma versão compatível no [site do Node.js](https://nodejs.org/en/download).
 
 <!--
 ## Quickstart
@@ -130,53 +130,19 @@ npx @wp-playground/cli@latest server
 ![Playground CLI em ação](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/developers/npx-wp-playground-server.gif)
 
 <!--
-**Automatic site persistence:** By default, the `start` command keeps your WordPress site persistent across sessions. Your files and database are stored in `~/.wordpress-playground/sites/<path-hash>/`, where `<path-hash>` is derived from your project directory. This means you can stop and restart the CLI without losing your work.
--->
-
-**Persistência automática do site:** Por padrão, o comando `start` mantém seu site WordPress persistente entre sessões. Seus arquivos e banco de dados são armazenados em `~/.wordpress-playground/sites/<path-hash>/`, onde `<path-hash>` é derivado do diretório do seu projeto. Assim você pode parar e reiniciar o CLI sem perder seu trabalho.
-
-<!--
-This is useful when:
-
-- You want a clean WordPress installation
-- Testing fresh installation scenarios
-- Your site data became corrupted or inconsistent
--->
-
-Isso é útil quando:
-
-- Você quer uma instalação WordPress limpa
-- Está testando cenários de instalação nova
-- Os dados do seu site ficaram corrompidos ou inconsistentes
-
-<!--
-<div class="callout callout-info">
-
-The `--reset` flag works only with `start`. For `server`, manually delete the persisted site directory at `~/.wordpress-playground/sites/<path-hash>/`.
-
-</div>
--->
-
-<div class="callout callout-info">
-
-A flag `--reset` funciona apenas com `start`. Para `server`, exclua manualmente o diretório do site persistido em `~/.wordpress-playground/sites/<path-hash>/`.
-
-</div>
-
-<!--
 ### Choosing a WordPress and PHP Version
 -->
 
 ### Escolhendo uma versão do WordPress e do PHP
 
 <!--
-By default, the CLI loads the latest stable version of WordPress and PHP 8.3 due to its improved performance. To specify your preferred versions, you can use the flag `--wp=<version>` and `--php=<version>`:
+By default, the CLI loads the latest stable version of WordPress and PHP 8.3. To specify your preferred versions, use the `--wp=<version>` and `--php=<version>` flags:
 -->
 
-Por padrão, o CLI carrega a última versão estável do WordPress e PHP 8.3 devido ao desempenho melhorado. Para especificar suas versões preferidas, use as flags `--wp=<version>` e `--php=<version>`:
+Por padrão, a CLI carrega a versão estável mais recente do WordPress e o PHP 8.3. Para escolher as versões, use `--wp=<version>` e `--php=<version>`.
 
 ```bash
-npx @wp-playground/cli@latest server --wp=6.8 --php=8.3
+npx @wp-playground/cli@latest server --wp=6.8 --php=8.4
 ```
 
 <!--
@@ -199,14 +165,11 @@ Usando a flag `--blueprint=<blueprint-address>`, desenvolvedores podem executar 
 
 **(my-blueprint.json)**
 
-```bash
+```json
 {
-  "landingPage": "/wp-admin/options-general.php?page=akismet-key-config",
-  "login": true,
-  "plugins": [
-    "hello-dolly",
-    "https://raw.githubusercontent.com/adamziel/blueprints/trunk/docs/assets/hello-from-the-dashboard.zip"
-  ]
+	"landingPage": "/wp-admin/",
+	"login": true,
+	"plugins": ["hello-dolly", "https://raw.githubusercontent.com/adamziel/blueprints/trunk/docs/assets/hello-from-the-dashboard.zip"]
 }
 ```
 
@@ -219,6 +182,18 @@ Comando CLI carregando um blueprint:
 ```bash
 npx @wp-playground/cli@latest server --blueprint=my-blueprint.json
 ```
+
+<!--
+#### Missing constants after a login step in CLI 3.1.64 and 3.1.65
+-->
+
+#### Constantes ausentes após a etapa de login na CLI 3.1.64 e 3.1.65
+
+<!--
+In CLI 3.1.64 and 3.1.65, running `login` followed by `defineWpConfigConsts` with multiple workers can lose constants, including `SQLITE_JOURNAL_MODE`. CLI 3.1.66 fixes this, so upgrade if you can. On an older version, run the `server` command with `--workers=1`. If you need multiple workers, set `"method": "rewrite-wp-config"` on the `defineWpConfigConsts` step to write those constants to `wp-config.php`. See the [SQLite corruption report](https://github.com/WordPress/wordpress-playground/issues/4615) for details.
+-->
+
+Nas versões 3.1.64 e 3.1.65 da CLI, executar `login` seguido de `defineWpConfigConsts` com vários workers pode causar a perda de constantes, inclusive `SQLITE_JOURNAL_MODE`. A versão 3.1.66 corrige o problema. Atualize a CLI se possível. Em uma versão anterior, execute `server` com `--workers=1`. Se precisar de vários workers, defina `"method": "rewrite-wp-config"` na etapa `defineWpConfigConsts` para gravar as constantes em `wp-config.php`. Consulte o [relato de corrupção do banco SQLite](https://github.com/WordPress/wordpress-playground/issues/4615).
 
 <!--
 ### Mounting folders manually
@@ -279,10 +254,12 @@ By default, Playground CLI stores WordPress files and the SQLite database in **t
 Por padrão, o Playground CLI armazena os arquivos do WordPress e o banco SQLite em **diretórios temporários do seu sistema operacional**:
 
 ```
-<OS-TEMP-DIR>/playground-<random-id>/
-├── wordpress/          # Instalação WordPress
-├── internal/           # Config do runtime do Playground
-└── tmp/                # Arquivos temporários PHP
+<OS-TEMP-DIR>/node-playground-cli-site-<id>/
+├── wordpress/         # WordPress installation
+├── internal/          # Playground runtime config
+├── tools/             # Playground tools
+├── tmp/               # Temporary PHP files
+└── home/              # Home directory for the PHP runtime
 ```
 
 <!--
@@ -322,6 +299,8 @@ Mount before WP install: /home ->
 /private/var/folders/c8/mwz12ycx4s509056kby3hk180000gn/T/node-playground-cli-site-62926--62926-yQNOdvJVIgYC/home
 Mount before WP install: /tmp ->
 /private/var/folders/c8/mwz12ycx4s509056kby3hk180000gn/T/node-playground-cli-site-62926--62926-yQNOdvJVIgYC/tmp
+Mount before WP install: /tools ->
+/private/var/folders/c8/mwz12ycx4s509056kby3hk180000gn/T/node-playground-cli-site-62926--62926-yQNOdvJVIgYC/tools
 Mount before WP install: /wordpress ->
 /private/var/folders/c8/mwz12ycx4s509056kby3hk180000gn/T/node-playground-cli-site-62926--62926-yQNOdvJVIgYC/wordpress
 ```
@@ -354,34 +333,74 @@ Playground CLI automatically removes temp directories that are:
 
 A localização do banco depende do que você monta:
 
-- **Montagem automática de wp-content ou WordPress completo**:
-    - Banco: `<seu-projeto-local>/wp-content/database/.ht.sqlite`
-    - ✅ **Persistido localmente** na pasta do seu projeto
+<!--
+- **Auto-mounting a full WordPress directory**:
+    - Database directory: `<your-local-project>/wp-content/database/`
+    - ✅ **Persisted locally** in your project folder
+-->
 
-- **Montagem automática só de plugin/tema**:
-    - Banco: `<OS-TEMP-DIR>/playground-<id>/wordpress/wp-content/database/.ht.sqlite`
-    - ⚠️ **Perdido quando o servidor para** (diretórios temporários são removidos)
+- **Montagem automática de uma instalação completa do WordPress**
+    - O banco de dados fica em `<your-local-project>/wp-content/database/`.
+    - ✅ Os dados **permanecem na pasta do projeto**.
 
-- **Montagens customizadas**: A localização do banco segue sua configuração de montagem
+<!--
+- **Auto-mounting a wp-content directory**:
+    - Auto-mount mounts each item inside `wp-content` separately, so the database persists in `<your-local-project>/wp-content/database/` only if that folder already exists
+    - ⚠️ Otherwise, the database is created in the temporary directory and is **lost when the server stops**
+-->
 
-**Limpeza automática:**
-O Playground CLI remove automaticamente diretórios temporários que:
+- **Montagem automática de um diretório wp-content**
+    - Cada item de `wp-content` é montado separadamente. Os dados só permanecem em `<your-local-project>/wp-content/database/` se essa pasta já existir.
+    - ⚠️ Caso contrário, o banco de dados fica no diretório temporário e **é perdido quando o servidor para**.
 
-- Tenham mais de 2 dias
-- Não estejam mais associados a um processo em execução
+<!--
+- **Auto-mounting plugin/theme only**:
+    - Database directory: `<OS-TEMP-DIR>/node-playground-cli-site-<id>/wordpress/wp-content/database/`
+    - ⚠️ **Lost when server stops** (temp directories are cleaned up)
+-->
 
-**Recomendação:** Para persistir tanto seu código quanto o banco ao desenvolver plugins ou temas, monte o diretório `wp-content` inteiro em vez de só a pasta do plugin/tema.
+- **Montagem automática apenas de um plugin ou tema**
+    - O banco de dados fica em `<OS-TEMP-DIR>/node-playground-cli-site-<id>/wordpress/wp-content/database/`.
+    - ⚠️ Os dados **são perdidos quando o servidor para** e os diretórios temporários são removidos.
+
+<!--
+- **Custom mounts**: Database location follows your mount configuration
+-->
+
+- **Montagens personalizadas** — A localização do banco de dados depende da configuração de montagem.
+
+<!--
+**Automatic Cleanup:**
+Playground CLI automatically removes temp directories that are:
+-->
+
+**Limpeza automática**
+A CLI do Playground remove automaticamente os diretórios temporários que atendem às duas condições a seguir.
+
+<!--
+- Older than 2 days
+- No longer associated with a running process
+-->
+
+- Têm mais de dois dias.
+- Não estão mais associados a um processo em execução.
+
+<!--
+**Recommendation:** To persist both your code and database when developing plugins or themes, mount the entire `wp-content` directory before installation with `--mount-before-install`, instead of mounting only the plugin or theme directory.
+-->
+
+**Recomendação** — Para preservar o código e o banco de dados ao desenvolver plugins ou temas, monte todo o diretório `wp-content` antes da instalação com `--mount-before-install`. Montar apenas a pasta do plugin ou tema não preserva o banco.
 
 <!--
 **Example: Mounting wp-content for persistence**
 -->
 
-**Exemplo: Montando wp-content para persistência**
+**Exemplo de montagem de wp-content para manter os dados**
 
 ```bash
-# Mount your entire wp-content directory
+# Mount wp-content before installation so the database is written there
 cd my-wordpress-project
-npx @wp-playground/cli@latest server --mount=./wp-content:/wordpress/wp-content
+npx @wp-playground/cli@latest server --mount-before-install=./wp-content:/wordpress/wp-content
 ```
 
 <!--
@@ -391,47 +410,69 @@ npx @wp-playground/cli@latest server --mount=./wp-content:/wordpress/wp-content
 ### Persistência de dados no modo `start`
 
 <!--
-Running in `start` mode, Playground CLI **automatically persists** your WordPress site in a dedicated directory:
+When `start` manages the WordPress root directory, Playground CLI
+**automatically persists** your WordPress site in a dedicated directory:
 -->
 
-No modo `start`, o Playground CLI **persiste automaticamente** seu site WordPress em um diretório dedicado:
+Quando `start` gerencia o diretório raiz do WordPress, a CLI do Playground **salva automaticamente** o site em um diretório próprio.
 
 ```
 ~/.wordpress-playground/sites/<path-hash>/
-├── wordpress/          # Instalação WordPress
-├── internal/          # Config do runtime do Playground
-└── tmp/                # Arquivos temporários PHP
+├── wp-admin/
+├── wp-content/
+├── wp-includes/
+└── wp-config.php
 ```
 
 <!--
-The `<path-hash>` is derived from your project directory path. This ensures isolation between different projects while persisting changes automatically.
+The `<path-hash>` is derived from the command's current working directory.
+This ensures isolation between different projects when you run `start` from each
+project directory.
 -->
 
-O `<path-hash>` é derivado do caminho do diretório do seu projeto. Isso garante isolamento entre projetos diferentes e persiste as alterações automaticamente.
+O valor de `<path-hash>` é calculado a partir do diretório de trabalho atual. Execute `start` no diretório de cada projeto para manter os sites separados.
 
 <!--
 #### Persistence behavior
-
-- **Default (no explicit mount)**: WordPress files and database persist in `~/.wordpress-playground/sites/<path-hash>/`. Changes survive between CLI restarts.
-- **Explicit `/wordpress` mount**: If you provide a mount path for `/wordpress`, automatic persistence is skipped. Your mount configuration takes precedence.
-
-The database location depends on your configuration:
-
-- **Default (automatic persistence)**:
-    - Database: `~/.wordpress-playground/sites/<path-hash>/wordpress/wp-content/database/.ht.sqlite`
-    - **Persisted automatically** between sessions
 -->
 
-#### Comportamento da persistência
+#### Como os dados são armazenados
 
-- **Padrão (sem montagem explícita)**: Arquivos e banco do WordPress persistem em `~/.wordpress-playground/sites/<path-hash>/`. As alterações sobrevivem entre reinícios do CLI.
-- **Montagem explícita de `/wordpress`**: Se você informar um caminho de montagem para `/wordpress`, a persistência automática é ignorada. Sua configuração de montagem tem precedência.
+<!--
+- **Default (no WordPress root mount)**: WordPress files and database persist in `~/.wordpress-playground/sites/<path-hash>/`, except content mounted from your project, including an existing auto-mounted `wp-content/database/` folder (see the database list below). Changes survive between CLI restarts.
+- **Full WordPress directory or explicit `/wordpress` mount**: Automatic persistence in `~/.wordpress-playground/sites/<path-hash>/` is skipped. The mounted WordPress directory is the persistent store.
+-->
 
-A localização do banco depende da sua configuração:
+- **Padrão, sem montar a raiz do WordPress** — Os arquivos e o banco de dados ficam em `~/.wordpress-playground/sites/<path-hash>/`, com exceção do conteúdo montado a partir do projeto, inclusive uma pasta `wp-content/database/` já existente montada automaticamente. As alterações permanecem entre reinicializações da CLI.
+- **Diretório completo do WordPress ou montagem explícita em `/wordpress`** — A CLI grava os dados no próprio diretório montado e dispensa o armazenamento automático em `~/.wordpress-playground/sites/<path-hash>/`.
 
-- **Padrão (persistência automática)**:
-    - Banco: `~/.wordpress-playground/sites/<path-hash>/wordpress/wp-content/database/.ht.sqlite`
-    - **Persistido automaticamente** entre sessões
+<!--
+The database location depends on your configuration:
+-->
+
+A localização do banco de dados depende da configuração.
+
+<!--
+- **Default (automatic persistence)**:
+    - Database directory: `~/.wordpress-playground/sites/<path-hash>/wp-content/database/`
+    - **Persisted automatically** between sessions
+- **Auto-mounting a `wp-content` directory that already has a `database/` folder**:
+    - Database directory: `<your-local-project>/wp-content/database/`
+    - **Persisted in your project folder**, not in `~/.wordpress-playground/sites/<path-hash>/`
+- **Full WordPress directory or explicit `/wordpress` mount**:
+    - Database: Follows the mounted WordPress directory
+    - **Persisted in that mounted directory**
+-->
+
+- **Armazenamento automático padrão**
+    - O banco fica em `~/.wordpress-playground/sites/<path-hash>/wp-content/database/`.
+    - **Os dados permanecem entre sessões.**
+- **Montagem automática de `wp-content` com uma pasta `database/` existente**
+    - O banco fica em `<your-local-project>/wp-content/database/`.
+    - **Os dados permanecem na pasta do projeto**, fora de `~/.wordpress-playground/sites/<path-hash>/`.
+- **Diretório completo do WordPress ou montagem explícita em `/wordpress`**
+    - O banco acompanha a instalação do WordPress.
+    - **Os dados permanecem no diretório montado.**
 
 <!--
 #### Resetting a persisted site
@@ -448,6 +489,87 @@ Para começar do zero, use a flag `--reset` com o comando `start`:
 ```bash
 npx @wp-playground/cli@latest start --reset
 ```
+
+<!--
+Use `--reset` when:
+-->
+
+Use `--reset` nas seguintes situações.
+
+<!--
+- You want a clean WordPress installation
+- You are testing fresh installation scenarios
+- Your site data became corrupted or inconsistent
+-->
+
+- Você quer começar com uma instalação limpa do WordPress.
+- Você está testando cenários de primeira instalação.
+- Os dados do site estão corrompidos ou inconsistentes.
+
+<div class="callout callout-info">
+
+<!--
+The `--reset` flag works only with `start`. The `server` command keeps the site in a temporary directory that is removed after the server stops. If you mount your own `/wordpress` directory, delete or restore that directory manually. `--reset` removes only the site directory in `~/.wordpress-playground/sites/<path-hash>/`. A `wp-content/database/` folder auto-mounted from your project is not reset.
+-->
+
+A opção `--reset` só funciona com `start`. O comando `server` mantém o site em um diretório temporário removido após o encerramento do servidor. Se você montar seu próprio diretório `/wordpress`, exclua-o ou restaure-o manualmente. A opção `--reset` remove apenas o diretório do site em `~/.wordpress-playground/sites/<path-hash>/`. A pasta `wp-content/database/` montada automaticamente a partir do projeto permanece intacta.
+
+</div>
+
+<!--
+## Migrating from wp-now
+-->
+
+## Como migrar do wp-now
+
+<!--
+The deprecated `@wp-now/wp-now` package maps most directly to the `start`
+command:
+-->
+
+O comando `start` é o equivalente mais próximo do pacote descontinuado `@wp-now/wp-now`.
+
+| wp-now                                                  | Playground CLI                                                     |
+| ------------------------------------------------------- | ------------------------------------------------------------------ |
+| `npx @wp-now/wp-now start`                              | `npx @wp-playground/cli@latest start`                              |
+| `npx @wp-now/wp-now start --path=./plugin`              | `cd ./plugin && npx @wp-playground/cli@latest start`               |
+| `npx @wp-now/wp-now start --wp=6.8 --php=8.3`           | `npx @wp-playground/cli@latest start --wp=6.8 --php=8.3`           |
+| `npx @wp-now/wp-now start --blueprint=./blueprint.json` | `npx @wp-playground/cli@latest start --blueprint=./blueprint.json` |
+| `npx @wp-now/wp-now start --skip-browser`               | `npx @wp-playground/cli@latest start --skip-browser`               |
+| `npx @wp-now/wp-now start --reset`                      | `npx @wp-playground/cli@latest start --reset`                      |
+
+<!--
+The main workflow change is where the saved site lives:
+-->
+
+A principal mudança é onde o site fica salvo.
+
+<!--
+- With `wp-now`, `--path=./plugin` picked the project and the saved site.
+- With Playground CLI, `start` saves the site for the current directory. For
+  the closest match, `cd` into the project first, then run `start`.
+- When Playground CLI creates WordPress for you, it keeps the WordPress files
+  in `~/.wordpress-playground/sites/<path-hash>/`.
+- If you run it on a full WordPress directory, or mount a directory at
+  `/wordpress`, that directory is the WordPress site. Changes are written
+  there.
+- `start --path=./plugin` still mounts that folder, but it does not make
+  `./plugin` the saved site. The saved site still belongs to the directory
+  where you ran the command.
+-->
+
+- No `wp-now`, a opção `--path=./plugin` selecionava o projeto e o site salvo.
+- Na CLI do Playground, `start` salva o site associado ao diretório atual. Para obter o mesmo resultado, entre primeiro no projeto com `cd` e execute `start`.
+- Quando a CLI cria a instalação do WordPress, ela salva os arquivos em `~/.wordpress-playground/sites/<path-hash>/`.
+- Se você executar o comando em uma instalação completa do WordPress ou montar um diretório em `/wordpress`, as alterações serão gravadas diretamente nesse diretório.
+- O comando `start --path=./plugin` monta a pasta `./plugin`, mas o site salvo continua associado ao diretório em que você executou o comando.
+
+<!--
+Use `start` for the familiar wp-now-style flow. Use `server` only when you want
+to spell out mounts, storage, or automation yourself.
+-->
+
+Use `start` para trabalhar como no wp-now. Use `server` quando quiser configurar manualmente as montagens, o armazenamento ou a automação.
 
 <!--
 ## Command and Arguments
@@ -479,68 +601,104 @@ O Playground CLI é simples, configurável e sem opiniões rígidas. Você pode 
 - **`server`**: (Avançado) Inicia um servidor WordPress local com controle manual completo da configuração.
 - **`run-blueprint`**: Executa um arquivo Blueprint sem iniciar um servidor web.
 - **`build-snapshot`**: Cria um snapshot ZIP de um site WordPress com base em um Blueprint.
-
-O comando `start` tem um argumento dedicado:
-
-- `--reset`: Exclui o site armazenado e começa do zero. Padrão: false.
-
-O comando `server` suporta os seguintes argumentos opcionais:
+- **`php`** — Executa um script ou comando PHP no ambiente do Playground.
 
 <!--
-- `--port=<port>`: The port number for the server to listen on. Defaults to 9400.
+The `start` command supports these common optional arguments. Run
+`npx @wp-playground/cli@latest start --help` for the full list:
+-->
+
+Veja algumas opções de `start`. Para ver a lista completa, execute `npx @wp-playground/cli@latest start --help`.
+
+<!--
+- `--path=<path>`: Path to the project directory. Defaults to the current working directory.
+- `--wp=<version>`: WordPress version to use. Defaults to the latest.
+- `--php=<version>`: PHP version to use. Defaults to PHP 8.3.
+- `--port=<port>`: The port number for the server to listen on. Defaults to 9400 when available.
+- `--blueprint=<path>`: The Blueprint to execute: a local `.json` file, a `.zip` bundle, a directory that contains `blueprint.json`, or an http(s) URL.
+- `--login`: Automatically log the user in as an administrator. Defaults to true.
+- `--skip-browser`: Do not open the site in your default browser.
+- `--reset`: Delete the stored site and start fresh. Defaults to false.
+- `--no-auto-mount`: Disable automatic project detection.
+- `--codespaces-public-port`: In GitHub Codespaces, make the forwarded port public so anyone with the URL can open the site without signing in to GitHub. Ports stay private by default. Turns off the default auto-login unless you also pass `--login`.
+- `--follow-symlinks`: Allow Playground to follow symlinks. Required to auto-mount a `wp-content` directory that has a symlink as a direct child.
+-->
+
+- `--path=<path>` — Caminho do projeto. O padrão é o diretório atual.
+- `--wp=<version>` — Versão do WordPress. O padrão é a mais recente.
+- `--php=<version>` — Versão do PHP. O padrão é o PHP 8.3.
+- `--port=<port>` — Porta do servidor. A CLI usa 9400 se estiver disponível.
+- `--blueprint=<path>` — Blueprint a executar. Aceita um arquivo local `.json`, um pacote `.zip`, um diretório com `blueprint.json` ou uma URL HTTP(S).
+- `--login` — Entra automaticamente como administrador. Ativado por padrão.
+- `--skip-browser` — Impede a abertura do navegador padrão.
+- `--reset` — Exclui o site armazenado e começa do zero. Desativado por padrão.
+- `--no-auto-mount` — Desativa a detecção automática do projeto.
+- `--codespaces-public-port` — No GitHub Codespaces, torna pública a porta encaminhada. Qualquer pessoa com a URL pode acessar o site sem entrar no GitHub. Por padrão, as portas são privadas. Desativa o login automático, a menos que você também passe `--login`.
+- `--follow-symlinks` — Permite seguir links simbólicos. É necessário para montar automaticamente um diretório `wp-content` que contenha um link simbólico diretamente na raiz.
+
+<!--
+The `server` command supports these common optional arguments. Run `npx @wp-playground/cli@latest server --help` for the full list:
+-->
+
+Veja algumas opções de `server`. Para ver a lista completa, execute `npx @wp-playground/cli@latest server --help`.
+
+<!--
+- `--port=<port>`: The port number for the server to listen on. Defaults to 9400 when available.
+- `--codespaces-public-port`: In GitHub Codespaces, make the forwarded port public so anyone with the URL can open the site without signing in to GitHub. Ports stay private by default. ⚠️ Combined with `--login`, every visitor is signed in as an administrator and can change mounted files.
 - `--version`: Show version number.
-- `--outfile`: When building, write to this output file.
 - `--site-url=<url>`: Site URL to use for WordPress. Defaults to `http://127.0.0.1:{port}`.
 - `--wp=<version>`: The version of WordPress to use. Defaults to the latest.
-- `--php=<version>`: PHP version to use. Choices: `8.5`, `8.4`, `8.3`, `8.2`, `8.1`, `8.0`, `7.4`. Defaults to `8.5`.
+- `--php=<version>`: PHP version to use. Choices: `8.5`, `8.4`, `8.3`, `8.2`, `8.1`, `8.0`, `7.4`, `5.2`. Defaults to `8.3`.
 - `--auto-mount[=<path>]`: Automatically mount a directory. If no path is provided, mounts the current working directory. You can mount a WordPress directory, a plugin directory, a theme directory, a wp-content directory, or any directory containing PHP and HTML files.
 - `--mount=<mapping>`: Manually mount a directory (can be used multiple times). Format: `"/host/path:/vfs/path"`.
 - `--mount-before-install`: Mount a directory to the PHP runtime before WordPress installation (can be used multiple times). Format: `"/host/path:/vfs/path"`.
 - `--mount-dir`: Mount a directory to the PHP runtime (can be used multiple times). Format: `"/host/path"` `"/vfs/path"`.
-- `--mount-dir-before-install`: Mount a directory before WordPress installation (can be used multiple times). Format: `"/host/path"` `"/vfs/path"`
-- `--blueprint=<path>`: The path to a JSON Blueprint file to execute.
+- `--mount-dir-before-install`: Mount a directory before WordPress installation (can be used multiple times). Format: `"/host/path"` `"/vfs/path"`.
+- `--blueprint=<path>`: The Blueprint to execute: a local `.json` file, a `.zip` bundle, a directory that contains `blueprint.json`, or an http(s) URL.
 - `--blueprint-may-read-adjacent-files`: Consent flag: Allow "bundled" resources in a local blueprint to read files in the same directory as the blueprint file.
 - `--login`: Automatically log the user in as an administrator.
-- `--wordpress-install-mode <mode>`: Control how Playground prepares WordPress before booting. Defaults to `download-and-install`. Other options: `install-from-existing-files` (install using files you've mounted), `install-from-existing-files-if-needed` (skip setup when an existing site is detected), and `do-not-attempt-installing` (never download or install WordPress).
+- `--wordpress-install-mode=<mode>`: Control how Playground prepares WordPress before booting. Defaults to `download-and-install`. Other options: `install-from-existing-files` (install using files you've mounted), `install-from-existing-files-if-needed` (skip setup when an existing site is detected), and `do-not-attempt-installing` (never download or install WordPress).
 - `--skip-sqlite-setup`: Do not set up the SQLite database integration.
 - `--verbosity=<level>`: Output logs and progress messages. Choices: `quiet`, `normal`, `debug`. Defaults to `normal`.
-- `--debug`: Print the PHP error log if an error occurs during boot.
+- `--debug`: Deprecated. Use `--verbosity=debug` instead.
 - `--follow-symlinks`: Allow Playground to follow symlinks by automatically mounting symlinked directories and files encountered in mounted directories.
 - `--internal-cookie-store`: Enable internal cookie handling. When enabled, Playground will manage cookies internally using an HttpCookieStore that persists cookies across requests. When disabled, cookies are handled externally (e.g., by a browser in Node.js environments). Defaults to false.
 - `--phpmyadmin[=<path>]`: Install phpMyAdmin for database management. The phpMyAdmin URL will be printed after boot. Optionally specify a custom URL path (default: `/phpmyadmin`).
 - `--xdebug`: Enable Xdebug. Defaults to false.
 - `--php-extension=<manifest>`: Load a PHP.wasm extension manifest before PHP starts. Accepts local paths, `file:` URLs, and HTTP(S) URLs. Can be used multiple times.
 - `--experimental-devtools`: Enable experimental browser development tools. Defaults to false.
-- `--experimental-unsafe-ide-integration=<ide>`: Set up the Xdebug integration on VS Code (`vscode`) and PhpStorm (`phpstorm`).
-- `--experimental-multi-worker=<number>`: Enable experimental multi-worker support which requires a `/wordpress` directory backed by a real filesystem. Pass a positive number to specify the number of workers to use. Otherwise, defaults to the number of CPUs minus 1.
+- `--experimental-unsafe-ide-integration=<ide>`: Set up the Xdebug integration on VS Code (`vscode`) and PhpStorm (`phpstorm`). Pass no value to set up both. Works only with `--xdebug` on PHP versions below 8.5, and cannot be combined with `--experimental-devtools`. It edits your IDE config files, so back them up first.
+- `--workers=<n|auto>`: Number of request-handling worker threads. Pass a positive integer, or `auto` to use one worker per CPU core (minus one). Defaults to `min(6, cpus-1)`. Useful for multi-client workloads (e.g. parallel e2e suites) that need more than 6 in-flight requests.
+- `--experimental-multi-worker=<number>`: Deprecated. Use `--workers=<n|auto>` instead. The value of this flag is ignored.
 -->
 
-- `--port=<port>`: Número da porta em que o servidor escuta. Padrão: 9400.
+- `--port=<port>` — Porta do servidor. A CLI usa 9400 se estiver disponível.
+- `--codespaces-public-port` — No GitHub Codespaces, torna pública a porta encaminhada. Qualquer pessoa com a URL pode acessar o site sem entrar no GitHub. Por padrão, as portas são privadas. ⚠️ Com `--login`, todos os visitantes entram como administradores e podem alterar os arquivos montados.
 - `--version`: Exibe o número da versão.
-- `--outfile`: Ao construir, grava neste arquivo de saída.
 - `--site-url=<url>`: URL do site para o WordPress. Padrão: `http://127.0.0.1:{port}`.
 - `--wp=<version>`: Versão do WordPress a usar. Padrão: a mais recente.
-- `--php=<version>`: Versão do PHP. Opções: `8.5`, `8.4`, `8.3`, `8.2`, `8.1`, `8.0`, `7.4`. Padrão: `8.5`.
+- `--php=<version>` — Versão do PHP. Escolha entre `8.5`, `8.4`, `8.3`, `8.2`, `8.1`, `8.0`, `7.4` e `5.2`. O padrão é `8.3`.
 - `--auto-mount[=<path>]`: Monta um diretório automaticamente. Sem path, monta o diretório de trabalho atual. Você pode montar um diretório WordPress, de plugin, de tema, wp-content ou qualquer diretório com arquivos PHP e HTML.
 - `--mount=<mapping>`: Monta um diretório manualmente (pode ser usado várias vezes). Formato: `"/host/path:/vfs/path"`.
 - `--mount-before-install`: Monta um diretório no runtime PHP antes da instalação do WordPress (pode ser usado várias vezes). Formato: `"/host/path:/vfs/path"`.
 - `--mount-dir`: Monta um diretório no runtime PHP (pode ser usado várias vezes). Formato: `"/host/path"` `"/vfs/path"`.
 - `--mount-dir-before-install`: Monta um diretório antes da instalação do WordPress (pode ser usado várias vezes). Formato: `"/host/path"` `"/vfs/path"`.
-- `--blueprint=<path>`: Caminho do arquivo JSON Blueprint a executar.
+- `--blueprint=<path>` — Blueprint a executar. Aceita um arquivo local `.json`, um pacote `.zip`, um diretório com `blueprint.json` ou uma URL HTTP(S).
 - `--blueprint-may-read-adjacent-files`: Flag de consentimento: permite que recursos "empacotados" em um blueprint local leiam arquivos no mesmo diretório do blueprint.
 - `--login`: Faz login automático do usuário como administrador.
-- `--wordpress-install-mode <mode>`: Controla como o Playground prepara o WordPress antes da inicialização. Padrão: `download-and-install`. Outras opções: `install-from-existing-files`, `install-from-existing-files-if-needed`, `do-not-attempt-installing`.
+- `--wordpress-install-mode=<mode>` — Define como preparar o WordPress antes da inicialização. O padrão é `download-and-install`. Use `install-from-existing-files` para instalar a partir dos arquivos montados, `install-from-existing-files-if-needed` para pular a instalação se já houver um site ou `do-not-attempt-installing` para nunca baixar nem instalar o WordPress.
 - `--skip-sqlite-setup`: Não configurar a integração do banco SQLite.
 - `--verbosity=<level>`: Saída de logs e mensagens de progresso. Opções: `quiet`, `normal`, `debug`. Padrão: `normal`.
-- `--debug`: Exibe o log de erros do PHP se ocorrer erro na inicialização.
+- `--debug` — Opção obsoleta. Use `--verbosity=debug`.
 - `--follow-symlinks`: Permite que o Playground siga symlinks montando automaticamente diretórios e arquivos com symlink encontrados nos diretórios montados.
 - `--internal-cookie-store`: Habilita o gerenciamento interno de cookies. Quando habilitado, o Playground gerencia cookies internamente com HttpCookieStore que persiste cookies entre requisições. Quando desabilitado, os cookies são tratados externamente (ex.: pelo navegador em ambientes Node.js). Padrão: false.
 - `--phpmyadmin[=<path>]`: Instala phpMyAdmin para gerenciamento do banco. A URL do phpMyAdmin será exibida após a inicialização. Opcionalmente especifique um caminho de URL customizado (padrão: `/phpmyadmin`).
 - `--xdebug`: Habilita Xdebug. Padrão: false.
 - `--php-extension=<manifest>`: Carrega o manifesto de uma extensão PHP.wasm antes de iniciar o PHP. Aceita caminhos locais e URLs com `file:`, `http:` ou `https:`. Você pode usar essa opção mais de uma vez.
 - `--experimental-devtools`: Habilita ferramentas de desenvolvimento experimentais no navegador. Padrão: false.
-- `--experimental-unsafe-ide-integration=<ide>`: Configura a integração Xdebug no VS Code (`vscode`) e PhpStorm (`phpstorm`).
-- `--experimental-multi-worker=<number>`: Habilita suporte experimental a múltiplos workers, que exige um diretório `/wordpress` em um sistema de arquivos real. Passe um número positivo para o número de workers; caso contrário, padrão é número de CPUs menos 1.
+- `--experimental-unsafe-ide-integration=<ide>`: Configura a integração Xdebug no VS Code (`vscode`) e PhpStorm (`phpstorm`). Omita o valor para configurar ambos. Funciona apenas com `--xdebug` em versões do PHP anteriores à 8.5 e é incompatível com `--experimental-devtools`. Faça uma cópia de segurança dos arquivos de configuração da IDE antes de usar a opção, pois ela modifica esses arquivos.
+- `--workers=<n|auto>` — Número de threads para processar requisições. Passe um inteiro positivo ou `auto` para usar o número de núcleos da CPU menos um. O padrão é `min(6, cpus-1)`. Útil quando vários clientes precisam de mais de seis requisições simultâneas, como em testes de ponta a ponta em paralelo.
+- `--experimental-multi-worker=<number>` — Opção obsoleta. A CLI ignora o valor. Use `--workers=<n|auto>`.
 
 <!--
 <div class="callout callout-warning">
@@ -639,6 +797,16 @@ Com o Playground CLI, você pode usar a flag `--help` para ver a lista completa 
 
 ```bash
 npx @wp-playground/cli@latest --help
+```
+
+<!--
+To see the options of a single command, add `--help` after the command name:
+-->
+
+Para ver as opções de um comando, adicione `--help` após o nome dele.
+
+```bash
+npx @wp-playground/cli@latest server --help
 ```
 
 <!--

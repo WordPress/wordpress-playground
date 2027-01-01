@@ -306,3 +306,37 @@ write both actions as explicit steps in the order you need.
 Atalhos como `plugins`, `login`, `siteOptions` e `constants` são expandidos
 antes do array `steps`. Se uma ação precisa acontecer antes de outra, escreva
 ambas como etapas explícitas na ordem necessária.
+
+<!--
+## Installing WordPress in another language
+-->
+
+## Como instalar o WordPress em outro idioma
+
+<!--
+In Blueprint v1, put `setSiteLanguage` before every other executable step to create a new
+site with translated starter content:
+-->
+
+No Blueprint v1, coloque `setSiteLanguage` antes de qualquer outra etapa executável para criar um site com o conteúdo inicial traduzido.
+
+```json
+{
+	"steps": [{ "step": "setSiteLanguage", "language": "de_DE" }]
+}
+```
+
+<!--
+Playground reads this initial step before booting WordPress and preloads core translations
+for installation. The new site uses the translated WordPress default title, “My Site,”
+and WordPress creates its sample post, page, comment, and category in that language.
+The step still runs afterward to download translations for installed plugins and themes.
+With PHP `5.2`, Playground skips this preload, so WordPress installs in US English with the title “My WordPress Website.”
+A short code such as `es` selects an available WordPress locale. If the requested core translation is unavailable, the Blueprint continues. A new site starts in US English and an existing site keeps its current language.
+Comments and disabled steps before `setSiteLanguage` are ignored.
+-->
+
+O Playground lê essa etapa antes de iniciar o WordPress e carrega as traduções do núcleo para a instalação. O novo site recebe a tradução do título padrão “My Site”. O WordPress cria o post, a página, o comentário e a categoria de exemplo nesse idioma. A etapa também é executada após a instalação para baixar as traduções dos plugins e temas instalados.
+Com o PHP `5.2`, o Playground pula o carregamento prévio e instala o WordPress em inglês dos Estados Unidos com o título “My WordPress Website”.
+Um código curto como `es` seleciona uma localidade disponível do WordPress. Se a tradução solicitada para o núcleo não estiver disponível, o Blueprint continua. Um site novo começa em inglês dos Estados Unidos e um site existente mantém o idioma atual.
+O Playground ignora comentários e etapas desativadas antes de `setSiteLanguage`.

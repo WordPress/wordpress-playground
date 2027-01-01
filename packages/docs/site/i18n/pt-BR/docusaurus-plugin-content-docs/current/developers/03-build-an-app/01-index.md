@@ -72,7 +72,7 @@ Você pode instalar plugins e temas do diretório WordPress apenas com parâmetr
 This is called [Query API](/developers/apis/query-api/) and you can learn more about it [here](/developers/apis/query-api/).
 
 ```html
-<iframe src="https://playground.wordpress.net/?plugin=coblocks"></iframe>
+<iframe src="https://playground.wordpress.net/?plugin=coblocks&plugin=friends&theme=pendant"></iframe>
 ```
 
 <!-- ## Showcase any plugin or theme -->
@@ -278,7 +278,7 @@ Com JSON Blueprints, você usaria a propriedade `preferredVersions`:
 
 <!-- The JavaScript API provides the `run()` method which you can use to run PHP code in the browser. This example loads the client directly from `playground.wordpress.net`, so no npm installation or build step is required. See the [JavaScript API quick start](/developers/apis/javascript-api#quick-start) for setup instructions and the npm alternative. -->
 
-A API JavaScript oferece o método `run()` para executar código PHP no navegador. Este exemplo carrega o cliente diretamente de `playground.wordpress.net`, sem instalar pacotes pelo npm nem compilar o projeto. Consulte o [início rápido da API JavaScript](../06-apis/javascript-api/01-index.md#início-rápido) para ver as instruções de configuração e a alternativa com npm.
+A API JavaScript oferece o método `run()` para executar código PHP no navegador. Este exemplo carrega o cliente diretamente de `playground.wordpress.net`, sem instalar pacotes pelo npm nem compilar o projeto. Consulte o [início rápido da API JavaScript](/developers/apis/javascript-api#quick-start) para ver as instruções de configuração e a alternativa com npm.
 
 ```html
 <iframe id="wp"></iframe>

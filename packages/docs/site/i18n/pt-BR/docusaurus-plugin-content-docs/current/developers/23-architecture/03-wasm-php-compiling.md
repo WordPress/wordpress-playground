@@ -261,10 +261,16 @@ PHP is built with several extensions listed in the [`Dockerfile`](https://github
 O PHP é compilado com várias extensões listadas no [`Dockerfile`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/Dockerfile).
 
 <!--
-Some extensions, like `zip`, can be turned on or off during the build. Others, like `sqlite3`, are hardcoded.
+You can exclude some PHP extensions at build time. Use `--WITH_LIBZIP=no` to exclude `zip` and `--WITH_SQLITE=no` to exclude `sqlite3`. The build always includes `bcmath` and `ctype`.
 -->
 
-Algumas extensões, como `zip`, podem ser ativadas ou desativadas durante a compilação. Outras, como `sqlite3`, são definidas diretamente no código.
+Você pode excluir algumas extensões do PHP durante a compilação. Use `--WITH_LIBZIP=no` para excluir `zip` e `--WITH_SQLITE=no` para excluir `sqlite3`. A compilação sempre inclui `bcmath` e `ctype`.
+
+<!--
+To list all available build options, see [Build configuration](#build-configuration).
+-->
+
+Para consultar todas as opções disponíveis, veja [Configuração da compilação](#build-configuration).
 
 <!--
 If you need to turn off one of the hardcoded extensions, feel free to open an issue in this repo. Better yet, this project needs contributors. You are more than welcome to open a PR and author the change you need.
@@ -290,20 +296,20 @@ PHP.wasm também pode carregar extensões dinâmicas `.so` antes de iniciar o PH
 ## API C exposta ao JavaScript
 
 <!--
-The C API exposed to JavaScript lives in the [`php_wasm.c`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/php_wasm.c) file. The most important functions are:
+The C API exposed to JavaScript lives in the [`php_wasm.c`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/php_wasm.c) file. The `PHP` class in `@php-wasm/universal` calls these functions for you. The most important ones are:
 -->
 
-A API C exposta ao JavaScript está no arquivo [`php_wasm.c`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/php_wasm.c). As funções mais importantes são:
+A API C exposta ao JavaScript fica no arquivo [`php_wasm.c`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/php_wasm.c). A classe `PHP` de `@php-wasm/universal` chama essas funções para você. Conheça as principais.
 
 <!--
-- `void phpwasm_init()` – It creates a new PHP context and must be called before running any PHP code.
-- `int phpwasm_run(char *code)` – Runs a PHP script and writes the output to /tmp/stdout and /tmp/stderr. Returns the exit code.
-- `void phpwasm_refresh()` – Destroy the current PHP context and starts a new one. Call it after running one PHP script and before running another.
+- `int php_wasm_init()` – Starts the PHP SAPI. It must be called before any other function. The `PHP` class calls it once, before the first request.
+- `void wasm_set_path_translated(char *path_translated)` – Sets the PHP script to run during the next request. Other `wasm_set_*` and `wasm_add_*` functions set the rest of the request, such as the method, body, cookies, and `$_SERVER` entries.
+- `int wasm_sapi_handle_request()` – Runs the script set with `wasm_set_path_translated()` as one request and returns the exit code. It starts and cleans up the request itself, so it can be called again for the next request.
 -->
 
-- `void phpwasm_init()` – Cria um novo contexto PHP e deve ser chamada antes de executar qualquer código PHP.
-- `int phpwasm_run(char *code)` – Executa um script PHP e grava a saída em /tmp/stdout e /tmp/stderr. Retorna o código de saída.
-- `void phpwasm_refresh()` – Destrói o contexto PHP atual e inicia um novo. Chame-a após executar um script PHP e antes de executar outro.
+- `int php_wasm_init()` – Inicia a SAPI do PHP. É preciso chamar essa função antes de qualquer outra. A classe `PHP` a chama uma única vez, antes da primeira requisição.
+- `void wasm_set_path_translated(char *path_translated)` – Define o script PHP que será executado na próxima requisição. Outras funções `wasm_set_*` e `wasm_add_*` definem o restante da requisição, como o método, o corpo, os cookies e as entradas de `$_SERVER`.
+- `int wasm_sapi_handle_request()` – Executa o script definido com `wasm_set_path_translated()` em uma requisição e retorna o código de saída. A própria função inicia e encerra a requisição, por isso você pode chamá-la novamente na próxima requisição.
 
 <!--
 Refer to the inline documentation in [`php_wasm.c`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/compile/php/php_wasm.c) to learn more.
@@ -315,7 +321,7 @@ Consulte a documentação no código de [`php_wasm.c`](https://github.com/WordPr
 ## Build configuration
 -->
 
-## Configuração da compilação
+## Configuração da compilação {#build-configuration}
 
 <!--
 The build is configurable via the [Docker `--build-arg` feature](https://docs.docker.com/engine/reference/commandline/build/#set-build-time-variables---build-arg). You can set them up through the `build.js` script, just run this command to get the usage message:
