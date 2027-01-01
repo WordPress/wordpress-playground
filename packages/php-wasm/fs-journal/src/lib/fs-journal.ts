@@ -333,13 +333,15 @@ const createFSHooks = (
 			if (destination?.node === oldLookup.node) {
 				return;
 			}
-			if (destination?.node && !FS.isDir(destination.node.mode)) {
+			if (destination?.node) {
 				recordEntry({
 					operation: 'DELETE',
 					path: destination.path,
-					nodeType: FS.isLink(destination.node.mode)
-						? 'symlink'
-						: 'file',
+					nodeType: FS.isDir(destination.node.mode)
+						? 'directory'
+						: FS.isLink(destination.node.mode)
+							? 'symlink'
+							: 'file',
 				});
 			}
 
@@ -545,6 +547,7 @@ export function normalizeFilesystemOperations(
 				}
 				candidates = [...matchingEntries].sort((a, b) => b - a);
 			}
+			let deletedChildren: Set<string> | undefined;
 			// Substitutions depend on visiting earlier records newest-first.
 			for (const j of candidates) {
 				if (j >= i) continue;
@@ -555,6 +558,20 @@ export function normalizeFilesystemOperations(
 
 				const latter = journal[i];
 				const former = journal[j];
+				// A parent move visits descendants before their own DELETE
+				// scans run. Leave cancelled creations and writes at the old
+				// path for those scans instead of moving them a second time.
+				if (
+					formerType === 'descendant' &&
+					latter.operation === 'RENAME'
+				) {
+					if (former.operation === 'DELETE') {
+						deletedChildren ??= new Set();
+						deletedChildren.add(former.path);
+					} else if (deletedChildren?.has(former.path)) {
+						continue;
+					}
+				}
 				// A move or deletion ends the previous lifetime at this path.
 				// Only the scan for that lifetime may consume its CREATE/WRITE.
 				if (

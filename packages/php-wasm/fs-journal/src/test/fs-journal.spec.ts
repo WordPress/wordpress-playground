@@ -300,6 +300,59 @@ describe('Journal MemFS', () => {
 		}
 	});
 
+	it('frees an overwritten directory path before reusing it for a file', () => {
+		php.mkdir('/test');
+		php.writeFile('/test/f', 'original');
+		const events: FilesystemOperation[] = [];
+		const unbind = journalFSEvents(php, '/test', (op) => events.push(op));
+		try {
+			php.mkdir('/test/a');
+			php.mv('/test/a', '/test/b');
+			php.mkdir('/test/d');
+			php.mv('/test/d', '/test/b');
+			php.mv('/test/b', '/test/c');
+			php.mv('/test/f', '/test/b');
+			const ops = normalizeFilesystemOperations(events);
+			php.unlink('/test/b');
+			php.rmdir('/test/c');
+			php.writeFile('/test/f', 'original');
+			replayFSJournal(php, ops);
+			expect(php.listFiles('/test').sort()).toEqual(['b', 'c']);
+			expect(php.isDir('/test/c')).toBe(true);
+			expect(php.readFileAsText('/test/b')).toBe('original');
+		} finally {
+			unbind();
+		}
+	});
+
+	it('moves only the surviving child of a renamed directory', () => {
+		php.mkdir('/test');
+		php.mkdir('/test/a');
+		php.writeFile('/test/f', 'original');
+		const events: FilesystemOperation[] = [];
+		const unbind = journalFSEvents(php, '/test', (op) => events.push(op));
+		try {
+			php.mkdir('/test/a/y');
+			php.rmdir('/test/a/y');
+			php.mkdir('/test/a/y');
+			php.mv('/test/a', '/test/b');
+			php.mv('/test/b/y', '/test/c');
+			php.mv('/test/f', '/test/b/y');
+			const ops = normalizeFilesystemOperations(events);
+			php.unlink('/test/b/y');
+			php.rmdir('/test/b');
+			php.rmdir('/test/c');
+			php.mkdir('/test/a');
+			php.writeFile('/test/f', 'original');
+			replayFSJournal(php, ops);
+			expect(php.listFiles('/test').sort()).toEqual(['b', 'c']);
+			expect(php.isDir('/test/c')).toBe(true);
+			expect(php.readFileAsText('/test/b/y')).toBe('original');
+		} finally {
+			unbind();
+		}
+	});
+
 	it('does not remove a file renamed to itself', () => {
 		php.mkdir('/test');
 		php.writeFile('/test/a', 'keep');
