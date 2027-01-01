@@ -41,7 +41,7 @@ import BlueprintExample from '@site/src/components/Blueprints/BlueprintExample.m
 - For each step listed below, you'll find both a "Blueprint API" and a "Function API". Refer to the [API Consistency](/blueprints/steps/api-consistency) page for further details.
 -->
 
-- [સંસાધનો સંદર્ભો (Resources References)](/blueprints/steps/resources) ની મદદથી તમે બ્લુપ્રિન્ટમાં બાહ્ય ફાઇલોનો ઉપયોગ કરી શકો છો.
+- [સંસાધનોના સંદર્ભો (Resources References)](/blueprints/steps/resources) ની મદદથી તમે બ્લુપ્રિન્ટમાં બાહ્ય ફાઇલોનો ઉપયોગ કરી શકો છો.
 
 - કેટલાક સ્ટેપ્સનું શોર્ટહેન્ડ સ્વરૂપ પણ હોય છે. તેના વિશે વધુ માહિતી માટે [શોર્ટહેન્ડ્સ](/blueprints/steps/shorthands) વિભાગ જુઓ.
 
