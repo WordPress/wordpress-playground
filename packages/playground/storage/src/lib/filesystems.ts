@@ -413,6 +413,12 @@ export class FetchFilesystem implements ReadableFilesystemBackend {
 	}
 }
 
+interface OpenedNodeJsFile {
+	/** A `FileHandle` from the Node.js "fs" module. */
+	handle: any;
+	size: number;
+}
+
 /**
  * A Filesystem implementation that uses the "fs" and "path" modules from Node.js
  * to read files from the local file system.
@@ -437,7 +443,9 @@ export class NodeJsFilesystem implements ReadableFilesystemBackend {
 				this.fs = require('fs');
 				this.path = require('path');
 			}
-			this.root = this.path.resolve(this.root) + this.path.sep;
+			this.root = this.withTrailingSeparator(
+				this.path.resolve(this.root)
+			);
 		}
 	}
 
@@ -454,38 +462,155 @@ export class NodeJsFilesystem implements ReadableFilesystemBackend {
 			);
 		}
 
-		return new Promise((resolve, reject) => {
-			const fullPath = this.path.resolve(filePath);
-			const stream = this.fs.createReadStream(fullPath);
+		let file: OpenedNodeJsFile | undefined;
+		try {
+			file = await this.openBelowRealRoot(filePath);
+		} catch (err: any) {
+			throw new Error(
+				`Failed to read file at ${filePath}: ${err.message}`
+			);
+		}
+		if (!file) {
+			throw new Error(
+				`Refused to read a file outside of the root directory: ${filePath}`
+			);
+		}
 
-			stream.on('error', (err: any) => {
-				reject(
-					new Error(
-						`Failed to read file at ${filePath}: ${err.message}`
-					)
+		// Use the verified handle for both the size and the contents.
+		return new StreamedFile(
+			nodeStreamToReadableStream(file.handle.createReadStream()),
+			filePath,
+			{ filesize: file.size }
+		);
+	}
+
+	/**
+	 * Returns undefined if the resolved file lies outside the root. Resolve the
+	 * root on each read because a root symlink can point to a different directory.
+	 *
+	 * After opening the file, check that the path still resolves to itself and
+	 * names the open file. These checks use separate filesystem operations, so
+	 * concurrent directory changes can still go undetected.
+	 */
+	private async openBelowRealRoot(
+		filePath: string
+	): Promise<OpenedNodeJsFile | undefined> {
+		const realRoot = await this.realpath(this.root);
+		const realPath = await this.realpath(filePath);
+		if (!(await this.isBelowDirectory(realPath, realRoot))) {
+			return undefined;
+		}
+
+		// Open without waiting for a writer so the file type check can reject FIFOs.
+		const { O_RDONLY, O_NONBLOCK = 0 } = this.fs.constants;
+		const handle = await this.fs.promises.open(
+			realPath,
+			O_RDONLY | O_NONBLOCK
+		);
+		let isOpenedFileBelowRealRoot = false;
+		try {
+			const openedFile = await handle.stat({ bigint: true });
+			if (!openedFile.isFile()) {
+				throw new Error('Not a regular file');
+			}
+			isOpenedFileBelowRealRoot = await this.isSymlinkFreePathTo(
+				realPath,
+				openedFile
+			);
+			if (!isOpenedFileBelowRealRoot) {
+				throw new Error('The file changed while it was being opened');
+			}
+			return { handle, size: Number(openedFile.size) };
+		} finally {
+			if (!isOpenedFileBelowRealRoot) {
+				await handle.close();
+			}
+		}
+	}
+
+	private async isSymlinkFreePathTo(
+		path: Buffer,
+		file: { dev: bigint; ino: bigint }
+	): Promise<boolean> {
+		const realPath = await this.realpath(path);
+		if (!realPath.equals(path)) {
+			return false;
+		}
+		const fileAtPath = await this.fs.promises.lstat(path, { bigint: true });
+		return fileAtPath.dev === file.dev && fileAtPath.ino === file.ino;
+	}
+
+	/** Keep filename bytes intact when a symlink target is not valid UTF-8. */
+	private async realpath(path: string | Buffer): Promise<Buffer> {
+		const options = { encoding: 'buffer' };
+		try {
+			return await this.fs.promises.realpath(path, options);
+		} catch (nativeError) {
+			// Native realpath can fail on some Windows RAM disks. The JavaScript
+			// fallback uses strings, which can lose filename bytes on POSIX.
+			const isWindows = process.platform === 'win32';
+			if (!isWindows) {
+				throw nativeError;
+			}
+			return await new Promise((resolve, reject) => {
+				this.fs.realpath(
+					path,
+					options,
+					(error: Error | null, resolvedPath: Buffer) =>
+						error ? reject(error) : resolve(resolvedPath)
 				);
 			});
+		}
+	}
 
-			this.fs.stat(fullPath, (err: any, stats: any) => {
-				if (err) {
-					reject(
-						new Error(
-							`Failed to read file at ${filePath}: ${err.message}`
-						)
-					);
-				} else {
-					resolve(
-						new StreamedFile(
-							nodeStreamToReadableStream(stream),
-							filePath,
-							{
-								filesize: stats.size,
-							}
-						)
-					);
-				}
+	private async isBelowDirectory(
+		path: Buffer,
+		directory: Buffer
+	): Promise<boolean> {
+		const separator = Buffer.from(this.path.sep);
+		// A filesystem root such as `/` or `D:\` already ends with a separator.
+		const endsWithSeparator = directory
+			.subarray(-separator.length)
+			.equals(separator);
+		const prefix = endsWithSeparator
+			? directory
+			: Buffer.concat([directory, separator]);
+		if (path.subarray(0, prefix.length).equals(prefix)) {
+			return true;
+		}
+		if (process.platform !== 'win32') {
+			return false;
+		}
+
+		// The fallback can preserve a different spelling of the same directory.
+		// Compare directory identities because Windows also supports case-sensitive names.
+		const root = await this.fs.promises.lstat(directory, { bigint: true });
+		if (!root.isDirectory()) {
+			return false;
+		}
+		let ancestor = this.path.dirname(path.toString());
+		while (true) {
+			const entry = await this.fs.promises.lstat(ancestor, {
+				bigint: true,
 			});
-		});
+			if (!entry.isDirectory()) {
+				return false;
+			}
+			if (entry.dev === root.dev && entry.ino === root.ino) {
+				return true;
+			}
+			const parent = this.path.dirname(ancestor);
+			if (parent === ancestor) {
+				return false;
+			}
+			ancestor = parent;
+		}
+	}
+
+	private withTrailingSeparator(directory: string): string {
+		return directory.endsWith(this.path.sep)
+			? directory
+			: directory + this.path.sep;
 	}
 }
 
@@ -494,6 +619,18 @@ function nodeStreamToReadableStream(stream: any): ReadableStream {
 		start(controller) {
 			stream.on('data', (chunk: Buffer) => controller.enqueue(chunk));
 			stream.on('end', () => controller.close());
+			stream.on('error', (error: Error) => controller.error(error));
+		},
+		async cancel() {
+			if (!stream.closed) {
+				await new Promise<void>((resolve) => {
+					stream.once('close', resolve);
+					stream.destroy();
+				});
+			}
+			if (stream.errored) {
+				throw stream.errored;
+			}
 		},
 	});
 	return readableStream;

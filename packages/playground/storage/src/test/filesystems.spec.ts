@@ -10,6 +10,9 @@ import {
 import { StreamedFile } from '@php-wasm/stream-compression';
 import type { FileTree } from '@php-wasm/universal';
 import type { BlobReader, ZipReader } from '@zip.js/zip.js';
+import { execFileSync } from 'child_process';
+import fs from 'fs';
+import os from 'os';
 import path from 'path';
 
 // Mock fetch for FetchFilesystem tests
@@ -438,6 +441,411 @@ describe('NodeJsFilesystem', () => {
 		await expect(filesystem.read('../../pygmalion.txt')).rejects.toThrow(
 			'Refused to read a file outside of the root directory'
 		);
+	});
+
+	it('should refuse to read a directory', async () => {
+		filesystem = new NodeJsFilesystem(__dirname);
+		await expect(filesystem.read('fixtures')).rejects.toThrow(
+			'Failed to read file at'
+		);
+	});
+
+	// mkfifo creates a POSIX FIFO.
+	it.skipIf(process.platform === 'win32')(
+		'should refuse to read a named pipe without waiting for a writer',
+		async () => {
+			const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nodejs-fs-'));
+			try {
+				execFileSync('mkfifo', [path.join(tmp, 'pipe')]);
+				filesystem = new NodeJsFilesystem(tmp);
+
+				await expect(filesystem.read('pipe')).rejects.toThrow(
+					'Not a regular file'
+				);
+			} finally {
+				fs.rmSync(tmp, { recursive: true, force: true });
+			}
+		}
+	);
+
+	it('should fail the returned stream when reading the file fails', async () => {
+		const open = fs.promises.open;
+		const openSpy = vi
+			.spyOn(fs.promises, 'open')
+			.mockImplementationOnce(async (...args) => {
+				const handle = await open(...args);
+				const createReadStream = handle.createReadStream.bind(handle);
+				handle.createReadStream = (...streamArgs) =>
+					createReadStream(...streamArgs).destroy(
+						new Error('Simulated read error')
+					);
+				return handle;
+			});
+
+		try {
+			const file = await filesystem.read('pygmalion.txt');
+			await expect(streamToString(file.stream())).rejects.toThrow(
+				'Simulated read error'
+			);
+		} finally {
+			openSpy.mockRestore();
+		}
+	});
+
+	it('should close the file when the returned stream is cancelled', async () => {
+		const open = fs.promises.open;
+		let handle: fs.promises.FileHandle | undefined;
+		const openSpy = vi
+			.spyOn(fs.promises, 'open')
+			.mockImplementationOnce(async (...args) => {
+				handle = await open(...args);
+				return handle;
+			});
+
+		try {
+			const file = await filesystem.read('pygmalion.txt');
+			await file.stream().cancel();
+			// A closed FileHandle has no file descriptor.
+			expect(handle?.fd).toBe(-1);
+		} finally {
+			openSpy.mockRestore();
+		}
+	});
+
+	it('should reject cancellation if closing the file fails', async () => {
+		const open = fs.promises.open;
+		const error = new Error('Simulated close error');
+		const openSpy = vi
+			.spyOn(fs.promises, 'open')
+			.mockImplementationOnce(async (...args) => {
+				const handle = await open(...args);
+				const close = handle.close.bind(handle);
+				vi.spyOn(handle, 'close').mockImplementationOnce(async () => {
+					await close();
+					throw error;
+				});
+				return handle;
+			});
+		try {
+			const file = await filesystem.read('pygmalion.txt');
+			await expect(file.stream().cancel()).rejects.toBe(error);
+		} finally {
+			openSpy.mockRestore();
+		}
+	});
+
+	it('should read files on Windows volumes where the native realpath() fails', async () => {
+		const nativeError = new Error(
+			'EISDIR: illegal operation on a directory, realpath'
+		);
+		vi.spyOn(process, 'platform', 'get').mockReturnValue('win32');
+		vi.spyOn(fs.promises, 'realpath').mockRejectedValue(nativeError);
+
+		try {
+			const file = await filesystem.read('pygmalion.txt');
+			expect(await streamToString(file.stream())).toBe(
+				'PREFACE TO PYGMALION.\n\n'
+			);
+		} finally {
+			vi.restoreAllMocks();
+		}
+	});
+
+	it('should read files when the root is a filesystem root', async () => {
+		const fixture = path.join(__dirname, 'fixtures', 'pygmalion.txt');
+		const filesystemRoot = path.parse(fixture).root;
+		filesystem = new NodeJsFilesystem(filesystemRoot);
+
+		const file = await filesystem.read(
+			path.relative(filesystemRoot, fixture)
+		);
+		expect(await streamToString(file.stream())).toBe(
+			'PREFACE TO PYGMALION.\n\n'
+		);
+	});
+
+	describe('links', () => {
+		let tmp: string;
+		let root: string;
+		let outsideFile: string;
+		let outsideDir: string;
+
+		// Windows junctions work without symlink privileges and use absolute targets.
+		const linkDirectory = (absoluteTarget: string, link: string) =>
+			fs.symlinkSync(absoluteTarget, link, 'junction');
+		const itWithSymlinks = it.skipIf(process.platform === 'win32');
+
+		beforeEach(() => {
+			tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nodejs-fs-'));
+			root = path.join(tmp, 'root');
+			outsideDir = path.join(tmp, 'outside');
+			outsideFile = path.join(outsideDir, 'secret.txt');
+			fs.mkdirSync(path.join(root, 'sub'), { recursive: true });
+			fs.mkdirSync(outsideDir);
+			fs.writeFileSync(path.join(root, 'sub', 'inside.txt'), 'inside');
+			fs.writeFileSync(outsideFile, 'secret');
+			filesystem = new NodeJsFilesystem(root);
+		});
+
+		afterEach(() => {
+			fs.rmSync(tmp, { recursive: true, force: true });
+		});
+
+		itWithSymlinks(
+			'should refuse a final-component symlink with an absolute outside target',
+			async () => {
+				fs.symlinkSync(outsideFile, path.join(root, 'link.txt'));
+				await expect(filesystem.read('link.txt')).rejects.toThrow(
+					'Refused to read a file outside of the root directory'
+				);
+			}
+		);
+
+		itWithSymlinks(
+			'should refuse a final-component symlink with a relative outside target',
+			async () => {
+				fs.symlinkSync(
+					'../outside/secret.txt',
+					path.join(root, 'link.txt')
+				);
+				await expect(filesystem.read('link.txt')).rejects.toThrow(
+					'Refused to read a file outside of the root directory'
+				);
+			}
+		);
+
+		it('should refuse an intermediate directory link pointing outside', async () => {
+			linkDirectory(outsideDir, path.join(root, 'absdir'));
+			await expect(filesystem.read('absdir/secret.txt')).rejects.toThrow(
+				'Refused to read a file outside of the root directory'
+			);
+		});
+
+		itWithSymlinks(
+			'should refuse an intermediate directory symlink with a relative outside target',
+			async () => {
+				fs.symlinkSync('../outside', path.join(root, 'reldir'));
+				await expect(
+					filesystem.read('reldir/secret.txt')
+				).rejects.toThrow(
+					'Refused to read a file outside of the root directory'
+				);
+			}
+		);
+
+		it('should allow a directory link that stays inside the root', async () => {
+			linkDirectory(path.join(root, 'sub'), path.join(root, 'subdir'));
+
+			const file = await filesystem.read('subdir/inside.txt');
+			expect(await streamToString(file.stream())).toBe('inside');
+		});
+
+		describe('Windows realpath fallback', () => {
+			afterEach(() => {
+				vi.restoreAllMocks();
+			});
+
+			it.each([false, true])(
+				'should check directory identity across case aliases (native root lookup: %s)',
+				async (nativeRootLookup) => {
+					const otherSpelling = path.join(tmp, 'ROOT');
+					fs.mkdirSync(path.join(otherSpelling, 'sub'), {
+						recursive: true,
+					});
+					const rootStat = fs.statSync(root, { bigint: true });
+					const otherStat = fs.statSync(otherSpelling, {
+						bigint: true,
+					});
+					const sameDirectory =
+						rootStat.dev === otherStat.dev &&
+						rootStat.ino === otherStat.ino;
+					if (!sameDirectory) {
+						fs.writeFileSync(
+							path.join(otherSpelling, 'sub', 'inside.txt'),
+							'outside'
+						);
+					}
+					linkDirectory(
+						path.join(otherSpelling, 'sub'),
+						path.join(root, 'alias')
+					);
+					const realpath = fs.promises.realpath;
+					vi.spyOn(process, 'platform', 'get').mockReturnValue(
+						'win32'
+					);
+					vi.spyOn(fs.promises, 'realpath').mockImplementation(
+						async (filePath, options) => {
+							if (
+								nativeRootLookup &&
+								path.resolve(filePath.toString()) === root
+							) {
+								return realpath(filePath, options);
+							}
+							throw new Error('Native realpath unavailable');
+						}
+					);
+
+					if (sameDirectory) {
+						const file = await filesystem.read('alias/inside.txt');
+						expect(await streamToString(file.stream())).toBe(
+							'inside'
+						);
+					} else {
+						await expect(
+							filesystem.read('alias/inside.txt')
+						).rejects.toThrow(
+							'Refused to read a file outside of the root directory'
+						);
+					}
+				}
+			);
+
+			it('should refuse an outside directory when native realpath fails', async () => {
+				linkDirectory(outsideDir, path.join(root, 'alias'));
+				vi.spyOn(process, 'platform', 'get').mockReturnValue('win32');
+				vi.spyOn(fs.promises, 'realpath').mockRejectedValue(
+					new Error('Native realpath unavailable')
+				);
+
+				await expect(
+					filesystem.read('alias/secret.txt')
+				).rejects.toThrow(
+					'Refused to read a file outside of the root directory'
+				);
+			});
+		});
+
+		itWithSymlinks(
+			'should allow a file symlink that stays inside the root',
+			async () => {
+				fs.symlinkSync('sub/inside.txt', path.join(root, 'link.txt'));
+
+				const file = await filesystem.read('link.txt');
+				expect(await streamToString(file.stream())).toBe('inside');
+			}
+		);
+
+		it('should allow reads when the root itself is reached through a link', async () => {
+			const rootLink = path.join(tmp, 'root-link');
+			linkDirectory(root, rootLink);
+			filesystem = new NodeJsFilesystem(rootLink);
+
+			const file = await filesystem.read('sub/inside.txt');
+			expect(await streamToString(file.stream())).toBe('inside');
+		});
+
+		describe('when the directory changes during a read', () => {
+			const switchSubdirectoryToOutside = () => {
+				fs.writeFileSync(path.join(outsideDir, 'inside.txt'), 'secret');
+				fs.renameSync(
+					path.join(root, 'sub'),
+					path.join(root, 'sub-original')
+				);
+				linkDirectory(outsideDir, path.join(root, 'sub'));
+			};
+			const restoreSubdirectory = () => {
+				fs.unlinkSync(path.join(root, 'sub'));
+				fs.renameSync(
+					path.join(root, 'sub-original'),
+					path.join(root, 'sub')
+				);
+			};
+
+			afterEach(() => {
+				vi.restoreAllMocks();
+			});
+
+			it('should refuse a file that moved outside the root before it was opened', async () => {
+				const open = fs.promises.open;
+				vi.spyOn(fs.promises, 'open').mockImplementationOnce(
+					(...args) => {
+						switchSubdirectoryToOutside();
+						return open(...args);
+					}
+				);
+
+				await expect(filesystem.read('sub/inside.txt')).rejects.toThrow(
+					'The file changed while it was being opened'
+				);
+			});
+
+			it('should refuse a file that was outside the root only while it was opened', async () => {
+				const open = fs.promises.open;
+				vi.spyOn(fs.promises, 'open').mockImplementationOnce(
+					async (...args) => {
+						switchSubdirectoryToOutside();
+						const handle = await open(...args);
+						restoreSubdirectory();
+						return handle;
+					}
+				);
+
+				await expect(filesystem.read('sub/inside.txt')).rejects.toThrow(
+					'The file changed while it was being opened'
+				);
+			});
+		});
+
+		// This fixture needs a filesystem that accepts 0xFF in a filename.
+		it.runIf(process.platform === 'linux')(
+			'should read a symlink target whose name is not valid UTF-8',
+			async () => {
+				// Decoding the 0xFF byte as UTF-8 yields U+FFFD, the name of the other file.
+				const target = Buffer.concat([
+					Buffer.from(path.join(root, 'target-')),
+					Buffer.from([0xff]),
+				]);
+				fs.writeFileSync(target, 'target');
+				fs.writeFileSync(
+					path.join(root, 'target-\uFFFD'),
+					'other file'
+				);
+				fs.symlinkSync(target, path.join(root, 'link.txt'));
+
+				const file = await filesystem.read('link.txt');
+				expect(await streamToString(file.stream())).toBe('target');
+			}
+		);
+
+		it('should follow a root link that is switched between reads', async () => {
+			const nextRoot = path.join(tmp, 'next-root');
+			fs.mkdirSync(path.join(nextRoot, 'sub'), { recursive: true });
+			fs.writeFileSync(
+				path.join(nextRoot, 'sub', 'inside.txt'),
+				'inside next'
+			);
+			const rootLink = path.join(tmp, 'root-link');
+			linkDirectory(root, rootLink);
+			filesystem = new NodeJsFilesystem(rootLink);
+
+			const before = await filesystem.read('sub/inside.txt');
+			expect(await streamToString(before.stream())).toBe('inside');
+
+			fs.unlinkSync(rootLink);
+			linkDirectory(nextRoot, rootLink);
+
+			const after = await filesystem.read('sub/inside.txt');
+			expect(await streamToString(after.stream())).toBe('inside next');
+		});
+
+		it('should allow reads when the root is a link to a filesystem root', async () => {
+			const filesystemRoot = path.parse(root).root;
+			const rootLink = path.join(tmp, 'root-link');
+			linkDirectory(filesystemRoot, rootLink);
+			filesystem = new NodeJsFilesystem(rootLink);
+
+			try {
+				const file = await filesystem.read(
+					path.relative(
+						filesystemRoot,
+						path.join(root, 'sub', 'inside.txt')
+					)
+				);
+				expect(await streamToString(file.stream())).toBe('inside');
+			} finally {
+				fs.unlinkSync(rootLink);
+			}
+		});
 	});
 });
 
