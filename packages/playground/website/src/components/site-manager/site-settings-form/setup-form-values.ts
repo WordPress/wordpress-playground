@@ -48,7 +48,9 @@ export function getSiteSettingsFromFormData(data: SiteFormData): SiteSettings {
 		networking: data.withNetworking,
 		// Clear any inherited language query when the new site cannot fetch packs.
 		language:
-			data.withNetworking && globalThis.navigator?.onLine !== false
+			data.wpVersion !== '0.7' &&
+			data.withNetworking &&
+			globalThis.navigator?.onLine !== false
 				? data.language
 				: '',
 		multisite: data.multisite,

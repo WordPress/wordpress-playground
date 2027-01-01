@@ -341,7 +341,9 @@ function applyQueryOverridesToDeclaration(
 		(step): step is StepDefinition => !!step && typeof step === 'object'
 	);
 	if (!executable.some((step) => step.step === 'setSiteLanguage')) {
+		// WordPress 0.7 predates update_option(), used by setSiteLanguage.
 		const canUsePreference =
+			blueprint.preferredVersions!.wp !== '0.7' &&
 			blueprint.features?.networking !== false &&
 			globalThis.navigator?.onLine !== false &&
 			blueprint.constants?.WPLANG === undefined &&

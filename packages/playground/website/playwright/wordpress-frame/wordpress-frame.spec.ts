@@ -580,10 +580,13 @@ test.describe('WordPress origin boundary', { tag: '@storage' }, () => {
 		await page.goto('/?wp=6.9&php=8.3&storage=temp');
 		const wp = await ready(page);
 		const action = '/scoped-redirect-echo.php?source=test';
-		const expectedUrl = setURLScope(
-			new URL(action, wpOrigin),
-			getURLScope(new URL(wp.url()))
+		// Read the same in-frame location that ready() checked. Firefox can
+		// report a stale, unscoped URL through Playwright's Frame.url().
+		const scope = getURLScope(
+			new URL(await wp.evaluate(() => window.location.href))
 		);
+		expect(scope).toBeTruthy();
+		const expectedUrl = setURLScope(new URL(action, wpOrigin), scope);
 
 		await page.evaluate(async (action) => {
 			const client = (window as any).playgroundSites.getClient();

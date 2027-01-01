@@ -44,6 +44,19 @@ describe('new WordPress site language', () => {
 		expect(getSiteLanguagePreference()).toBe('ja');
 	});
 
+	it('skips implicit language setup on WordPress 0.7', async () => {
+		expect(await languageSteps({}, 'wp=0.7&php=5.2')).toEqual([]);
+		saveSiteLanguagePreference('nl_NL');
+		expect(
+			await languageSteps({
+				preferredVersions: { wp: '0.7', php: 'latest' },
+			})
+		).toEqual([]);
+		expect(await languageSteps({}, 'wp=6.9')).toEqual([
+			{ step: 'setSiteLanguage', language: 'nl_NL' },
+		]);
+	});
+
 	it('avoids implicit translations when offline or networking is disabled', async () => {
 		saveSiteLanguagePreference('pt_BR');
 		expect(await languageSteps({}, 'networking=no')).toEqual([]);
