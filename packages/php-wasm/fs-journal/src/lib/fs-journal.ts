@@ -555,10 +555,14 @@ export function normalizeFilesystemOperations(
 
 				const latter = journal[i];
 				const former = journal[j];
+				// A move or deletion ends the previous lifetime at this path.
+				// Only the scan for that lifetime may consume its CREATE/WRITE.
 				if (
-					latter.operation === 'RENAME' &&
+					(latter.operation === 'RENAME' ||
+						latter.operation === 'DELETE') &&
 					formerType === 'same_node' &&
-					former.operation === 'DELETE' &&
+					(former.operation === 'RENAME' ||
+						former.operation === 'DELETE') &&
 					former.nodeType !== 'directory'
 				) {
 					break;
@@ -666,6 +670,9 @@ export function normalizeFilesystemOperations(
 						// in this journal.
 						if (former.operation === 'CREATE') {
 							substitutions[i] = [];
+							if (former.nodeType !== 'directory') {
+								break;
+							}
 						}
 					}
 				}

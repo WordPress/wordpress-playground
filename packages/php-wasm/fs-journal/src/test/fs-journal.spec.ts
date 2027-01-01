@@ -226,6 +226,80 @@ describe('Journal MemFS', () => {
 			unbind();
 		}
 	});
+	it('deletes a file moved onto a newly created path', async () => {
+		php.mkdir('/test');
+		php.writeFile('/test/c', 'original');
+		const events: FilesystemOperation[] = [];
+		const unbind = journalFSEvents(php, '/test', (op) => events.push(op));
+		try {
+			php.writeFile('/test/a', 'temporary');
+			php.mv('/test/c', '/test/a');
+			php.unlink('/test/a');
+			const ops = normalizeFilesystemOperations(events);
+			await hydrateUpdateFileOps(php, ops);
+			php.writeFile('/test/c', 'original');
+			replayFSJournal(php, ops);
+			expect(php.listFiles('/test')).toEqual([]);
+		} finally {
+			unbind();
+		}
+	});
+
+	it('keeps only the recreated source after deleting a replacement', async () => {
+		php.mkdir('/test');
+		php.writeFile('/test/a', 'original');
+		php.writeFile('/test/b', 'original');
+		const events: FilesystemOperation[] = [];
+		const unbind = journalFSEvents(php, '/test', (op) => events.push(op));
+		try {
+			php.writeFile('/test/a', 'edited');
+			php.writeFile('/test/c', 'temporary');
+			php.unlink('/test/b');
+			php.mv('/test/c', '/test/b');
+			php.mv('/test/a', '/test/b');
+			php.unlink('/test/b');
+			php.writeFile('/test/a', 'replacement');
+			const ops = normalizeFilesystemOperations(events);
+			await hydrateUpdateFileOps(php, ops);
+			php.writeFile('/test/a', 'original');
+			php.writeFile('/test/b', 'original');
+			replayFSJournal(php, ops);
+			expect(php.listFiles('/test')).toEqual(['a']);
+			expect(php.readFileAsText('/test/a')).toBe('replacement');
+		} finally {
+			unbind();
+		}
+	});
+
+	it('hydrates only the final path when a file moves back and forth', async () => {
+		php.mkdir('/test');
+		php.writeFile('/test/a', 'original');
+		const events: FilesystemOperation[] = [];
+		const unbind = journalFSEvents(php, '/test', (op) => events.push(op));
+		try {
+			php.writeFile('/test/a', 'edited');
+			php.unlink('/test/a');
+			php.writeFile('/test/b', 'replacement');
+			php.mv('/test/b', '/test/c');
+			php.mv('/test/c', '/test/a');
+			php.mv('/test/a', '/test/c');
+			php.mv('/test/c', '/test/a');
+			const ops = normalizeFilesystemOperations(events);
+			expect(
+				ops
+					.filter((op) => op.operation === 'WRITE')
+					.map((op) => op.path)
+			).toEqual(['/test/a']);
+			await hydrateUpdateFileOps(php, ops);
+			php.writeFile('/test/a', 'original');
+			replayFSJournal(php, ops);
+			expect(php.listFiles('/test')).toEqual(['a']);
+			expect(php.readFileAsText('/test/a')).toBe('replacement');
+		} finally {
+			unbind();
+		}
+	});
+
 	it('does not remove a file renamed to itself', () => {
 		php.mkdir('/test');
 		php.writeFile('/test/a', 'keep');
