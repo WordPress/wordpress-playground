@@ -1,6 +1,5 @@
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import {
@@ -185,7 +184,9 @@ async function readParsedObject<T>(
 		format: 'parsed',
 	});
 	if (result.type !== expectedType) {
-		throw new Error(`Expected ${oid} to be a ${expectedType}, got ${result.type}.`);
+		throw new Error(
+			`Expected ${oid} to be a ${expectedType}, got ${result.type}.`
+		);
 	}
 	return result.object as T;
 }
@@ -258,10 +259,7 @@ export function pathSegmentMatchesPattern(
 		return segment === pattern;
 	}
 	return new RegExp(
-		`^${pattern
-			.split('*')
-			.map(escapeRegExp)
-			.join('.*')}$`
+		`^${pattern.split('*').map(escapeRegExp).join('.*')}$`
 	).test(segment);
 }
 
@@ -344,18 +342,12 @@ export function parseUploadPackResponse(response: Buffer): Buffer {
 
 function pktLine(value: string | Buffer): Buffer {
 	const payload = Buffer.isBuffer(value) ? value : Buffer.from(value);
-	const header = Buffer.from((payload.length + 4).toString(16).padStart(4, '0'));
+	const header = Buffer.from(
+		(payload.length + 4).toString(16).padStart(4, '0')
+	);
 	return Buffer.concat([header, payload]);
 }
 
 function flushPkt(): Buffer {
 	return Buffer.from('0000');
-}
-
-export function stableHash(value: string): string {
-	return createHash('sha256').update(value).digest('hex').slice(0, 16);
-}
-
-export async function readJsonFile<T>(filename: string): Promise<T> {
-	return JSON.parse(await readFile(filename, 'utf8')) as T;
 }

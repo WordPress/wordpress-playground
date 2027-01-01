@@ -1,6 +1,3 @@
-const shouldRebuild =
-	new URLSearchParams(window.location.search).get('rebuild') === 'true';
-
 let __moduleGithubToken = localStorage.getItem('GITHUB_TOKEN');
 if (!__moduleGithubToken) {
 	alert(
@@ -108,11 +105,8 @@ async function* iterateIssuesPRs(repo, labels = []) {
 	} while (true);
 }
 
-const nodesCacheKey = 'nodes_cache';
-
 const fetchData = async () => {
 	let allNodes = {};
-	const allNodesArray = [];
 	for (const repo of repos) {
 		for await (const item of iterateIssuesPRs(repo)) {
 			allNodes[item.key] = item;
