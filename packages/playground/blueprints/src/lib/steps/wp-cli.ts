@@ -29,13 +29,25 @@ const wpCliOverridesPath = '/tmp/playground-wp-cli-overrides.php';
 /**
  * Loaded via `--require` before WP-CLI dispatches the command.
  *
- * `wp db query` normally shells out to the `mysql` binary, which does not
- * exist in Playground and whose spawn traps the WASM runtime. Re-register it
- * on top of $wpdb so the query runs against the SQLite-backed database.
+ * - On WP-CLI 3.x, disable the pager when `PAGER` is unset so `wp help` skips
+ *   `proc_open('command -v less')`, which aborts the WASM runtime. WP-CLI 2.x
+ *   passes an empty `PAGER` straight to `proc_open('')` and fatals, so gate on
+ *   `WP_CLI_VERSION >= 3.0.0-dev`.
+ * - `wp db query` normally shells out to the `mysql` binary, which does not
+ *   exist in Playground and whose spawn traps the WASM runtime. Re-register it
+ *   on top of $wpdb so the query runs against the SQLite-backed database.
  */
 const wpCliOverrides = `<?php
 if ( ! class_exists( 'WP_CLI' ) ) {
 	return;
+}
+
+if (
+	false === getenv( 'PAGER' ) &&
+	defined( 'WP_CLI_VERSION' ) &&
+	version_compare( WP_CLI_VERSION, '3.0.0-dev', '>=' )
+) {
+	putenv( 'PAGER=' );
 }
 
 WP_CLI::add_command(
