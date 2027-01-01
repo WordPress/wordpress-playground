@@ -1,14 +1,13 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { AsyncWritableFilesystem } from '@wp-playground/storage';
 import clsx from 'clsx';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
-import type { ImperativePanelHandle } from 'react-resizable-panels';
 
 import styles from './Layout.module.css';
 import terminalStyles from './terminal/Terminal.module.css';
 import { Controls } from './Controls';
-import { EditorHost, type EditorHostHandle } from './EditorHost';
+import { EditorHost } from './EditorHost';
 import { HelpModal } from './HelpModal';
 import FileExplorerSidebar from './file-explorer/FileExplorerSidebar';
 import FileExplorerPlaceholder from './file-explorer/FileExplorerPlaceholder';
@@ -72,7 +71,6 @@ export const Layout = () => {
 	const [isHelpOpen, setHelpOpen] = useState(false);
 	const [isTerminalCollapsed, setTerminalCollapsed] = useState(false);
 	const [terminalResizeToken, setTerminalResizeToken] = useState(0);
-	const terminalPanelRef = useRef<ImperativePanelHandle | null>(null);
 	const playgroundClient = useAppSelector(
 		(state) => state.playground.client ?? undefined
 	);
@@ -82,10 +80,6 @@ export const Layout = () => {
 	const [selectedDirPath, setSelectedDirPath] = useState<string | null>(
 		DEFAULT_WORKSPACE_DIR
 	);
-	const [forceSelectedPath, setForceSelectedPath] = useState<string | null>(
-		null
-	);
-	const editorHostRef = useRef<EditorHostHandle | null>(null);
 
 	const filesystem = useMemo(() => {
 		if (!playgroundClient) {
@@ -139,8 +133,6 @@ export const Layout = () => {
 								currentPath={currentPath}
 								selectedDirPath={selectedDirPath}
 								setSelectedDirPath={setSelectedDirPath}
-								forceSelectedPath={forceSelectedPath}
-								setForceSelectedPath={setForceSelectedPath}
 							/>
 						) : (
 							<FileExplorerPlaceholder />
@@ -173,14 +165,13 @@ export const Layout = () => {
 											</span>
 										</div>
 									)}
-									<EditorHost ref={editorHostRef} />
+									<EditorHost />
 								</div>
 							</Panel>
 							<PanelResizeHandle
 								className={styles.verticalHandle}
 							/>
 							<Panel
-								ref={terminalPanelRef}
 								minSize={15}
 								collapsible
 								onCollapse={() => setTerminalCollapsed(true)}
