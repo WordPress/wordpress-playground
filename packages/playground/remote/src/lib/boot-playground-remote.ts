@@ -130,6 +130,12 @@ export async function bootPlaygroundRemote() {
 
 	reportStartupProgress('Starting WordPress runtime');
 	const registrationUrl = new URL(serviceWorkerUrl);
+	// Archived releases registered /sw.js at the same scope. As in the WordPress
+	// bridge, a build-specific URL makes register() check the new loader before
+	// PHP starts, even when the previous worker still controls the refreshed tab.
+	if (usesMultiReleaseDirectoryLayout) {
+		registrationUrl.searchParams.set('build-version', remoteBuildVersion);
+	}
 	if (sharedMode) registrationUrl.searchParams.set('shared-worker', '1');
 	const registration = await sw.register(registrationUrl + '', {
 		type: 'module',
@@ -236,6 +242,7 @@ export async function bootPlaygroundRemote() {
 		);
 	}
 	const webMCPBridge = createWebMCPFrameBridge(wpFrame);
+	let staticAssetBackfill: Promise<void> | undefined;
 	const phpRemoteApi: PHPRemoteApi = {
 		async onDownloadProgress(fn) {
 			return phpWorkerApi.onDownloadProgress(fn);
@@ -542,7 +549,13 @@ export async function bootPlaygroundRemote() {
 		 * @see backfillStaticFilesRemovedFromMinifiedBuild in the worker-thread.ts
 		 */
 		async backfillStaticFilesRemovedFromMinifiedBuild() {
-			await phpWorkerApi.backfillStaticFilesRemovedFromMinifiedBuild();
+			// Frame loads and ZIP imports must wait for the same extraction.
+			staticAssetBackfill ??= phpWorkerApi
+				.backfillStaticFilesRemovedFromMinifiedBuild()
+				.finally(() => {
+					staticAssetBackfill = undefined;
+				});
+			await staticAssetBackfill;
 		},
 
 		/**
@@ -780,7 +793,9 @@ function relaySharedRuntimeReloads(
 const SITE_THUMBNAIL_REQUEST = 'playground-capture-site-thumbnail';
 const SITE_THUMBNAIL_RESPONSE = 'playground-site-thumbnail-result';
 const SITE_THUMBNAIL_LOAD_TIMEOUT_MS = 20000;
-const SITE_THUMBNAIL_RENDER_TIMEOUT_MS = 3000;
+// Font loading and resource embedding can each take three seconds before
+// the renderer can encode the image and send it back across the frame boundary.
+const SITE_THUMBNAIL_RENDER_TIMEOUT_MS = 10000;
 
 /**
  * Loads the front page in a disposable iframe and asks that document to render

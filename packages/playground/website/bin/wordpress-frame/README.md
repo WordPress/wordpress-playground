@@ -188,9 +188,10 @@ both root-origin documents still read the unchanged private file.
 ## CI
 
 CI runs the entire existing website E2E suite once, against the WordPress-only
-origin setup. Chromium, Firefox and WebKit each use three regular shards and one
-single-worker storage lane: 12 browser jobs, not a second matrix for the old
-same-origin setup. The real source-site Reprint import runs once in its dedicated
+origin setup. Each browser uses three regular shards. Chromium splits its
+storage tests across three isolated runners. Firefox and WebKit each use one
+storage runner. Each storage runner uses a single worker to protect shared OPFS state.
+The real source-site Reprint import runs once in its dedicated
 Chromium lane. No website test files are excluded. CI serves both prototype hosts on
 port 80, because WordPress multisite rejects custom ports. The local preview
 stays on 9500; multisite needs a default-port server instead.
@@ -200,6 +201,10 @@ boundary checks run in the storage lane. Failure reports include traces and
 screenshots. Existing browser skips remain unchanged. New OPFS and directory-handle
 checks use Chromium, matching the regular storage suite; HTTP/API boundary checks,
 editor saves, thumbnails and popups still run in all three browsers.
+
+CI prepares the old releases, WP-CLI, Reprint and the Blueprint schema with
+`e2e:wordpress-frame:prepare-fixtures`. The frame build installs the new release
+itself, so CI can omit the standalone build that would be overwritten.
 
 Deployment and offline tests use `playground.localhost:7999` and
 `wp.playground.localhost:7999` when they switch to the new release. The bundled

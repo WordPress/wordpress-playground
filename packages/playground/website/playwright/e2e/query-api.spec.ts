@@ -417,6 +417,18 @@ async function getCodeMirrorSelection(page: Page) {
 				return null;
 			}
 
+			// A caret at column zero can be anchored between the line elements.
+			if (selection.anchorNode === content) {
+				const line = content.childNodes[selection.anchorOffset];
+				if (
+					line instanceof HTMLElement &&
+					line.classList.contains('cm-line')
+				) {
+					return { text: line.textContent ?? '', offset: 0 };
+				}
+				return null;
+			}
+
 			let current: Node | null = selection.anchorNode;
 			while (current && current !== content) {
 				if (

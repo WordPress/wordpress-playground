@@ -137,8 +137,16 @@ jobs:
             contents: read # Required to clone the repo.
         steps:
             - uses: actions/checkout@v4
-            # The generator imports runtime dependencies that must resolve for
-            # the spec to load, so use the shared action to install them.
+              with:
+                  # The generator needs no PHP binaries or WordPress archives.
+                  # Keep workspace manifests so npm ci also works on a cache miss.
+                  sparse-checkout-cone-mode: false
+                  sparse-checkout: |
+                      /.github/actions/prepare-playground/
+                      /.npmrc
+                      /package-lock.json
+                      package.json
+                      /packages/meta/src/
             - uses: ./.github/actions/prepare-playground
               with:
                   node-version: 24
@@ -408,8 +416,8 @@ jobs:
               run: echo '127.0.0.1 playground.localhost wp.playground.localhost' | sudo tee -a /etc/hosts
             - name: Install Playwright Browser
               run: sudo npx playwright install chromium --with-deps
-            - name: Build app for E2E tests
-              run: CORS_PROXY_URL=http://127.0.0.1:5263/cors-proxy.php? npx nx e2e:playwright:prepare-app-deploy-and-offline-mode playground-website
+            - name: Prepare WordPress frame fixtures
+              run: npx nx run playground-website:e2e:wordpress-frame:prepare-fixtures
             - name: Build the WordPress-only origin setup
               run: CORS_PROXY_URL=http://127.0.0.1:5263/cors-proxy.php? npx nx run playground-website:build:wordpress-frame
             - name: Serve a WordPress site with Reprint Server
@@ -444,24 +452,35 @@ jobs:
         name: 'Website E2E (wordpress-frame, ${{ matrix.browser }}, ${{ matrix.lane }})'
         if: github.repository == 'WordPress/wordpress-playground' || github.event_name == 'pull_request'
         runs-on: ubuntu-latest
-        # Storage tests run one at a time; allow build time plus the full storage suite.
-        timeout-minutes: ${{ matrix.lane == 'storage' && 45 || 30 }}
+        timeout-minutes: ${{ startsWith(matrix.lane, 'storage') && 45 || 30 }}
         permissions:
             contents: read # Required to clone the repo.
         strategy:
             fail-fast: false
             matrix:
-                # Keep three balanced shards for non-storage tests. Storage tests
-                # have their own unsharded lane because OPFS is browser-scoped.
-                # That lane uses one worker, so Playwright can retry only the
-                # failed test without allowing storage tests to overlap.
                 browser: [chromium, firefox, webkit]
                 lane: ['1', '2', '3', storage]
+                # Chromium runs additional OPFS tests. Give each shard its own
+                # runner and keep one worker per browser for storage isolation.
+                include:
+                    - browser: chromium
+                      lane: storage
+                      shard: 1/3
+                    - browser: chromium
+                      lane: storage-2
+                      shard: 2/3
+                    - browser: chromium
+                      lane: storage-3
+                      shard: 3/3
         steps:
             - name: Free up runner disk space
               shell: bash
               run: |
                   set -euo pipefail
+                  # Large hosted runners already have room for the builds and browser profiles.
+                  if (( $(df -Pk . | awk 'NR == 2 {print $4}') >= 60 * 1024 * 1024 )); then
+                    exit 0
+                  fi
                   echo "Disk usage before cleanup:"
                   df -h
                   sudo rm -rf /usr/local/lib/android
@@ -479,15 +498,17 @@ jobs:
               run: echo '127.0.0.1 playground.localhost wp.playground.localhost' | sudo tee -a /etc/hosts
             - name: Install Playwright Browser
               run: sudo npx playwright install ${{ matrix.browser }} --with-deps
-            - name: Build app for E2E tests
-              run: CORS_PROXY_URL=http://127.0.0.1:5263/cors-proxy.php? npx nx e2e:playwright:prepare-app-deploy-and-offline-mode playground-website
+            - name: Prepare WordPress frame fixtures
+              run: npx nx run playground-website:e2e:wordpress-frame:prepare-fixtures
             - name: Build the WordPress-only origin setup
               run: CORS_PROXY_URL=http://127.0.0.1:5263/cors-proxy.php? npx nx run playground-website:build:wordpress-frame
             - name: Run every website E2E test in its assigned lane
               run: |
                   SHARD_ARG=""
                   TEST_GROUP=storage
-                  if [ "${{ matrix.lane }}" != "storage" ]; then
+                  if [ -n "${{ matrix.shard }}" ]; then
+                    SHARD_ARG="--shard=${{ matrix.shard }}"
+                  elif [ "${{ matrix.lane }}" != "storage" ]; then
                     TEST_GROUP=regular
                     SHARD_ARG="--shard=${{ matrix.lane }}/3"
                   fi

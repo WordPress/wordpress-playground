@@ -899,29 +899,30 @@ test('should edit a file on mobile and see changes in the viewport', async ({
 		name: /^(Save|Saved|Saving…)$/,
 	});
 
-	// Click on the editor to focus it
-	await website.page.waitForTimeout(50);
-
-	await editor.click();
-
-	await website.page.waitForTimeout(250);
-
-	// Select all content in the editor (Cmd+A or Ctrl+A)
-	await website.page.keyboard.press(
-		process.platform === 'darwin' ? 'Meta+A' : 'Control+A'
+	// Wait for the file contents before replacing them without typing delays.
+	const content = editor.locator('.cm-content');
+	await expect(content).toContainText('<?php');
+	// File selection can blur the editor while the mobile drawer closes.
+	// Verify the selection before sending the one edit that must be saved.
+	await expect(async () => {
+		await content.click();
+		await content.press('ControlOrMeta+a');
+		expect(
+			await content.evaluate(() => window.getSelection()?.toString())
+		).toContain('<?php');
+	}).toPass({ timeout: 10000 });
+	await website.page.keyboard.insertText('Edited file');
+	await expect(content).toHaveText('Edited file');
+	await expect(filesPane.getByRole('status')).toHaveText(
+		'Unsaved changes. Click to save now.'
 	);
-
-	await website.page.keyboard.press('Backspace');
-	await website.page.waitForTimeout(200);
-
-	// Type the new content with a delay between keystrokes
-	await website.page.keyboard.type('Edited file', { delay: 50 });
-
 	await expect(saveButton).toBeEnabled();
 
-	// Save immediately instead of waiting for the autosave debounce.
-	await saveButton.click();
-	await expect(saveButton).toHaveText('Saved');
+	// The manual save confirmation is transient. Observe it before the click returns.
+	await Promise.all([
+		expect(saveButton).toHaveText('Saved'),
+		saveButton.click(),
+	]);
 	await expect(filesPane.getByRole('status')).toHaveText(
 		'All changes saved.'
 	);
@@ -1075,79 +1076,88 @@ test('should copy blueprint link to clipboard when share button is clicked', asy
 	expect(Array.isArray(decodedBlueprint.steps)).toBe(true);
 });
 
-test('should make every Dock tool reachable on mobile', async ({ website }) => {
-	await website.page.setViewportSize({ width: 390, height: 844 });
-	await website.goto('./');
-	const dock = website.page.getByRole('navigation', {
-		name: 'Playground tools',
-	});
-	const destinations = [
-		['New Playground', 'New Playground pane'],
-		['Your Playgrounds', 'Your Playgrounds pane'],
-		['Current Blueprint', 'Blueprint pane'],
-		['Site Settings', 'Site Settings pane'],
-		['Database', 'Database pane'],
-		['Files', 'Files pane'],
-		['Logs', 'Logs pane'],
-		['Export', 'Export pane'],
-	] as const;
+// Keep autosave enabled but avoid a remote Welcome Blueprint fetch on startup.
+test(
+	'should make every Dock tool reachable on mobile',
+	{ tag: '@storage' },
+	async ({ website }) => {
+		await website.page.setViewportSize({ width: 390, height: 844 });
+		await website.goto('./?wp=latest');
+		const dock = website.page.getByRole('navigation', {
+			name: 'Playground tools',
+		});
+		const destinations = [
+			['New Playground', 'New Playground pane'],
+			['Your Playgrounds', 'Your Playgrounds pane'],
+			['Current Blueprint', 'Blueprint pane'],
+			['Site Settings', 'Site Settings pane'],
+			['Database', 'Database pane'],
+			['Files', 'Files pane'],
+			['Logs', 'Logs pane'],
+			['Export', 'Export pane'],
+		] as const;
 
-	for (const [toolName, paneName] of destinations) {
-		await website.openDockPane(toolName, paneName);
-		const pane = website.page.getByRole('dialog', { name: paneName });
-		await expect(pane).toBeVisible();
-		await expect(pane.getByRole('button', { name: 'Close' })).toBeVisible();
+		for (const [toolName, paneName] of destinations) {
+			await website.openDockPane(toolName, paneName);
+			const pane = website.page.getByRole('dialog', { name: paneName });
+			await expect(pane).toBeVisible();
+			await expect(
+				pane.getByRole('button', { name: 'Close' })
+			).toBeVisible();
+		}
+
+		await expect(
+			dock.getByRole('button', { name: 'Hide tools' })
+		).toBeVisible();
+		await expect(
+			dock.getByRole('button', { name: 'Full width' })
+		).toHaveCount(0);
+		await expect(
+			website.page.getByRole('dialog', { name: 'Export pane' })
+		).toBeFocused();
+		const exportPane = website.page.getByRole('dialog', {
+			name: 'Export pane',
+		});
+		const preview = website.page.locator('[class*="site-view-content"]');
+		await exportPane.getByRole('button', { name: 'Close' }).click();
+		await expect(exportPane).not.toBeVisible();
+		await expect(preview).not.toHaveAttribute('inert', /.*/);
+		await expect(
+			dock.getByRole('button', { name: 'Export' })
+		).toBeFocused();
+
+		await dock.getByRole('button', { name: 'Hide tools' }).click();
+		await expect(
+			dock.getByRole('button', { name: 'Show tools' })
+		).toBeVisible();
+		await expect(
+			dock.getByRole('button', { name: 'New Playground' })
+		).not.toBeVisible();
+		await expect(dock.getByRole('combobox')).toBeVisible();
+		await dock.getByRole('button', { name: 'Show tools' }).click();
+		await expect(
+			dock.getByRole('button', { name: 'New Playground' })
+		).toBeVisible();
+
+		await website.page.setViewportSize({ width: 320, height: 700 });
+		await website.openDockPane('Site Settings');
+		const siteDetailsPane = website.page.getByRole('dialog', {
+			name: 'Site Settings pane',
+		});
+		const closeBounds = await siteDetailsPane
+			.getByRole('button', { name: 'Close' })
+			.boundingBox();
+		expect(closeBounds).not.toBeNull();
+
+		const previewBounds = await preview.boundingBox();
+		const dockBounds = await dock.boundingBox();
+		expect(previewBounds).not.toBeNull();
+		expect(dockBounds).not.toBeNull();
+		expect(previewBounds!.y + previewBounds!.height).toBeLessThanOrEqual(
+			dockBounds!.y + 1
+		);
 	}
-
-	await expect(
-		dock.getByRole('button', { name: 'Hide tools' })
-	).toBeVisible();
-	await expect(dock.getByRole('button', { name: 'Full width' })).toHaveCount(
-		0
-	);
-	await expect(
-		website.page.getByRole('dialog', { name: 'Export pane' })
-	).toBeFocused();
-	const exportPane = website.page.getByRole('dialog', {
-		name: 'Export pane',
-	});
-	const preview = website.page.locator('[class*="site-view-content"]');
-	await exportPane.getByRole('button', { name: 'Close' }).click();
-	await expect(exportPane).not.toBeVisible();
-	await expect(preview).not.toHaveAttribute('inert', /.*/);
-	await expect(dock.getByRole('button', { name: 'Export' })).toBeFocused();
-
-	await dock.getByRole('button', { name: 'Hide tools' }).click();
-	await expect(
-		dock.getByRole('button', { name: 'Show tools' })
-	).toBeVisible();
-	await expect(
-		dock.getByRole('button', { name: 'New Playground' })
-	).not.toBeVisible();
-	await expect(dock.getByRole('combobox')).toBeVisible();
-	await dock.getByRole('button', { name: 'Show tools' }).click();
-	await expect(
-		dock.getByRole('button', { name: 'New Playground' })
-	).toBeVisible();
-
-	await website.page.setViewportSize({ width: 320, height: 700 });
-	await website.openDockPane('Site Settings');
-	const siteDetailsPane = website.page.getByRole('dialog', {
-		name: 'Site Settings pane',
-	});
-	const closeBounds = await siteDetailsPane
-		.getByRole('button', { name: 'Close' })
-		.boundingBox();
-	expect(closeBounds).not.toBeNull();
-
-	const previewBounds = await preview.boundingBox();
-	const dockBounds = await dock.boundingBox();
-	expect(previewBounds).not.toBeNull();
-	expect(dockBounds).not.toBeNull();
-	expect(previewBounds!.y + previewBounds!.height).toBeLessThanOrEqual(
-		dockBounds!.y + 1
-	);
-});
+);
 
 test('should stat the database size without reading the database into JavaScript', async ({
 	website,
@@ -1282,11 +1292,11 @@ echo $wp_env['db']['path'];
 		await newPage
 			.getByRole('button', { name: 'Save', exact: true })
 			.click();
-		await newPage.waitForLoadState();
-
-		// Go back row listing and verify the updated content
-		await newPage.getByRole('link', { name: 'Select data' }).click();
-		await newPage.waitForLoadState();
+		// Save redirects to the row listing. Clicking Select data again starts
+		// a second navigation that can cancel the subsequent SQL command.
+		await newPage.waitForURL(
+			(url) => url.searchParams.get('select') === 'wp_posts'
+		);
 		await expect(
 			newPage.locator('table.checkable tbody tr').first()
 		).toContainText('Updated post content.');
@@ -1296,7 +1306,7 @@ echo $wp_env['db']['path'];
 			.locator('#menu')
 			.getByRole('link', { name: 'SQL command' })
 			.click();
-		await newPage.waitForLoadState();
+		await newPage.waitForURL((url) => url.searchParams.has('sql'));
 		const sqlTextarea = newPage.locator('textarea[name="query"]');
 		await sqlTextarea.fill('SHOW TABLES', { force: true });
 		await newPage.getByRole('button', { name: 'Execute' }).click();
@@ -1889,7 +1899,7 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 			`Saved-by-default Playgrounds rely on OPFS, which is not available in Playwright's ${browserName}.`
 		);
 
-		await website.page.goto('./');
+		await website.goto('./?wp=latest');
 		await expect(
 			website.page.getByRole('button', { name: 'Autosaved' })
 		).toBeVisible({
@@ -2005,12 +2015,13 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 				const metadata = await site.getFileHandle('wp-runtime.json');
 				return JSON.parse(await (await metadata.getFile()).text());
 			}, getDirectoryNameForSlug(originalSite.slug));
-		await expect
-			.poll(
-				async () => (await readSavedMetadata()).initialOpfsSyncPending
-			)
-			.toBe(false);
-		const savedMetadata = await readSavedMetadata();
+		// A background thumbnail write can replace the metadata between reads.
+		// Keep the complete snapshot that reported the end of the initial sync.
+		let savedMetadata: Awaited<ReturnType<typeof readSavedMetadata>>;
+		await expect(async () => {
+			savedMetadata = await readSavedMetadata();
+			expect(savedMetadata.initialOpfsSyncPending).toBe(false);
+		}).toPass({ timeout: 60000 });
 		expect(savedMetadata.runtimeConfiguration.networking).toBe(true);
 		expect(savedMetadata.playgroundDefinedConstants).toBeDefined();
 		expect(savedMetadata.playgroundDefinedConstants).not.toHaveProperty(
@@ -2844,6 +2855,9 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		).toBeVisible({ timeout: 120000 });
 		const firstSite = await getActivePlaygroundSite(website.page);
 
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
@@ -2865,6 +2879,9 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 		).toBeVisible({ timeout: 120000 });
 		const firstBlankSite = await getActivePlaygroundSite(website.page);
 
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
 		await website.openDockPane('New Playground');
 		await website.page
 			.getByRole('button', {
@@ -3495,7 +3512,10 @@ echo get_option('blogname');
 			});
 		});
 
-		await website.goto('./');
+		await website.goto('./?wp=latest');
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
 		await website.ensureSiteManagerIsClosed();
 
 		expect(new URL(website.page.url()).searchParams.get('site-slug')).toBe(

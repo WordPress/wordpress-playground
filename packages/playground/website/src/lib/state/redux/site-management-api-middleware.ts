@@ -942,6 +942,9 @@ export function createSitesAPI(
 					}
 				);
 				const initialize = async (playground: PlaygroundClient) => {
+					// Background asset extraction can recreate wp-content between
+					// removal and rename. Finish it before replacing the live files.
+					await playground.backfillStaticFilesRemovedFromMinifiedBuild();
 					await importWordPressFiles(
 						playground,
 						{ wordPressFilesZip },

@@ -1458,9 +1458,11 @@ test.describe('WordPress origin boundary', { tag: '@storage' }, () => {
 
 	async function previewPost(editor: Frame) {
 		const preview = editor.getByRole('menuitem', { name: /^Preview/ });
-		// WordPress 6.3 leaves this menu open after a preview; later versions close it.
-		if (!(await preview.isVisible())) {
-			await viewMenu(editor).click();
+		// WordPress 6.3 keeps the menu open. Newer editors can leave the closing
+		// menu item visible during its exit animation, even after the toggle closes.
+		const toggle = viewMenu(editor);
+		if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+			await toggle.click();
 		}
 		await preview.click();
 	}

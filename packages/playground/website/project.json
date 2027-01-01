@@ -183,7 +183,9 @@
 		"e2e:playwright:prepare-app-deploy-and-offline-mode:unzip-old-versions": {
 			"executor": "nx:run-commands",
 			"options": {
+				"parallel": false,
 				"commands": [
+					"mkdir -p dist/packages/playground",
 					"unzip -o ./packages/playground/website/playwright/deploy-e2e-old-release.zip",
 					"unzip -o ./packages/playground/website/playwright/deploy-e2e-mid-release.zip"
 				]
@@ -236,6 +238,17 @@
 			"options": {
 				"command": "node packages/playground/website-deployment/test-static-file-ranges.mjs"
 			}
+		},
+		"e2e:wordpress-frame:prepare-fixtures": {
+			"executor": "nx:run-commands",
+			"options": {
+				"command": "curl --fail --location --retry 3 --create-dirs --output dist/packages/playground/wasm-wordpress-net/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar"
+			},
+			"dependsOn": [
+				"sync-reprint",
+				"playground-blueprints:build:blueprint-schema",
+				"e2e:playwright:prepare-app-deploy-and-offline-mode:unzip-old-versions"
+			]
 		},
 		"build:wordpress-frame": {
 			"executor": "nx:run-commands",

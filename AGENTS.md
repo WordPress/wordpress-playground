@@ -93,7 +93,12 @@ The WordPress-only origin prototype has `build:wordpress-frame`,
 `preview:wordpress-frame`, and `e2e:wordpress-frame` website targets. It runs on
 port 9500, separately from normal development. CI runs all website E2E tests once
 against the separate WordPress origin, with shared storage/import grouping.
-Deployment tests use the same boundary on port 7999. See
+Chromium storage tests use three isolated runners. Keep one worker per storage
+runner and run the live Vite smoke test only on the first Chromium storage shard.
+CI runs `e2e:wordpress-frame:prepare-fixtures` before `build:wordpress-frame` to
+provide WP-CLI, Reprint, the Blueprint schema and historical deployment archives.
+Deployment refreshes on port 7999 and the mobile Dock test that boots an autosaved
+site run in the single-worker storage group. See
 `packages/playground/website/bin/wordpress-frame/README.md` for its boundaries.
 WordPress always uses the configured sandbox origin. PHP, OPFS, and directory
 handles stay on the app origin. Tabs share one app service worker and asset cache.

@@ -424,8 +424,8 @@ async function saveSiteViaDockPane(
 	// If a custom name is provided, update it
 	if (customName) {
 		const nameInput = pane.getByLabel('Playground name');
-		await nameInput.fill('');
-		await nameInput.type(customName);
+		await nameInput.fill(customName);
+		await expect(nameInput).toHaveValue(customName);
 	}
 
 	if (storageType === 'opfs') {
@@ -1564,7 +1564,12 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 			`This test relies on OPFS which isn't available in Playwright's flavor of ${browserName}.`
 		);
 
-		await website.goto(getTemporaryPlaygroundUrl());
+		// ZIP import retains setup parameters but drops storage and random.
+		// Keep the new site independent of the remote Welcome Blueprint.
+		await website.goto('./?storage=temp&wp=latest');
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
 		const sourceSite = await getActivePlaygroundSite(website.page);
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
@@ -1782,6 +1787,13 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 			{ timeout: 90000 }
 		);
 
+		// The title changes before the saved site has finished booting.
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
+		const originalSite = await getActivePlaygroundSite(website.page);
+		await waitForInitialOpfsSync(website.page, originalSite.slug);
+
 		// Open the New pane where ZIP imports start.
 		await website.openDockPane('New Playground');
 		await website.page
@@ -1876,11 +1888,15 @@ echo file_exists(${JSON.stringify(primaryOnlyMarkerPath)})
 		const urlObj = new URL(urlAfterSave);
 		const siteSlug = urlObj.searchParams.get('site-slug');
 		expect(siteSlug).toBeTruthy();
+		await waitForInitialOpfsSync(website.page, siteSlug!);
 
 		// Now reload the page directly with the site-slug parameter.
 		// This simulates starting fresh with just the saved site (no temporary site).
 		await website.page.goto(`./?site-slug=${siteSlug}`);
 		await website.waitForNestedIframes();
+		await website.page.evaluate(() =>
+			(window as any).playgroundSites.isReady()
+		);
 		await website.ensureSiteManagerIsOpen();
 
 		// Verify we're on the saved site
@@ -2293,6 +2309,7 @@ PHP;
 		expect(sourceSite?.slug).toBeTruthy();
 		const sourceSiteSlug = sourceSite.slug;
 		const themeFunctionsPath = await website.page.evaluate(async () => {
+			await (window as any).playgroundSites.isReady();
 			const playground = (window as any).playgroundSites.getClient();
 			const result = await playground.run({
 				code: `<?php

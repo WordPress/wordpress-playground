@@ -253,42 +253,48 @@ describe('PlaygroundFileEditor presentation', () => {
 		expect(saveButton.textContent).toBe('Save');
 	});
 
-	it('shows Saved after a fast manual save without flashing Saving', async () => {
-		vi.useFakeTimers();
-		const filesystem = Object.assign(new EventTarget(), {
-			writeFile: vi.fn(() => Promise.resolve()),
-		}) as unknown as AsyncWritableFilesystem;
+	it.each([1, 2])(
+		'saves the first edit after %i file open events',
+		async (opens) => {
+			vi.useFakeTimers();
+			const filesystem = Object.assign(new EventTarget(), {
+				writeFile: vi.fn(() => Promise.resolve()),
+			}) as unknown as AsyncWritableFilesystem;
 
-		await act(async () => {
-			root.render(
-				<PlaygroundFileEditor
-					filesystem={filesystem}
-					documentRoot="/wordpress"
-					dockPresentation
-				/>
-			);
-		});
+			await act(async () => {
+				root.render(
+					<PlaygroundFileEditor
+						filesystem={filesystem}
+						documentRoot="/wordpress"
+						dockPresentation
+					/>
+				);
+			});
 
-		await clickButton('Open test file');
-		await clickButton('Edit test file');
-		const saveButton = findButton('Save');
-		await clickButton('Save');
-		await act(async () => Promise.resolve());
+			// Selection and double-click can both open the same file.
+			for (let i = 0; i < opens; i++) {
+				await clickButton('Open test file');
+			}
+			await clickButton('Edit test file');
+			const saveButton = findButton('Save');
+			await clickButton('Save');
+			await act(async () => Promise.resolve());
 
-		expect(filesystem.writeFile).toHaveBeenCalledOnce();
-		expect(saveButton.textContent).toBe('Saved');
-		expect(findDirtyIndicator()).toBeNull();
+			expect(filesystem.writeFile).toHaveBeenCalledOnce();
+			expect(saveButton.textContent).toBe('Saved');
+			expect(findDirtyIndicator()).toBeNull();
 
-		await act(async () => {
-			await vi.advanceTimersByTimeAsync(999);
-		});
-		expect(saveButton.textContent).toBe('Saved');
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(999);
+			});
+			expect(saveButton.textContent).toBe('Saved');
 
-		await act(async () => {
-			await vi.advanceTimersByTimeAsync(1);
-		});
-		expect(saveButton.textContent).toBe('Save');
-	});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(1);
+			});
+			expect(saveButton.textContent).toBe('Save');
+		}
+	);
 
 	async function clickButton(label: string) {
 		await act(async () => findButton(label).click());

@@ -1,14 +1,18 @@
 import { test, expect } from '../playground-fixtures';
 
+// Exercise a real WordPress boot with default storage without fetching the
+// remote Welcome Blueprint while measuring client availability.
+const siteUrl = './?wp=latest';
+
 test('window.playgroundSites is exposed after boot', async ({ website }) => {
-	await website.goto('./');
+	await website.goto(siteUrl);
 	await website.page.waitForFunction(() =>
 		Boolean((window as any).playgroundSites?.getClient())
 	);
 });
 
 test('playgroundSites.list() returns the active site', async ({ website }) => {
-	await website.goto('./');
+	await website.goto(siteUrl);
 	await website.page.waitForFunction(() =>
 		Boolean((window as any).playgroundSites?.getClient())
 	);
@@ -151,6 +155,7 @@ test('a concurrent autosave waits for pruning after persistence finishes', async
 
 	const result = await website.page.evaluate(async () => {
 		const api = (window as any).playgroundSites;
+		await api.isReady();
 		const siteSlug = api.list().find((site: any) => site.isActive).slug;
 		let notifyDeletionStarted!: () => void;
 		const deletionStarted = new Promise<void>((resolve) => {
@@ -174,7 +179,15 @@ test('a concurrent autosave waits for pruning after persistence finishes', async
 
 		try {
 			const firstSave = api.autosaveTemporarySite(siteSlug);
-			await deletionStarted;
+			// Surface an early failure instead of hanging if pruning never starts.
+			await Promise.race([
+				deletionStarted,
+				firstSave.then(() => {
+					throw new Error(
+						'Autosave finished without pruning the seeded sites'
+					);
+				}),
+			]);
 			// A second request for the same site must wait for the complete shared
 			// autosave instead of returning early based on the updated storage alone.
 			const secondSave = api.autosaveTemporarySite(siteSlug);
@@ -377,7 +390,7 @@ test('playgroundSites.rename() renames a saved site', async ({
 		`This test relies on OPFS which isn't available in Playwright's flavor of ${browserName}.`
 	);
 
-	await website.goto('./');
+	await website.goto(siteUrl);
 	await website.page.waitForFunction(() =>
 		Boolean((window as any).playgroundSites?.getClient())
 	);
@@ -397,7 +410,7 @@ test('playgroundSites.rename() renames a saved site', async ({
 test('playgroundSites.getClient() returns a playground client', async ({
 	website,
 }) => {
-	await website.goto('./');
+	await website.goto(siteUrl);
 	await website.page.waitForFunction(() =>
 		Boolean((window as any).playgroundSites?.getClient())
 	);
@@ -412,7 +425,7 @@ test('playgroundSites.getClient() returns a playground client', async ({
 test('playgroundSites.isReady() resolves once the active site is ready', async ({
 	website,
 }) => {
-	await website.goto('./');
+	await website.goto(siteUrl);
 	await website.page.waitForFunction(() =>
 		Boolean((window as any).playgroundSites)
 	);
@@ -456,7 +469,7 @@ test('playgroundSites.isReady() waits when the client is not in the store yet', 
 			},
 		});
 	});
-	await page.goto('./');
+	await page.goto(siteUrl);
 	await page.waitForFunction(() => Boolean((window as any).playgroundSites));
 
 	const result = await page.evaluate(async () => {

@@ -43,7 +43,7 @@ for (const [webRoot, origins] of [
 		upload,
 		'packages/playground/blueprints/public/blueprint-schema.json'
 	);
-	// The normal CI assembly downloads WP-CLI; reuse it when present.
+	// CI prepares WP-CLI for browser tests. Local previews can omit it.
 	if (existsSync('dist/packages/playground/wasm-wordpress-net/wp-cli.phar')) {
 		await cp(
 			'dist/packages/playground/wasm-wordpress-net/wp-cli.phar',

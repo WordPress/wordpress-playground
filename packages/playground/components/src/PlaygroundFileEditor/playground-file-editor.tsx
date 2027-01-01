@@ -791,7 +791,12 @@ export const PlaygroundFileEditor = forwardRef<
 							<CodeEditor
 								ref={editorRef}
 								code={code}
-								onChange={setCode}
+								onChange={(nextCode) => {
+									// Reopening identical content may not trigger the save effect.
+									// Never skip the first user edit after that load.
+									skipNextSaveRef.current = false;
+									setCode(nextCode);
+								}}
 								currentPath={currentPath}
 								className={styles['editor']}
 								onSaveShortcut={handleManualSave}
