@@ -287,17 +287,20 @@ export function splitShellCommand(command: string) {
 
 	const parts: string[] = [];
 	let currentPart = '';
+	let hasQuotedPart = false;
 	for (let i = 0; i < command.length; i++) {
 		const char = command[i];
 		if (mode === MODE_NORMAL) {
 			if (char === '"' || char === "'") {
 				mode = MODE_IN_QUOTE;
 				quote = char;
+				hasQuotedPart = true;
 			} else if (char.match(/\s/)) {
-				if (currentPart) {
+				if (currentPart || hasQuotedPart) {
 					parts.push(currentPart);
 				}
 				currentPart = '';
+				hasQuotedPart = false;
 			} else {
 				currentPart += char;
 			}
@@ -313,7 +316,7 @@ export function splitShellCommand(command: string) {
 			}
 		}
 	}
-	if (currentPart) {
+	if (currentPart || hasQuotedPart) {
 		parts.push(currentPart);
 	}
 	return parts;
