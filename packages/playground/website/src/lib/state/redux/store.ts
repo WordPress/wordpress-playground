@@ -1,14 +1,15 @@
 import { configureStore } from '@reduxjs/toolkit';
-import type { SiteError, SerializedSiteErrorDetails } from './slice-ui';
-import uiReducer, {
-	__internal_uiSlice,
-	listenToOnlineOfflineEventsMiddleware,
-} from './slice-ui';
-import { siteManagementMiddleware } from './site-management-api-middleware';
-import { mcpBridgeMiddleware } from './init-mcp-bridge';
-import type { SiteInfo } from './slice-sites';
-import sitesReducer, { selectSiteBySlug } from './slice-sites';
-import { PlaygroundRoute, redirectTo } from '../url/router';
+import uiReducer, { listenToOnlineOfflineEventsMiddleware } from './slice-ui';
+import {
+	registerSiteManagementListeners,
+	siteManagementMiddleware,
+} from './site-management-api-middleware';
+import {
+	mcpBridgeMiddleware,
+	registerMcpBridgeListeners,
+} from './init-mcp-bridge';
+import sitesReducer from './slice-sites';
+import { selectActiveSite } from './active-site';
 import type { ClientInfo } from './slice-clients';
 import clientsReducer from './slice-clients';
 import { useDispatch, useSelector } from 'react-redux';
@@ -67,6 +68,16 @@ const store = configureStore({
 			.concat(mcpBridgeMiddleware.middleware),
 });
 
+registerSiteManagementListeners();
+registerMcpBridgeListeners();
+
+export {
+	selectActiveSite,
+	selectActiveSiteError,
+	selectActiveSiteErrorDetails,
+	setActiveSite,
+} from './active-site';
+
 export function useAppSelector<T>(
 	selector: (state: PlaygroundReduxState) => T
 ): T {
@@ -76,23 +87,6 @@ export function useAppSelector<T>(
 export function useAppDispatch() {
 	return useDispatch<PlaygroundDispatch>();
 }
-
-export const selectActiveSite = (
-	state: PlaygroundReduxState
-): SiteInfo | undefined =>
-	state.ui.activeSite?.slug
-		? state.sites.entities[state.ui.activeSite.slug]
-		: undefined;
-
-export const selectActiveSiteError = (
-	state: PlaygroundReduxState
-): SiteError | undefined =>
-	state.ui.activeSite?.slug ? state.ui.activeSite.error : undefined;
-
-export const selectActiveSiteErrorDetails = (
-	state: PlaygroundReduxState
-): SerializedSiteErrorDetails | undefined =>
-	state.ui.activeSite?.slug ? state.ui.activeSite.errorDetails : undefined;
 
 export const useActiveSite = () => useAppSelector(selectActiveSite);
 
@@ -123,27 +117,6 @@ export function setYouHaveAutosaveNudgeEnabled(enabled: boolean): void {
 		// The current dismissal still succeeds when private storage is unavailable.
 	}
 }
-
-export const setActiveSite = (
-	slug: string | undefined,
-	options: { updateUrl?: boolean } = {}
-) => {
-	return (
-		dispatch: PlaygroundDispatch,
-		getState: () => PlaygroundReduxState
-	) => {
-		// Short-circuit if the provided slug already points to the active site.
-		const activeSite = selectActiveSite(getState());
-		if (activeSite?.slug === slug) {
-			return;
-		}
-		dispatch(__internal_uiSlice.actions.setActiveSite(slug));
-		if (slug && options.updateUrl !== false) {
-			const site = selectSiteBySlug(getState(), slug);
-			redirectTo(PlaygroundRoute.site(site));
-		}
-	};
-};
 
 export const getActiveClientInfo = (
 	state: PlaygroundReduxState
