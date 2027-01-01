@@ -1751,11 +1751,21 @@ test.describe('Default Playground storage', { tag: '@storage' }, () => {
 
 			await page.keyboard.press('Escape');
 			await expect(page).toHaveURL(url.href);
+			const sourceSite = await getActivePlaygroundSite(page);
 			await website.openDockPane('Current Blueprint', 'Blueprint pane');
 			await pane.getByRole('button', { name: 'text_file.txt' }).click();
 			await expect(editor).toContainText('PREFACE TO PYGMALION');
 			await editor.fill('Edited bundled text');
 			await pane.getByTestId('run-blueprint').click();
+			if (sourceSite.persistence === 'autosave') {
+				// Run waits for the initial OPFS sync before switching sites.
+				// Give that sync its own deadline, separate from the new WordPress boot.
+				await expect
+					.poll(() => getActivePlaygroundSite(page), {
+						timeout: 120000,
+					})
+					.not.toMatchObject({ slug: sourceSite.slug });
+			}
 			await expect(wordpress.locator('body')).toContainText(
 				'Edited bundled text'
 			);

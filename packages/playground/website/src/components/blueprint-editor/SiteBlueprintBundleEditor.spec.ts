@@ -162,49 +162,57 @@ describe('SiteBlueprintBundleEditor', () => {
 		} as SiteInfo;
 	}
 
-	it('preserves the original bundle until all referenced files can be copied, then retries', async () => {
+	it('opens an incomplete bundle for repair without publishing it to the autosave', async () => {
 		const backend = new InMemoryFilesystemBackend();
+		const declaration = {
+			steps: ['available.txt', 'missing.txt'].map((name) => ({
+				step: 'writeFile',
+				path: `/wordpress/${name}`,
+				data: { resource: 'bundled', path: `./${name}` },
+			})),
+		};
 		await backend.writeFile(
 			'/blueprint.json',
-			new TextEncoder().encode(
-				JSON.stringify({
-					steps: [
-						{
-							step: 'writeFile',
-							path: '/wordpress/content.txt',
-							data: {
-								resource: 'bundled',
-								path: './content.txt',
-							},
-						},
-					],
-				})
-			)
+			new TextEncoder().encode(JSON.stringify(declaration))
+		);
+		await backend.writeFile(
+			'/available.txt',
+			new TextEncoder().encode('original')
 		);
 		const site = autosavedSite({
 			read: (path: string) => backend.read(path),
 		});
-		mocks.initializeAutosaveBlueprint.mockResolvedValue(site);
+		await act(async () =>
+			root.render(createElement(SiteBlueprintBundleEditor, { site }))
+		);
+		await vi.waitFor(() => expect(mocks.renderEditor).toHaveBeenCalled());
+		const draft = mocks.renderEditor.mock.calls[0][0].filesystem;
+		expect(
+			JSON.parse(await draft.readFileAsText('/blueprint.json'))
+		).toEqual(declaration);
+		expect(await draft.readFileAsText('/available.txt')).toBe('original');
+		await draft.writeFile('/missing.txt', 'repaired');
+		expect(await draft.readFileAsText('/missing.txt')).toBe('repaired');
+		expect(await backend.fileExists('/missing.txt')).toBe(false);
+		expect(mocks.initializeAutosaveBlueprint).not.toHaveBeenCalled();
+		expect(mocks.dispatch).not.toHaveBeenCalled();
+	});
+
+	it('retries a failed autosave initialization with a complete draft', async () => {
+		const site = autosavedSite({ steps: [] });
+		mocks.initializeAutosaveBlueprint
+			.mockRejectedValueOnce(new Error('Storage unavailable'))
+			.mockResolvedValueOnce(site);
 		await act(async () =>
 			root.render(createElement(SiteBlueprintBundleEditor, { site }))
 		);
 		await vi.waitFor(() =>
-			expect(container.querySelector('button')?.textContent).toBe('Retry')
+			expect(container.querySelector('button')).not.toBeNull()
 		);
-		expect(mocks.initializeAutosaveBlueprint).not.toHaveBeenCalled();
-		expect(mocks.dispatch).not.toHaveBeenCalled();
-		await backend.writeFile(
-			'/content.txt',
-			new TextEncoder().encode('recovered')
-		);
+		expect(mocks.renderEditor).not.toHaveBeenCalled();
 		await act(async () => container.querySelector('button')!.click());
-		await vi.waitFor(() =>
-			expect(mocks.initializeAutosaveBlueprint).toHaveBeenCalledOnce()
-		);
-		const draft = mocks.initializeAutosaveBlueprint.mock.calls[0][2];
-		expect(await (await draft.read('/content.txt')).text()).toBe(
-			'recovered'
-		);
+		await vi.waitFor(() => expect(mocks.renderEditor).toHaveBeenCalled());
+		expect(mocks.initializeAutosaveBlueprint).toHaveBeenCalledTimes(2);
 	});
 
 	it('copies V2 execution-context archives through the runtime resource contract', async () => {

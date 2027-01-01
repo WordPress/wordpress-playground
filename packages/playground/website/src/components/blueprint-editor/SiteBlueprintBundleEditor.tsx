@@ -59,66 +59,6 @@ function isFilesystemBackend(obj: unknown): obj is WritableFilesystemBackend {
 }
 
 /**
- * Populate a filesystem with the contents of a Blueprint.
- * Writes blueprint.json and all bundled resources.
- */
-async function populateFilesystemFromBlueprint(
-	fs: EventedFilesystem,
-	blueprint: Blueprint,
-	requireCompleteBundle: boolean
-): Promise<void> {
-	const reflection = await BlueprintReflection.create(blueprint);
-	const declaration = reflection.getDeclaration();
-	const bundle = reflection.getBundle();
-
-	await fs.writeFile('/blueprint.json', JSON.stringify(declaration, null, 2));
-
-	if (bundle || requireCompleteBundle) {
-		let resourceReferences: unknown = declaration;
-		if (reflection.getVersion() === 2) {
-			try {
-				resourceReferences = getBlueprintV2ResourceReferences(
-					declaration as BlueprintV2Declaration
-				);
-			} catch (error) {
-				// An incomplete or unsupported V2 declaration can still be edited
-				// in memory, but do not publish it as an authoritative bundle.
-				if (requireCompleteBundle) {
-					throw error;
-				}
-			}
-		}
-		for (const absolutePath of collectBundledResourcePaths(
-			resourceReferences
-		)) {
-			// For each path referenced in the blueprint, try to read the
-			// accompanying file from the bundle. A draft can be incomplete, but
-			// publishing it as the autosave source requires all referenced files.
-			let content: Uint8Array;
-			try {
-				if (!bundle) {
-					throw new Error(
-						`Missing Blueprint bundle for ${absolutePath}`
-					);
-				}
-				const file = await bundle.read(absolutePath);
-				content = new Uint8Array(await file.arrayBuffer());
-			} catch (error) {
-				if (requireCompleteBundle) {
-					throw error;
-				}
-				continue;
-			}
-			const parent = dirname(absolutePath);
-			if (!(await fs.fileExists(parent))) {
-				await fs.mkdir(parent, { recursive: true });
-			}
-			await fs.writeFile(absolutePath, content);
-		}
-	}
-}
-
-/**
  * A minimal valid Blueprint. Every Playground starts from some Blueprint, so the
  * editor should never open empty — when a site has no Blueprint on record we seed
  * this stub so there is always a `blueprint.json` to view and edit.
@@ -168,14 +108,10 @@ async function createFilesystemFromOriginalBlueprint(
 		 * change the Blueprint stored with the preserved Playground.
 		 */
 		copyFilesystemBackend?: boolean;
-		requireCompleteBundle?: boolean;
 	} = {}
 ): Promise<EventedFilesystem> {
-	const {
-		seedMissingBlueprintJson = true,
-		copyFilesystemBackend = false,
-		requireCompleteBundle = false,
-	} = options;
+	const { seedMissingBlueprintJson = true, copyFilesystemBackend = false } =
+		options;
 	// A filesystem-backed bundle can be edited directly or copied before use.
 	// Either path preserves every bundled file instead of reconstructing the
 	// bundle from Blueprint JSON references.
@@ -193,17 +129,67 @@ async function createFilesystemFromOriginalBlueprint(
 		return fs;
 	}
 
-	// Otherwise, populate an in-memory filesystem with the Blueprint JSON.
-	const fs = new EventedFilesystem(new InMemoryFilesystemBackend());
-	if (originalBlueprint) {
-		await populateFilesystemFromBlueprint(
-			fs,
-			originalBlueprint as Blueprint,
-			requireCompleteBundle
-		);
+	const { filesystem } = await createBlueprintDraft(originalBlueprint);
+	return filesystem;
+}
+
+/**
+ * Copy all readable resources in one pass. An incomplete draft can be repaired
+ * in the editor, but must never replace the autosave's original Blueprint.
+ */
+async function createBlueprintDraft(
+	originalBlueprint: SiteInfo['metadata']['originalBlueprint']
+) {
+	const filesystem = new EventedFilesystem(new InMemoryFilesystemBackend());
+	if (!originalBlueprint) {
+		await ensureBlueprintJson(filesystem);
+		return { filesystem, isComplete: true };
 	}
-	await ensureBlueprintJson(fs);
-	return fs;
+
+	const reflection = await BlueprintReflection.create(
+		originalBlueprint as Blueprint
+	);
+	const declaration = reflection.getDeclaration();
+	const bundle = reflection.getBundle();
+	await filesystem.writeFile(
+		'/blueprint.json',
+		JSON.stringify(declaration, null, 2)
+	);
+
+	let isComplete = true;
+	let resourceReferences: unknown = declaration;
+	if (reflection.getVersion() === 2) {
+		try {
+			resourceReferences = getBlueprintV2ResourceReferences(
+				declaration as BlueprintV2Declaration
+			);
+		} catch {
+			// Unsupported V2 plans may have resources beyond explicit bundled paths.
+			isComplete = false;
+		}
+	}
+	for (const absolutePath of collectBundledResourcePaths(
+		resourceReferences
+	)) {
+		if (!bundle) {
+			isComplete = false;
+			break;
+		}
+		let content: Uint8Array;
+		try {
+			const file = await bundle.read(absolutePath);
+			content = new Uint8Array(await file.arrayBuffer());
+		} catch {
+			isComplete = false;
+			continue;
+		}
+		const parent = dirname(absolutePath);
+		if (!(await filesystem.fileExists(parent))) {
+			await filesystem.mkdir(parent, { recursive: true });
+		}
+		await filesystem.writeFile(absolutePath, content);
+	}
+	return { filesystem, isComplete };
 }
 
 /**
@@ -310,11 +296,13 @@ export const SiteBlueprintBundleEditor = forwardRef<
 					);
 					return;
 				}
-				const draft = await createFilesystemFromOriginalBlueprint(
-					originalBlueprint,
-					{ requireCompleteBundle: true }
-				);
+				const { filesystem: draft, isComplete } =
+					await createBlueprintDraft(originalBlueprint);
 				if (cancelled) {
+					return;
+				}
+				if (!isComplete) {
+					setFilesystemIfMounted(draft);
 					return;
 				}
 
