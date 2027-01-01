@@ -9,5 +9,5 @@
 		"src/**/*.ts",
 		"../storage/src/lib/git-create-dotgit-directory.ts"
 	],
-	"exclude": ["jest.config.ts", "src/**/*.spec.ts", "src/**/*.test.ts"]
+	"exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"]
 }
