@@ -65,7 +65,7 @@ export function UnconnectedSiteSettingsForm({
 	const mergedDefaults = useMemo<SiteFormData>(
 		() => ({
 			phpVersion: RecommendedPHPVersion as AllPHPVersion,
-			language: '',
+			language: 'browser',
 			withNetworking: true,
 			multisite: false,
 			...defaultValues,
@@ -287,7 +287,13 @@ export function UnconnectedSiteSettingsForm({
 							__nextHasNoMarginBottom={true}
 							label={__('Language', 'playground-website')}
 							labelPosition="side"
-							help={errors.language?.message}
+							help={
+								errors.language?.message ||
+								__(
+									'Changing this setting also sets the default for new WordPress sites.',
+									'playground-website'
+								)
+							}
 							className={classNames(css.addSiteInput, {
 								[css.invalidInput]: !!errors.language,
 							})}
@@ -297,6 +303,13 @@ export function UnconnectedSiteSettingsForm({
 								// dedicated module and add a test
 								// (or build step) to ensure that
 								// all supported locales are included.
+								{
+									value: 'browser',
+									label: __(
+										'Browser default',
+										'playground-website'
+									),
+								},
 								{ value: 'af', label: 'Afrikaans' },
 								{ value: 'ar', label: 'Arabic' },
 								{
@@ -357,7 +370,7 @@ export function UnconnectedSiteSettingsForm({
 									label: 'English (New Zealand)',
 								},
 								{
-									value: '',
+									value: 'en_US',
 									label: 'English (United States)',
 								},
 								{

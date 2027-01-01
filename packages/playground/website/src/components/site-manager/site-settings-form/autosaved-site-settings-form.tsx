@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { saveSiteLanguagePreference } from '../../../lib/state/url/site-language-preference';
 import { useAppSelector } from '../../../lib/state/redux/store';
 import { selectSiteBySlug } from '../../../lib/state/redux/slice-sites';
 import type { SiteFormData } from './unconnected-site-settings-form';
@@ -28,6 +29,10 @@ export function AutosavedSiteSettingsForm({
 		selectSiteBySlug(state, siteSlug)
 	)!;
 	const sitesAPI = useSitesAPI();
+	const defaultValues = useMemo(
+		() => getSetupFormDefaultValues(siteInfo),
+		[siteInfo]
+	);
 	const updateSite = async (data: SiteFormData) => {
 		await sitesAPI.updateRuntimeSettings({
 			phpVersion: data.phpVersion,
@@ -43,11 +48,10 @@ export function AutosavedSiteSettingsForm({
 				excludeFromPruning: [siteSlug],
 			}
 		);
+		if (data.language !== defaultValues.language) {
+			saveSiteLanguagePreference(data.language);
+		}
 	};
-	const defaultValues = useMemo(
-		() => getSetupFormDefaultValues(siteInfo),
-		[siteInfo]
-	);
 
 	return (
 		<UnconnectedSiteSettingsForm

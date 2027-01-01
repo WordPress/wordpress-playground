@@ -12,6 +12,7 @@ import { parseBlueprint, isMcpServerEnabled } from './router';
 import { OverlayFilesystem, InMemoryFilesystem } from '@wp-playground/storage';
 import { decodeBlueprintHash } from './decode-blueprint-hash';
 import { getDefaultPhpVersionForWordPress } from '../../wordpress-version-compatibility';
+import { getSiteLanguagePreference } from './site-language-preference';
 
 export { decodeBlueprintHash };
 
@@ -333,18 +334,34 @@ function applyQueryOverridesToDeclaration(
 		);
 	}
 
-	// Apply language last so other overrides cannot precede its pre-install preparation.
-	if (query.get('language')) {
-		if (
-			!blueprint?.steps?.find(
-				(step) => step && (step as any).step === 'setSiteLanguage'
-			)
-		) {
-			// An initial language step also selects the language used during installation.
-			blueprint.steps?.unshift({
-				step: 'setSiteLanguage',
-				language: query.get('language')!,
-			});
+	// Only new sites configured from a URL reach this point. Preserve the order
+	// of explicit language steps, even when they follow an import.
+	const steps = blueprint.steps ?? [];
+	const executable = steps.filter(
+		(step): step is StepDefinition => !!step && typeof step === 'object'
+	);
+	if (!executable.some((step) => step.step === 'setSiteLanguage')) {
+		// WordPress 0.7 predates update_option(), used by setSiteLanguage.
+		const canUsePreference =
+			blueprint.preferredVersions!.wp !== '0.7' &&
+			blueprint.features?.networking !== false &&
+			globalThis.navigator?.onLine !== false &&
+			blueprint.constants?.WPLANG === undefined &&
+			blueprint.siteOptions?.WPLANG === undefined &&
+			!executable.some(
+				(step) =>
+					step.step === 'importWordPressFiles' ||
+					(step.step === 'setSiteOptions' &&
+						step.options?.WPLANG !== undefined) ||
+					(step.step === 'defineWpConfigConsts' &&
+						step.consts?.WPLANG !== undefined)
+			);
+		const language =
+			query.get('language') ||
+			(canUsePreference && getSiteLanguagePreference());
+		if (language) {
+			// Only an initial language step localizes WordPress installation.
+			blueprint.steps = [{ step: 'setSiteLanguage', language }, ...steps];
 		}
 	}
 
