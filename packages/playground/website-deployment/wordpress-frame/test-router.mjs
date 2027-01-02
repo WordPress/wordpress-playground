@@ -348,6 +348,8 @@ require ${JSON.stringify(join(webRoot, 'custom-redirects.php'))};
 	// Existing app-handler contracts remain independent of Nginx-owned files.
 	for (const [path, location] of [
 		['/wordpress', 'wordpress.html'],
+		['/wordpress?pr=16534', 'wordpress.html?pr=16534'],
+		['/gutenberg?pr=123', 'gutenberg.html?pr=123'],
 		['/builder/', 'builder.html'],
 		['/builder/index.php', 'builder.html'],
 	]) {
@@ -355,15 +357,10 @@ require ${JSON.stringify(join(webRoot, 'custom-redirects.php'))};
 		assert.equal(response.status, 301, path);
 		assert.equal(response.headers.get('location'), location, path);
 	}
-	const conditional = await request('/wordpress.html', app, {
-		Referer: 'https://wordpress.org/example/',
-	});
-	assert.equal(conditional.status, 302);
-	assert.equal(conditional.headers.get('location'), '/index.html');
 	assert.match(
 		await (
 			await request('/wordpress.html', app, {
-				Referer: 'https://external.example/',
+				Referer: 'https://wordpress.org/example/',
 			})
 		).text(),
 		/wordpress A$/

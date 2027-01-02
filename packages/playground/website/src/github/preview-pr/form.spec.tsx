@@ -55,24 +55,50 @@ describe('PreviewPRForm', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('checks both repositories before resolving a bare PR number', async () => {
-		const fetchMock = vi.fn((input: RequestInfo | URL) => {
-			const url = String(input);
-			const error = url.includes('repo=gutenberg')
-				? 'artifact_expired'
-				: 'invalid_pr_number';
-			return Promise.resolve(verificationError(error));
+	it('checks only PR metadata before redirecting a bare number to startup', async () => {
+		const originalLocation = window.location;
+		let redirectedHref = 'https://playground.wordpress.net/';
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: {
+				pathname: '/',
+				hash: '',
+				search: '',
+				get href() {
+					return redirectedHref;
+				},
+				set href(value: string) {
+					redirectedHref = value;
+				},
+			},
 		});
-		vi.stubGlobal('fetch', fetchMock);
-
-		await renderAndSubmit('79908');
-
-		expect(fetchMock).toHaveBeenCalledTimes(2);
-		expect(String(fetchMock.mock.calls[0][0])).toContain(
-			'repo=wordpress-develop'
+		const fetchMock = vi.fn((input: RequestInfo | URL) =>
+			Promise.resolve(
+				String(input).includes('repo=gutenberg')
+					? verificationSuccess(
+							'Gutenberg change',
+							'2026-06-12T09:30:00Z'
+						)
+					: verificationError('invalid_pr_number')
+			)
 		);
-		expect(String(fetchMock.mock.calls[1][0])).toContain('repo=gutenberg');
-		expect(container.textContent).toContain('artifact has expired');
+		vi.stubGlobal('fetch', fetchMock);
+		try {
+			await renderAndSubmit('79908');
+			expect(fetchMock).toHaveBeenCalledTimes(2);
+			for (const [input] of fetchMock.mock.calls) {
+				expect(String(input)).toContain('pr-details=1');
+				expect(String(input)).not.toContain('preview-link');
+			}
+			expect(redirectedHref).toBe(
+				'https://playground.wordpress.net/?gutenberg-pr=79908'
+			);
+		} finally {
+			Object.defineProperty(window, 'location', {
+				configurable: true,
+				value: originalLocation,
+			});
+		}
 	});
 
 	it('offers a repository choice when both repositories match', async () => {
@@ -164,7 +190,7 @@ describe('PreviewPRForm', () => {
 		expect(container.textContent).not.toContain("Couldn't find PR");
 	});
 
-	it('preserves the WordPress language query parameter when opening a PR preview', async () => {
+	it('redirects an explicit PR URL to startup without looking it up', async () => {
 		const originalLocation = window.location;
 		let redirectedHref =
 			'https://playground.wordpress.net/?language=es_ES&locale=pt_BR&blueprint-url=https%3A%2F%2Fexample.com%2Fb.json';
@@ -172,6 +198,7 @@ describe('PreviewPRForm', () => {
 			configurable: true,
 			value: {
 				pathname: '/',
+				hash: '',
 				search: '?language=es_ES&locale=pt_BR&blueprint-url=https%3A%2F%2Fexample.com%2Fb.json',
 				get href() {
 					return redirectedHref;
@@ -195,11 +222,15 @@ describe('PreviewPRForm', () => {
 				'https://github.com/WordPress/gutenberg/pull/79908'
 			);
 
+			expect(fetch).not.toHaveBeenCalled();
 			const targetUrl = new URL(redirectedHref);
 			expect(targetUrl.searchParams.get('gutenberg-pr')).toBe('79908');
 			expect(targetUrl.searchParams.get('language')).toBe('es_ES');
-			expect(targetUrl.searchParams.get('locale')).toBeNull();
-			expect(targetUrl.searchParams.get('blueprint-url')).toBeNull();
+			expect(targetUrl.searchParams.get('locale')).toBe('pt_BR');
+			expect(targetUrl.searchParams.get('blueprint-url')).toBe(
+				'https://example.com/b.json'
+			);
+			expect(targetUrl.hash).toBe('');
 		} finally {
 			Object.defineProperty(window, 'location', {
 				configurable: true,
@@ -245,9 +276,15 @@ describe('PreviewPRForm', () => {
 	}
 
 	function verificationSuccess(title: string, openedAt: string) {
-		return new Response(JSON.stringify({ title, created_at: openedAt }), {
-			status: 200,
-			headers: { 'Content-Type': 'application/json' },
-		});
+		return new Response(
+			JSON.stringify({
+				title,
+				created_at: openedAt,
+			}),
+			{
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			}
+		);
 	}
 });

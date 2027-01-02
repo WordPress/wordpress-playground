@@ -1,139 +1,182 @@
 import { test, expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
 
-async function submit(page: Page, value: string) {
-	await page.locator('#pr-number').fill(value);
-	await page.locator('#submit').click();
+test.beforeEach(async ({ page }) => {
+	await page.route('https://fonts.googleapis.com/**', (route) =>
+		route.fulfill({ body: '', contentType: 'text/css' })
+	);
+	// The lookup API shares this host; only replace the destination page.
+	await page.route(
+		(url) =>
+			url.origin === 'https://playground.wordpress.net' &&
+			url.pathname === '/',
+		(route) => route.fulfill({ body: 'Preview' })
+	);
+});
+
+for (const [path, repo, number] of [
+	['wordpress.html?pr=16815', 'wordpress-develop', '16815'],
+	[
+		'wordpress.html?pr=github.com/WordPress/wordpress-develop/pull/16815/files',
+		'wordpress-develop',
+		'16815',
+	],
+	['?core-pr=16815', 'wordpress-develop', '16815'],
+	['?gutenberg-pr=88721', 'gutenberg', '88721'],
+	[
+		'gutenberg.html?pr=https://github.com/WordPress/gutenberg/pull/88721/files',
+		'gutenberg',
+		'88721',
+	],
+]) {
+	test(`${path} opens the preview found in the PR comments`, async ({
+		page,
+	}) => {
+		const blueprint = { login: true, landingPage: '/wp-admin' };
+		let lookups = 0;
+		const previewUrl =
+			'https://playground.wordpress.net/#' +
+			encodeURIComponent(JSON.stringify(blueprint));
+		await page.route('**/plugin-proxy.php?**', (route) => {
+			lookups++;
+			const url = new URL(route.request().url());
+			expect(url.searchParams.get('preview-link')).toBe('1');
+			expect(url.searchParams.get('repo')).toBe(repo);
+			expect(url.searchParams.get('pr')).toBe(number);
+			return route.fulfill({
+				json: {
+					preview_url: previewUrl,
+				},
+			});
+		});
+		await page.goto('./' + path);
+		await expect(page).toHaveURL(previewUrl);
+		expect(lookups).toBe(1);
+	});
 }
 
-test('wordpress.html: pasting a Gutenberg PR URL points to the Gutenberg previewer', async ({
-	page,
-}) => {
-	await page.goto('./wordpress.html');
-	await submit(page, 'https://github.com/WordPress/gutenberg/pull/78937');
-	await expect(
-		page.getByRole('link', { name: 'Gutenberg PR previewer' })
-	).toHaveAttribute('href', './gutenberg.html');
-});
-
-test('wordpress.html: non-PR input shows a wordpress-develop-specific error', async ({
-	page,
-}) => {
-	await page.goto('./wordpress.html');
-	await submit(page, 'not-a-pr');
-	await expect(page.locator('#error')).toHaveText(
-		'Please enter a valid wordpress-develop PR number or URL.'
+test('carries launch options into the pinned preview', async ({ page }) => {
+	const artifactUrl =
+		'https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=gutenberg&artifact-id=456&pr=88721';
+	const install = {
+		step: 'installPlugin',
+		pluginData: { resource: 'url', url: artifactUrl },
+	};
+	const previewUrl =
+		'https://playground.wordpress.net/#' +
+		encodeURIComponent(JSON.stringify({ steps: [install] }));
+	await page.route('**/plugin-proxy.php?**', (route) =>
+		route.fulfill({ json: { preview_url: previewUrl } })
 	);
-});
-
-test('wordpress.html: malformed wordpress-develop PR URL shows a validation error', async ({
-	page,
-}) => {
-	await page.goto('./wordpress.html');
-	await submit(
-		page,
-		'https://github.com/WordPress/wordpress-develop/pull/not-a-number'
-	);
-	await expect(page.locator('#error')).toHaveText(
-		'Please enter a valid wordpress-develop PR number or URL.'
-	);
-});
-
-test('wordpress.html: a numeric PR is forwarded to plugin-proxy', async ({
-	page,
-}) => {
-	let capturedUrl = '';
-	await page.route('**/plugin-proxy.php*', (route) => {
-		capturedUrl = route.request().url();
-		return route.fulfill({
-			status: 400,
-			contentType: 'application/json',
-			body: JSON.stringify({ error: 'artifact_expired' }),
-		});
-	});
-	await page.goto('./wordpress.html');
-	await submit(page, '12345');
-	await expect(page.locator('#error')).toContainText('artifact has expired');
-	expect(capturedUrl).toContain('repo=wordpress-develop');
-	expect(capturedUrl).toContain('pr=12345');
-});
-
-test('wordpress.html: whitespace around the PR value is trimmed', async ({
-	page,
-}) => {
-	let capturedUrl = '';
-	await page.route('**/plugin-proxy.php*', (route) => {
-		capturedUrl = route.request().url();
-		return route.fulfill({
-			status: 400,
-			contentType: 'application/json',
-			body: JSON.stringify({ error: 'artifact_expired' }),
-		});
-	});
-	await page.goto('./wordpress.html');
-	await submit(page, '  12345\n');
-	await expect(page.locator('#error')).toContainText('artifact has expired');
-	expect(capturedUrl).toContain('pr=12345');
-});
-
-test('gutenberg.html: pasting a wordpress-develop PR URL points to the WordPress previewer', async ({
-	page,
-}) => {
-	await page.goto('./gutenberg.html');
-	await submit(
-		page,
-		'https://github.com/WordPress/wordpress-develop/pull/9999'
-	);
-	await expect(
-		page.getByRole('link', { name: 'WordPress PR previewer' })
-	).toHaveAttribute('href', './wordpress.html');
-});
-
-test('gutenberg.html: non-PR input shows a gutenberg-specific error', async ({
-	page,
-}) => {
-	await page.goto('./gutenberg.html');
-	await submit(page, 'oh-no');
-	await expect(page.locator('#error')).toHaveText(
-		'Please enter a valid gutenberg PR number or URL.'
-	);
-});
-
-test('gutenberg.html: malformed Gutenberg PR URL shows a validation error', async ({
-	page,
-}) => {
-	await page.goto('./gutenberg.html');
-	await submit(
-		page,
-		'https://github.com/WordPress/gutenberg/pull/not-a-number'
-	);
-	await expect(page.locator('#error')).toHaveText(
-		'Please enter a valid gutenberg PR number or URL.'
-	);
-});
-
-test('gutenberg.html: ?pr= URL param is extracted before reaching plugin-proxy', async ({
-	page,
-}) => {
-	let capturedUrl = '';
-	await page.route('**/plugin-proxy.php*', (route) => {
-		capturedUrl = route.request().url();
-		return route.fulfill({
-			status: 400,
-			contentType: 'application/json',
-			body: JSON.stringify({ error: 'no_ci_runs' }),
-		});
-	});
 	await page.goto(
-		'./gutenberg.html?pr=' +
-			encodeURIComponent(
-				'https://github.com/WordPress/gutenberg/pull/78937'
-			)
+		'./gutenberg.html?' +
+			new URLSearchParams({
+				pr: '88721',
+				language: 'es_ES',
+				mode: 'seamless',
+				php: '8.2',
+				networking: 'no',
+				storage: 'temp',
+				'can-save': 'no',
+				plugin: 'hello-dolly',
+				theme: 'twentytwentyfive',
+				url: '/wp-admin/edit.php',
+				'import-site': 'https://example.com/site.zip',
+			})
 	);
-	await expect(page.locator('#error')).toContainText(
-		'GitHub CI did not finish building the PR 78937 yet'
+	await expect(page).toHaveURL(/^https:\/\/playground\.wordpress\.net\//);
+	const destination = new URL(page.url());
+	expect(destination.searchParams.get('language')).toBe('es_ES');
+	expect(destination.searchParams.get('mode')).toBe('seamless');
+	for (const [name, value] of Object.entries({
+		php: '8.2',
+		networking: 'no',
+		storage: 'temp',
+		'can-save': 'no',
+	})) {
+		expect(destination.searchParams.get(name)).toBe(value);
+	}
+	expect(JSON.parse(decodeURIComponent(destination.hash.slice(1)))).toEqual({
+		plugins: ['hello-dolly'],
+		landingPage: '/wp-admin/edit.php',
+		steps: [
+			{
+				step: 'importWordPressFiles',
+				wordPressFilesZip: {
+					resource: 'url',
+					url: 'https://example.com/site.zip',
+				},
+			},
+			{
+				step: 'installTheme',
+				themeData: {
+					resource: 'wordpress.org/themes',
+					slug: 'twentytwentyfive',
+				},
+				options: { activate: true },
+				progress: { weight: 2 },
+			},
+			install,
+		],
+	});
+});
+
+test('rejects invalid input and offers GitHub when lookup fails', async ({
+	page,
+}) => {
+	await page.route('**/plugin-proxy.php?**', (route) =>
+		route.fulfill({
+			status: 400,
+			json: { error: 'preview_link_not_found' },
+		})
 	);
-	expect(capturedUrl).toContain('repo=gutenberg');
-	expect(capturedUrl).toContain('pr=78937');
-	expect(capturedUrl).not.toContain('github.com');
+	await page.goto('./wordpress.html');
+	const input = page.getByRole('textbox');
+	await input.fill('https://example.com/pull/123');
+	await input.press('Enter');
+	await expect(page.getByRole('alert')).toBeVisible();
+	await input.fill('16815');
+	await input.press('Enter');
+	await expect(
+		page.getByRole('link', { name: 'View pull request on GitHub' })
+	).toHaveAttribute(
+		'href',
+		'https://github.com/WordPress/wordpress-develop/pull/16815'
+	);
+	await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+	await expect(page).toHaveURL(/core-pr=16815/);
+});
+
+// A second lookup can fail after Core has resolved successfully.
+test('links to the failed PR in a combined preview', async ({ page }) => {
+	await page.route('**/plugin-proxy.php?**', (route) => {
+		const repo = new URL(route.request().url()).searchParams.get('repo');
+		return repo === 'gutenberg'
+			? route.fulfill({
+					status: 400,
+					json: { error: 'preview_link_not_found' },
+				})
+			: route.fulfill({
+					json: {
+						preview_url:
+							'https://playground.wordpress.net/#' +
+							encodeURIComponent(
+								JSON.stringify({
+									preferredVersions: {
+										wp: 'https://example.com/core.zip',
+									},
+								})
+							),
+					},
+				});
+	});
+	await page.goto('./?core-pr=16815&gutenberg-pr=88721');
+	await expect(
+		page.getByRole('link', { name: 'View pull request on GitHub' })
+	).toHaveAttribute(
+		'href',
+		'https://github.com/WordPress/gutenberg/pull/88721'
+	);
+	await expect(
+		page.getByRole('link', { name: 'Choose another pull request' })
+	).toHaveAttribute('href', /gutenberg.html$/);
 });

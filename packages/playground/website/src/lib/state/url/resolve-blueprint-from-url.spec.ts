@@ -8,7 +8,10 @@ import type {
 } from '@wp-playground/client';
 import { resolveRuntimeConfiguration } from '@wp-playground/blueprints';
 import { InMemoryFilesystem } from '@wp-playground/storage';
-import { applyQueryOverrides } from './resolve-blueprint-from-url';
+import {
+	applyQueryOverrides,
+	resolveBlueprintFromURL,
+} from './resolve-blueprint-from-url';
 
 const createBlueprint = {
 	v1: (networking: boolean): Blueprint => ({ features: { networking } }),
@@ -76,19 +79,21 @@ describe('applyQueryOverrides', () => {
 
 	// Contract: URL language reaches fresh installation even when other overrides prepend steps.
 	// Preview and compatibility overrides independently mutate the compiled step sequence.
-	it.each(['gutenberg-pr=123', 'wp=6.3', 'wp=6.3&gutenberg-pr=123'])(
-		'infers pre-install language with %j',
-		async (overrides) => {
-			const overridden = await applyQueryOverrides(
-				{ steps: [] },
-				new URLSearchParams(`${overrides}&language=de_DE`)
-			);
-			const configuration = await resolveRuntimeConfiguration(overridden);
-			expect(configuration.preInstallSteps).toEqual([
-				{ step: 'setSiteLanguage', language: 'de_DE' },
-			]);
-		}
-	);
+	it.each([
+		'',
+		'gutenberg-branch=feature',
+		'wp=6.3',
+		'wp=6.3&gutenberg-branch=feature',
+	])('infers pre-install language with %j', async (overrides) => {
+		const overridden = await applyQueryOverrides(
+			{},
+			new URLSearchParams(`${overrides}&language=de_DE`)
+		);
+		const configuration = await resolveRuntimeConfiguration(overridden);
+		expect(configuration.preInstallSteps).toEqual([
+			{ step: 'setSiteLanguage', language: 'de_DE' },
+		]);
+	});
 
 	it('applies networking to a PHP-only Blueprint v1', async () => {
 		const overridden = await applyQueryOverrides(
@@ -101,4 +106,63 @@ describe('applyQueryOverrides', () => {
 			features: { networking: false },
 		});
 	});
+});
+
+// API-created sites must preserve both pinned builds after applying query overrides.
+it('resolves combined PRs and keeps their artifacts when applying launch options', async () => {
+	const coreArtifact =
+		'https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=wordpress-develop&artifact-id=100&pr=123';
+	const pluginArtifact =
+		'https://playground.wordpress.net/plugin-proxy.php?org=WordPress&repo=gutenberg&artifact-id=200&pr=456';
+	const install = {
+		step: 'installPlugin',
+		pluginData: { resource: 'url', url: pluginArtifact },
+	};
+	const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+		const repo = new URL(String(input)).searchParams.get('repo');
+		const published =
+			repo === 'wordpress-develop'
+				? { preferredVersions: { wp: coreArtifact }, steps: [] }
+				: { steps: [install] };
+		return new Response(
+			JSON.stringify({
+				preview_url:
+					'https://playground.wordpress.net/#' +
+					encodeURIComponent(JSON.stringify(published)),
+			})
+		);
+	});
+	vi.stubGlobal('fetch', fetchMock);
+	try {
+		const url = new URL(
+			'https://playground.wordpress.net/?core-pr=123&gutenberg-pr=456&wp=6.3&language=de_DE&url=/wp-admin/edit.php&import-site=https://example.com/site.zip?token=123'
+		);
+		url.hash = encodeURIComponent(
+			JSON.stringify({
+				steps: [{ step: 'runPHP', code: '<?php echo 123;' }],
+			})
+		);
+		const resolved = await resolveBlueprintFromURL(url);
+		const blueprint = (await applyQueryOverrides(
+			resolved.blueprint,
+			url.searchParams
+		)) as BlueprintV1Declaration;
+		expect(blueprint.preferredVersions?.wp).toBe(coreArtifact);
+		expect(blueprint.landingPage).toBe('/wp-admin/edit.php');
+		expect(blueprint.steps).toEqual([
+			{ step: 'setSiteLanguage', language: 'de_DE' },
+			{
+				step: 'importWordPressFiles',
+				wordPressFilesZip: {
+					resource: 'url',
+					url: 'https://example.com/site.zip?token=123',
+				},
+			},
+			{ step: 'runPHP', code: '<?php echo 123;' },
+			install,
+		]);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	} finally {
+		vi.unstubAllGlobals();
+	}
 });

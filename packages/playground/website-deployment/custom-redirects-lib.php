@@ -143,33 +143,9 @@ function playground_handle_request( $build_directory = null, $wordpress_origin =
 	//
 	$redirect = playground_maybe_redirect( $requested_path );
 	if ( false !== $redirect ) {
-		// Disable edge caching because this resource may be redirected by PHP.
-		// Note: Using the header `Vary: Referer` does not seem to affect cacheability.
-		$may_edge_cache = false;
-
-		if ( isset( $redirect['internal' ] ) && $redirect['internal'] ) {
-			$requested_path = $redirect['location'];
-		} else {
-			$should_redirect = true;
-			if ( isset( $redirect['condition']['referers'] ) ) {
-				$should_redirect = false;
-				if ( isset( $_SERVER['HTTP_REFERER'] ) ) {
-					foreach ( $redirect['condition']['referers'] as $referer ) {
-						if ( str_starts_with( $_SERVER['HTTP_REFERER'], $referer ) ) {
-							$should_redirect = true;
-							break;
-						}
-					}
-				}
-			}
-
-			if ( $should_redirect ) {
-				$log( "Redirecting to '{$redirect['location']}' with status '{$redirect['status']}'" );
-				header( "Location: {$redirect['location']}" );
-				http_response_code( $redirect['status'] );
-				die();
-			}
-		}
+		$log( "Redirecting to '{$redirect['location']}' with status '{$redirect['status']}'" );
+		header( "Location: {$redirect['location']}", true, $redirect['status'] );
+		die();
 	}
 
 	//
@@ -445,16 +421,13 @@ function playground_maybe_redirect( $requested_path ) {
 		);
 	}
 
-	if ( str_ends_with( $requested_path, '/wordpress' ) ) {
+	if ( str_ends_with( $requested_path, '/wordpress' ) || str_ends_with( $requested_path, '/gutenberg' ) ) {
+		$location = basename( $requested_path ) . '.html';
+		if ( isset( $_GET['pr'] ) && is_string( $_GET['pr'] ) ) {
+			$location .= '?pr=' . rawurlencode( $_GET['pr'] );
+		}
 		return array(
-			'location' => 'wordpress.html',
-			'status' => 301
-		);
-	}
-
-	if ( str_ends_with( $requested_path, '/gutenberg' ) ) {
-		return array(
-			'location' => 'gutenberg.html',
+			'location' => $location,
 			'status' => 301
 		);
 	}
@@ -484,19 +457,6 @@ function playground_maybe_redirect( $requested_path ) {
 		return array(
 			'location' => '/',
 			'status' => 301
-		);
-	}
-
-	if ( str_ends_with( $requested_path, '/wordpress.html' ) ) {
-		return array(
-			'condition' => array(
-				'referers' => array(
-					'https://developer.wordpress.org/',
-					'https://wordpress.org/',
-				),
-			),
-			'location' => '/index.html',
-			'status' => 302,
 		);
 	}
 
