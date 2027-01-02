@@ -1,4 +1,5 @@
 ---
+title: API JavaScript do WordPress Playground
 slug: /developers/apis/javascript-api
 description: Incorpore o WordPress Playground num iframe. Use a API JavaScript para controlar o site e rodar código PHP no navegador.
 ---
@@ -27,7 +28,9 @@ O WordPress Playground é uma aplicação que funciona no navegador. O termo API
 
 <!-- ## Quick start -->
 
-## Início rápido
+<a id="início-rápido"></a>
+
+## Início rápido {#quick-start}
 
 <!-- To use the JavaScript API, you'll need: -->
 

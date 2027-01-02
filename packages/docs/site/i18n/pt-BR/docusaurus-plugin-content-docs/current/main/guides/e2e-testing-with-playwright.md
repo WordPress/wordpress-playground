@@ -35,7 +35,7 @@ Este guia pressupõe familiaridade com desenvolvimento de plugins ou temas WordP
 
 ## Pré-requisitos
 
-- **Node.js 20+** e superior
+- **Node.js 20.18** ou posterior
 - Um plugin/tema WordPress ou um site WordPress completo para testar
 - **Recomendado:** habilite a regra ESLint `@typescript-eslint/no-floating-promises` para detectar `await` ausente em chamadas assíncronas do Playwright
 
@@ -126,13 +126,21 @@ Then add `baseURL: "http://localhost:9500"` to the `use` section above. Note tha
 
 **Usando baseURL com portas dinâmicas**
 
-Por padrão, o Playground usará a porta `9400`. Se você quiser selecionar uma porta diferente, passe `port: [NOVO_NÚMERO_DE_PORTA]` nas opções do `runCLI` para selecionar uma porta diferente:
+<!--
+By default, Playground uses port `9400` when it is free. To use a different port, pass `port: [NEW_PORT_NUMBER]` in the `runCLI` options:
+-->
+
+Por padrão, o Playground usa a porta `9400` quando está livre. Para escolher outra porta, passe `port: [NEW_PORT_NUMBER]` nas opções de `runCLI`.
 
 ```typescript
 const cli = await runCLI({ command: 'server', port: 9500, blueprint });
 ```
 
-Em seguida, adicione `baseURL: "http://localhost:9500"` na seção `use` acima. Observe que `testMatch` tem como padrão `**/*.spec.ts` — personalize se seus arquivos de teste usarem um padrão de nomenclatura diferente.
+<!--
+Then add `baseURL: "http://localhost:9500"` to the `use` section above. Playwright runs `.spec` and `.test` files by default. Set `testMatch` if your test files use a different naming pattern.
+-->
+
+Em seguida, adicione `baseURL: "http://localhost:9500"` à seção `use` acima. Por padrão, o Playwright executa os arquivos `.spec` e `.test`. Defina `testMatch` se os testes seguirem outro padrão de nomes.
 
 </div>
 
@@ -156,15 +164,15 @@ O projeto WordPress Playground usa timeouts ainda maiores (300s de teste, 60s de
 Create `tests/e2e/plugin.spec.ts`:
 -->
 
-### Primeiro arquivo de teste
+### Primeiro arquivo de teste {#first-test-file}
 
 Crie `tests/e2e/plugin.spec.ts`:
 
 ```typescript
 import { test, expect } from '@playwright/test';
-import { runCLI } from '@wp-playground/cli';
+import { runCLI, type RunCLIServer } from '@wp-playground/cli';
 
-let cli: Awaited<ReturnType<typeof runCLI>>;
+let cli: RunCLIServer;
 
 test.beforeAll(async () => {
 	cli = await runCLI({
@@ -177,12 +185,12 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-	await cli?.server?.close();
+	await cli?.[Symbol.asyncDispose]();
 });
 
 test('WordPress dashboard loads', async ({ page }) => {
 	await page.goto(`${cli.serverUrl}/wp-admin/`);
-	// WordPress core admin elements lack ARIA roles — CSS selectors are acceptable here
+	// Este elemento do painel não tem uma função ARIA específica. Use o ID.
 	await expect(page.locator('#wpbody-content')).toBeVisible();
 	await expect(page).toHaveTitle(/Dashboard/);
 });
@@ -266,13 +274,13 @@ await page.locator("#submit").click();
 > Observação: o WordPress Playground usa a interface de administração em inglês por padrão, então os textos dos botões (como "Save Changes") aparecem em inglês.
 
 ```typescript
-// ✅ Preferido: localizador semântico (funciona porque o WP renderiza um <button> real)
+// Prefira o localizador semântico. O WordPress renderiza um elemento <button>.
 await page.getByRole('button', { name: 'Save Changes' }).click();
 
-// ⚠️ Aceitável: ID de teste que você adicionou à marcação do seu plugin
+// Você também pode usar o ID de teste que adicionou ao HTML do plugin.
 await page.getByTestId('save-settings').click();
 
-// ❌ Evite: seletor CSS frágil vinculado à marcação do WordPress
+// Evite seletores CSS que podem deixar de funcionar se o HTML do WordPress mudar.
 await page.locator('#submit').click();
 ```
 
@@ -290,7 +298,11 @@ Run `npx playwright codegen localhost:9400/wp-admin/` to open a browser and reco
 
 **Gerar localizadores automaticamente**
 
-Execute `npx playwright codegen localhost:9400/wp-admin/` para abrir um navegador e gravar interações. O Playwright gera código de localizador conforme você clica, ajudando a descobrir quais localizadores semânticos funcionam para cada elemento.
+<!--
+From your plugin or theme root directory, start a Playground server with `npx @wp-playground/cli server --auto-mount --login`. It mounts and activates your project. In a second terminal, run `npx playwright codegen localhost:9400/wp-admin/` to open a browser and record interactions. If the server prints a different port, use that one. Playwright generates locator code as you click, helping you discover which semantic locators work for each element.
+-->
+
+Na raiz do plugin ou tema, execute `npx @wp-playground/cli server --auto-mount --login` para iniciar um servidor do Playground. O comando monta e ativa o projeto. Em outro terminal, execute `npx playwright codegen localhost:9400/wp-admin/` para abrir o navegador e gravar as interações. Se o servidor indicar outra porta, use a porta exibida. A cada clique, o Playwright gera código que ajuda a identificar os localizadores semânticos adequados para o elemento.
 
 </div>
 
@@ -325,11 +337,11 @@ Os localizadores do Playwright esperam automaticamente que os elementos apareça
 Asserções web-first repetem automaticamente até a condição ser atendida ou o timeout expirar. Sempre prefira-as em vez de verificações manuais:
 
 ```typescript
-// ✅ Asserção web-first (repete automaticamente até visível ou timeout)
-await expect(page.getByText('Configurações salvas')).toBeVisible();
+// A asserção web-first se repete até o texto aparecer ou o tempo limite expirar.
+await expect(page.getByText('Settings saved')).toBeVisible();
 
-// ❌ Verificação manual (sem retry — instável se o elemento aparecer com atraso)
-expect(await page.getByText('Configurações salvas').isVisible()).toBe(true);
+// A verificação manual ocorre uma única vez e pode falhar se o texto demorar a aparecer.
+expect(await page.getByText('Settings saved').isVisible()).toBe(true);
 ```
 
 ### Asserções suaves
@@ -354,7 +366,11 @@ The `runCLI` function starts a local Playground server and returns an object wit
 
 ### Iniciando um servidor Playground
 
-A função `runCLI` inicia um servidor Playground local e retorna um objeto com `serverUrl` (a string da URL) e `server` (a instância do servidor HTTP). Passe um Blueprint para configurar a instância do WordPress:
+<!--
+The `runCLI` function starts a local Playground server and returns an object with `serverUrl` (the URL string) and `server` (the HTTP server instance). When your tests finish, call `[Symbol.asyncDispose]()` on the returned object to stop the server and clean up its resources. Pass a Blueprint to configure the WordPress instance:
+-->
+
+A função `runCLI` inicia um servidor local do Playground e retorna um objeto com `serverUrl` (a URL em formato de string) e `server` (a instância do servidor HTTP). Ao concluir os testes, chame `[Symbol.asyncDispose]()` no objeto retornado para encerrar o servidor e liberar os recursos. Passe um Blueprint para configurar a instância do WordPress.
 
 ```typescript
 const cli = await runCLI({
@@ -391,9 +407,9 @@ test.describe('Plugin settings', () => {
 		cli = await runCLI({ command: 'server', blueprint });
 	});
 	test.afterAll(async () => {
-		await cli?.server?.close();
+		await cli?.[Symbol.asyncDispose]();
 	});
-	// Tests share the same WordPress instance
+	// Os testes compartilham a mesma instância do WordPress.
 });
 ```
 
@@ -408,7 +424,7 @@ test.beforeEach(async () => {
 	cli = await runCLI({ command: 'server', blueprint });
 });
 test.afterEach(async () => {
-	await cli?.server?.close();
+	await cli?.[Symbol.asyncDispose]();
 });
 ```
 
@@ -461,9 +477,12 @@ Monte o diretório do seu plugin local na instância do Playground:
 ```typescript
 const cli = await runCLI({
 	command: 'server',
-	mount: {
-		'./': '/wordpress/wp-content/plugins/my-plugin',
-	},
+	mount: [
+		{
+			hostPath: './',
+			vfsPath: '/wordpress/wp-content/plugins/my-plugin',
+		},
+	],
 	blueprint: {
 		preferredVersions: { php: '8.3', wp: 'latest' },
 		login: true,
@@ -567,13 +586,13 @@ await page.getByRole("link", { name: "My Plugin" }).first().click();
 #### Lidando com elementos comuns da UI do admin
 
 ```typescript
-// Dispensar avisos do admin do WordPress (o WP adiciona aria-label aos botões de dispensar)
+// Dispense o primeiro aviso do painel. O WordPress usa aria-label nesses botões.
 await page.getByRole('button', { name: 'Dismiss this notice' }).first().click();
 
-// Aguardar o carregamento da barra admin — sem função ARIA disponível, use locator
+// Aguarde a barra de administração pelo ID, pois ela não tem uma função ARIA específica.
 await page.locator('#wpadminbar').waitFor();
 
-// Navegar pelo menu admin
+// Acesse a página do plugin pelo menu do painel.
 await page.getByRole('link', { name: 'My Plugin' }).first().click();
 ```
 
@@ -585,13 +604,13 @@ await page.getByRole('link', { name: 'My Plugin' }).first().click();
 
 ```typescript
 test('plugin shortcode renders on front end', async ({ page }) => {
-	// Navigate to a page with the shortcode
+	// Acesse uma página que contém o shortcode.
 	await page.goto(`${cli.serverUrl}/?p=2`);
 
-	// Recommend: add data-testid="my-plugin-widget" to your plugin markup
+	// Adicione data-testid="my-plugin-widget" ao HTML do plugin.
 	await expect(page.getByTestId('my-plugin-widget')).toBeVisible();
 	await expect(page.getByTestId('my-plugin-widget')).toContainText('Expected content');
-	// Or use CSS if you don't control the markup:
+	// Se você não puder alterar o HTML, use um seletor CSS.
 	// await expect(page.locator(".my-plugin-widget")).toBeVisible();
 });
 
@@ -681,15 +700,21 @@ const versionMatrix = [
 	{ php: '8.1', wp: '6.5' },
 	{ php: '8.2', wp: '6.7' },
 	{ php: '8.3', wp: 'latest' },
-];
+] as const;
 
 for (const { php, wp } of versionMatrix) {
 	test.describe(`PHP ${php} + WP ${wp}`, () => {
-		let versionCli: Awaited<ReturnType<typeof runCLI>>;
+		let versionCli: RunCLIServer;
 
 		test.beforeAll(async () => {
 			versionCli = await runCLI({
 				command: 'server',
+				mount: [
+					{
+						hostPath: './',
+						vfsPath: '/wordpress/wp-content/plugins/my-plugin',
+					},
+				],
 				blueprint: {
 					preferredVersions: { php, wp },
 					login: true,
@@ -705,7 +730,7 @@ for (const { php, wp } of versionMatrix) {
 
 		test('admin page loads without errors', async ({ page }) => {
 			await page.goto(`${versionCli.serverUrl}/wp-admin/options-general.php?page=my-plugin`);
-			// WordPress core elements use CSS selectors — no ARIA roles available
+			// Use seletores CSS para elementos sem uma função ARIA específica.
 			await expect(page.locator('.error')).not.toBeVisible();
 			await expect(page.locator('#wpbody-content')).toBeVisible();
 		});
@@ -716,23 +741,17 @@ for (const { php, wp } of versionMatrix) {
 		});
 
 		test.afterAll(async () => {
-			await versionCli?.server?.close();
+			await versionCli?.[Symbol.asyncDispose]();
 		});
 	});
 }
 ```
 
 <!--
-The `preferredVersions` property in the Blueprint controls which PHP and WordPress versions the Playground instance uses. Supported ranges: PHP 7.4–8.5, WordPress 6.3–6.8+, plus `latest`, `nightly`, and `beta`. For type-safe PHP version values, use the `SupportedPHPVersion` type from `@php-wasm/universal`.
-
-## Running tests in CI/CD
-
-### GitHub Actions
-
-Create `.github/workflows/e2e-tests.yml`:
+The `preferredVersions` property in the Blueprint controls which PHP and WordPress versions the Playground instance uses. Supported ranges: PHP 7.4–8.5, WordPress 6.3 and later, plus `latest`, `nightly`, and `beta`. For type-safe PHP version values, use the `SupportedPHPVersion` type from `@php-wasm/universal`.
 -->
 
-A propriedade `preferredVersions` no Blueprint controla quais versões de PHP e WordPress a instância Playground usa. Intervalos suportados: PHP 7.4–8.5, WordPress 6.3–6.8+, além de `latest`, `nightly` e `beta`. Para valores de versão PHP com segurança de tipos, use o tipo `SupportedPHPVersion` de `@php-wasm/universal`.
+A propriedade `preferredVersions` do Blueprint controla as versões do PHP e do WordPress. São aceitos PHP 7.4 a 8.5, WordPress 6.3 ou posterior e os valores `latest`, `nightly` e `beta`. Para validar os tipos das versões do PHP, use `SupportedPHPVersion` de `@php-wasm/universal`.
 
 ## Executando testes em CI/CD
 
@@ -872,7 +891,7 @@ npx playwright test --debug
 **Trace viewer** — inspect a timeline of actions, DOM snapshots, and network requests from a failed test. The `trace: "on-first-retry"` setting in the config above captures traces automatically:
 
 ```bash
-npx playwright show-trace test-results/plugin-spec-ts/trace.zip
+npx playwright show-trace test-results/<test-folder>/trace.zip
 ```
 
 **UI mode** — run tests in a visual interface where you can watch, filter, and re-run them:
@@ -890,10 +909,14 @@ npx playwright test --ui
 npx playwright test --debug
 ```
 
-**Visualizador de trace** — inspecione uma linha do tempo de ações, capturas de DOM e requisições de rede de um teste que falhou. A configuração `trace: "on-first-retry"` no config acima captura traces automaticamente:
+<!--
+**Trace viewer** — inspect a timeline of actions, DOM snapshots, and network requests from a failed test. With `trace: "on-first-retry"` in the config above, Playwright records a trace when it retries a failed test, which happens only in CI (`retries: 2`). It saves `trace.zip` in that test's folder under `test-results/`. To record traces locally, run `npx playwright test --trace on`. To open a trace, replace `<test-folder>` in this command with that folder's name:
+-->
+
+**Visualizador de rastreamento** — Inspecione as ações, as capturas do DOM e as requisições de rede de um teste que falhou. Com `trace: "on-first-retry"`, o Playwright grava o rastreamento ao repetir um teste com falha. Na configuração acima, isso só acontece na integração contínua (`retries: 2`). O arquivo `trace.zip` fica na pasta do teste em `test-results/`. Para gravar localmente, execute `npx playwright test --trace on`. Para abrir a gravação, substitua `<test-folder>` pelo nome da pasta do teste no comando a seguir.
 
 ```bash
-npx playwright show-trace test-results/plugin-spec-ts/trace.zip
+npx playwright show-trace test-results/<test-folder>/trace.zip
 ```
 
 **Modo UI** — execute os testes em uma interface visual onde você pode assistir, filtrar e reexecutá-los:

@@ -1,5 +1,5 @@
 ---
-title: Build
+title: Construir
 slug: /about/build
 description: Desenvolva com o WordPress Playground no navegador ou no VS Code. Edite temas de blocos e envie as alterações no GitHub.
 sidebar_class_name: navbar-build-item
@@ -71,49 +71,39 @@ Mais alguns exemplos deste fluxo de trabalho:
 
 ## Sincronizar sua instância do playground com uma pasta local e criar Pull Requests no GitHub {#synchronize-your-playground-with-a-local-folder-and-create-github-pull-requests}
 
-![Storage Type Device Snapshot](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/about/storage-type-device.webp)
-
 <!--
-With Google Chrome you can synchronize your Playground instance with a local directory, that can be either:
-
--   And empty directory – to save this Playground and start syncing
--   An existing directory – to load it here and start syncing
+In the Dock, click the **Autosaved** or **Unsaved** save status, select **Save
+in a local directory**, click **Choose...**, and select a directory dedicated
+to this Playground. After granting write access, click **Save**. Playground
+copies the current site into the selected directory and overwrites files with
+matching names; it does not import an existing site from that directory.
 -->
 
-Com o Google Chrome você pode sincronizar sua instância do Playground com um diretório local, que pode ser:
-
-- Um diretório vazio – para salvar este Playground e começar a sincronizar
-- Um diretório existente – para carregá-lo aqui e começar a sincronizar
+No Dock, clique em **Autosaved** ou **Unsaved**, selecione **Save in a local directory**, clique em **Choose...** e escolha um diretório exclusivo para este Playground. Conceda permissão de gravação e clique em **Save**. O Playground copia o site atual para o diretório e sobrescreve os arquivos com nomes iguais. Ele não importa um site que já esteja nessa pasta.
 
 <!--
-<div class="callout callout-info">
-
-This feature is only available for Google Chrome for now. It won't work with other browsers, yet.
-
-</div>
+![The Store permanently pane with local-directory storage selected](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/store-permanently-local-directory.webp)
 -->
 
-<div class="callout callout-info">
-
-Este recurso está disponível apenas para o Google Chrome por enquanto. Não funcionará com outros navegadores ainda.
-
-</div>
+![Painel Store permanently com a opção de armazenamento em diretório local selecionada](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/store-permanently-local-directory.webp)
 
 <!--
-Regarding changes done on both sides of the connection:
-
--   Files changed in Playground will be synchronized to your computer.
--   Files changed on your computer will not be synchronized to Playground. You'll need to click the "Sync local files" button.
-
-With this workflow you can create directly GitHub PRs from your changes done on your local directory.
+Local-directory storage uses the File System Access API, so availability depends on browser and platform support for choosing and writing to directories. Chromium-based desktop browsers usually support it. Browsers without that capability can still use browser storage and ZIP export. See [Browser support](/developers/limitations#browser-support) for the broader compatibility model.
 -->
 
-Quanto às alterações feitas em ambos os lados da conexão:
+O armazenamento em diretório local usa a API File System Access. A disponibilidade depende do suporte do navegador e da plataforma à seleção de diretórios e à gravação de arquivos. Navegadores de computador baseados no Chromium geralmente oferecem esse suporte. Nos demais, você pode usar o armazenamento do navegador e exportar um ZIP. Consulte [Suporte a navegadores](/developers/limitations#browser-support) para saber mais sobre a compatibilidade.
 
-- Arquivos alterados no Playground serão sincronizados para o seu computador.
-- Arquivos alterados no seu computador não serão sincronizados para o Playground. Você precisará clicar no botão "Sync local files".
+<!--
+Files changed in Playground are written to the selected directory. Files changed on disk are not pulled into the running Playground automatically. For a local-directory Playground, open the **Saved** status menu in the Dock and choose **Reload files from disk** when you want Playground to read the current files from the directory.
+-->
 
-Com este fluxo de trabalho você pode criar diretamente PRs do GitHub a partir das suas alterações feitas no seu diretório local.
+O Playground grava as alterações no diretório selecionado. As alterações feitas no disco não são carregadas automaticamente no Playground em execução. Para ler os arquivos atuais do diretório local, abra o menu **Saved** no Dock e escolha **Reload files from disk**.
+
+<!--
+With this workflow, you can create GitHub PRs directly from changes made in your local directory.
+-->
+
+Com esse fluxo, você pode criar pull requests no GitHub a partir das alterações no diretório local.
 
 <!--
 See here a little demo of this workflow in action:

@@ -79,11 +79,11 @@ cd packages/your-new-package
 npm publish --access public
 ```
 
-Isso cria o pacote no registro do npm sob sua conta.
-
 <!--
-This creates the package on the npm registry under your account.
- -->
+This creates the package on the npm registry, under the organization that owns its scope (`wp-playground` for `@wp-playground/*` packages, `php-wasm` for `@php-wasm/*` packages).
+-->
+
+Isso cria o pacote no registro do npm, na organização responsável pelo escopo. A organização `wp-playground` gerencia os pacotes `@wp-playground/*` e `php-wasm` gerencia os pacotes `@php-wasm/*`.
 
 ### 2. Configure a publicação confiável
 
@@ -97,37 +97,41 @@ Após a publicação inicial, acesse as configurações do pacote em npmjs.com e
 After the initial publish, go to the package's settings on npmjs.com and set up OIDC trusted publishing:
  -->
 
-1. Navegue até seu pacote em [npmjs.com](https://www.npmjs.com)
-2. Vá para **Settings** → **Configure Trusted Publishers**
-3. Adicione um novo publicador confiável com estas configurações:
-    - **Repository owner**: `WordPress`
-    - **Repository name**: `wordpress-playground`
-    - **Workflow filename**: `publish-npm-packages.yml`
-    - **Environment**: `npm`
-
 <!--
 1. Navigate to your package on [npmjs.com](https://www.npmjs.com)
 2. Go to **Settings** → **Configure Trusted Publishers**
-3. Add a new trusted publisher with these settings:
+3. Add a new trusted publisher with these settings. All of them are case-sensitive!
     - **Repository owner**: `WordPress`
     - **Repository name**: `wordpress-playground`
     - **Workflow filename**: `publish-npm-packages.yml`
     - **Environment**: `npm`
- -->
+4. Under **Allowed actions**, select `npm publish`. A new trusted publisher allows only `npm stage publish` by default, and the release workflow publishes directly.
+5. Run the release workflow within 48 hours, for example with the workflow dispatch. A new trusted publisher expires if it doesn't complete a publish in that time, and you then need to delete it and create a new one.
+-->
+
+1. Abra seu pacote em [npmjs.com](https://www.npmjs.com).
+2. Acesse **Settings** → **Configure Trusted Publishers**.
+3. Adicione um novo publicador confiável com as configurações a seguir. Respeite as letras maiúsculas e minúsculas.
+    - **Repository owner** — `WordPress`
+    - **Repository name** — `wordpress-playground`
+    - **Workflow filename** — `publish-npm-packages.yml`
+    - **Environment** — `npm`
+4. Em **Allowed actions**, selecione `npm publish`. Por padrão, um novo publicador permite apenas `npm stage publish`, mas o fluxo de lançamento publica diretamente.
+5. Execute o fluxo de lançamento em até 48 horas, por exemplo, com um acionamento manual. Se não concluir uma publicação nesse prazo, o novo publicador expirará e você precisará excluí-lo e criá-lo novamente.
 
 ![Configurando publicação confiável via OIDC no npm](/img/php-wasm-node-oidc.webp)
 
-### 3. Transfira a propriedade (se necessário)
+<!--
+### 3. Check team access
+-->
+
+### 3. Verifique o acesso da equipe
 
 <!--
-### 3. Transfer ownership (if needed)
- -->
+Make sure the appropriate team in the package's npm organization has publish access.
+-->
 
-Se você publicou sob sua conta pessoal, transfira o pacote para a organização `@aspect` ou garanta que a equipe apropriada tenha acesso de publicação.
-
-<!--
-If you published under your personal account, transfer the package to the `@aspect` organization or ensure the appropriate team has publish access.
- -->
+Confirme se a equipe responsável na organização do pacote no npm tem permissão para publicar.
 
 Uma vez configurado, as publicações subsequentes funcionarão automaticamente através do workflow de CI.
 

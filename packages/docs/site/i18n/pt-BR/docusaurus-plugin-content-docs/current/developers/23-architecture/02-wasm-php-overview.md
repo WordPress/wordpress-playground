@@ -1,4 +1,5 @@
 ---
+title: Como o PHP é executado em WebAssembly
 slug: /developers/architecture/wasm-php-overview
 description: Entenda como o WordPress Playground compila PHP para WebAssembly, expõe uma API JavaScript e acessa a rede no navegador.
 ---
@@ -23,9 +24,9 @@ Construir PHP para WebAssembly é muito similar a construir PHP vanilla. A build
 
 No entanto, builds PHP vanilla não são muito úteis no navegador. Como um software de servidor, o PHP não tem uma API JavaScript para passar o corpo da requisição, fazer upload de arquivos, ou popular o stream `php://stdin`. O WordPress Playground teve que construir uma do zero. O binário WebAssembly vem com um [módulo de API PHP dedicado](https://github.com/WordPress/wordpress-playground/blob/0d451c33936a8db5b7a158fa8aad288c19370a7d/packages/php-wasm/compile/build-assets/php_wasm.c) escrito em C e uma [classe PHP JavaScript](https://github.com/WordPress/wordpress-playground/blob/da38192af57a95699d8731c855b82ac0222df61b/packages/php-wasm/common/src/lib/php.ts) que expõe métodos como writeFile() ou run().
 
-<!-- Because every PHP version is just a static .wasm file, the PHP version switcher is actually pretty boring. It simply tells the browser to download, for example, `php_7_3.wasm` instead of, say, `php_8_2.wasm`. -->
+<!-- Because every PHP version is just a static .wasm file, the PHP version switcher is actually pretty boring. It simply tells the browser to download, for example, `php_7_4.wasm` instead of, say, `php_8_2.wasm`. -->
 
-Como cada versão do PHP é apenas um arquivo .wasm estático, o seletor de versão do PHP é na verdade bem simples. Ele simplesmente diz ao navegador para baixar, por exemplo, `php_7_3.wasm` em vez de, digamos, `php_8_2.wasm`.
+Como cada versão do PHP é apenas um arquivo .wasm estático, o seletor de versão do PHP é na verdade bem simples. Ele simplesmente diz ao navegador para baixar, por exemplo, `php_7_4.wasm` em vez de, digamos, `php_8_2.wasm`.
 
 ![Building different versions of PHP to WebAssembly](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/c-programs-php-versions.webp)
 

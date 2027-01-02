@@ -31,18 +31,18 @@ de Blueprint, consulte [Solução de problemas e depuração de Blueprints](/blu
 Tente isto primeiro:
 
 <!--
-- Use the reload button inside the Playground toolbar instead of refreshing the browser tab. Browser refresh starts the whole Playground app again.
+- Use the Playground **Refresh page** button instead of refreshing the browser tab. Browser refresh (Cmd+R or F5) starts the whole Playground app again.
 - Open the same URL in a private window to rule out saved-site or browser-storage state.
 - Disable browser extensions that block JavaScript, WebAssembly, storage, workers, or network requests.
 - Check browser developer tools for Console and Network errors.
-- If the URL includes `?site-slug=...`, try removing that query parameter to start a fresh unsaved Playground.
+- If the URL includes `?site-slug=...`, try removing that query parameter to start a new autosaved Playground. Use `?storage=temp` when you need a truly temporary site.
 -->
 
-- Use o botão de recarregar dentro da barra de ferramentas do Playground em vez de atualizar a aba do navegador. A atualização do navegador inicia todo o app do Playground novamente.
-- Abra a mesma URL em uma janela privativa para descartar problemas de estado de site salvo ou armazenamento do navegador.
-- Desative extensões do navegador que bloqueiam JavaScript, WebAssembly, armazenamento, workers ou requisições de rede.
-- Verifique as ferramentas de desenvolvedor do navegador para erros nas abas Console e Network.
-- Se a URL incluir `?site-slug=...`, tente remover esse parâmetro de consulta para iniciar um Playground novo e não salvo.
+- Use o botão **Refresh page** do Playground. Recarregar a aba do navegador (Cmd+R ou F5) reinicia todo o aplicativo.
+- Abra a mesma URL em uma janela privativa para descartar problemas com o estado do site salvo ou com o armazenamento do navegador.
+- Desative as extensões do navegador que bloqueiam JavaScript, WebAssembly, armazenamento, workers ou requisições de rede.
+- Procure erros nas abas Console e Network das ferramentas de desenvolvimento do navegador.
+- Se a URL incluir `?site-slug=...`, remova esse parâmetro para iniciar um Playground com salvamento automático. Para um site temporário, use `?storage=temp`.
 
 <!-- ## A clean site says the MySQL extension is missing -->
 
@@ -71,18 +71,18 @@ executa o WordPress em WebAssembly e usa SQLite em vez de um servidor MySQL.
 Tente estes passos:
 
 <!--
-- Start a fresh unsaved Playground at https://playground.wordpress.net/ to confirm the public site can boot.
-- If the URL includes a saved site, remove `?site-slug=...` and load a new temporary site.
+- Start a fresh Playground at https://playground.wordpress.net/ to confirm the public site can boot.
+- If the URL includes a saved site, remove `?site-slug=...` and load a new Playground. Add `?storage=temp` only when you need an ephemeral site.
 - If this happened after importing a ZIP, confirm the import did not include a custom `wp-content/db.php` that overrides Playground's SQLite setup.
 - If this happened in the CLI, do not use `--skip-sqlite-setup` unless you provide your own database integration.
 - If this happened with a Blueprint, see the [Blueprint troubleshooting page](/blueprints/troubleshoot-and-debug).
 -->
 
-- Inicie um Playground novo e não salvo em https://playground.wordpress.net/ para confirmar que o site público consegue inicializar.
-- Se a URL incluir um site salvo, remova `?site-slug=...` e carregue um novo site temporário.
-- Se isso aconteceu depois de importar um ZIP, confirme que a importação não incluiu um `wp-content/db.php` personalizado que substitui a configuração SQLite do Playground.
-- Se isso aconteceu na CLI, não use `--skip-sqlite-setup`, a menos que você forneça sua própria integração de banco de dados.
-- Se isso aconteceu com um Blueprint, consulte a [página de solução de problemas de Blueprint](/blueprints/troubleshoot-and-debug).
+- Abra um novo Playground em https://playground.wordpress.net/ para confirmar que o site público consegue iniciar.
+- Se a URL apontar para um site salvo, remova `?site-slug=...` e carregue um novo Playground. Adicione `?storage=temp` apenas se precisar de um site temporário.
+- Se o problema ocorreu após importar um ZIP, confira se ele incluía um `wp-content/db.php` personalizado que substitui a configuração do SQLite.
+- Na CLI, use `--skip-sqlite-setup` apenas se você fornecer sua própria integração com o banco de dados.
+- Se o problema ocorreu com um Blueprint, consulte a [página de solução de problemas de Blueprints](/blueprints/troubleshoot-and-debug).
 
 <!--
 If you are writing a Blueprint and need to add the SQLite integration plugin,
@@ -141,16 +141,16 @@ Causas comuns:
 Recuperação recomendada:
 
 <!--
-1. Start a fresh unsaved Playground without `site-slug`.
+1. Start a fresh Playground without `site-slug`.
 2. If the fresh site works, the issue is tied to the saved site or imported archive.
-3. Export any accessible files from the broken saved site using the File Browser or local directory copy, if available.
+3. Export accessible files from the broken saved site using **Files**, **Export**, or a local directory copy, if available.
 4. Re-import the site into a new Playground, or rebuild it from its Blueprint.
 -->
 
-1. Inicie um Playground novo e não salvo sem `site-slug`.
-2. Se o site novo funcionar, o problema está ligado ao site salvo ou ao arquivo importado.
-3. Exporte quaisquer arquivos acessíveis do site salvo quebrado usando o Navegador de arquivos ou uma cópia do diretório local, se disponível.
-4. Reimporte o site para um novo Playground ou reconstrua-o a partir do Blueprint.
+1. Inicie um novo Playground sem `site-slug`.
+2. Se o novo site funcionar, o problema está no site salvo ou no arquivo importado.
+3. Exporte os arquivos acessíveis do site com problemas usando **Files**, **Export** ou uma cópia do diretório local, se disponível.
+4. Importe o site em um novo Playground ou recrie-o a partir do Blueprint.
 
 <!-- ## NotAllowedError -->
 
@@ -181,17 +181,17 @@ Tente:
 
 <!--
 - Open Playground in a normal top-level browser tab, not inside a restricted iframe.
-- Reopen the site from the Playground **Saved Playgrounds** panel.
-- If the site was saved to a local directory, import or save the directory again.
+- Reopen the site from **Your Playgrounds** in the Dock.
+- If the site used a local directory, Playground cannot currently re-select the directory after its saved permission expires. The files remain on disk; use them directly or recreate the Playground from an exported ZIP or Blueprint, if available.
 - Confirm the browser supports the file or storage API being used. Chrome and Edge generally have the broadest local directory support.
 - Check whether private browsing mode, enterprise policy, or browser settings block storage access.
 -->
 
-- Abrir o Playground em uma aba normal de nível superior do navegador, não dentro de um iframe restrito.
-- Reabrir o site pelo painel **Saved Playgrounds** do Playground.
-- Se o site foi salvo em um diretório local, importar ou salvar o diretório novamente.
-- Confirmar que o navegador oferece suporte à API de arquivos ou armazenamento em uso. Chrome e Edge geralmente têm o suporte mais amplo a diretórios locais.
-- Verificar se o modo de navegação privativa, uma política empresarial ou as configurações do navegador bloqueiam acesso ao armazenamento.
+- Abra o Playground em uma aba normal do navegador, fora de um iframe com restrições.
+- Reabra o site em **Your Playgrounds** no Dock.
+- Se o site usava um diretório local, o Playground ainda não permite selecioná-lo novamente quando a permissão salva expira. Os arquivos continuam no disco. Use-os diretamente ou recrie o Playground a partir de um ZIP exportado ou de um Blueprint, se disponível.
+- Confirme se o navegador oferece suporte à API de arquivos ou armazenamento em uso. Em geral, Chrome e Edge oferecem o suporte mais amplo a diretórios locais.
+- Verifique se a navegação privativa, uma política da organização ou as configurações do navegador bloqueiam o acesso ao armazenamento.
 
 <!-- ## NoModificationAllowedError -->
 
@@ -221,18 +221,18 @@ An attempt was made to write to a file or directory which could not be modified 
 Tente:
 
 <!--
-- Save a copy to a different local directory.
+- If the Playground still opens, use **Export → Download as .zip** before starting over.
 - Check that the target folder still exists and is writable.
 - Avoid system-protected folders or synced folders that temporarily lock files.
-- Start a fresh unsaved Playground if you only need a temporary test site.
+- Start a fresh Playground with `?storage=temp` if you only need a temporary test site.
 - Use [Playground CLI](/developers/local-development/wp-playground-cli) for local development that needs reliable filesystem persistence.
 -->
 
-- Salvar uma cópia em outro diretório local.
-- Verificar se a pasta de destino ainda existe e é gravável.
-- Evitar pastas protegidas pelo sistema ou pastas sincronizadas que bloqueiam arquivos temporariamente.
-- Iniciar um Playground novo e não salvo se você só precisa de um site temporário de teste.
-- Usar a [Playground CLI](/developers/local-development/wp-playground-cli) para desenvolvimento local que precisa de persistência confiável do sistema de arquivos.
+- Se o Playground ainda abrir, use **Export → Download as .zip** antes de começar de novo.
+- Verifique se a pasta de destino ainda existe e permite gravação.
+- Evite pastas protegidas pelo sistema ou pastas sincronizadas que bloqueiam arquivos temporariamente.
+- Para um site de teste temporário, inicie um novo Playground com `?storage=temp`.
+- Para desenvolvimento local com armazenamento persistente no disco, use a [CLI do Playground](/developers/local-development/wp-playground-cli).
 
 <!-- ## Saved Playground cannot reload -->
 
@@ -255,63 +255,59 @@ Se um Playground salvo não recarregar:
 - Confirm you are using the same browser and browser profile where it was saved.
 - Check whether browser data was cleared or storage was disabled.
 - If the site was saved to a local directory, confirm the directory still exists and has not moved.
-- If the URL includes `?site-slug=...`, remove it to start a fresh unsaved site.
+- If the URL includes `?site-slug=...`, remove it to start a fresh autosaved Playground.
 - Recreate the saved site from its original Blueprint or import ZIP if storage was lost.
 -->
 
-- Confirme que você está usando o mesmo navegador e perfil de navegador em que ele foi salvo.
-- Verifique se os dados do navegador foram limpos ou se o armazenamento foi desativado.
-- Se o site foi salvo em um diretório local, confirme que o diretório ainda existe e não foi movido.
-- Se a URL incluir `?site-slug=...`, remova-o para iniciar um site novo e não salvo.
-- Recrie o site salvo a partir do Blueprint original ou do ZIP de importação se o armazenamento foi perdido.
-
-<!-- ## Browser storage and persistence -->
-
-## Armazenamento do navegador e persistência
+- Confirme que você está usando o mesmo navegador e perfil em que salvou o site.
+- Verifique se os dados do navegador foram apagados ou se o armazenamento foi desativado.
+- Se você salvou o site em um diretório local, confira se ele ainda existe e está no mesmo lugar.
+- Se a URL incluir `?site-slug=...`, remova o parâmetro para iniciar um Playground com salvamento automático.
+- Se os dados foram perdidos, recrie o site a partir do Blueprint original ou importe o ZIP.
 
 <!--
-An unsaved Playground is temporary. A browser refresh, tab close, storage
-cleanup, or browser profile change can remove its state.
+## Browser storage and persistence
 -->
 
-Um Playground não salvo é temporário. Uma atualização do navegador, fechamento
-da aba, limpeza de armazenamento ou troca de perfil do navegador pode remover
-o estado dele.
+## Armazenamento no navegador e persistência
 
 <!--
-Use the **Save** button before doing meaningful work. For longer-running local
-development, prefer the [Playground CLI](/developers/local-development/wp-playground-cli),
-which persists site files on disk.
+New Playgrounds are autosaved when browser storage and saving are available. Open **Your Playgrounds** in the Dock to recover recent autosaves or saved Playgrounds. Playground keeps up to five recent autosaves.
 -->
 
-Use o botão **Save** antes de fazer trabalhos importantes. Para desenvolvimento
-local de longa duração, prefira a [Playground CLI](/developers/local-development/wp-playground-cli),
-que persiste os arquivos do site em disco.
+O Playground salva os novos sites automaticamente quando o armazenamento do navegador e o salvamento estão disponíveis. Abra **Your Playgrounds** no Dock para recuperar sites salvos ou cópias automáticas recentes. O Playground mantém até cinco dessas cópias.
 
 <!--
-<div class="callout callout-tip">
-
-The refresh button inside the Playground toolbar reloads WordPress while keeping
-the current Playground runtime. The browser refresh button reloads the full app
-and can discard unsaved changes.
-</div>
+Click the **Autosaved** or **Unsaved** status in the Dock to open the storage
+choices. Select **Save in browser storage**, or select **Save in a local
+directory** and choose a directory dedicated to that Playground before
+clicking **Save**. Matching files in the directory may be overwritten. Use
+**Export** to download a portable ZIP. A browser refresh can recover a stored
+or autosaved Playground, but `?storage=temp` creates a temporary Playground
+that is discarded on refresh or tab close.
 -->
 
-<div class="callout callout-tip">
+Clique em **Autosaved** ou **Unsaved** no Dock para abrir as opções de armazenamento. Selecione **Save in browser storage** ou escolha **Save in a local directory** e selecione um diretório exclusivo para o Playground antes de clicar em **Save**. Arquivos com o mesmo nome podem ser sobrescritos. Use **Export** para baixar um ZIP portátil. Recarregar a aba pode recuperar um Playground salvo manual ou automaticamente. Com `?storage=temp`, o Playground é temporário e será descartado ao recarregar ou fechar a aba.
 
-O botão de atualizar dentro da barra de ferramentas do Playground recarrega o
-WordPress mantendo o runtime atual do Playground. O botão de atualizar do
-navegador recarrega o app inteiro e pode descartar alterações não salvas.
+<!--
+For longer-running local development, prefer the [Playground CLI](/developers/local-development/wp-playground-cli), which persists site files on disk.
+-->
 
-</div>
+Para projetos locais de longa duração, prefira a [CLI do Playground](/developers/local-development/wp-playground-cli), que mantém os arquivos do site no disco.
+
+<!--
+See [the Dock guide](/web-instance) for the current Dock destinations and export workflow.
+-->
+
+Consulte o [guia do Dock](/web-instance) para conhecer as ferramentas disponíveis e o fluxo de exportação.
 
 <!-- ## When to start fresh -->
 
 ## Quando começar do zero
 
-<!-- Start a fresh unsaved Playground when: -->
+<!-- Start a fresh Playground when: -->
 
-Inicie um Playground novo e não salvo quando:
+Inicie um Playground novo quando:
 
 <!--
 - You only need to test whether the public Playground site is working.
@@ -338,12 +334,12 @@ https://playground.wordpress.net/
 ## Relatar um problema do Playground
 
 <!--
-If the problem reproduces on a fresh unsaved Playground, please
+If the problem reproduces on a fresh Playground, please
 [open an issue](https://github.com/WordPress/wordpress-playground/issues) and
 include:
 -->
 
-Se o problema for reproduzido em um Playground novo e não salvo,
+Se o problema for reproduzido em um Playground novo,
 [abra uma issue](https://github.com/WordPress/wordpress-playground/issues) e
 inclua:
 

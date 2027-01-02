@@ -1,4 +1,5 @@
 ---
+title: Abreviações de etapas de Blueprints
 slug: /blueprints/steps/shorthands
 description: Um guia para a sintaxe abreviada para etapas comuns do Blueprint, como login, plugins e siteOptions para um código mais conciso.
 ---
@@ -11,23 +12,33 @@ You can specify some `steps` using a `shorthand` syntax. The following `steps` a
 
 # Abreviações
 
-Você pode especificar algumas `etapas` usando uma sintaxe `abreviada`. As seguintes `etapas` são atualmente suportadas:
+<!--
+You can specify some `steps` using a `shorthand` syntax. The following `steps` are currently supported:
+-->
+
+Você pode usar a sintaxe abreviada (`shorthand`) para definir algumas etapas (`steps`). Veja as opções disponíveis.
 
 ### `login`
 
 Use
 
 ```json
-	"login": true,
+{
+	"login": true
+}
 ```
 
 Ou
 
 ```json
 {
-	"step": "login",
-	"username": "admin",
-	"password": "senha"
+	"steps": [
+		{
+			"step": "login",
+			"username": "admin",
+			"password": "password"
+		}
+	]
 }
 ```
 
@@ -42,31 +53,32 @@ Ou
 Use
 
 ```json
-	"plugins": [
-		"hello-dolly",
-		"https://raw.githubusercontent.com/adamziel/blueprints/trunk/docs/assets/hello-from-the-dashboard.zip"
-	]
+{
+	"plugins": ["hello-dolly", "https://raw.githubusercontent.com/adamziel/blueprints/trunk/docs/assets/hello-from-the-dashboard.zip"]
+}
 ```
 
 Ou
 
 ```json
-[
-	{
-		"step": "installPlugin",
-		"pluginData": {
-			"resource": "wordpress.org/plugins",
-			"slug": "hello-dolly"
+{
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "hello-dolly"
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/adamziel/blueprints/trunk/docs/assets/hello-from-the-dashboard.zip"
+			}
 		}
-	},
-	{
-		"step": "installPlugin",
-		"pluginData": {
-			"resource": "url",
-			"url": "https://raw.githubusercontent.com/adamziel/blueprints/trunk/docs/assets/hello-from-the-dashboard.zip"
-		}
-	}
-]
+	]
+}
 ```
 
 ### `siteOptions`
@@ -74,30 +86,37 @@ Ou
 Use
 
 ```json
+{
 	"siteOptions": {
-		"blogname": "Meu primeiro Blueprint"
+		"blogname": "My first Blueprint"
 	}
+}
 ```
 
 Ou
 
 ```json
-	"step": "setSiteOptions",
-	"options": {
-		"blogname": "Meu primeiro Blueprint"
-	}
+{
+	"steps": [
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"blogname": "My first Blueprint"
+			}
+		}
+	]
+}
 ```
 
 ### `defineWpConfigConsts`
 
-(`constantes` apenas)
+(apenas `constants`)
 
 Use
 
 ```json
 {
-	"step": "defineWpConfigConsts",
-	"consts": {
+	"constants": {
 		"WP_DISABLE_FATAL_ERROR_HANDLER": true,
 		"WP_DEBUG": true,
 		"WP_DEBUG_DISPLAY": true
@@ -108,48 +127,48 @@ Use
 Ou
 
 ```json
-	{
-		"step": "defineWpConfigConsts",
-		"consts": {
-			"WP_DISABLE_FATAL_ERROR_HANDLER": true
+{
+	"steps": [
+		{
+			"step": "defineWpConfigConsts",
+			"consts": {
+				"WP_DISABLE_FATAL_ERROR_HANDLER": true
+			}
+		},
+		{
+			"step": "defineWpConfigConsts",
+			"consts": {
+				"WP_DEBUG": true
+			}
+		},
+		{
+			"step": "defineWpConfigConsts",
+			"consts": {
+				"WP_DEBUG_DISPLAY": true
+			}
 		}
-	},
-	{
-		"step": "defineWpConfigConsts",
-		"consts": {
-			"WP_DEBUG": true
-		}
-	},
-	{
-		"step": "defineWpConfigConsts",
-		"consts": {
-			"WP_DEBUG_DISPLAY": true
-		}
-	}
+	]
+}
 ```
 
 ---
 
 <!--
 The `shorthand` syntax and the `step` syntax correspond to each other. Every `step` specified with the `shorthand` syntax is added to the top of the `steps` array in arbitrary order.
-
-<div class="callout callout-info">
-
-**Which should you choose?**
-
--   Use `shorthands` when **brevity** is your main concern.
--   Use explicit `steps` when you need more control over the **execution order**.
-
-</div>
 -->
 
-A sintaxe `abreviada` e a sintaxe `step` correspondem uma à outra. Cada `etapa` especificada com a sintaxe `abreviada` é adicionada ao topo do array de `etapas` em ordem arbitrária.
+Cada abreviação corresponde a uma etapa (`step`). O Playground adiciona essas etapas ao início do array `steps` em ordem arbitrária.
 
 <div class="callout callout-info">
 
 **Qual você deve escolher?**
 
-- Use `abreviações` quando a **brevidade** for sua principal preocupação.
-- Use `etapas` explícitas quando precisar de mais controle sobre a **ordem de execução**.
+<!--
+- Use `shorthands` when **brevity** is your main concern.
+- Use explicit `steps` when you need more control over the **execution order**.
+-->
+
+- Use abreviações (`shorthands`) para **simplificar a escrita**.
+- Defina as etapas explicitamente em `steps` para controlar a **ordem de execução**.
 
 </div>

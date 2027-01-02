@@ -101,7 +101,7 @@ for the complete example and tradeoffs. -->
 
 Essa abordagem ignora configurações específicas do Node.js, como rede, bloqueio
 de arquivos e carregamento de extensões. Veja
-[Carregue uma versão do PHP diretamente](/developers/architecture/php-wasm-packages#carregue-uma-versão-do-php-diretamente)
+[Carregue uma versão do PHP diretamente](/developers/architecture/php-wasm-packages#load-one-php-version-directly)
 para conferir o exemplo completo e as vantagens e desvantagens.
 
 <!-- ### Loading PHP extensions -->

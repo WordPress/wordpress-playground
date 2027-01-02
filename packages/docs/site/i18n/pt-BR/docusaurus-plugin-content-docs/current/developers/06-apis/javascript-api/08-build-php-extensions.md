@@ -72,18 +72,18 @@ dist/wp_mysql_parser/
 
 <!--
 The manifest matches the `PHPExtensionManifest` shape from
-`@php-wasm/universal`. It records the extension name, the artifact matrix,
-and a `sourcePath` for each artifact relative to the manifest URL:
+`@php-wasm/universal`. It records the extension name, a version, the artifact
+matrix, and a `sourcePath` for each artifact relative to the manifest URL. The
+version comes from a `package.json` in the source directory, or is `0.0.0` if
+there is none:
 -->
 
-O manifesto segue o formato `PHPExtensionManifest` do
-`@php-wasm/universal`. Ele registra o nome da extensão, a matriz de artefatos
-e um `sourcePath` para cada artefato, relativo à URL do manifesto:
+O manifesto segue o formato `PHPExtensionManifest` de `@php-wasm/universal`. Ele registra o nome e a versão da extensão, a matriz de artefatos e um `sourcePath` para cada artefato relativo à URL do manifesto. A versão vem do `package.json` no diretório de origem. Se o arquivo não existir, a versão será `0.0.0`.
 
 ```json
 {
 	"name": "wp_mysql_parser",
-	"version": "0.1.0",
+	"version": "0.0.0",
 	"artifacts": [
 		{
 			"phpVersion": "8.4",
@@ -108,16 +108,13 @@ dos artefatos são resolvidos a partir da URL do manifesto.
 <!--
 Pass `--extra-files <hostDir>:<vfsRoot>` to stage data directories, web UI
 assets, ICU data, or anything else the extension needs at runtime. The host
-directory is copied next to the manifest, and each entry is recorded under
-`extraFiles.nodes` with a `vfsPath` relative to `vfsRoot` and a `sourcePath`
-relative to the manifest URL:
+directory is copied into a subdirectory of the output directory with the same
+name. Each entry is recorded under the manifest's top-level `extraFiles.nodes`
+with a `vfsPath` relative to `vfsRoot` and a `sourcePath` relative to the
+manifest URL, such as `web-ui/index.html`:
 -->
 
-Passe `--extra-files <hostDir>:<vfsRoot>` para incluir diretórios de dados, arquivos de interface web,
-dados do ICU ou qualquer outra coisa de que a extensão precise em tempo de execução. O diretório
-do host é copiado ao lado do manifesto, e cada entrada é registrada em
-`extraFiles.nodes` com um `vfsPath` relativo a `vfsRoot` e um `sourcePath`
-relativo à URL do manifesto:
+Passe `--extra-files <hostDir>:<vfsRoot>` para incluir diretórios de dados, recursos da interface web, dados da ICU ou outros arquivos necessários durante a execução. A ferramenta copia o diretório do host para um subdiretório de mesmo nome no diretório de saída. Cada entrada fica em `extraFiles.nodes` no nível superior do manifesto, com um `vfsPath` relativo a `vfsRoot` e um `sourcePath` relativo à URL do manifesto, como `web-ui/index.html`.
 
 ```bash
 npx @php-wasm/compile-extension \
@@ -207,12 +204,12 @@ const php = new PHP(
 ```
 
 <!--
-Serve the `.so` artifacts with a static-file server that permits cross-origin
-requests from the page that creates the runtime.
+Serve the manifest, the `.so` artifacts, and any sidecar files with a
+static-file server that permits cross-origin requests from the page that
+creates the runtime.
 -->
 
-Sirva os artefatos `.so` com um servidor de arquivos estáticos que permita requisições
-de outra origem vindas da página que cria o runtime.
+Sirva o manifesto, os artefatos `.so` e os arquivos auxiliares com um servidor de arquivos estáticos que permita requisições entre origens a partir da página que cria o ambiente de execução.
 
 <!-- ## Direct artifacts -->
 
@@ -239,6 +236,15 @@ await loadWebRuntime('8.4', {
 	],
 });
 ```
+
+<!--
+`format: 'url'` loads only the `.so` file. It does not read the manifest, so
+sidecar files such as `web-ui/index.html` are not installed. If the extension
+needs them, load it from the manifest, or pass the files yourself in the
+extension's `extraFiles` option.
+-->
+
+A opção `format: 'url'` carrega apenas o arquivo `.so`. Como o manifesto não é lido, os arquivos auxiliares, como `web-ui/index.html`, não são instalados. Se a extensão precisar deles, carregue-a pelo manifesto ou forneça os arquivos na opção `extraFiles` da extensão.
 
 <!-- ## Compatibility -->
 
@@ -295,26 +301,28 @@ precisa de Docker e Node. Um job típico do GitHub Actions:
 
 - uses: actions/setup-node@v4
   with:
-    node-version: '24'
+      node-version: '24'
 
 - name: Build the extension matrix
   run: |
-    npx --yes @php-wasm/compile-extension \
-      --source ./my-extension \
-      --name my_extension \
-      --php-versions 8.0,8.1,8.2,8.3,8.4,8.5 \
-      --out ./dist/my-extension
+      npx --yes @php-wasm/compile-extension \
+        --source ./my-extension \
+        --name my_extension \
+        --php-versions 8.0,8.1,8.2,8.3,8.4,8.5 \
+        --jobs 1 \
+        --out ./dist/my-extension
 ```
 
 <!--
-When you build the matrix in GitHub Actions, set `strategy.max-parallel: 1`
-on the WASM job. Parallel Docker builds on hosted runners frequently hit
-apt-mirror flakes during the base image build.
+The helper builds the shared base image once, then runs one Docker build per
+PHP version in parallel. By default the limit is the number of CPU cores, and
+`--jobs` sets a different limit. Parallel builds on hosted runners frequently
+hit apt-mirror flakes, so the example passes `--jobs 1` to run the per-version
+builds one at a time. If you split the PHP versions into a GitHub Actions job
+matrix, also set `strategy.max-parallel: 1` on that job.
 -->
 
-Ao compilar a matriz no GitHub Actions, defina `strategy.max-parallel: 1`
-no job do WASM. Builds Docker em paralelo nos runners hospedados costumam falhar
-de forma intermitente nos espelhos do apt durante o build da imagem base.
+A ferramenta compila a imagem base compartilhada uma vez e executa em paralelo uma compilação Docker para cada versão do PHP. O limite padrão é o número de núcleos da CPU. Use `--jobs` para alterá-lo. Como compilações paralelas em executores hospedados costumam sofrer falhas intermitentes nos espelhos do apt, o exemplo usa `--jobs 1` para compilar uma versão por vez. Se você distribuir as versões do PHP em uma matriz de tarefas do GitHub Actions, defina também `strategy.max-parallel: 1` nessa tarefa.
 
 <!--
 For native dependencies, see

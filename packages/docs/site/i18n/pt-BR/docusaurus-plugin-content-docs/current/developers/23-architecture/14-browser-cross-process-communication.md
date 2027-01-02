@@ -1,5 +1,5 @@
 ---
-title: Comunicação entre processos
+title: Comunicação entre processos com o Comlink
 description: Como o @php-wasm/web usa a biblioteca Comlink para transformar o postMessage em um canal de comunicação de mão dupla.
 ---
 

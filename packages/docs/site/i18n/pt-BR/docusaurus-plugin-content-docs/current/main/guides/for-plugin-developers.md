@@ -128,17 +128,13 @@ With the `pluginData` property of the [`installPlugin` blueprint step](/blueprin
 
 Com a propriedade `pluginData` do [passo do blueprint `installPlugin`](/blueprints/steps#installPlugin), você pode definir um [recurso `git:directory`](/blueprints/steps/resources#gitdirectoryreference) que criará um plugin a partir dos arquivos de um repositório na instância do Playground.
 
-<!--
 <div class="callout callout-info">
 
-For the past few months, the [GitHub proxy](https://playground.wordpress.net/proxy) was an incredibly useful tool to load plugins from GitHub repositories, as it allows you to load a plugin from a specific branch, a specific directory, a specific commit, or a specific PR. But with the recent improvements to Playground, this feature is no longer necessary. The GitHub Proxy will be discontinued soon, please update your blueprints to `git:directory` resource.
-
-</div>
+<!--
+Use the [`git:directory` resource](/blueprints/steps/resources#gitdirectoryreference) to load plugin source code from a Git repository. It supports branches, tags, commits, and subdirectories without requiring you to create a ZIP archive first. If your plugin needs a Composer, npm, or other build step, publish a built ZIP artifact and install that artifact with a `url` resource instead.
 -->
 
-<div class="callout callout-info">
-
-Durante os últimos meses, o [proxy do GitHub](https://playground.wordpress.net/proxy) foi uma ferramenta incrivelmente útil para carregar plugins de repositórios do GitHub, pois permitia carregar um plugin de uma branch específica, um diretório específico, um commit específico ou um PR específico. Mas com as melhorias recentes no Playground, esse recurso não é mais necessário. O Proxy do GitHub será descontinuado em breve, por favor atualize seus blueprints para o recurso `git:directory`.
+Use o [recurso `git:directory`](/blueprints/steps/resources#gitdirectoryreference) para carregar o código-fonte de um plugin de um repositório Git. Você pode escolher branches, tags, commits ou subdiretórios sem criar um ZIP. Se o plugin exigir uma etapa de compilação, como Composer ou npm, publique um ZIP com os arquivos compilados e instale-o com um recurso `url`.
 
 </div>
 
@@ -208,7 +204,9 @@ Se o seu plugin estiver hospedado no GitHub, você poderá adicionar automaticam
 ### Plugin from code in a file or gist in GitHub
 -->
 
-### Plugin de código em um arquivo ou gist no GitHub
+<a id="plugin-de-código-em-um-arquivo-ou-gist-no-github"></a>
+
+### Plugin de código em um arquivo ou gist no GitHub {#plugin-from-code-in-a-file-or-gist-in-github}
 
 <!--
 By combining the [`writeFile`](/blueprints/steps#WriteFileStep) and [`activatePlugin`](/blueprints/steps#activatePlugin) steps you can also launch a WP Playground instance with a plugin built on the fly from code stored on a gist or [a file in GitHub](https://raw.githubusercontent.com/WordPress/blueprints/trunk/blueprints/custom-post/books.php):

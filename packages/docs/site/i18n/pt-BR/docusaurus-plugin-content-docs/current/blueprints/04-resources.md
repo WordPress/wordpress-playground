@@ -1,4 +1,5 @@
 ---
+title: Referências de recursos de Blueprints
 slug: /blueprints/steps/resources
 description: Uma referência técnica para "Referências de recursos". Aprenda a usar arquivos externos para temas, plugins e conteúdo.
 ---
@@ -117,6 +118,181 @@ artifacts and `git:directory` for source directories.
 Para código-fonte no GitHub, não aponte `url` para uma página de repositório ou
 para um ZIP gerado de um branch quando você puder usar `git:directory`. Use
 `url` para artefatos ZIP criados e `git:directory` para diretórios de código-fonte.
+
+<!--
+#### Hosting URL resources on Amazon S3
+-->
+
+#### Como hospedar recursos de URL no Amazon S3
+
+<!--
+Amazon S3 can host Blueprint files, Blueprint bundles, plugin ZIP files, and
+theme ZIP files when the objects are public and CORS is configured for
+Playground requests. Use the object URL in the `url` resource. Replace
+`BUCKET_NAME` with the bucket name and `REGION` with the
+[AWS Region code](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html)
+for the bucket:
+-->
+
+Você pode hospedar arquivos e pacotes de Blueprint e arquivos ZIP de plugins e temas no Amazon S3 se os objetos forem públicos e a configuração de CORS permitir requisições do Playground. Use a URL do objeto no recurso `url`. Substitua `BUCKET_NAME` pelo nome do bucket e `REGION` pelo [código da região da AWS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html) do bucket.
+
+```json
+{
+	"resource": "url",
+	"url": "https://BUCKET_NAME.s3.REGION.amazonaws.com/plugins/example-plugin.zip"
+}
+```
+
+<!--
+Prefer bucket names without dots when using HTTPS S3 object URLs. Bucket names
+with dots can cause certificate errors in virtual-hosted S3 URLs. If you already
+have a bucket name with dots, review the
+[Amazon S3 virtual hosting documentation](https://docs.aws.amazon.com/AmazonS3/latest/userguide/VirtualHosting.html)
+and use a URL format that works for your bucket, such as a path-style URL if it
+is supported for your setup:
+-->
+
+Prefira nomes de bucket sem pontos nas URLs HTTPS dos objetos do S3. Os pontos podem causar erros de certificado em URLs que usam hospedagem virtual. Se o nome do bucket já contém pontos, consulte a [documentação de hospedagem virtual do Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/VirtualHosting.html) e escolha um formato de URL compatível com seu bucket. Por exemplo, use uma URL com o nome do bucket no caminho se a sua configuração permitir.
+
+```text
+https://s3.REGION.amazonaws.com/BUCKET_NAME/plugins/example-plugin.zip
+```
+
+<!--
+For a public S3 bucket, allow read access to the objects that Playground needs
+to download. Scope the policy to the prefixes you use for Playground assets,
+and replace `BUCKET_NAME` with the bucket name:
+-->
+
+Em um bucket público do S3, permita a leitura dos objetos que o Playground precisa baixar. Restrinja a política aos prefixos dos recursos do Playground e substitua `BUCKET_NAME` pelo nome do bucket.
+
+```json
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "AllowPublicReadForPlaygroundAssets",
+			"Effect": "Allow",
+			"Principal": "*",
+			"Action": "s3:GetObject",
+			"Resource": ["arn:aws:s3:::BUCKET_NAME/blueprints/*", "arn:aws:s3:::BUCKET_NAME/plugins/*", "arn:aws:s3:::BUCKET_NAME/themes/*"]
+		}
+	]
+}
+```
+
+<!--
+Two [Amazon S3 Block Public Access](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html)
+settings must be off for this policy to work: `BlockPublicPolicy`, because S3
+rejects attempts to add a public bucket policy while it is on, and
+`RestrictPublicBuckets`, because while it is on only AWS service principals and
+authorized users in your account can read a bucket with a public policy. The ACL
+settings, `BlockPublicAcls` and `IgnorePublicAcls`, can stay on, because this
+setup uses a bucket policy, not ACLs. S3 applies the most restrictive
+combination of the bucket, account, and organization settings, so an
+account-level or organization-level setting can still block access when the
+bucket allows it. Only allow public access for objects that are intended to be
+downloadable by anyone with the URL.
+-->
+
+Para que a política funcione, desative duas opções do [Bloqueio de Acesso Público do Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html). Com `BlockPublicPolicy` ativada, o S3 rejeita tentativas de adicionar uma política pública ao bucket. Com `RestrictPublicBuckets` ativada, apenas os serviços da AWS e os usuários autorizados da sua conta podem ler um bucket com política pública. As opções de ACL, `BlockPublicAcls` e `IgnorePublicAcls`, podem continuar ativadas porque esta configuração usa uma política de bucket. O S3 aplica a combinação mais restritiva das configurações do bucket, da conta e da organização. Assim, a conta ou a organização ainda pode bloquear o acesso permitido pelo bucket. Só libere o acesso público a objetos que qualquer pessoa com a URL possa baixar.
+
+<!--
+Configure CORS so the Playground website can fetch those objects. The following
+S3 CORS configuration allows `GET` and `HEAD` requests from
+`https://playground.wordpress.net`:
+-->
+
+Configure o CORS para que o site do Playground possa buscar os objetos. A configuração a seguir permite requisições `GET` e `HEAD` de `https://playground.wordpress.net`.
+
+```json
+[
+	{
+		"AllowedHeaders": ["*"],
+		"AllowedMethods": ["GET", "HEAD"],
+		"AllowedOrigins": ["https://playground.wordpress.net"],
+		"ExposeHeaders": [],
+		"MaxAgeSeconds": 3000
+	}
+]
+```
+
+<!--
+`AllowedOrigins` only controls which websites can read the objects from a
+browser. It does not make the objects private: anyone with the URL can still
+download them with other clients, such as `curl`. If you run your own
+Playground instance, add the origin it is served from to `AllowedOrigins`.
+Use `AllowedOrigins: ["*"]` only when the objects are intended to be fetched
+from any website. See the Amazon S3 documentation for
+[bucket policies](https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteAccessPermissionsReqd.html)
+and [CORS configuration](https://docs.aws.amazon.com/AmazonS3/latest/userguide/enabling-cors-examples.html).
+-->
+
+A opção `AllowedOrigins` controla apenas quais sites podem ler os objetos pelo navegador. Os objetos continuam públicos. Qualquer pessoa com a URL pode baixá-los com outros clientes, como o `curl`. Se você hospeda sua própria instância do Playground, adicione a origem dela a `AllowedOrigins`. Use `AllowedOrigins: ["*"]` somente se qualquer site puder buscar esses objetos. Consulte a documentação do Amazon S3 sobre [políticas de bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteAccessPermissionsReqd.html) e [configuração de CORS](https://docs.aws.amazon.com/AmazonS3/latest/userguide/enabling-cors-examples.html).
+
+<!--
+Here is a Blueprint that installs a plugin ZIP hosted on S3:
+-->
+
+Este Blueprint instala um plugin a partir de um ZIP hospedado no S3.
+
+```json
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"landingPage": "/wp-admin/plugins.php",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "login",
+			"username": "admin",
+			"password": "password"
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "url",
+				"url": "https://BUCKET_NAME.s3.REGION.amazonaws.com/plugins/example-plugin.zip"
+			},
+			"options": {
+				"activate": true
+			}
+		}
+	]
+}
+```
+
+<!--
+Use the same `url` resource shape with `installTheme` and `themeData`:
+-->
+
+Use a mesma estrutura de recurso `url` com `installTheme` e `themeData`.
+
+```json
+{
+	"step": "installTheme",
+	"themeData": {
+		"resource": "url",
+		"url": "https://BUCKET_NAME.s3.REGION.amazonaws.com/themes/example-theme.zip"
+	},
+	"options": {
+		"activate": true
+	}
+}
+```
+
+<!--
+For loading a Blueprint JSON file or Blueprint bundle from S3, pass the object
+URL to `?blueprint-url=`:
+-->
+
+Para carregar um arquivo JSON ou um pacote de Blueprint do S3, passe a URL do objeto para `?blueprint-url=`.
+
+```text
+https://playground.wordpress.net/?blueprint-url=https://BUCKET_NAME.s3.REGION.amazonaws.com/blueprints/example-blueprint.json
+```
 
 <!-- ### GitDirectoryReference -->
 

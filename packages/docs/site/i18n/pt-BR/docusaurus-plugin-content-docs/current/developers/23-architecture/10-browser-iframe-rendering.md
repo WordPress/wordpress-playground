@@ -1,6 +1,6 @@
 ---
 slug: /developers/architecture/browser-iframe-rendering
-title: Renderização baseada em iframe
+title: Como exibir respostas do PHP em um iframe
 description: Por que o WordPress Playground renderiza as respostas do PHP em um iframe para não recarregar a aplicação principal.
 ---
 

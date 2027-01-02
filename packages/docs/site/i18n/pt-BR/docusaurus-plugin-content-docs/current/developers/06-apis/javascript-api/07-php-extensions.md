@@ -201,21 +201,22 @@ const php = new PHP(
 
 <!--
 Node.js applies the same local-path support to direct artifact URLs and inline
-manifest `baseUrl` values.
+manifest `baseUrl` values. For an inline manifest, pass `baseUrl` as the
+manifest's own file path, such as `./dist/wp_mysql_parser/manifest.json`, or as
+a `file:` URL that ends with `/`. A plain directory path such as
+`./dist/wp_mysql_parser/` loses its trailing slash, so artifact files would
+resolve from the parent directory.
 -->
 
-O Node.js aceita caminhos locais da mesma forma nas URLs diretas de artefatos e nos valores de
-`baseUrl` de manifestos passados diretamente no código.
+O Node.js também aceita caminhos locais nas URLs diretas de artefatos e em `baseUrl` nos manifestos definidos no código. Nesse caso, passe em `baseUrl` o caminho do próprio arquivo de manifesto, como `./dist/wp_mysql_parser/manifest.json`, ou uma URL `file:` terminada em `/`. Um caminho de diretório simples, como `./dist/wp_mysql_parser/`, perde a barra final. Com isso, os caminhos dos artefatos são resolvidos a partir do diretório pai.
 
 <!--
-External extensions are only supported when JSPI is available. Asyncify support
-is limited to the bundled extensions shipped with the PHP.wasm packages, such
-as `intl`, `xdebug`, `redis`, and `memcached`.
+External extensions are only supported when JSPI is available. Without JSPI,
+only some bundled extensions work: `intl` and `xdebug` in Node.js, and `intl`
+in the browser. `redis` and `memcached` also require JSPI.
 -->
 
-As extensões externas só são suportadas quando o JSPI está disponível. O suporte a Asyncify
-se limita às extensões incluídas nos pacotes do PHP.wasm, como
-`intl`, `xdebug`, `redis` e `memcached`.
+As extensões externas exigem JSPI. Sem JSPI, apenas algumas extensões incluídas funcionam. São elas `intl` e `xdebug` no Node.js e `intl` no navegador. As extensões `redis` e `memcached` também exigem JSPI.
 
 <!--
 In the browser, pass an absolute URL or construct one with the base URL you want:
@@ -316,7 +317,7 @@ o seu:
 - [SQLite Database Integration native extension](https://wordpress.github.io/sqlite-database-integration/native-extension/)
   publishes `wp_mysql_parser`, a native lexer/parser used by the SQLite
   Database Integration plugin.
-- [PHP Toolkit Native APIs WASM releases](https://wordpress.github.io/php-toolkit/wp_native_apis-wasm-extension/)
+- [PHP Toolkit Native APIs WASM releases](https://github.com/WordPress/php-toolkit/tree/gh-pages/wp_native_apis-wasm-extension)
   publishes `wp_native_apis`, an experimental extension for WordPress native
   APIs.
 -->
@@ -324,7 +325,7 @@ o seu:
 - A [extensão nativa do SQLite Database Integration](https://wordpress.github.io/sqlite-database-integration/native-extension/)
   publica o `wp_mysql_parser`, um lexer/parser nativo usado pelo plugin SQLite
   Database Integration.
-- As [releases WASM das Native APIs do PHP Toolkit](https://wordpress.github.io/php-toolkit/wp_native_apis-wasm-extension/)
+- As [releases WASM das Native APIs do PHP Toolkit](https://github.com/WordPress/php-toolkit/tree/gh-pages/wp_native_apis-wasm-extension)
   publicam o `wp_native_apis`, uma extensão experimental para APIs nativas do
   WordPress.
 

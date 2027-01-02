@@ -112,7 +112,7 @@ um aplicativo precisa de apenas uma versão do PHP.
 
 <!-- ## Load one PHP version directly -->
 
-## Carregue uma versão do PHP diretamente
+## Carregue uma versão do PHP diretamente {#load-one-php-version-directly}
 
 <!-- For the smallest dependency footprint, omit the platform adapter and install
 `@php-wasm/universal` with one version-specific package: -->
@@ -170,21 +170,19 @@ const response = await php.runStream({
 console.log(await response.stdoutText);
 ```
 
-<!-- For a browser build, use the corresponding package, such as
+<!--
+For a browser build, use the corresponding package, such as
 `@php-wasm/web-8-4`, with the same `getPHPLoaderModule()` and
-`loadPHPRuntime()` flow. Configure the browser bundler to emit imported
-`.wasm` and `.so` files as assets, as described in the
+`loadPHPRuntime()` flow. The loader resolves its `.wasm` file with
+`new URL(..., import.meta.url)`, so the browser bundle must be an ES module.
+Configure the browser bundler to emit imported `.so` files as assets, as
+described in the
 [`@php-wasm/web` bundler guidance](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/web#usage-with-bundlers).
 Adapt package references in that configuration to the version-specific name;
-for example, exclude `@php-wasm/web-8-4` instead of `@php-wasm/web`. -->
+for example, exclude `@php-wasm/web-8-4` instead of `@php-wasm/web`.
+-->
 
-Para uma build de navegador, use o pacote correspondente, como
-`@php-wasm/web-8-4`, com o mesmo fluxo de `getPHPLoaderModule()` e
-`loadPHPRuntime()`. Configure o bundler do navegador para emitir os arquivos
-`.wasm` e `.so` importados como recursos, conforme descrito nas
-[orientações de bundler do `@php-wasm/web`](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/web#usage-with-bundlers).
-Adapte as referências de pacote nessa configuração para o nome específico da
-versão. Por exemplo, exclua `@php-wasm/web-8-4` em vez de `@php-wasm/web`.
+Para compilar para o navegador, use o pacote correspondente, como `@php-wasm/web-8-4`, e siga o mesmo fluxo com `getPHPLoaderModule()` e `loadPHPRuntime()`. O carregador localiza o arquivo `.wasm` com `new URL(..., import.meta.url)`, por isso o pacote para o navegador precisa ser um módulo ES. Configure o empacotador para incluir os arquivos `.so` importados como recursos, conforme as [instruções de empacotamento de `@php-wasm/web`](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/web#usage-with-bundlers). Adapte os nomes dos pacotes na configuração à versão escolhida. Por exemplo, exclua `@php-wasm/web-8-4` no lugar de `@php-wasm/web`.
 
 <!-- Here, a smaller footprint means installing one PHP minor version instead of
 the full supported matrix. Each version package still includes the compiled

@@ -39,16 +39,29 @@ do Composer.
 ## O que muda quando você pula o WordPress {#what-changes-when-you-skip-wordpress}
 
 <!--
-Set `preferredVersions.wp` to `false` in a Blueprint, or `wp="none"` on a
+Set `preferredVersions.wp` to `false` in an inline Blueprint v1 (such as a URL
+`#` hash fragment or a `startPlaygroundWeb()` call), or `wp="none"` on a
 `<php-snippet>`. Playground still downloads PHP, mounts a writable filesystem,
 runs Blueprint steps, and supports networking when `features.networking` is
-`true`. It just does not download or boot WordPress.
+`true`. In `<php-snippet>` embeds and inline Blueprint v1 browser sessions
+(excluding JSON loaded via `blueprint-url`, which is wrapped as a bundle and
+still installs WordPress), it skips downloading and booting WordPress.
 -->
 
-Defina `preferredVersions.wp` como `false` em um Blueprint, ou `wp="none"` em um
-`<php-snippet>`. O Playground continua baixando o PHP, montando um sistema de arquivos gravável,
-executando os passos do Blueprint e oferecendo acesso à rede quando `features.networking` é
-`true`. Ele apenas não baixa nem inicializa o WordPress.
+Defina `preferredVersions.wp` como `false` em um Blueprint v1 fornecido diretamente, por exemplo, no fragmento `#` da URL ou em uma chamada a `startPlaygroundWeb()`. Em um `<php-snippet>`, use `wp="none"`. O Playground baixa o PHP, monta um sistema de arquivos com permissão de gravação, executa as etapas do Blueprint e permite acesso à rede se `features.networking` for `true`. Nos exemplos incorporados com `<php-snippet>` e nos Blueprints v1 fornecidos diretamente no navegador, o Playground pula o download e a inicialização do WordPress. A exceção é o JSON carregado por `blueprint-url`, que é tratado como um pacote e ainda instala o WordPress.
+
+<!--
+In Playground CLI, plain `run-blueprint` still installs WordPress even when the
+Blueprint sets `preferredVersions.wp` to `false`. Pass
+`--wordpress-install-mode=do-not-attempt-installing` to skip WordPress there as
+well:
+-->
+
+Na CLI do Playground, o comando `run-blueprint` também instala o WordPress mesmo com `preferredVersions.wp` definido como `false`. Para pular a instalação, passe `--wordpress-install-mode=do-not-attempt-installing`.
+
+```bash
+npx @wp-playground/cli run-blueprint --blueprint=blueprint.json --wordpress-install-mode=do-not-attempt-installing
+```
 
 <!-- That makes Playground useful for generic PHP examples: -->
 
@@ -167,9 +180,13 @@ WordPress installed: no
 
 <!-- prettier-ignore-end -->
 
-<!-- The same app is also available as a full Playground page: -->
+<!--
+The same Symfony app is also available in the Blueprints gallery as a full-page
+Playground demo. Unlike the verified PHP-only `<php-snippet>` embed above,
+that gallery bundle still includes a WordPress installation in the session:
+-->
 
-A mesma aplicação também está disponível como uma página completa do Playground:
+O mesmo aplicativo Symfony está disponível na galeria de Blueprints como demonstração em página inteira. O exemplo incorporado acima com `<php-snippet>` executa apenas PHP. Já o pacote da galeria inclui uma instalação do WordPress na sessão.
 
 <!-- [Open the Symfony Package Radar demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fwordpress.github.io%2Fblueprints%2Fblueprints%2Fsymfony-package-radar%2Fblueprint.json) -->
 
@@ -194,17 +211,16 @@ empacotar tanto o Symfony quanto uma cópia da HTML API do WordPress instalada v
 assim, ela não inclui uma instalação do WordPress.
 
 <!--
-For snippets or CLI runs, a small Blueprint can install the app into `/app` with
-one step:
+For inline snippets, a small Blueprint can install the app into `/app` with one
+step (for CLI runs that append a `runPHP` step, extract into `/wordpress/app` or
+mount `/app` as noted below):
 -->
 
-Para trechos de código ou execuções pela CLI, um pequeno Blueprint pode instalar a aplicação em
-`/app` com um único passo:
+Nos trechos incorporados, um Blueprint pode instalar o aplicativo em `/app` em uma única etapa. Se você acrescentar uma etapa `runPHP` na CLI, extraia o pacote em `/wordpress/app` ou monte `/app` conforme explicado abaixo.
 
 ```json
 {
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
-	"landingPage": "/symfony-package-radar/public/index.php",
 	"preferredVersions": {
 		"php": "8.4",
 		"wp": false
@@ -216,8 +232,8 @@ Para trechos de código ou execuções pela CLI, um pequeno Blueprint pode insta
 		{
 			"step": "unzip",
 			"zipFile": {
-				"resource": "bundled",
-				"path": "./symfony-package-radar.zip"
+				"resource": "url",
+				"url": "https://wordpress.github.io/blueprints/blueprints/symfony-package-radar/symfony-package-radar.zip?v=wp-php-toolkit-html-2026-06-09"
 			},
 			"extractToPath": "/app"
 		}
@@ -226,14 +242,12 @@ Para trechos de código ou execuções pela CLI, um pequeno Blueprint pode insta
 ```
 
 <!--
-Use `bundled` resources when the ZIP ships next to `blueprint.json`, or use a
-`url` resource when the ZIP is hosted separately. See [Blueprint bundles](/blueprints/bundles)
-for packaging details.
+An inline `<php-snippet>` fetches the ZIP from the URL in the Blueprint. If you
+distribute the ZIP alongside `blueprint.json` in a [Blueprint bundle](/blueprints/bundles),
+use a `bundled` resource with the relative `path` to the ZIP.
 -->
 
-Use recursos `bundled` quando o ZIP for distribuído junto ao `blueprint.json`, ou use um recurso
-`url` quando o ZIP estiver hospedado separadamente. Consulte [Pacotes de Blueprint](/blueprints/bundles)
-para mais detalhes sobre empacotamento.
+Um `<php-snippet>` incorporado busca o ZIP na URL do Blueprint. Se você distribuir o ZIP junto com `blueprint.json` em um [pacote de Blueprint](/blueprints/bundles), use um recurso `bundled` com o `path` relativo ao ZIP.
 
 <!--
 For a full-page Playground website, use a Blueprint like the gallery demo. It
@@ -241,9 +255,24 @@ adds a tiny router at the Playground document root so the Symfony `public/`
 directory can respond to browser requests.
 -->
 
-Para um site do Playground em página inteira, use um Blueprint como o da demonstração da galeria.
-Ele adiciona um pequeno roteador na raiz de documentos do Playground para que o diretório `public/`
-do Symfony possa responder às requisições do navegador.
+Para ocupar a página inteira, use um Blueprint como o da demonstração da galeria. Ele adiciona um pequeno roteador à raiz de documentos do Playground para que o diretório `public/` do Symfony responda às requisições do navegador.
+
+<!--
+Because Blueprints loaded via `blueprint-url` (including that gallery demo) are
+resolved as Blueprint bundles rather than inline Blueprint v1 declarations, the
+browser runtime still installs WordPress alongside the Symfony app even though
+`preferredVersions.wp` is `false`. For CLI runs with `run-blueprint`, pass
+`--wordpress-install-mode=do-not-attempt-installing` to keep the session
+PHP-only. If the CLI Blueprint appends a `runPHP` step, set
+`"extractToPath": "/wordpress/app"` and require
+`/wordpress/app/symfony-package-radar/vendor/autoload.php` instead of `/app`,
+because Playground CLI shares `/wordpress` across steps while an unmounted
+`/app` directory is not visible to later PHP steps (if you prefer to keep `/app`,
+create a local directory and pass
+`--mount-before-install="$PWD/cli-app-mount:/app"`).
+-->
+
+O navegador trata os Blueprints carregados via `blueprint-url`, inclusive a demonstração da galeria, como pacotes. Por isso, instala o WordPress junto com o Symfony mesmo quando `preferredVersions.wp` é `false`. Na CLI, passe `--wordpress-install-mode=do-not-attempt-installing` a `run-blueprint` para executar apenas PHP. Se o Blueprint incluir uma etapa `runPHP` após a extração, defina `"extractToPath": "/wordpress/app"` e use `require` com `/wordpress/app/symfony-package-radar/vendor/autoload.php`. A CLI compartilha `/wordpress` entre etapas. As etapas posteriores não enxergam `/app` sem uma montagem. Se preferir manter `/app`, crie o diretório local e passe `--mount-before-install="$PWD/cli-app-mount:/app"`.
 
 <!-- ## Keep the demo browser-friendly -->
 

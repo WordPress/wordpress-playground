@@ -210,7 +210,7 @@ Quando estiver pronto, basta publicá-lo no seu site. Ele funciona muito bem com
 
 <!-- #### Embed in an `<iframe>` -->
 
-#### Incorporar em um `<iframe>` {#embed-in-an-iframe}
+### Incorporar em um `<iframe>` {#embed-in-an-iframe}
 
 <!-- WordPress Playground can be embedded in your app using an `<iframe>`: -->
 

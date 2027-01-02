@@ -33,18 +33,20 @@ os arquivos `.a` delas para o `@php-wasm/compile-extension`.
 ## Dependências compiladas pelo Playground {#playground-built-dependencies}
 
 <!--
-Some libraries already have recipes in `packages/php-wasm/compile`. Build the
-JSPI target and pass the mounted path inside the helper container:
+Some libraries already have recipes in `packages/php-wasm/compile`. Run these
+commands from the root of a wordpress-playground checkout: the helper mounts
+that checkout's `packages/php-wasm/compile` directory at `/php-wasm-compile`.
+Build the JSPI target and pass the mounted path inside the helper container.
+The example builds the `zlib-probe` test extension from the same checkout:
 -->
 
-Algumas bibliotecas já têm receitas em `packages/php-wasm/compile`. Compile o
-alvo JSPI e passe o caminho montado dentro do contêiner da ferramenta:
+Algumas bibliotecas já têm instruções de compilação em `packages/php-wasm/compile`. Execute os comandos na raiz da cópia local de wordpress-playground. A ferramenta monta o diretório `packages/php-wasm/compile` dessa cópia em `/php-wasm-compile`. Compile para JSPI e informe o caminho montado dentro do contêiner da ferramenta. O exemplo compila a extensão de teste `zlib-probe` da mesma cópia.
 
 ```bash
 make -C packages/php-wasm/compile libz_jspi
 
 npx @php-wasm/compile-extension \
-	--source ./zlib-probe \
+	--source packages/php-wasm/compile-extension/tests/fixtures/zlib-probe \
 	--name zlib_probe \
 	--php-versions 8.4 \
 	--extra-cflags "-I/php-wasm-compile/libz/jspi/dist/root/lib/include" \
@@ -55,7 +57,14 @@ npx @php-wasm/compile-extension \
 Use the `jspi` archive for custom extension builds.
 -->
 
-Use o arquivo `jspi` nos builds de extensões personalizadas.
+Use o arquivo `jspi` para compilar extensões personalizadas.
+
+<!--
+When you run the helper from npm in another project, Playground-built libraries
+are not mounted. Vendor the dependency instead, as described below.
+-->
+
+Quando você executa a ferramenta pelo npm em outro projeto, as bibliotecas compiladas pelo Playground não são montadas. Nesse caso, inclua a dependência no projeto conforme descrito a seguir.
 
 <!-- ## Vendored dependencies -->
 
@@ -150,25 +159,27 @@ os arquivos estáticos pelo `--extra-ldflags`.
 ## Dependências com CMake {#cmake-dependencies}
 
 <!--
-Build CMake dependencies as static archives with Emscripten and store the
-install tree under the extension source directory:
+Build CMake dependencies as position-independent static archives with
+Emscripten and store the install tree under the extension source directory.
+Build the dependency before the helper links the extension: the helper mounts
+`--source` read-only and removes its container after each build, so anything
+built inside a helper run is lost.
 -->
 
-Compile as dependências que usam CMake como arquivos estáticos com o Emscripten e guarde a
-árvore de instalação dentro do diretório de código-fonte da extensão:
+Use o Emscripten para compilar as dependências do CMake como bibliotecas estáticas com código independente de posição. Salve a árvore de instalação no diretório de origem da extensão. Compile a dependência antes da vinculação da extensão. A ferramenta monta `--source` somente para leitura e remove o contêiner após cada compilação. Por isso, os arquivos gerados dentro do contêiner se perdem.
+
+<!--
+To build the dependency inside the helper image, run these steps from the
+extension directory. Only the helper creates that image, so on a clean Docker
+setup, first run the helper once. It builds the image before it compiles the
+extension, so this first run is expected to fail on the missing dependency, but
+the image remains. Skip this run if the image already exists. The image tag
+names the PHP version, here `8.4`:
+-->
+
+Para compilar a dependência na imagem da ferramenta, siga estas etapas no diretório da extensão. Em uma instalação nova do Docker, execute a ferramenta uma vez para criar a imagem. Ela cria a imagem antes de compilar a extensão. É normal que essa primeira execução falhe pela falta da dependência, mas a imagem permanece disponível. Pule esta etapa se a imagem já existir. A tag da imagem identifica a versão do PHP, neste caso `8.4`.
 
 ```bash
-source /root/emsdk/emsdk_env.sh
-
-emcmake cmake \
-	-S vendor/libfoo \
-	-B vendor/libfoo/build \
-	-DCMAKE_BUILD_TYPE=Release \
-	-DCMAKE_INSTALL_PREFIX="$PWD/vendor/libfoo/install" \
-	-DBUILD_SHARED_LIBS=OFF
-
-emmake cmake --build vendor/libfoo/build --target install
-
 npx @php-wasm/compile-extension \
 	--source . \
 	--name my_extension \
@@ -177,27 +188,70 @@ npx @php-wasm/compile-extension \
 	--extra-ldflags "/build/vendor/libfoo/install/lib/libfoo.a"
 ```
 
-<!-- ## Makefile dependencies -->
+<!--
+Next, build the dependency in that image. Start it with a shell entrypoint and
+mount the extension directory read-write, so the install tree stays on the
+host:
+-->
+
+Agora compile a dependência nessa imagem. Use um shell como ponto de entrada e monte o diretório da extensão com permissão de leitura e gravação para manter a árvore de instalação no host.
+
+```bash
+docker run --rm \
+	--entrypoint bash \
+	-v "$PWD:/src" \
+	playground-php-wasm:compile-extension-php8-4-jspi \
+	-lc '
+		set -euo pipefail
+		source /root/emsdk/emsdk_env.sh
+		cd /src
+		owner=$(stat -c %u:%g /src)
+		trap "chown -R -h $owner vendor/libfoo" EXIT
+		emcmake cmake \
+			-S vendor/libfoo \
+			-B vendor/libfoo/build \
+			-DCMAKE_BUILD_TYPE=Release \
+			-DCMAKE_INSTALL_PREFIX="$PWD/vendor/libfoo/install" \
+			-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+			-DBUILD_SHARED_LIBS=OFF
+		emmake cmake --build vendor/libfoo/build --target install
+	'
+```
+
+<!--
+The container runs as root, so when the shell exits, even after a failed build,
+the `trap` gives the build output the same owner as the mounted extension
+directory. Finally, run the same helper command again. It now finds the
+dependency and builds the extension.
+-->
+
+O contêiner é executado como root. Quando o shell termina, mesmo se a compilação falhar, o `trap` atribui aos arquivos gerados o mesmo proprietário do diretório montado. Execute novamente o comando da ferramenta. Agora ela encontra a dependência e compila a extensão.
+
+<!--
+With a local Emscripten 4.0.19 install, you do not need to build the
+dependency inside the helper image: source its `emsdk_env.sh`, run only the
+`emcmake` and `emmake` commands from the extension directory, then run the
+helper command once.
+-->
+
+Se o Emscripten 4.0.19 estiver instalado localmente, você pode compilar fora da imagem. Carregue o `emsdk_env.sh` com `source`, execute apenas `emcmake` e `emmake` no diretório da extensão e execute o comando da ferramenta uma vez.
+
+<!--
+## Makefile dependencies
+-->
 
 ## Dependências com Makefile {#makefile-dependencies}
 
 <!--
-Force Makefile dependencies to use Emscripten tools:
+Force Makefile dependencies to use Emscripten tools and compile with `-fPIC`,
+so the objects can be linked into a side module. Follow the same steps as for
+CMake. First, if the helper image does not exist yet, run the helper once to
+create it. This run is expected to fail on the missing dependency:
 -->
 
-Force as dependências que usam Makefile a usar as ferramentas do Emscripten:
+Force o uso das ferramentas do Emscripten e compile com `-fPIC` para vincular os objetos a um módulo secundário. Siga as mesmas etapas do CMake. Se a imagem ainda não existir, execute a ferramenta uma vez para criá-la. É normal que essa execução falhe pela falta da dependência.
 
 ```bash
-source /root/emsdk/emsdk_env.sh
-
-emmake make -C vendor/libfoo \
-	CC=emcc \
-	CXX=em++ \
-	AR=emar \
-	RANLIB=emranlib \
-	PREFIX="$PWD/vendor/libfoo/install" \
-	install
-
 npx @php-wasm/compile-extension \
 	--source . \
 	--name my_extension \
@@ -205,6 +259,51 @@ npx @php-wasm/compile-extension \
 	--extra-cflags "-I/build/vendor/libfoo/install/include" \
 	--extra-ldflags "/build/vendor/libfoo/install/lib/libfoo.a"
 ```
+
+<!--
+Next, build the dependency in the image:
+-->
+
+Em seguida, compile a dependência na imagem.
+
+```bash
+docker run --rm \
+	--entrypoint bash \
+	-v "$PWD:/src" \
+	playground-php-wasm:compile-extension-php8-4-jspi \
+	-lc '
+		set -euo pipefail
+		source /root/emsdk/emsdk_env.sh
+		cd /src
+		owner=$(stat -c %u:%g /src)
+		trap "chown -R -h $owner vendor/libfoo" EXIT
+		emmake make -C vendor/libfoo \
+			CC=emcc \
+			CXX=em++ \
+			AR=emar \
+			RANLIB=emranlib \
+			CFLAGS=-fPIC \
+			CXXFLAGS=-fPIC \
+			PREFIX="$PWD/vendor/libfoo/install" \
+			install
+	'
+```
+
+<!--
+Values passed on the `make` command line replace the ones the Makefile sets.
+If the dependency's Makefile puts include paths or defines in `CFLAGS` or
+`CXXFLAGS`, add them to these values next to `-fPIC`.
+-->
+
+Os valores passados na linha de comando do `make` substituem os definidos no Makefile. Se o Makefile da dependência incluir caminhos de cabeçalhos ou definições em `CFLAGS` ou `CXXFLAGS`, adicione-os aos valores ao lado de `-fPIC`.
+
+<!--
+Finally, run the same helper command again. With a local Emscripten install,
+source its `emsdk_env.sh` instead and run only the `emmake make` command from
+the extension directory, then run the helper command once.
+-->
+
+Por fim, execute novamente o mesmo comando da ferramenta. Se o Emscripten estiver instalado localmente, carregue o `emsdk_env.sh` com `source`, execute apenas `emmake make` no diretório da extensão e execute o comando da ferramenta uma vez.
 
 <!--
 The final PHP extension still needs a `phpize` build recipe. If the extension
@@ -221,6 +320,13 @@ dependência.
 <!-- ## Rust build systems -->
 
 ## Sistemas de build do Rust {#rust-build-systems}
+
+<!--
+The helper image does not include a Rust toolchain. Build Rust static libraries
+outside the helper container, then link them with `--extra-ldflags`.
+-->
+
+A imagem da ferramenta não inclui as ferramentas do Rust. Compile as bibliotecas estáticas do Rust fora do contêiner e vincule-as com `--extra-ldflags`.
 
 <!--
 The helper image includes a host `php` CLI because `ext-php-rs` and similar
@@ -250,26 +356,28 @@ do Zend que o PHP.wasm. A ferramenta exporta `BINDGEN_EXTRA_CLANG_ARGS` com:
 ```
 
 <!--
-If you build the Rust archive outside the helper container, set the same value
-before running `cargo`.
+Set the same value before running `cargo`. `EMSDK_SYSROOT` is defined only
+inside the helper container. On the host, source your local Emscripten's
+`emsdk_env.sh` and derive it from that install:
 -->
 
-Se você compila o arquivo Rust fora do contêiner da ferramenta, defina o mesmo valor
-antes de rodar o `cargo`.
+Defina o mesmo valor antes de executar `cargo`. A variável `EMSDK_SYSROOT` só é definida dentro do contêiner da ferramenta. No host, carregue o `emsdk_env.sh` do Emscripten local com `source` e defina a variável com base nessa instalação.
+
+```bash
+export EMSDK_SYSROOT="$EMSDK/upstream/emscripten/cache/sysroot"
+export BINDGEN_EXTRA_CLANG_ARGS="--target=wasm32-unknown-emscripten --sysroot=$EMSDK_SYSROOT -DZEND_ENABLE_ZVAL_LONG64 -D__x86_64__"
+```
 
 <!--
 Rust `cc-rs` build scripts also need position-independent objects for side
 module linking. The helper exports target-specific compiler variables including
 `CFLAGS_wasm32_unknown_emscripten=-fPIC` and
-`CXXFLAGS_wasm32_unknown_emscripten=-fPIC`. Without `-fPIC`, the final link can
-fail with an error like:
+`CXXFLAGS_wasm32_unknown_emscripten=-fPIC`. Set the same variables when you
+build the Rust archive. Without `-fPIC`, the final link can fail with an error
+like:
 -->
 
-Os scripts de build `cc-rs` do Rust também precisam de objetos independentes de posição para a
-vinculação do side module. A ferramenta exporta variáveis de compilador específicas do alvo, entre elas
-`CFLAGS_wasm32_unknown_emscripten=-fPIC` e
-`CXXFLAGS_wasm32_unknown_emscripten=-fPIC`. Sem `-fPIC`, a vinculação final pode
-falhar com um erro como:
+Os scripts de compilação `cc-rs` do Rust também precisam de objetos independentes de posição para vincular módulos secundários. A ferramenta exporta variáveis do compilador específicas do destino, incluindo `CFLAGS_wasm32_unknown_emscripten=-fPIC` e `CXXFLAGS_wasm32_unknown_emscripten=-fPIC`. Defina as mesmas variáveis ao compilar a biblioteca Rust. Sem `-fPIC`, a vinculação final pode falhar com um erro como este.
 
 ```text
 R_WASM_MEMORY_ADDR_SLEB cannot be used against symbol ...; recompile with -fPIC
@@ -307,20 +415,36 @@ Vincule o `lib*.a` resultante com `--extra-ldflags`.
 <!--
 `ext-php-rs` `0.15` depends on PHP 8 Zend APIs and does not compile against
 PHP `7.4` headers. Rust extensions built on top of `ext-php-rs` `0.15` should
-restrict the PHP matrix to `8.0` through `8.5`:
+restrict the PHP matrix to `8.0` through `8.5`. The bindings are specific to
+one PHP version, so build a separate archive for each version, as described
+below, and run the helper once per version with that version's archive. Give
+each run its own `--out` directory, because each run writes its own
+`manifest.json`:
 -->
 
-O `ext-php-rs` `0.15` depende das APIs do Zend do PHP 8 e não compila com os
-headers do PHP `7.4`. Extensões em Rust construídas sobre o `ext-php-rs` `0.15` devem
-limitar a matriz do PHP às versões de `8.0` a `8.5`:
+O `ext-php-rs` `0.15` depende das APIs Zend do PHP 8 e não compila com os cabeçalhos do PHP `7.4`. Restrinja a matriz das extensões Rust que usam essa versão às versões do PHP de `8.0` a `8.5`. Como as vinculações são específicas de cada versão do PHP, compile uma biblioteca para cada versão e execute a ferramenta uma vez por versão com a biblioteca correspondente. Use um diretório `--out` diferente em cada execução, pois cada uma grava seu próprio `manifest.json`.
 
 ```bash
-npx @php-wasm/compile-extension \
-	--source ./my-rust-extension \
-	--name my_rust_extension \
-	--php-versions 8.0,8.1,8.2,8.3,8.4,8.5 \
-	--extra-ldflags "/build/target/wasm32-unknown-emscripten/release/libmy_rust_extension.a"
+for php in 8.0 8.1 8.2 8.3 8.4 8.5; do
+	npx @php-wasm/compile-extension \
+		--source ./my-rust-extension \
+		--name my_rust_extension \
+		--php-versions "$php" \
+		--out "./dist/php$php" \
+		--extra-ldflags "/build/target/php$php/wasm32-unknown-emscripten/release/libmy_rust_extension.a"
+done
 ```
+
+<!--
+This example assumes each archive was built into `target/php<version>`, for
+example with `CARGO_TARGET_DIR`. The target directory only keeps the archives
+apart and does not choose the PHP version. On Unix, `ext-php-rs` `0.15` reads
+the PHP API version from the `php` executable named by `PHP` and the header
+paths from the `php-config` named by `PHP_CONFIG`, so set both for the matching
+PHP version in each build.
+-->
+
+O exemplo pressupõe que cada biblioteca tenha sido compilada em `target/php<version>`, por exemplo, com `CARGO_TARGET_DIR`. Esse diretório apenas separa os arquivos. Ele não seleciona a versão do PHP. No Unix, o `ext-php-rs` `0.15` lê a versão da API do PHP a partir do executável `php` indicado por `PHP` e os caminhos dos cabeçalhos a partir do `php-config` indicado por `PHP_CONFIG`. Defina ambas as variáveis para a versão correspondente em cada compilação.
 
 <!--
 The helper itself still supports PHP `7.4`. The limitation is in the Rust

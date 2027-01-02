@@ -1,4 +1,5 @@
 ---
+title: Etapas de Blueprints
 sidebar_position: 3
 slug: /blueprints/steps
 description: A referência principal da API para a propriedade de etapas. Descubra todos os tipos de etapas disponíveis que você pode usar em uma Blueprint.

@@ -288,10 +288,10 @@ jobs:
 ```
 
 <!--
-Use `kind: theme` for one theme ZIP. For multiple ZIPs or extra setup steps, use a custom `blueprint:` as shown in [Built artifacts with a custom blueprint](#built-artifacts-with-a-custom-blueprint).
+Use `kind: theme` for one theme ZIP. For multiple ZIPs or extra setup steps, use a custom `blueprint:` instead of `kind`, as shown in [Built artifacts with a custom blueprint](#built-artifacts-with-a-custom-blueprint).
 -->
 
-Use `kind: theme` para um único ZIP de tema. Para vários ZIPs ou etapas extras de configuração, use um `blueprint:` personalizado, como mostrado em [Artefatos compilados com um Blueprint personalizado](#built-artifacts-with-a-custom-blueprint).
+Use `kind: theme` para um único ZIP de tema. Se houver vários ZIPs ou etapas adicionais de configuração, substitua `kind` por um `blueprint:` personalizado, como em [Artefatos compilados com um Blueprint personalizado](#built-artifacts-with-a-custom-blueprint).
 
 <!--
 Open a pull request. The build workflow runs your build command. After it succeeds, the publish workflow creates or updates the `ci-artifacts` prerelease, uploads the built ZIP, and adds a Preview button to the PR description.
@@ -445,10 +445,10 @@ jobs:
 ```
 
 <!--
-Then put `blueprint` under `jobs.publish.with` in `.github/workflows/pr-preview-publish.yml`:
+Then, in `.github/workflows/pr-preview-publish.yml`, put `blueprint` under `jobs.publish.with` in place of `kind`. The publish workflow accepts exactly one of `kind`, `blueprint`, and `blueprint-from-artifact`:
 -->
 
-Depois, coloque `blueprint` em `jobs.publish.with`, no arquivo `.github/workflows/pr-preview-publish.yml`:
+Depois, em `.github/workflows/pr-preview-publish.yml`, substitua `kind` por `blueprint` em `jobs.publish.with`. O fluxo de publicação aceita exatamente uma das opções `kind`, `blueprint` e `blueprint-from-artifact`.
 
 ```yaml
 jobs:

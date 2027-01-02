@@ -1,4 +1,5 @@
 ---
+title: Como usar index.html e remote.html
 slug: /developers/apis/javascript-api/-html-vs-remote-html
 description: Compare index.html e remote.html no WordPress Playground e saiba quando usar a Query API ou o cliente da API JavaScript.
 ---
@@ -15,9 +16,9 @@ description: Compare index.html e remote.html no WordPress Playground e saiba qu
 -   The [Query API](../query-api/) is exclusively provided by `index.html`, independent of the WordPress Playground JavaScript API.
 -   The [JavaScript API](../javascript-api/) is exclusively provided by `remote.html`. Only that file can be used as an "endpoint" for the `PlaygroundClient` class. -->
 
--   `index.html` usa o cliente da API do WordPress Playground para controlar o "endpoint" que é o `remote.html`.
--   A [Query API](../query-api/) é fornecida exclusivamente por `index.html`, independente da API JavaScript do WordPress Playground.
--   A [API JavaScript](../javascript-api/) é fornecida exclusivamente por `remote.html`. Apenas esse arquivo pode ser usado como "endpoint" para a classe `PlaygroundClient`.
+- `index.html` usa o cliente da API do WordPress Playground para controlar o "endpoint" que é o `remote.html`.
+- A [Query API](../query-api/) é fornecida exclusivamente por `index.html`, independente da API JavaScript do WordPress Playground.
+- A [API JavaScript](../javascript-api/) é fornecida exclusivamente por `remote.html`. Apenas esse arquivo pode ser usado como "endpoint" para a classe `PlaygroundClient`.
 
 <!-- Here's a bit more about each of these files: -->
 
@@ -36,10 +37,10 @@ O `remote.html` executa e renderiza o WordPress e também expõe uma API para qu
 -   Initiating PHP in a WebWorker and registering a ServiceWorker for HTTP requests.
 -   Listening to the `message` event from the parent window and executing the appropriate code command. -->
 
--   Carregar a versão adequada do php.wasm, a build WebAssembly do PHP.
--   Carregar a versão correta do WordPress para interação do usuário.
--   Iniciar o PHP em um WebWorker e registrar um ServiceWorker para requisições HTTP.
--   Ouvir o evento `message` da janela pai e executar o comando de código apropriado.
+- Carregar a versão adequada do php.wasm, a build WebAssembly do PHP.
+- Carregar a versão correta do WordPress para interação do usuário.
+- Iniciar o PHP em um WebWorker e registrar um ServiceWorker para requisições HTTP.
+- Ouvir o evento `message` da janela pai e executar o comando de código apropriado.
 
 <!-- That last part is how the public API works. The parent window (`index.html`) sends a message to the `iframe` (`remote.html`) with a command and arguments, and the `iframe` then executes that command and sends the result back with another message. -->
 
@@ -74,9 +75,11 @@ O `index.html` é um aplicativo independente construído em torno do `remote.htm
 
 Ele exibe a interface do navegador, seletores de versão e renderiza o WordPress incorporando o `remote.html` via um `iframe`. Funcionalidades de UI como barra de endereços ou seletor de versão são implementadas comunicando-se com o `remote.html` usando o `PlaygroundClient`.
 
-<!-- `index.html` monitors the query parameters it receives and triggers the appropriate `PlaygroundClient` methods. For instance, `?plugin=coblocks` triggers `installPluginsFromDirectory( client, ['coblocks'] )`. This mechanism forms the basis of the Query API. -->
+<!--
+`index.html` reads the query parameters it receives and turns them into a Blueprint, which it runs with the WordPress Playground API client. For instance, `?plugin=coblocks` becomes a Blueprint that installs the `coblocks` plugin from the WordPress.org plugin directory. This mechanism forms the basis of the Query API.
+-->
 
-O `index.html` monitora os parâmetros de consulta que recebe e aciona os métodos apropriados do `PlaygroundClient`. Por exemplo, `?plugin=coblocks` aciona `installPluginsFromDirectory( client, ['coblocks'] )`. Esse mecanismo é a base da Query API.
+O `index.html` lê os parâmetros de consulta recebidos e os transforma em um Blueprint, que executa com o cliente da API do WordPress Playground. Por exemplo, `?plugin=coblocks` gera um Blueprint que instala o plugin `coblocks` do diretório de plugins do WordPress.org. Esse é o mecanismo por trás da API de consulta.
 
 <!-- For quick testing and debugging, `index.html` also exposes the JavaScript API client as `window.playground`. You can use it from your devtools as follows: -->
 

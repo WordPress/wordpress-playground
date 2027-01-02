@@ -122,6 +122,36 @@ wp_insert_post(array(
 ]
 }} />
 
+<!--
+## Run Symfony without WordPress
+-->
+
+## Como executar o Symfony no Playground
+
+<!--
+Blueprints can also skip the WordPress download and boot a standalone PHP app.
+This example loads a bundled Symfony app with Composer dependencies already
+installed, so it starts without cloning a Git repository or running a Node/Sass
+build in the browser.
+-->
+
+Neste exemplo, o Playground carrega o Blueprint pelo parâmetro `blueprint-url`. Como o navegador trata esse Blueprint como um pacote, o Playground instala o WordPress junto com o Symfony. Para [executar o Symfony sem instalar o WordPress](/guides/php-frameworks#try-a-symfony-app), use o exemplo com `<php-snippet>`.
+
+O aplicativo Symfony já inclui as dependências do Composer. Por isso, você pode iniciá-lo sem clonar um repositório Git nem compilar o código com Node e Sass no navegador.
+
+<!--
+The app demonstrates Symfony attribute routes, autowired services, Twig, and
+HttpClient. Its landing page also explains where to open the Playground file
+browser and Blueprint viewer.
+-->
+
+O aplicativo demonstra rotas com atributos do Symfony, injeção automática de serviços, Twig e HttpClient. A página inicial também explica como abrir o gerenciador de arquivos e o visualizador de Blueprints do Playground.
+
+<BlueprintExample
+	title="Blueprint URL"
+	blueprintUrl="https://raw.githubusercontent.com/WordPress/blueprints/trunk/blueprints/symfony-package-radar/blueprint.json"
+/>
+
 ## Habilitar uma opção na página de Experimentos do Gutenberg
 
 <!-- ## Enable an option on the Gutenberg Experiments page -->
@@ -237,9 +267,11 @@ Para uma explicação detalhada de por que isso é necessário, consulte a seç�
 
 <!-- ## Load PHP code on every request (mu-plugin) -->
 
-Use a etapa `writeFile` para adicionar código a um mu-plugin que é executado em cada requisição.
+<!--
+Use the `writeFile` step to add code to `mu-plugins`, where it runs on every request.
+-->
 
-<!-- Use the `writeFile` step to add code to a mu-plugin that runs on every request. -->
+Use a etapa `writeFile` para adicionar código a `mu-plugins`, onde ele será executado a cada requisição.
 
 <BlueprintExample blueprint={{
 	"landingPage": "/category/uncategorized/",

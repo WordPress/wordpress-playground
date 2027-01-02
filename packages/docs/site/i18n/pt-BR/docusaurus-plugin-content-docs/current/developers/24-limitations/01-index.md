@@ -1,4 +1,5 @@
 ---
+title: Limitações do WordPress Playground
 slug: /developers/limitations
 description: Conheça as limitações atuais do WordPress Playground, incluindo comportamentos específicos do navegador, armazenamento e recuperação de sites no navegador, peculiaridades de iframe e suporte ao WP-CLI.
 ---
@@ -82,7 +83,9 @@ Browser storage still belongs to the browser. Storage pressure, private browsing
 ![The Your Playgrounds pane with the current Playground](https://raw.githubusercontent.com/WordPress/wordpress-playground/refs/heads/trunk/packages/docs/site/static/img/dock/your-playgrounds.webp)
 -->
 
-### Suporte a navegadores
+<a id="suporte-a-navegadores"></a>
+
+### Suporte a navegadores {#browser-support}
 
 <!--
 ### Browser support

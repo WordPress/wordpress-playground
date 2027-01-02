@@ -1,6 +1,6 @@
 ---
 title: Como funciona?
-description: Saiba como o WordPress Playground converte consultas MySQL para SQLite para executar o WordPress no navegador.
+description: Veja como o plugin SQLite Database Integration converte consultas do WordPress de MySQL para SQLite no Playground.
 ---
 
 <!-- ## Database is supported via MySQL\<\-\>SQLite translation layer -->

@@ -81,7 +81,7 @@ If you run into a crash like the one above, you can fix it by:
 1. Identificar um caminho de código PHP que dispara a falha — o rastreamento de pilha no terminal deve ajudar.
 2. Adicionar um caso de teste que dispara a falha em `packages/php-wasm/node/src/test/php-asyncify.spec.ts`
 3. Executar: `npm run fix-asyncify`
-4. Fazer commit do caso de teste, do Dockerfile atualizado e do PHP.wasm reconstruído
+4. Fazer commit do caso de teste, do `Dockerfile` atualizado e do `PHP.wasm` recompilado
 
 <!--
 1. Identifying a PHP code path that triggers the crash – the stack trace in the terminal should help with that.

@@ -94,17 +94,13 @@ With the `themeData` property of the [`installTheme` blueprint step](/blueprints
 
 Com a propriedade `themeData` do [passo do blueprint `installTheme`](/blueprints/steps#InstallThemeStep), você pode definir um [recurso `git:directory`](/blueprints/steps/resources#gitdirectoryreference) que criará um tema a partir dos arquivos de um repositório na instância do Playground.
 
-<!--
 <div class="callout callout-info">
 
-For the past few months, the [GitHub proxy](https://playground.wordpress.net/proxy) was an incredibly useful tool to load themes from GitHub repositories, as it allows you to load a theme from a specific branch, a specific directory, a specific commit, or a specific PR. But with the recent improvements to Playground, this feature is no longer necessary. The GitHub Proxy will be discontinued soon, please update your blueprints to `git:directory` resource.
-
-</div>
+<!--
+Use the [`git:directory` resource](/blueprints/steps/resources#gitdirectoryreference) to load theme source code from a Git repository. It supports branches, tags, commits, and subdirectories without requiring you to create a ZIP archive first. If your theme needs a build step, publish a built ZIP artifact and install that artifact with a `url` resource instead.
 -->
 
-<div class="callout callout-info">
-
-Durante os últimos meses, o [proxy do GitHub](https://playground.wordpress.net/proxy) foi uma ferramenta incrivelmente útil para carregar temas de repositórios do GitHub, pois permitia carregar um tema de uma branch específica, um diretório específico, um commit específico ou um PR específico. Mas com as melhorias recentes no Playground, esse recurso não é mais necessário. O Proxy do GitHub será descontinuado em breve, por favor atualize seus blueprints para o recurso `git:directory`.
+Use o [recurso `git:directory`](/blueprints/steps/resources#gitdirectoryreference) para carregar o código-fonte de um tema de um repositório Git. Você pode escolher branches, tags, commits ou subdiretórios sem criar um ZIP. Se o tema exigir uma etapa de compilação, publique um ZIP com os arquivos compilados e instale-o com um recurso `url`.
 
 </div>
 
@@ -248,30 +244,30 @@ Com o passo [`resetData`](/blueprints/steps#resetData), você pode remover o con
 ### `writeFile`
 
 <!--
-With the [`writeFile`](/blueprints/steps#resetData) step, you can write data to a file at a specified path. You may want to use this step to write custom PHP code in a PHP file inside the `mu-plugins` folder of the Playground WordPress instance, so the code is executed automatically when the WordPress instance is loaded.
-One of the things you can do through this step is to enable pretty permalinks for your Playground instance:
+With the [`writeFile`](/blueprints/steps#WriteFileStep) step, you can write data to a file at a specified path. You may want to use this step to write custom PHP code in a PHP file inside the `mu-plugins` folder of the Playground WordPress instance, so the code is executed automatically when the WordPress instance is loaded.
+For example, you can add a demo-specific body class that your theme can use for Playground-only styling:
 -->
 
-Com o passo [`writeFile`](/blueprints/steps#resetData), você pode escrever dados em um arquivo em um caminho especificado. Você pode querer usar este passo para escrever código PHP personalizado em um arquivo PHP dentro da pasta `mu-plugins` da instância WordPress do Playground, para que o código seja executado automaticamente quando a instância WordPress for carregada.
-Uma das coisas que você pode fazer através deste passo é habilitar permalinks bonitos para sua instância do Playground:
+A etapa [`writeFile`](/blueprints/steps#WriteFileStep) grava dados em um arquivo no caminho indicado. Você pode gravar código PHP personalizado em um arquivo na pasta `mu-plugins` da instância do WordPress no Playground. O código será executado automaticamente quando o WordPress carregar.
+Por exemplo, adicione uma classe ao elemento body para que o tema aplique estilos específicos à demonstração no Playground.
 
 ```json
 "steps": [
 	...,
 	{
 		"step": "writeFile",
-		"path": "/wordpress/wp-content/mu-plugins/rewrite.php",
-		"data": "<?php /* Use pretty permalinks */ add_action( 'after_setup_theme', function() { global $wp_rewrite; $wp_rewrite->set_permalink_structure('/%postname%/'); $wp_rewrite->flush_rules(); } );"
+		"path": "/wordpress/wp-content/mu-plugins/demo-body-class.php",
+		"data": "<?php add_filter( 'body_class', function ( $classes ) { $classes[] = 'playground-demo'; return $classes; } );"
 	},
 	...
 ]
 ```
 
 <!--
-[<kbd> &nbsp; Run Blueprint &nbsp; </kbd>](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-activate-setup-theme-from-gh-repo/blueprint.json) &nbsp; [<kbd> &nbsp; See <code>blueprint.json</code> &nbsp; </kbd>](https://github.com/WordPress/blueprints/blob/eb6da7dfa295a095eea2e424c0ae83a219803a8d/blueprints/install-activate-setup-theme-from-gh-repo/blueprint.json#L19)
+[<kbd> &nbsp; Run Blueprint &nbsp; </kbd>](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-activate-setup-theme-from-gh-repo/blueprint.json) &nbsp; [<kbd> &nbsp; See <code>blueprint.json</code> &nbsp; </kbd>](https://github.com/WordPress/blueprints/blob/trunk/blueprints/install-activate-setup-theme-from-gh-repo/blueprint.json#L16)
 -->
 
-[<kbd> &nbsp; Executar Blueprint &nbsp; </kbd>](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-activate-setup-theme-from-gh-repo/blueprint.json) &nbsp; [<kbd> &nbsp; Ver <code>blueprint.json</code> &nbsp; </kbd>](https://github.com/WordPress/blueprints/blob/eb6da7dfa295a095eea2e424c0ae83a219803a8d/blueprints/install-activate-setup-theme-from-gh-repo/blueprint.json#L19)
+[<kbd> &nbsp; Executar Blueprint &nbsp; </kbd>](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-activate-setup-theme-from-gh-repo/blueprint.json) &nbsp; [<kbd> &nbsp; Ver <code>blueprint.json</code> &nbsp; </kbd>](https://github.com/WordPress/blueprints/blob/trunk/blueprints/install-activate-setup-theme-from-gh-repo/blueprint.json#L16)
 
 <!--
 ### `updateUserMeta`

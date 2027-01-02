@@ -6,31 +6,51 @@ description: Depure código PHP executando em WebAssembly no WordPress Playgroun
 
 # Usando Xdebug com PHP WASM
 
-Xdebug é uma extensão de depuração para PHP que permite definir pontos de parada, inspecionar variáveis e percorrer seu código passo a passo. O WordPress Playground inclui Xdebug em seu PHP compilado para WebAssembly, então você pode depurar código WordPress executando diretamente no seu navegador ou IDE.
+<!--
+Xdebug is a debugging extension for PHP that lets you set breakpoints, inspect variables, and step through your code. WordPress Playground includes Xdebug in the WebAssembly-compiled PHP that Playground CLI runs, so you can debug WordPress code with Chrome DevTools or your IDE.
+-->
+
+O Xdebug é uma extensão do PHP que permite definir pontos de interrupção, inspecionar variáveis e percorrer o código passo a passo. A CLI do Playground usa uma versão do PHP compilada para WebAssembly que inclui o Xdebug. Assim, você pode depurar o código do WordPress com o Chrome DevTools ou sua IDE.
 
 ## Por que Xdebug é importante para PHP WASM
 
-Depurar código PHP em WebAssembly é diferente de depurar PHP tradicional. Sem Xdebug, você está limitado a declarações `var_dump()` e `error_log()`. Xdebug oferece um depurador adequado com pontos de parada, inspeção de variáveis e navegação da pilha de chamadas—as mesmas ferramentas que você usaria ao depurar PHP em um servidor regular.
+<!--
+Debugging PHP code in WebAssembly is different from debugging traditional PHP. Without Xdebug, you can inspect values using functions such as `var_dump()` and `error_log()`. Xdebug gives you a proper debugger with breakpoints, variable inspection, and call stack navigation. These are the same tools you'd use when debugging PHP on a regular server.
+-->
 
-## XDebug no WordPress Playground
+A depuração do PHP no WebAssembly tem algumas particularidades. Sem o Xdebug, você pode inspecionar valores com funções como `var_dump()` e `error_log()`. Com ele, você tem acesso aos mesmos recursos de depuração de um servidor convencional, como pontos de interrupção, inspeção de variáveis e navegação pela pilha de chamadas.
+
+## Xdebug no WordPress Playground
 
 Para um início rápido, confira o [guia de primeiros passos com Xdebug](/developers/xdebug/xdebug-getting-started) es
 
-Você aprenderá a depurar:
+Veja o que você vai aprender.
 
-- Lógica de processamento de formulários
-- Validação de entrada
-- Hooks e filtros do WordPress
+<!--
+- Start Playground CLI with Xdebug enabled
+- Debug a WordPress hook in a sample plugin with VS Code or PhpStorm
+- Try the experimental Chrome DevTools debugger
+-->
+
+- Iniciar a CLI do Playground com o Xdebug ativado.
+- Depurar um gancho do WordPress em um plugin de exemplo com o VS Code ou o PhpStorm.
+- Experimentar o depurador do Chrome DevTools.
 
 ## Duas abordagens de depuração
 
 O WordPress Playground suporta duas maneiras de depurar com Xdebug:
 
-**Chrome DevTools**: Depure diretamente no seu navegador sem configuração de IDE. Ótimo para sessões rápidas de depuração ou quando você quer ver tudo em um só lugar.
+<!--
+**Chrome DevTools** (experimental): Debug directly in your browser without any IDE setup. Great for quick debugging sessions or when you want to see everything in one place.
+-->
 
-**Integração com IDE**: Use VSCode ou PhpStorm com recursos completos de IDE como navegação de código, busca em todo o projeto e condições avançadas de pontos de parada. Melhor para cenários de depuração complexos.
+**Chrome DevTools** (experimental) — Depure diretamente no navegador sem configurar uma IDE. Essa opção é útil para sessões rápidas ou para ver tudo em um só lugar.
 
-Ambos os métodos funcionam com a mesma configuração Xdebug. Você pode até usá-los simultaneamente. Escolha o que funciona melhor para o seu fluxo de trabalho.
+<!--
+**IDE integration**: Use VS Code or PhpStorm with full IDE features, including code navigation, project-wide search, and advanced breakpoint conditions. Better for complex debugging scenarios.
+-->
+
+**Integração com a IDE** — Use o VS Code ou o PhpStorm para navegar pelo código, pesquisar em todo o projeto e definir condições avançadas nos pontos de interrupção. Essa opção é indicada para casos mais complexos.
 
 ## O que você precisará
 

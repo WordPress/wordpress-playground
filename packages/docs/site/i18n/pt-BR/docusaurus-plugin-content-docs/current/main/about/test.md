@@ -1,5 +1,5 @@
 ---
-title: Test
+title: Testar
 slug: /about/test
 description: Teste plugins e temas com várias versões do PHP e do WordPress no Playground e visualize pull requests no seu navegador.
 ---
@@ -38,7 +38,11 @@ Por exemplo, o seguinte link carregará o tema ["pendant"](https://wordpress.org
 
 [https://playground.wordpress.net/?theme=pendant&plugin=gutenberg](https://playground.wordpress.net/?theme=pendant&plugin=gutenberg)
 
-Mas você também pode testar [configurações mais elaboradas usando blueprints](https://developer.wordpress.org/playground/blueprints/examples/), por exemplo testando o código de um plugin de um gist (veja [blueprint](https://github.com/wordpress/blueprints/blob/trunk/blueprints/install-plugin-from-gist/blueprint.json) e [demonstração ao vivo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-plugin-from-gist/blueprint.json))
+<!--
+But you can also test [more elaborate configurations using blueprints](https://developer.wordpress.org/playground/blueprints/examples/). For example, learn how to [load a plugin from code stored in a GitHub Gist](/guides/for-plugin-developers/#plugin-from-code-in-a-file-or-gist-in-github), then inspect the [Blueprint source](https://github.com/wordpress/blueprints/blob/trunk/blueprints/install-plugin-from-gist/blueprint.json) or launch the [live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-plugin-from-gist/blueprint.json).
+-->
+
+Você também pode testar [configurações mais elaboradas com Blueprints](https://developer.wordpress.org/playground/blueprints/examples/). Por exemplo, aprenda a [carregar um plugin a partir do código em um Gist do GitHub](/guides/for-plugin-developers/#plugin-from-code-in-a-file-or-gist-in-github), consulte o [código do Blueprint](https://github.com/wordpress/blueprints/blob/trunk/blueprints/install-plugin-from-gist/blueprint.json) ou abra a [demonstração](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wordpress/blueprints/trunk/blueprints/install-plugin-from-gist/blueprint.json).
 
 <!--
 ## Live preview pull requests
@@ -56,9 +60,17 @@ GitHub actions such as [WP Playground PR Preview](https://github.com/vcanales/ac
 
 Testar pull requests é um dos casos de uso mais emocionantes do projeto Playground. Com o Playground, você pode habilitar um link de visualização ao vivo em cada Pull Request de um projeto relacionado ao WordPress no GitHub para que os desenvolvedores possam ver em ação os efeitos do código nesse Pull Request. Leia mais sobre isso em [Preview WordPress Core Pull Requests with Playground](https://wptavern.com/preview-wordpress-core-pull-requests-with-playground#:~:text=Previewing%20WordPress%20Pull%20Requests%20requires,testing%20and%20team%20workflows%20difficult.).
 
-Existem algumas implementações públicas deste caso de uso, como o [WordPress Core PR previewer](https://playground.wordpress.net/wordpress.html) e o [Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). Os usuários podem inserir o número do PR ou URL para ser redirecionados para uma instância WordPress, alimentada pelo Playground, onde as alterações do PR são aplicadas.
+<!--
+There are some public implementations of this use case such as [WordPress Core PR previewer](https://playground.wordpress.net/wordpress.html) and [Gutenberg PR previewer](https://playground.wordpress.net/gutenberg.html). Users can input the PR number or URL to be redirected to a WordPress instance, powered by Playground, where the changes from the PR are applied.
+-->
 
-GitHub actions como [WP Playground PR Preview](https://github.com/vcanales/action-wp-playground-pr-preview) permitem adicionar visualizações de PR alimentadas pelo WP Playground em qualquer repositório. Por exemplo, este recurso [foi habilitado](https://github.com/WordPress/twentytwentyfive/pull/359) no repositório [WordPress/twentytwentyfive](https://github.com/WordPress/twentytwentyfive).
+Você pode testar PRs nas prévias públicas do [núcleo do WordPress](https://playground.wordpress.net/wordpress.html) e do [Gutenberg](https://playground.wordpress.net/gutenberg.html). Informe o número ou a URL do PR para abrir uma instância do WordPress com as alterações aplicadas pelo Playground.
+
+<!--
+You can add automated PR preview buttons to your own plugin or theme repository using the WordPress Playground PR Preview GitHub Action. When someone opens a pull request, the action automatically adds a button that launches a configured WordPress instance with the changes ready to test. For detailed setup instructions and advanced configurations, see the [Adding PR Preview Buttons with GitHub Actions](/guides/github-action-pr-preview) guide.
+-->
+
+Use a ação WordPress Playground PR Preview do GitHub Actions para adicionar botões de prévia ao repositório do seu plugin ou tema. Quando alguém abre um pull request, a ação adiciona automaticamente um botão que inicia uma instância do WordPress com as alterações prontas para teste. Para saber como configurar a ação e explorar opções avançadas, consulte [Como adicionar botões de prévia de PRs com o GitHub Actions](/guides/github-action-pr-preview).
 
 <!--
 ## Clone your site and experiment in a private sandbox.

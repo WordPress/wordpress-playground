@@ -1,4 +1,5 @@
 ---
+title: Como executar PHP no navegador com web workers
 slug: /developers/architecture/browser-concepts
 description: Acompanhe uma requisição no WordPress Playground e entenda como o service worker envia o pedido do iframe ao worker PHP.
 ---

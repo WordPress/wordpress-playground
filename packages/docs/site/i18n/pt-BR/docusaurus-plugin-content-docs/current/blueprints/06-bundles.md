@@ -133,7 +133,7 @@ npx @wp-playground/cli --blueprint=./my-blueprint.zip server
 npx @wp-playground/cli --blueprint=https://example.com/my-blueprint.zip server
 
 # Using a local directory
-npx @wp-playground/cli --blueprint=./my-blueprint-directory server
+npx @wp-playground/cli server --blueprint=./my-blueprint-directory --blueprint-may-read-adjacent-files
 ```
 
 <!--
@@ -145,7 +145,7 @@ npx @wp-playground/cli --blueprint=./my-blueprint.zip server
 npx @wp-playground/cli --blueprint=https://example.com/my-blueprint.zip server
 
 # Using a local directory
-npx @wp-playground/cli --blueprint=./my-blueprint-directory server
+npx @wp-playground/cli server --blueprint=./my-blueprint-directory --blueprint-may-read-adjacent-files
 ```
 -->
 
@@ -156,12 +156,12 @@ By default, the CLI restricts access to local files for security reasons. If you
 -->
 
 ```bash
-npx @wp-playground/cli --blueprint=./my-blueprint.json --blueprint-may-read-adjacent-files server
+npx @wp-playground/cli server --blueprint=./my-blueprint.json --blueprint-may-read-adjacent-files
 ```
 
 <!--
 ```bash
-npx @wp-playground/cli --blueprint=./my-blueprint.json --blueprint-may-read-adjacent-files server
+npx @wp-playground/cli server --blueprint=./my-blueprint.json --blueprint-may-read-adjacent-files
 ```
 -->
 
@@ -186,6 +186,7 @@ A basic Blueprint bundle might look like this:
 ```
 my-blueprint-bundle/
 ├── blueprint.json
+├── bundled-text-file.txt
 ├── theme.zip
 ├── plugin.zip
 └── content/
@@ -196,6 +197,7 @@ my-blueprint-bundle/
 ```
 my-blueprint-bundle/
 ├── blueprint.json
+├── bundled-text-file.txt
 ├── theme.zip
 ├── plugin.zip
 └── content/
@@ -350,24 +352,30 @@ zip -r ../my-blueprint-bundle.zip .
 ## Flexibilidade da estrutura do ZIP
 
 <!--
-## ZIP File Structure Flexibility
+Playground looks for `blueprint.json` in a ZIP file in this order:
 -->
 
-Pacotes de Blueprint aceitam `blueprint.json` em dois locais dentro do ZIP:
+O Playground procura o arquivo `blueprint.json` no ZIP nesta ordem.
 
 <!--
-Blueprint bundles support `blueprint.json` at two locations within a ZIP file:
+1. **Root level** (standard): if `blueprint.json` sits directly at the ZIP root, Playground uses it.
+2. **One directory deep**: if there is no `blueprint.json` at the root, the ZIP must contain exactly one top-level directory, not counting `__MACOSX`, and that directory must contain `blueprint.json`.
 -->
 
-1. **Na raiz** (padrão): `blueprint.json` fica diretamente na raiz do ZIP
-2. **Um nível de pasta**: `blueprint.json` fica dentro de um único diretório de primeiro nível
+1. **Raiz** (padrão) — Se o arquivo `blueprint.json` estiver na raiz do ZIP, o Playground o usará.
+2. **Um nível abaixo** — Se não houver um `blueprint.json` na raiz, o ZIP precisa ter um único diretório no primeiro nível, sem contar `__MACOSX`. Esse diretório deve conter `blueprint.json`.
 
 <!--
-1. **Root level** (standard): `blueprint.json` sits directly at the ZIP root
-2. **One directory deep**: `blueprint.json` sits inside a single top-level directory
+This means ZIP files created with macOS's right-click "Compress" feature (which wraps contents in a folder) work automatically.
 -->
 
-Assim, ZIPs criados com «Comprimir» no macOS (que envolvem o conteúdo em uma pasta) funcionam automaticamente. O diretório de metadados `__MACOSX` é ignorado na detecção.
+Assim, os ZIPs criados com a opção “Comprimir” do menu de contexto do macOS, que agrupa o conteúdo em uma pasta, funcionam automaticamente.
+
+<!--
+This lookup applies to ZIP files loaded from a URL. The CLI reads a local ZIP file as it is, so a local ZIP file needs `blueprint.json` at its root.
+-->
+
+Essa busca vale para ZIPs carregados por URL. A CLI lê o ZIP local como está, por isso ele precisa ter `blueprint.json` na raiz.
 
 <!--
 This means ZIP files created with macOS's right-click "Compress" feature (which wraps contents in a folder) work automatically. The `__MACOSX` metadata directory is ignored during detection.
@@ -396,24 +404,10 @@ my-bundle.zip/
 ```
 
 <!--
-```
-# Structure A (root level)
-my-bundle.zip/
-├── blueprint.json
-├── theme.zip
-└── plugin.zip
-
-# Structure B (one directory deep — macOS-style)
-my-bundle.zip/
-├── my-bundle/
-│   ├── blueprint.json
-│   ├── theme.zip
-│   └── plugin.zip
-└── __MACOSX/         ← ignored
-```
+If there is no `blueprint.json` at the root and the ZIP contains more than one top-level directory other than `__MACOSX`, Playground returns an error, even if only one of them contains a `blueprint.json`.
 -->
 
-Se vários diretórios de primeiro nível contiverem `blueprint.json`, o Playground retorna um erro para evitar ambiguidade.
+Se não houver um `blueprint.json` na raiz e o ZIP tiver mais de um diretório no primeiro nível, sem contar `__MACOSX`, o Playground retornará um erro mesmo que só um deles contenha `blueprint.json`.
 
 <!--
 If multiple top-level directories contain a `blueprint.json`, Playground returns an error to avoid ambiguity.

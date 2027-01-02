@@ -1,52 +1,58 @@
 ---
-title: Empacotando o WordPress para o navegador
+title: Como empacotar o WordPress para o navegador
 description: Como o Dockerfile do empacotador web transforma um WordPress padrão em um WordPress otimizado para o navegador.
 ---
 
-<!-- # Bundling WordPress for the browser -->
-
-# Empacotando o WordPress para o navegador
-
 <!--
-The [web bundler Dockerfile](https://github.com/WordPress/wordpress-playground/blob/trunk/src/wordpress-playground/wordpress/Dockerfile) turns a vanilla WordPress into a browser-optimized one:
+# Bundling WordPress for the browser
 -->
 
-O [Dockerfile do empacotador web](https://github.com/WordPress/wordpress-playground/blob/trunk/src/wordpress-playground/wordpress/Dockerfile) transforma um WordPress padrão em um WordPress otimizado para o navegador:
+# Como empacotar o WordPress para o navegador
 
 <!--
--   Makes WordPress run on SQLite using the [official drop-in plugin](https://github.com/WordPress/sqlite-database-integration) as MySQL is unsupported in the browser.
--   Reduces the WordPress website size from about 70MB to about 10MB, or 5MB compressed.
--   Runs the WordPress installation wizard.
--   Bundles WordPress as a minified zip file.
+The [web bundler Dockerfile](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/wordpress-builds/build/Dockerfile) turns a vanilla WordPress into a browser-optimized one:
 -->
 
--   Faz o WordPress rodar no SQLite usando o [plugin drop-in oficial](https://github.com/WordPress/sqlite-database-integration), já que o MySQL não é suportado no navegador.
--   Reduz o tamanho do site WordPress de cerca de 70 MB para cerca de 10 MB, ou 5 MB comprimido.
--   Executa o assistente de instalação do WordPress.
--   Empacota o WordPress como um arquivo zip minificado.
+O [Dockerfile do empacotador web](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/wordpress-builds/build/Dockerfile) otimiza uma instalação padrão do WordPress para o navegador.
 
-<!-- Build a new bundle with `nx bundle-wordpress playground-wordpress-builds --wp-version=<version>`, e.g.: -->
+<!--
+- Makes WordPress run on SQLite using the [official drop-in plugin](https://github.com/WordPress/sqlite-database-integration) as MySQL is unsupported in the browser.
+- Reduces the WordPress website size from about 70MB to about 10MB, or 5MB compressed.
+- Runs the WordPress installation wizard.
+- Bundles WordPress into a minified ZIP that the build process converts into a `.tar.zst` archive via [`build-tar-zst.mjs`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/wordpress-builds/build/build-tar-zst.mjs) (for versioned builds, the intermediate ZIP file is deleted after conversion).
+-->
 
-Gere um novo pacote com `nx bundle-wordpress playground-wordpress-builds --wp-version=<version>`, por exemplo:
+- Configura o WordPress para usar o SQLite com o [plugin drop-in oficial](https://github.com/WordPress/sqlite-database-integration), já que o navegador não oferece suporte ao MySQL.
+- Reduz o tamanho do site de cerca de 70 MB para 10 MB, ou 5 MB com compactação.
+- Executa o assistente de instalação do WordPress.
+- Empacota o WordPress em um ZIP minificado que o processo de compilação converte em um arquivo `.tar.zst` com [`build-tar-zst.mjs`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/wordpress-builds/build/build-tar-zst.mjs). Nas compilações de versões específicas, o ZIP intermediário é excluído após a conversão.
+
+<!--
+Build a new bundle with `nx bundle-wordpress playground-wordpress-builds --wp-version=<version>`, e.g.:
+-->
+
+Para criar um pacote, use `nx bundle-wordpress playground-wordpress-builds --wp-version=<version>`, como neste exemplo.
 
 ```
 nx bundle-wordpress playground-wordpress-builds --wp-version=6.1
 ```
 
-<!-- The bundler outputs: -->
-
-O empacotador gera:
-
 <!--
--   `packages/playground/wordpress-builds/public/wp-6.1.zip` – zipped WordPress files
--   `packages/playground/wordpress-builds/public/wp-6.1/` – a directory with static assets for the specified WordPress versions
+For a versioned build, the ZIP is an intermediate file that the build deletes after conversion. The bundler outputs:
 -->
 
--   `packages/playground/wordpress-builds/public/wp-6.1.zip`: os arquivos do WordPress compactados
--   `packages/playground/wordpress-builds/public/wp-6.1/`: um diretório com os arquivos estáticos da versão do WordPress especificada
+Nas compilações de versões específicas, o processo exclui o ZIP intermediário após a conversão. O empacotador gera dois itens.
 
 <!--
-Consult [the web bundler Dockerfile](https://github.com/WordPress/wordpress-playground/blob/trunk/src/wordpress-playground/wordpress/Dockerfile) for more details (like the list of supported WordPress versions) and modify it to customize the default WordPress installation.
+- `packages/playground/wordpress-builds/src/wordpress/wp-<version>.tar.zst`: minified `.tar.zst` WordPress archive
+- `packages/playground/wordpress-builds/public/wp-<version>/`: a directory with static assets for the specified WordPress version
 -->
 
-Consulte [o Dockerfile do empacotador web](https://github.com/WordPress/wordpress-playground/blob/trunk/src/wordpress-playground/wordpress/Dockerfile) para mais detalhes (como a lista de versões suportadas do WordPress) e modifique-o para personalizar a instalação padrão do WordPress.
+- `packages/playground/wordpress-builds/src/wordpress/wp-<version>.tar.zst` — Arquivo `.tar.zst` com a versão minificada do WordPress.
+- `packages/playground/wordpress-builds/public/wp-<version>/` — Diretório com os recursos estáticos da versão especificada do WordPress.
+
+<!--
+Consult [the web bundler Dockerfile](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/wordpress-builds/build/Dockerfile) to customize the default WordPress installation, and see [`wp-versions.json`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/wordpress-builds/src/wordpress/wp-versions.json) for the list of bundled WordPress versions.
+-->
+
+Para personalizar a instalação padrão do WordPress, consulte o [Dockerfile do empacotador web](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/wordpress-builds/build/Dockerfile). Veja a lista de versões incluídas em [`wp-versions.json`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/wordpress-builds/src/wordpress/wp-versions.json).
