@@ -316,6 +316,30 @@ describe('Blueprint step activatePlugin()', () => {
 		).rejects.toThrow(/PHP error log:[\s\S]*marker-from-activation-hook/);
 	});
 
+	it('should surface the PHP fatal error when the plugin fails to load', async () => {
+		const docroot = handler.documentRoot;
+		// WordPress includes the plugin in plugin_sandbox_scrape() before
+		// activating it. A fatal error there ends the request with a non-zero
+		// exit code, so php.run() rejects and the message is only in the log.
+		php.writeFile(
+			`${docroot}/wp-content/plugins/fatal-plugin.php`,
+			`<?php
+			/**
+			 * Plugin Name: Fatal Plugin
+			 */
+			undefined_function_called_on_load();
+			`
+		);
+
+		await expect(
+			activatePlugin(php, {
+				pluginPath: 'fatal-plugin.php',
+			})
+		).rejects.toThrow(
+			/PHP error log:[\s\S]*Call to undefined function undefined_function_called_on_load\(\)/
+		);
+	});
+
 	it('uses a distinct scratch log for each concurrent activation', async () => {
 		const activationLogPaths: string[] = [];
 		const playground = {
