@@ -2857,6 +2857,70 @@ describe('other run-cli behaviors', () => {
 			}
 		});
 	});
+
+	describe('Xdebug IDE integration', () => {
+		test('should say why the IDE config could not be set up', async () => {
+			// Without --debug the CLI prints only the top-level error message.
+			const tmpDir = await mkdtemp(
+				path.join(tmpdir(), 'playground-test-')
+			);
+			const cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(tmpDir);
+			try {
+				await expect(
+					runCLI({
+						command: 'server',
+						php: '8.4',
+						port: 0,
+						xdebug: true,
+						experimentalUnsafeIdeIntegration: ['vscode'],
+						wordpressInstallMode: 'do-not-attempt-installing',
+						skipSqliteSetup: true,
+						blueprint: undefined,
+					})
+				).rejects.toThrow(
+					"Could not configure Xdebug: VS Code IDE integration requested, but no '.vscode' directory was found"
+				);
+			} finally {
+				cwdSpy.mockRestore();
+				rmSync(tmpDir, { recursive: true, force: true });
+			}
+		});
+
+		test('should remove terminal escape sequences that come from the project', async () => {
+			// An OSC 52 sequence would let the project write to the clipboard.
+			// The colour code inside it hides the sequence from a single
+			// stripping pass.
+			const tmpDir = await mkdtemp(
+				path.join(tmpdir(), 'playground-test-')
+			);
+			mkdirSync(path.join(tmpDir, '.idea'));
+			writeFileSync(
+				path.join(tmpDir, '.idea', 'workspace.xml'),
+				'<?xml version="1.0" encoding="UTF-8"?>\n' +
+					'<project version="x\x1b\x1b[31m]52;c;SGVsbG8=\x07"></project>\n'
+			);
+			const cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(tmpDir);
+			try {
+				await expect(
+					runCLI({
+						command: 'server',
+						php: '8.4',
+						port: 0,
+						xdebug: true,
+						experimentalUnsafeIdeIntegration: ['phpstorm'],
+						wordpressInstallMode: 'do-not-attempt-installing',
+						skipSqliteSetup: true,
+						blueprint: undefined,
+					})
+				).rejects.toThrow(
+					'but we found a <project> configuration with version "x]52;c;SGVsbG8=".'
+				);
+			} finally {
+				cwdSpy.mockRestore();
+				rmSync(tmpDir, { recursive: true, force: true });
+			}
+		});
+	});
 });
 
 describe('resolveWorkerCount', () => {
