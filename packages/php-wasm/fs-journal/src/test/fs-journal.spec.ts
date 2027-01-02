@@ -2,6 +2,7 @@
 import { __private__dont__use, PHP } from '@php-wasm/universal';
 import type { FilesystemOperation } from '../lib/fs-journal';
 import {
+	hydrateUpdateFileOps,
 	journalFSEvents,
 	normalizeFilesystemOperations,
 	recordExistingPath,
@@ -225,6 +226,198 @@ describe('Journal MemFS', () => {
 			unbind();
 		}
 	});
+	it('deletes a file moved onto a newly created path', async () => {
+		php.mkdir('/test');
+		php.writeFile('/test/c', 'original');
+		const events: FilesystemOperation[] = [];
+		const unbind = journalFSEvents(php, '/test', (op) => events.push(op));
+		try {
+			php.writeFile('/test/a', 'temporary');
+			php.mv('/test/c', '/test/a');
+			php.unlink('/test/a');
+			const ops = normalizeFilesystemOperations(events);
+			await hydrateUpdateFileOps(php, ops);
+			php.writeFile('/test/c', 'original');
+			replayFSJournal(php, ops);
+			expect(php.listFiles('/test')).toEqual([]);
+		} finally {
+			unbind();
+		}
+	});
+
+	it('keeps only the recreated source after deleting a replacement', async () => {
+		php.mkdir('/test');
+		php.writeFile('/test/a', 'original');
+		php.writeFile('/test/b', 'original');
+		const events: FilesystemOperation[] = [];
+		const unbind = journalFSEvents(php, '/test', (op) => events.push(op));
+		try {
+			php.writeFile('/test/a', 'edited');
+			php.writeFile('/test/c', 'temporary');
+			php.unlink('/test/b');
+			php.mv('/test/c', '/test/b');
+			php.mv('/test/a', '/test/b');
+			php.unlink('/test/b');
+			php.writeFile('/test/a', 'replacement');
+			const ops = normalizeFilesystemOperations(events);
+			await hydrateUpdateFileOps(php, ops);
+			php.writeFile('/test/a', 'original');
+			php.writeFile('/test/b', 'original');
+			replayFSJournal(php, ops);
+			expect(php.listFiles('/test')).toEqual(['a']);
+			expect(php.readFileAsText('/test/a')).toBe('replacement');
+		} finally {
+			unbind();
+		}
+	});
+
+	it('hydrates only the final path when a file moves back and forth', async () => {
+		php.mkdir('/test');
+		php.writeFile('/test/a', 'original');
+		const events: FilesystemOperation[] = [];
+		const unbind = journalFSEvents(php, '/test', (op) => events.push(op));
+		try {
+			php.writeFile('/test/a', 'edited');
+			php.unlink('/test/a');
+			php.writeFile('/test/b', 'replacement');
+			php.mv('/test/b', '/test/c');
+			php.mv('/test/c', '/test/a');
+			php.mv('/test/a', '/test/c');
+			php.mv('/test/c', '/test/a');
+			const ops = normalizeFilesystemOperations(events);
+			expect(
+				ops
+					.filter((op) => op.operation === 'WRITE')
+					.map((op) => op.path)
+			).toEqual(['/test/a']);
+			await hydrateUpdateFileOps(php, ops);
+			php.writeFile('/test/a', 'original');
+			replayFSJournal(php, ops);
+			expect(php.listFiles('/test')).toEqual(['a']);
+			expect(php.readFileAsText('/test/a')).toBe('replacement');
+		} finally {
+			unbind();
+		}
+	});
+
+	it('frees an overwritten directory path before reusing it for a file', () => {
+		php.mkdir('/test');
+		php.writeFile('/test/f', 'original');
+		const events: FilesystemOperation[] = [];
+		const unbind = journalFSEvents(php, '/test', (op) => events.push(op));
+		try {
+			php.mkdir('/test/a');
+			php.mv('/test/a', '/test/b');
+			php.mkdir('/test/d');
+			php.mv('/test/d', '/test/b');
+			php.mv('/test/b', '/test/c');
+			php.mv('/test/f', '/test/b');
+			const ops = normalizeFilesystemOperations(events);
+			php.unlink('/test/b');
+			php.rmdir('/test/c');
+			php.writeFile('/test/f', 'original');
+			replayFSJournal(php, ops);
+			expect(php.listFiles('/test').sort()).toEqual(['b', 'c']);
+			expect(php.isDir('/test/c')).toBe(true);
+			expect(php.readFileAsText('/test/b')).toBe('original');
+		} finally {
+			unbind();
+		}
+	});
+
+	it('moves only the surviving child of a renamed directory', () => {
+		php.mkdir('/test');
+		php.mkdir('/test/a');
+		php.writeFile('/test/f', 'original');
+		const events: FilesystemOperation[] = [];
+		const unbind = journalFSEvents(php, '/test', (op) => events.push(op));
+		try {
+			php.mkdir('/test/a/y');
+			php.rmdir('/test/a/y');
+			php.mkdir('/test/a/y');
+			php.mv('/test/a', '/test/b');
+			php.mv('/test/b/y', '/test/c');
+			php.mv('/test/f', '/test/b/y');
+			const ops = normalizeFilesystemOperations(events);
+			php.unlink('/test/b/y');
+			php.rmdir('/test/b');
+			php.rmdir('/test/c');
+			php.mkdir('/test/a');
+			php.writeFile('/test/f', 'original');
+			replayFSJournal(php, ops);
+			expect(php.listFiles('/test').sort()).toEqual(['b', 'c']);
+			expect(php.isDir('/test/c')).toBe(true);
+			expect(php.readFileAsText('/test/b/y')).toBe('original');
+		} finally {
+			unbind();
+		}
+	});
+
+	it('does not remove a file renamed to itself', () => {
+		php.mkdir('/test');
+		php.writeFile('/test/a', 'keep');
+		const events: FilesystemOperation[] = [];
+		const unbind = journalFSEvents(php, '/test', (op) => events.push(op));
+		try {
+			php.mv('/test/a', '/test/a');
+			expect(events).toEqual([]);
+			expect(php.readFileAsText('/test/a')).toBe('keep');
+		} finally {
+			unbind();
+		}
+	});
+
+	it.each([true, false])(
+		'replays a replacement followed by a move (previous move: %s)',
+		async (moved) => {
+			php.mkdir('/test');
+			const from = moved ? '/test/a' : '/test/b';
+			const to = moved ? '/test/a' : '/test/c';
+			php.writeFile(from, 'original');
+			const events: FilesystemOperation[] = [];
+			const unbind = journalFSEvents(php, '/test', (op) =>
+				events.push(op)
+			);
+			try {
+				if (moved) {
+					php.writeFile(from, 'edited');
+					php.mv(from, '/test/b');
+				}
+				php.writeFile('/test/tmp', 'replacement');
+				php.mv('/test/tmp', '/test/b');
+				php.mv('/test/b', to);
+				const ops = normalizeFilesystemOperations(events);
+				await hydrateUpdateFileOps(php, ops);
+				php.unlink(to);
+				php.writeFile(from, 'original');
+				replayFSJournal(php, ops);
+				expect(php.listFiles('/test')).toEqual([moved ? 'a' : 'c']);
+				expect(php.readFileAsText(to)).toBe('replacement');
+			} finally {
+				unbind();
+			}
+		}
+	);
+
+	it.each(['directory', 'symlink'])('stops at a replacement %s', (type) => {
+		const file = { nodeType: 'file', path: '/a' } as const;
+		const node =
+			type === 'directory'
+				? { nodeType: 'directory' as const }
+				: { nodeType: 'symlink' as const, target: './target' };
+		expect(
+			normalizeFilesystemOperations([
+				{ ...file, operation: 'WRITE' },
+				{ ...file, operation: 'DELETE' },
+				{ ...node, operation: 'CREATE', path: '/a' },
+				{ ...node, operation: 'RENAME', path: '/a', toPath: '/b' },
+			])
+		).toEqual([
+			{ ...file, operation: 'DELETE' },
+			{ ...node, operation: 'CREATE', path: '/b' },
+		]);
+	});
+
 	it('replays link creation, rename, and deletion without deleting the target', () => {
 		php.mkdir('/test');
 		php.writeFile('/test/target', 'keep');
@@ -457,6 +650,42 @@ describe('Journal MemFS', () => {
 });
 
 describe('normalizeFilesystemOperations()', () => {
+	it('does not move the deleted version of a recreated file', () => {
+		const file = { nodeType: 'file', path: '/old' } as const;
+		const data = new TextEncoder().encode('replacement');
+		expect(
+			normalizeFilesystemOperations([
+				{ ...file, operation: 'WRITE' },
+				{ ...file, operation: 'DELETE' },
+				{ ...file, operation: 'CREATE' },
+				{ ...file, operation: 'WRITE', data },
+				{ ...file, operation: 'RENAME', toPath: '/new' },
+			])
+		).toEqual([
+			{ ...file, operation: 'DELETE' },
+			{ operation: 'WRITE', nodeType: 'file', path: '/new', data },
+		]);
+	});
+
+	it('moves an existing file before writing its updated contents', () => {
+		const rename = {
+			operation: 'RENAME',
+			nodeType: 'file',
+			path: '/old',
+			toPath: '/new',
+		} as const;
+		const data = new TextEncoder().encode('updated');
+		expect(
+			normalizeFilesystemOperations([
+				{ operation: 'WRITE', nodeType: 'file', path: '/old' },
+				{ operation: 'WRITE', nodeType: 'file', path: '/old', data },
+				rename,
+			])
+		).toEqual([
+			rename,
+			{ operation: 'WRITE', nodeType: 'file', path: '/new', data },
+		]);
+	});
 	it('keeps an existing directory move after rewriting a child write', () => {
 		expect(
 			normalizeFilesystemOperations([

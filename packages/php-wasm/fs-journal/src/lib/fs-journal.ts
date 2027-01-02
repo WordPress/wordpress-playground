@@ -322,6 +322,29 @@ const createFSHooks = (
 				parent: true,
 			}).path;
 
+			// A later move may be folded into a CREATE at another path.
+			// Keep the removal of the overwritten destination in the journal.
+			let destination;
+			try {
+				destination = FS.lookupPath(new_path, { follow: false });
+			} catch {
+				// A new destination has no entry to remove.
+			}
+			if (destination?.node === oldLookup.node) {
+				return;
+			}
+			if (destination?.node) {
+				recordEntry({
+					operation: 'DELETE',
+					path: destination.path,
+					nodeType: FS.isDir(destination.node.mode)
+						? 'directory'
+						: FS.isLink(destination.node.mode)
+							? 'symlink'
+							: 'file',
+				});
+			}
+
 			recordEntry({
 				operation: 'RENAME',
 				...(FS.isLink(oldLookup.node.mode)
@@ -524,6 +547,7 @@ export function normalizeFilesystemOperations(
 				}
 				candidates = [...matchingEntries].sort((a, b) => b - a);
 			}
+			let deletedChildren: Set<string> | undefined;
 			// Substitutions depend on visiting earlier records newest-first.
 			for (const j of candidates) {
 				if (j >= i) continue;
@@ -534,6 +558,33 @@ export function normalizeFilesystemOperations(
 
 				const latter = journal[i];
 				const former = journal[j];
+				// A parent move visits descendants before their own DELETE
+				// scans run. Leave cancelled creations and writes at the old
+				// path for those scans instead of moving them a second time.
+				if (
+					formerType === 'descendant' &&
+					latter.operation === 'RENAME'
+				) {
+					if (former.operation === 'DELETE') {
+						deletedChildren ??= new Set();
+						deletedChildren.add(former.path);
+					} else if (deletedChildren?.has(former.path)) {
+						continue;
+					}
+				}
+				// A move or deletion ends the previous lifetime at this path.
+				// Only the scan for that lifetime may consume its CREATE/WRITE.
+				if (
+					(latter.operation === 'RENAME' ||
+						latter.operation === 'DELETE') &&
+					formerType === 'same_node' &&
+					(former.operation === 'RENAME' ||
+						former.operation === 'DELETE') &&
+					former.nodeType !== 'directory'
+				) {
+					break;
+				}
+
 				if (
 					latter.operation === 'RENAME' &&
 					former.operation === 'RENAME'
@@ -575,10 +626,13 @@ export function normalizeFilesystemOperations(
 				) {
 					if (latter.operation === 'RENAME') {
 						if (formerType === 'same_node') {
-							// Creating a node and then renaming it is equivalent to creating
-							// it in the new location.
+							// A WRITE may update a file already on disk. Keep its move
+							// unless we encounter a CREATE while scanning backwards.
 							substitutions[j] = [];
 							substitutions[i] = [
+								...(former.operation === 'WRITE'
+									? [latter]
+									: []),
 								{
 									...former,
 									path: latter.toPath,
@@ -587,6 +641,10 @@ export function normalizeFilesystemOperations(
 									(op: FilesystemOperation) => op !== latter
 								),
 							];
+							// Earlier writes at this path belonged to a different file.
+							if (former.operation === 'CREATE') {
+								break;
+							}
 						} else if (formerType === 'descendant') {
 							// Creating a node and then renaming its parent directory is
 							// equivalent to creating it in the new location.
@@ -629,6 +687,9 @@ export function normalizeFilesystemOperations(
 						// in this journal.
 						if (former.operation === 'CREATE') {
 							substitutions[i] = [];
+							if (former.nodeType !== 'directory') {
+								break;
+							}
 						}
 					}
 				}
