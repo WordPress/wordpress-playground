@@ -79,7 +79,50 @@ async function executeSiteInfo(client: ToolClient): Promise<SiteInfo> {
 		client
 			.run({
 				code: `<?php
+			// Multisite resolves the current site from REQUEST_URI. CLI runs
+			// (run()) leave it empty, so supply the site's path for bootstrap
+			// and restore the original value on muplugins_loaded, before init
+			// where Playground's auto-login redirects when REQUEST_URI is set.
+			$playground_site_path = '/';
+			$playground_site_url = defined('WP_SITEURL')
+				? WP_SITEURL
+				: (defined('WP_HOME') ? WP_HOME : '');
+			if ($playground_site_url !== '') {
+				$playground_site_path = parse_url($playground_site_url, PHP_URL_PATH);
+				if (!is_string($playground_site_path) || $playground_site_path === '') {
+					$playground_site_path = '/';
+				}
+				$playground_site_path = '/' . ltrim($playground_site_path, '/');
+				if (substr($playground_site_path, -1) !== '/') {
+					$playground_site_path .= '/';
+				}
+			}
+			if (empty($_SERVER['REQUEST_URI']) && function_exists('playground_add_action')) {
+				$GLOBALS['playground_site_info_original_request_uri'] =
+					isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : null;
+				function playground_restore_site_info_request_uri() {
+					if (!array_key_exists('playground_site_info_original_request_uri', $GLOBALS)) {
+						return;
+					}
+					$original = $GLOBALS['playground_site_info_original_request_uri'];
+					unset($GLOBALS['playground_site_info_original_request_uri']);
+					if ($original === null) {
+						unset($_SERVER['REQUEST_URI']);
+					} else {
+						$_SERVER['REQUEST_URI'] = $original;
+					}
+				}
+				$_SERVER['REQUEST_URI'] = $playground_site_path;
+				playground_add_action(
+					'muplugins_loaded',
+					'playground_restore_site_info_request_uri',
+					-999
+				);
+			}
 			require_once "/wordpress/wp-load.php";
+			if (array_key_exists('playground_site_info_original_request_uri', $GLOBALS)) {
+				playground_restore_site_info_request_uri();
+			}
 			echo json_encode([
 				"documentRoot" => ABSPATH,
 				"wpVersion" => get_bloginfo("version"),
