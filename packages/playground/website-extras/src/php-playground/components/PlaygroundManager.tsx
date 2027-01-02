@@ -17,7 +17,6 @@ import {
 } from '../store';
 import { setCurrentPath } from '../store';
 import { loadStateFromURL, saveStateToURL } from '../url-state';
-import { playgroundRuntime } from '../runtime';
 import { logger } from '@php-wasm/logger';
 import type { AllPHPVersion } from '@php-wasm/universal';
 
@@ -36,8 +35,6 @@ export const PlaygroundManager = () => {
 	useEffect(() => {
 		return () => {
 			clientRef.current = null;
-			playgroundRuntime.setClient(null);
-			playgroundRuntime.setBootPromise(Promise.resolve());
 		};
 	}, []);
 
@@ -114,7 +111,6 @@ export const PlaygroundManager = () => {
 			dispatch(setBootError(null));
 			dispatch(setClient(null));
 			clientRef.current = null;
-			playgroundRuntime.setClient(null);
 			dispatch(setWpVersionsLoading(true));
 			runCountRef.current = 0;
 
@@ -175,7 +171,6 @@ export const PlaygroundManager = () => {
 
 				clientRef.current = clientInstance;
 				dispatch(setClient(clientInstance));
-				playgroundRuntime.setClient(clientInstance);
 				dispatch(setBootStatus('ready'));
 			} catch (error: any) {
 				const message = error?.message ?? String(error);
@@ -185,9 +180,7 @@ export const PlaygroundManager = () => {
 			}
 		};
 
-		const promise = boot();
-		bootPromiseRef.current = promise;
-		playgroundRuntime.setBootPromise(promise);
+		bootPromiseRef.current = boot();
 
 		return () => {
 			cancelled = true;
