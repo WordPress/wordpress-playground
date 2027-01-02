@@ -119,6 +119,21 @@ const sitesSlice = createSlice({
 		updateSite: sitesAdapter.updateOne,
 		removeSite: sitesAdapter.removeOne,
 
+		// Apply metadata already committed to storage without writing it again.
+		updateSiteMetadata: (
+			state,
+			action: PayloadAction<{
+				slug: string;
+				metadata: Partial<SiteMetadata>;
+			}>
+		) => {
+			const { slug, metadata } = action.payload;
+			const site = state.entities[slug];
+			if (site) {
+				site.metadata = { ...site.metadata, ...metadata };
+			}
+		},
+
 		setSites: sitesAdapter.setAll,
 		setOPFSSitesLoadingState: (
 			state,

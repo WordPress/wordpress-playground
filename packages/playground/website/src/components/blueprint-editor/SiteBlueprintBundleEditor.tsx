@@ -1,7 +1,13 @@
 import { logger } from '@php-wasm/logger';
 import { __ } from '@wordpress/i18n';
+import { Notice } from '@wordpress/components';
 import { dirname, ensureAbsolutePath } from '@php-wasm/util';
-import { type Blueprint, BlueprintReflection } from '@wp-playground/blueprints';
+import {
+	type Blueprint,
+	type BlueprintV2Declaration,
+	BlueprintReflection,
+	getBlueprintV2ResourceReferences,
+} from '@wp-playground/blueprints';
 import {
 	type AsyncWritableFilesystem,
 	copyFilesystem,
@@ -17,12 +23,12 @@ import {
 	useRef,
 	useState,
 } from 'react';
-import { persistBlueprintBundle } from '../../lib/state/opfs/opfs-blueprint-bundle-storage';
+import { opfsSiteStorage } from '../../lib/state/opfs/opfs-site-storage';
 import {
 	isAutosavedSite,
 	isExplicitlySavedSite,
 	type SiteInfo,
-	updateSiteMetadata,
+	sitesSlice,
 } from '../../lib/state/redux/slice-sites';
 import { useAppDispatch } from '../../lib/state/redux/store';
 import { PaneLoading } from '../pane-loading';
@@ -50,41 +56,6 @@ function isFilesystemBackend(obj: unknown): obj is WritableFilesystemBackend {
 		'unlink' in obj &&
 		'clear' in obj
 	);
-}
-
-/**
- * Populate a filesystem with the contents of a Blueprint.
- * Writes blueprint.json and all bundled resources.
- */
-async function populateFilesystemFromBlueprint(
-	fs: EventedFilesystem,
-	blueprint: Blueprint
-): Promise<void> {
-	const reflection = await BlueprintReflection.create(blueprint);
-	const declaration = reflection.getDeclaration();
-	const bundle = reflection.getBundle();
-
-	await fs.writeFile('/blueprint.json', JSON.stringify(declaration, null, 2));
-
-	if (bundle) {
-		for (const absolutePath of collectBundledResourcePaths(declaration)) {
-			// For each path referenced in the blueprint, try to read the
-			// accompanying file from the bundle. Some files might be missing,
-			// this is fine – we'll just skip them here.
-			let content: Uint8Array;
-			try {
-				const file = await bundle.read(absolutePath);
-				content = new Uint8Array(await file.arrayBuffer());
-			} catch {
-				continue;
-			}
-			const parent = dirname(absolutePath);
-			if (!(await fs.fileExists(parent))) {
-				await fs.mkdir(parent, { recursive: true });
-			}
-			await fs.writeFile(absolutePath, content);
-		}
-	}
 }
 
 /**
@@ -158,16 +129,67 @@ async function createFilesystemFromOriginalBlueprint(
 		return fs;
 	}
 
-	// Otherwise, populate an in-memory filesystem with the Blueprint JSON.
-	const fs = new EventedFilesystem(new InMemoryFilesystemBackend());
-	if (originalBlueprint) {
-		await populateFilesystemFromBlueprint(
-			fs,
-			originalBlueprint as Blueprint
-		);
+	const { filesystem } = await createBlueprintDraft(originalBlueprint);
+	return filesystem;
+}
+
+/**
+ * Copy all readable resources in one pass. An incomplete draft can be repaired
+ * in the editor, but must never replace the autosave's original Blueprint.
+ */
+async function createBlueprintDraft(
+	originalBlueprint: SiteInfo['metadata']['originalBlueprint']
+) {
+	const filesystem = new EventedFilesystem(new InMemoryFilesystemBackend());
+	if (!originalBlueprint) {
+		await ensureBlueprintJson(filesystem);
+		return { filesystem, isComplete: true };
 	}
-	await ensureBlueprintJson(fs);
-	return fs;
+
+	const reflection = await BlueprintReflection.create(
+		originalBlueprint as Blueprint
+	);
+	const declaration = reflection.getDeclaration();
+	const bundle = reflection.getBundle();
+	await filesystem.writeFile(
+		'/blueprint.json',
+		JSON.stringify(declaration, null, 2)
+	);
+
+	let isComplete = true;
+	let resourceReferences: unknown = declaration;
+	if (reflection.getVersion() === 2) {
+		try {
+			resourceReferences = getBlueprintV2ResourceReferences(
+				declaration as BlueprintV2Declaration
+			);
+		} catch {
+			// Unsupported V2 plans may have resources beyond explicit bundled paths.
+			isComplete = false;
+		}
+	}
+	for (const absolutePath of collectBundledResourcePaths(
+		resourceReferences
+	)) {
+		if (!bundle) {
+			isComplete = false;
+			break;
+		}
+		let content: Uint8Array;
+		try {
+			const file = await bundle.read(absolutePath);
+			content = new Uint8Array(await file.arrayBuffer());
+		} catch {
+			isComplete = false;
+			continue;
+		}
+		const parent = dirname(absolutePath);
+		if (!(await filesystem.fileExists(parent))) {
+			await filesystem.mkdir(parent, { recursive: true });
+		}
+		await filesystem.writeFile(absolutePath, content);
+	}
+	return { filesystem, isComplete };
 }
 
 /**
@@ -241,6 +263,8 @@ export const SiteBlueprintBundleEditor = forwardRef<
 		null
 	);
 
+	const [initializationError, setInitializationError] = useState(false);
+	const [loadAttempt, setLoadAttempt] = useState(0);
 	const innerEditorRef = useRef<BlueprintBundleEditorHandle | null>(null);
 
 	// Autosaves edit their own persisted Blueprint draft so changes survive a
@@ -259,44 +283,67 @@ export const SiteBlueprintBundleEditor = forwardRef<
 		};
 
 		const bootstrap = async () => {
-			if (isAutosaved) {
-				const fs = await createFilesystemFromOriginalBlueprint(
-					site.metadata.originalBlueprint
-				);
-				if (isFilesystemBackend(site.metadata.originalBlueprint)) {
-					setFilesystemIfMounted(fs);
+			setInitializationError(false);
+			let editorSite = site;
+			if (isAutosaved && opfsSiteStorage) {
+				const originalBlueprint = site.metadata.originalBlueprint;
+				// An already-loaded writable bundle needs no metadata read to edit it.
+				if (isFilesystemBackend(originalBlueprint)) {
+					setFilesystemIfMounted(
+						await createFilesystemFromOriginalBlueprint(
+							originalBlueprint
+						)
+					);
+					return;
+				}
+				const { filesystem: draft, isComplete } =
+					await createBlueprintDraft(originalBlueprint);
+				if (cancelled) {
+					return;
+				}
+				if (!isComplete) {
+					setFilesystemIfMounted(draft);
 					return;
 				}
 
-				// Autosaved Playgrounds keep editable Blueprint bundles beside their
-				// WordPress files. Declaration-only metadata is converted once into a
-				// per-site OPFS bundle so later edits cannot leak into another site.
-				const opfsFilesystem = new EventedFilesystem(
-					await persistBlueprintBundle(site.slug, fs.backend)
+				editorSite = await opfsSiteStorage.initializeAutosaveBlueprint(
+					site.slug,
+					site.metadata.id,
+					draft.backend
 				);
-				// Boot may update site metadata while the bundle is copied. Merge only
-				// the bundle fields after the copy instead of restoring the SiteInfo
-				// snapshot captured when this effect started.
-				await dispatch(
-					updateSiteMetadata({
-						slug: site.slug,
-						changes: {
-							originalBlueprint: opfsFilesystem.backend,
-							originalBlueprintSource: {
-								type: 'opfs-site',
+				if (cancelled) {
+					return;
+				}
+
+				const {
+					originalBlueprint: storedBlueprint,
+					originalBlueprintSource,
+				} = editorSite.metadata;
+				if (
+					originalBlueprintSource?.type === 'opfs-site' &&
+					isFilesystemBackend(storedBlueprint)
+				) {
+					dispatch(
+						sitesSlice.actions.updateSiteMetadata({
+							slug: site.slug,
+							metadata: {
+								originalBlueprint: storedBlueprint,
+								originalBlueprintSource,
 							},
-						},
-					})
-				);
-				setFilesystemIfMounted(opfsFilesystem);
-				return;
+						})
+					);
+				} else {
+					setFilesystemIfMounted(draft);
+					return;
+				}
 			}
 
 			setFilesystemIfMounted(
 				await createFilesystemFromOriginalBlueprint(
-					site.metadata.originalBlueprint,
+					editorSite.metadata.originalBlueprint,
 					{
-						copyFilesystemBackend: isExplicitlySaved,
+						copyFilesystemBackend:
+							isExplicitlySavedSite(editorSite),
 					}
 				)
 			);
@@ -310,6 +357,7 @@ export const SiteBlueprintBundleEditor = forwardRef<
 				'Failed to initialize Blueprint editor filesystem',
 				error
 			);
+			setInitializationError(true);
 		});
 		return () => {
 			cancelled = true;
@@ -318,7 +366,7 @@ export const SiteBlueprintBundleEditor = forwardRef<
 		// or lifecycle. Usage metadata such as `whenLastUsed` can change while the
 		// user is editing and should not remount the editor.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [dispatch, site.slug, isAutosaved, isExplicitlySaved]);
+	}, [dispatch, site.slug, isAutosaved, isExplicitlySaved, loadAttempt]);
 
 	useImperativeHandle(
 		ref,
@@ -342,6 +390,23 @@ export const SiteBlueprintBundleEditor = forwardRef<
 					dockPresentation={dockPresentation}
 					mobileHeaderTarget={mobileHeaderTarget}
 				/>
+			) : initializationError ? (
+				<Notice
+					status="error"
+					isDismissible={false}
+					actions={[
+						{
+							label: __('Retry', 'playground-website'),
+							onClick: () =>
+								setLoadAttempt((attempt) => attempt + 1),
+						},
+					]}
+				>
+					{__(
+						'Could not load the Blueprint editor. Please try again.',
+						'playground-website'
+					)}
+				</Notice>
 			) : (
 				<PaneLoading
 					message={__(

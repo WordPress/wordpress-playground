@@ -15,7 +15,7 @@ import { SaveSiteModal } from '../save-site-modal';
 import { SiteInfoPanel } from './site-info-panel';
 import type { SiteToolPanelProps } from './site-info-panel/site-tool-renderers';
 import { isSiteToolSection } from '../dock/tool-registry';
-import { SiteSharePanel } from './site-share-panel';
+import { SiteExportPanel } from './site-export-panel';
 import css from './style.module.css';
 
 export type SiteManagerProps = {
@@ -60,7 +60,7 @@ export const SiteManager = forwardRef<HTMLDivElement, SiteManagerProps>(
 			useState(false);
 		const [lastSavedPlaygroundsPanel, setLastSavedPlaygroundsPanel] =
 			useState<'new' | 'playgrounds'>('playgrounds');
-		const [sharePanelMounted, setSharePanelMounted] = useState(false);
+		const [exportPanelMounted, setExportPanelMounted] = useState(false);
 		const closeDockPane = useCallback(
 			() => dispatch(setDockPaneOpen(false)),
 			[dispatch]
@@ -79,8 +79,8 @@ export const SiteManager = forwardRef<HTMLDivElement, SiteManagerProps>(
 			if (activeSection === 'new' || activeSection === 'playgrounds') {
 				setSavedPlaygroundsPanelMounted(true);
 				setLastSavedPlaygroundsPanel(activeSection);
-			} else if (activeSection === 'share') {
-				setSharePanelMounted(true);
+			} else if (activeSection === 'export') {
+				setExportPanelMounted(true);
 			}
 		}, [activeSection]);
 
@@ -131,12 +131,12 @@ export const SiteManager = forwardRef<HTMLDivElement, SiteManagerProps>(
 						/>
 					</div>
 				)}
-				{sharePanelMounted && (
+				{exportPanelMounted && (
 					<div
-						className={css.sharePanel}
-						hidden={!isVisible || activeSection !== 'share'}
+						className={css.exportPanel}
+						hidden={!isVisible || activeSection !== 'export'}
 					>
-						<SiteSharePanel key={activeSite?.slug ?? 'no-site'} />
+						<SiteExportPanel key={activeSite?.slug ?? 'no-site'} />
 					</div>
 				)}
 				{activeSite &&

@@ -207,7 +207,10 @@ export function EnsurePlaygroundSiteIsSelected({
 					return;
 				}
 
-				await sitesAPI.setActiveSite(requestedSiteSlug);
+				// The route already identifies this site. Keep its deep-link options.
+				await sitesAPI.setActiveSite(requestedSiteSlug, {
+					updateUrl: false,
+				});
 				return;
 			}
 

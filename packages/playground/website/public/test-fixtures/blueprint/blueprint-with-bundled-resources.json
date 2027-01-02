@@ -6,7 +6,7 @@
 			"path": "/wordpress/pygmalion.txt",
 			"data": {
 				"resource": "bundled",
-				"path": "/text_file.txt"
+				"path": "./text_file.txt"
 			}
 		}
 	]

@@ -31,7 +31,7 @@
 	display: none;
 }
 
-.share-panel {
+.export-panel {
 	display: flex;
 	flex: 1;
 	min-height: 0;
@@ -39,7 +39,7 @@
 	width: 100%;
 }
 
-.share-panel[hidden] {
+.export-panel[hidden] {
 	display: none;
 }
 

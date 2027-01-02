@@ -1,4 +1,4 @@
-.share-panel {
+.export-panel {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-3);

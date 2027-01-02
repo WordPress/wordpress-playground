@@ -21,6 +21,11 @@ import {
 import { logger } from '@php-wasm/logger';
 import { type SyncProgress, setupPostMessageRelay } from '@php-wasm/web';
 import { startPlaygroundWeb } from '@wp-playground/client';
+import {
+	EventedFilesystem,
+	OpfsFilesystemBackend,
+} from '@wp-playground/storage';
+import { ensureAbsolutePath } from '@php-wasm/util';
 import type { MountDescriptor, PlaygroundClient } from '@wp-playground/remote';
 import { getRemoteUrl } from '../../config';
 import {
@@ -199,7 +204,19 @@ export function bootSiteClient(
 				constants,
 			};
 		} else {
-			blueprint = site.metadata.originalBlueprint as Blueprint;
+			const originalBlueprint = site.metadata
+				.originalBlueprint as Blueprint;
+			// The editor stores resources at absolute paths. Resolve declaration paths
+			// against that bundle root when running a local draft or persisted copy.
+			const isEditableBundle =
+				originalBlueprint instanceof EventedFilesystem ||
+				originalBlueprint instanceof OpfsFilesystemBackend;
+			blueprint = isEditableBundle
+				? {
+						read: (path: string) =>
+							originalBlueprint.read(ensureAbsolutePath(path)),
+					}
+				: originalBlueprint;
 		}
 
 		// PHP-only mode: a Blueprint with `preferredVersions.wp: false`
