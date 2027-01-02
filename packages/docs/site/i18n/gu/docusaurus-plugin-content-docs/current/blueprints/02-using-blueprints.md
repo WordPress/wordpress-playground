@@ -50,7 +50,7 @@ description: URL ફ્રેગમેન્ટ, ક્વેરી પેરા
 
 <!-- For example, to create a Playground with specific versions of WordPress and PHP you would use the following Blueprint: -->
 
-ઉદાહરણ તરીકે, વર્ડપ્રેસ અને PHP ના ચોક્કસ વર્ઝન સાથે પ્લેગ્રાઉન્ડ બનાવવા માટે તમે નીચેની બ્લુપ્રિન્ટનો ઉપયોગ કરશો:
+ઉદાહરણ તરીકે, વર્ડપ્રેસ અને PHPની ચોક્કસ આવૃત્તિઓ સાથે પ્લેગ્રાઉન્ડ બનાવવા માટે તમે નીચેની બ્લુપ્રિન્ટનો ઉપયોગ કરશો:
 
 ```json
 {
