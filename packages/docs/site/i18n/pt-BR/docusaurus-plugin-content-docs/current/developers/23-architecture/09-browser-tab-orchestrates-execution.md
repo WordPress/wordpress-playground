@@ -52,7 +52,16 @@ Here's a simplified sketch of that boot sequence in code. It leaves out how the 
 
 O exemplo a seguir usa o [worker do PHP](/developers/architecture/browser-php-worker-threads#initiating-web-workers) e o [service worker](/developers/architecture/browser-service-workers#service-worker-setup) das próximas seções. A aba encaminha as requisições do iframe ao worker do PHP e devolve as respostas ao service worker. Para ver como o Playground faz isso com respostas em streaming, consulte [`boot-playground-remote.ts`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/src/lib/boot-playground-remote.ts).
 
-**public/index.html**
+Em um diretório vazio, inicialize o projeto e instale as dependências. O exemplo usa Node.js 24.21, npm 11.19 e Vite 8.
+
+```bash
+npm init -y
+npm pkg set type=module
+npm install --save-dev vite@8
+npm install @php-wasm/scopes @php-wasm/universal @php-wasm/web @php-wasm/web-service-worker
+```
+
+Crie o diretório `public` e salve o HTML a seguir em `public/index.html`.
 
 ```html
 <script type="module" src="/app.js"></script>
@@ -65,7 +74,7 @@ O exemplo a seguir usa o [worker do PHP](/developers/architecture/browser-php-wo
 
 Salve os três scripts na raiz do projeto. Use `app.ts` para o código da aba, `worker-thread.ts` para o worker com `PHPRequestHandler` e `service-worker.js` para o service worker. Como o navegador não carrega pacotes npm pelo nome, compile cada script como um módulo ES separado.
 
-Esta configuração do Vite 5 segue as [instruções de empacotamento de `@php-wasm/web`](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/web#usage-with-bundlers). A opção `entryFileNames` mantém os nomes usados no exemplo. A opção `modulePreload: false` evita que o código de pré-carregamento tente acessar `document` no worker.
+Esta configuração segue as [instruções de empacotamento de `@php-wasm/web`](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/web#usage-with-bundlers). A opção `entryFileNames` mantém os nomes usados no exemplo. A opção `modulePreload: false` evita que o código de pré-carregamento tente acessar `document` no worker. Se o seu projeto ainda usa o Vite 5, substitua `rolldownOptions` por `rollupOptions`.
 
 **vite.config.ts**
 
@@ -77,7 +86,7 @@ export default defineConfig({
 	optimizeDeps: { exclude: ['@php-wasm/web'] },
 	build: {
 		modulePreload: false,
-		rollupOptions: {
+		rolldownOptions: {
 			input: {
 				app: 'app.ts',
 				'worker-thread': 'worker-thread.ts',
@@ -88,8 +97,6 @@ export default defineConfig({
 	},
 });
 ```
-
-Execute `npx vite build`. O Vite copia `public/index.html` e gera `app.js`, `worker-thread.js` e `service-worker.js` na raiz de `dist/`. Use `npx vite preview` em `localhost` ou sirva o conteúdo de `dist/` na raiz de um site com HTTPS.
 
 **app.ts**
 
@@ -145,6 +152,8 @@ export async function startApp() {
 }
 startApp();
 ```
+
+Depois de salvar os três scripts e o arquivo de configuração, execute `npx vite build`. O Vite copia `public/index.html` e gera `app.js`, `worker-thread.js` e `service-worker.js` na raiz de `dist/`. Use `npx vite preview` em `localhost` ou sirva o conteúdo de `dist/` na raiz de um site com HTTPS.
 
 <!--
 Keep reading to learn how all these pieces fit together.
