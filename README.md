@@ -101,6 +101,8 @@ git clone -b trunk --single-branch --depth 1 --recurse-submodules https://github
 
 ## Running WordPress Playground locally
 
+Use Node.js 24.18.0 or newer and npm 11.16.0 or newer, as specified in [`package.json`](package.json).
+
 You also can run WordPress Playground locally as follows:
 
 ```bash
