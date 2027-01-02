@@ -51,7 +51,19 @@ Temporary Playgrounds do not report `persistence` because there is no stored lif
 
 ### `createNewTemporarySite(slug?, settings?)`
 
-Creates a new temporary site and switches to it. Resolves with the new site's slug once it has booted.
+Creates or reuses a temporary site and switches to it. Resolves with the site's slug once it has booted.
+
+If you omit `slug`, Playground applies `settings` to the current page URL. It reuses the temporary site with its changes only if the resulting query parameters and URL hash match those recorded when the site was created. To return to an existing temporary site regardless of the current URL, use [`setActiveSite(previousSlug)`](#setactivesiteslug-options).
+
+Creating a new temporary site in the same tab removes the previous one from `list()` and discards its changes. To keep those changes, switch to the temporary site and wait for [`autosaveTemporarySite()`](#autosavetemporarysiteslug-options) to finish before creating another site. Here, `previousSlug` is the slug returned when you created the temporary site.
+
+```javascript
+await playgroundSites.setActiveSite(previousSlug);
+await playgroundSites.autosaveTemporarySite(previousSlug);
+await playgroundSites.createNewTemporarySite('demo');
+```
+
+Await each creation before starting the next one. Concurrent calls, for example with `Promise.all`, can leave more than one temporary site in the tab.
 
 ```typescript
 createNewTemporarySite(
@@ -155,7 +167,7 @@ These methods are safe to call on already-stored sites unless noted otherwise.
 
 ### `autosaveTemporarySite(slug?, options?)`
 
-Persists a temporary Playground into browser storage as an autosave. It returns the site's slug and storage backend. If the site is already stored, it returns the current storage without copying files.
+Persists a temporary Playground into browser storage as an autosave. If you omit `slug`, it targets the active site. It returns the site's slug and storage backend. If the site is already stored, it returns the current storage without copying files.
 
 ```typescript
 autosaveTemporarySite(
@@ -241,7 +253,7 @@ WordPress version, language, and multisite are installation settings. Create a f
 
 ### `delete(slug)`
 
-Deletes a stored site and its persisted data. Throws if the site does not exist or is temporary.
+Deletes a stored site and its persisted data. Throws if the site does not exist or is temporary. For a `local-fs` site, this removes the site from Playground but does not delete the files in the local directory.
 
 ```typescript
 delete(siteSlug: string): Promise<void>;
