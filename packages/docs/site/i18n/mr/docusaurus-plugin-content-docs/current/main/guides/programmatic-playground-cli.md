@@ -38,18 +38,44 @@ const cliServer = await runCLI({
   php: '8.3',
   wp: 'latest',
   login: true,
+  internalCookieStore: true,
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
-वरील कोड तुमच्या पसंतीच्या TypeScript रनटाइमने चालवा, उदा. `tsx`:
+ECMAScript मॉड्यूल वापरण्यासाठी वरील कोड `my-script.mts` म्हणून सेव्ह करा, नंतर `tsx` ने चालवा:
 
 <!--
-Run the code above using your preferred TypeScript runtime, e.g. `tsx`:
+Save the code above as `my-script.mts` to use ECMAScript modules, then run it with `tsx`:
 -->
 
 ```sh
-npx tsx my-script.ts
+npx tsx my-script.mts
 ```
+
+हे उदाहरण साइटच्या होम पेजसाठी विनंती करते, त्याचा HTTP स्टेटस कोड प्रिंट करते आणि सर्व्हर बंद करते. तुमच्या टर्मिनलमध्ये `200` दिसायला हवा. सर्व्हर चालू ठेवायचा असल्यास तुमच्या ॲप्लिकेशनला त्याची गरज संपल्यावरच `cliServer[Symbol.asyncDispose]()` कॉल करा. विनंती अयशस्वी झाली तरी `finally` ब्लॉक सर्व्हर बंद होईल याची खात्री करतो.
+
+<!--
+The example requests the site's home page, prints its HTTP status code, and stops the server. You should see `200` in your terminal. For a server that must keep running, call `cliServer[Symbol.asyncDispose]()` only when your application no longer needs it. The `finally` block ensures the server stops even if the request fails.
+-->
+
+या उदाहरणांप्रमाणे एकाच क्लायंटसाठी असलेल्या स्क्रिप्टमध्ये `internalCookieStore: true` वापरा. अनेक क्लायंट वापरत असलेल्या सर्व्हरसाठी `internalCookieStore` बंद ठेवा आणि प्रत्येक क्लायंटला स्वतःच्या कुकीज व्यवस्थापित करू द्या. अंतर्गत कुकी स्टोअर सर्व विनंत्यांमध्ये सामायिक असतो आणि क्लायंटने पाठवलेल्या कुकीज बदलू शकतो. त्यामुळे एका क्लायंटचे लॉग इन किंवा लॉग आउट दुसऱ्या क्लायंटच्या सेशनवर परिणाम करू शकते.
+
+<!--
+Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session.
+-->
+
+सामायिक सर्व्हरवर फक्त विश्वासू क्लायंटना प्रवेश द्या आणि `runCLI` मध्ये `login: false` सेट करा. तुम्ही Blueprint वापरत असल्यास त्यातील `login` पर्याय आणि सर्व `login` स्टेप्स काढून टाका. Blueprint मधील `login` पर्यायाला CLI मधील सेटिंगपेक्षा प्राधान्य मिळते. त्यामुळे Blueprint मध्ये `login: true` असल्यास नवीन क्लायंट अजूनही प्रशासक म्हणून आपोआप लॉग इन होऊ शकतात.
+
+<!--
+On shared servers, restrict access to trusted clients and set `login: false` in `runCLI`. If you use a blueprint, remove its `login` option and any `login` steps. The blueprint’s `login` option overrides the CLI setting, so `login: true` can still sign new clients in automatically as administrators.
+-->
 
 ## Blueprint सेट करणे {#setting-a-blueprint}
 
@@ -82,6 +108,13 @@ const cliServer: RunCLIServer = await runCLI({
     ],
   },
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 तुमचा Blueprint ऑब्जेक्ट परिभाषित करताना संपूर्ण टाइप-सेफ्टी मिळवण्यासाठी, तुम्ही `@wp-playground/blueprints` पॅकेजमधून `BlueprintDeclaration` टाइप इम्पोर्ट करून वापरू शकता:
@@ -128,6 +161,7 @@ import { runCLI } from "@wp-playground/cli";
 const cliServer = await runCLI({
   command: 'server',
   login: true,
+  internalCookieStore: true,
   'mount-before-install': [
     {
       hostPath: './[my-plugin-local-path]',
@@ -135,6 +169,13 @@ const cliServer = await runCLI({
     },
   ],
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 ## माउंट्स आणि Blueprints एकत्र वापरणे {#combining-mounts-with-blueprints}
@@ -158,6 +199,7 @@ const cliServer: RunCLIServer = await runCLI({
     php: '8.3',
     wp: 'latest',
     login: true,
+    internalCookieStore: true,
     mount: [
         {
             "hostPath": "./plugin/",
@@ -173,6 +215,13 @@ const cliServer: RunCLIServer = await runCLI({
         ]
     }
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 ## स्वयंचलित चाचणी {#automated-testing}

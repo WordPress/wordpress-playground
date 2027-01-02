@@ -38,18 +38,44 @@ const cliServer = await runCLI({
   php: '8.3',
   wp: 'latest',
   login: true,
+  internalCookieStore: true,
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
-Run the code above using your preferred TypeScript runtime, e.g. `tsx`:
+Save the code above as `my-script.mts` to use ECMAScript modules, then run it with `tsx`:
 -->
 
-Execute o código acima usando seu runtime TypeScript preferido, por exemplo `tsx`:
+Salve o código acima como `my-script.mts` para usar módulos ECMAScript e execute-o com `tsx`:
 
 ```sh
-npx tsx my-script.ts
+npx tsx my-script.mts
 ```
+
+<!--
+The example requests the site's home page, prints its HTTP status code, and stops the server. You should see `200` in your terminal. For a server that must keep running, call `cliServer[Symbol.asyncDispose]()` only when your application no longer needs it. The `finally` block ensures the server stops even if the request fails.
+-->
+
+O exemplo solicita a página inicial do site, imprime seu código de status HTTP e encerra o servidor. Você deve ver `200` no terminal. Para um servidor que precisa continuar em execução, chame `cliServer[Symbol.asyncDispose]()` apenas quando sua aplicação não precisar mais dele. O bloco `finally` garante que o servidor seja encerrado mesmo se a solicitação falhar.
+
+<!--
+Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session.
+-->
+
+Use `internalCookieStore: true` em scripts com um único cliente, como nestes exemplos. Para um servidor compartilhado por vários clientes, deixe `internalCookieStore` desativado e permita que cada cliente gerencie seus próprios cookies. O armazenamento interno de cookies é compartilhado entre as solicitações e pode substituir os cookies enviados pelos clientes. Por isso, o login ou logout de um cliente pode afetar a sessão de outro.
+
+<!--
+On shared servers, restrict access to trusted clients and set `login: false` in `runCLI`. If you use a blueprint, remove its `login` option and any `login` steps. The blueprint’s `login` option overrides the CLI setting, so `login: true` can still sign new clients in automatically as administrators.
+-->
+
+Em servidores compartilhados, restrinja o acesso a clientes confiáveis e defina `login: false` em `runCLI`. Se usar um blueprint, remova dele a opção `login` e todas as etapas `login`. A opção `login` do blueprint tem prioridade sobre a configuração da CLI. Por isso, com `login: true` no blueprint, novos clientes ainda podem entrar automaticamente como administradores.
 
 <!--
 ## Setting a blueprint
@@ -82,6 +108,13 @@ const cliServer: RunCLIServer = await runCLI({
     ],
   },
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
@@ -128,6 +161,7 @@ import { runCLI } from "@wp-playground/cli";
 const cliServer = await runCLI({
   command: 'server',
   login: true,
+  internalCookieStore: true,
   'mount-before-install': [
     {
       hostPath: './[my-plugin-local-path]',
@@ -135,6 +169,13 @@ const cliServer = await runCLI({
     },
   ],
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
@@ -158,6 +199,7 @@ const cliServer: RunCLIServer = await runCLI({
     php: '8.3',
     wp: 'latest',
     login: true,
+    internalCookieStore: true,
     mount: [
         {
             "hostPath": "./plugin/",
@@ -173,6 +215,13 @@ const cliServer: RunCLIServer = await runCLI({
         ]
     }
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--

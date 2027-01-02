@@ -22,14 +22,28 @@ const cliServer = await runCLI({
   php: '8.3',
   wp: 'latest',
   login: true,
+  internalCookieStore: true,
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
-Run the code above using your preferred TypeScript runtime, e.g. `tsx`:
+Save the code above as `my-script.mts` to use ECMAScript modules, then run it with `tsx`:
 
 ```sh
-npx tsx my-script.ts
+npx tsx my-script.mts
 ```
+
+The example requests the site's home page, prints its HTTP status code, and stops the server. You should see `200` in your terminal. For a server that must keep running, call `cliServer[Symbol.asyncDispose]()` only when your application no longer needs it. The `finally` block ensures the server stops even if the request fails.
+
+Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session.
+
+On shared servers, restrict access to trusted clients and set `login: false` in `runCLI`. If you use a blueprint, remove its `login` option and any `login` steps. The blueprint’s `login` option overrides the CLI setting, so `login: true` can still sign new clients in automatically as administrators.
 
 ## Setting a blueprint
 
@@ -54,6 +68,13 @@ const cliServer: RunCLIServer = await runCLI({
     ],
   },
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 For full type-safety when defining your blueprint object, you can import and use the `BlueprintDeclaration` type from the `@wp-playground/blueprints` package:
@@ -88,6 +109,7 @@ import { runCLI } from "@wp-playground/cli";
 const cliServer = await runCLI({
   command: 'server',
   login: true,
+  internalCookieStore: true,
   'mount-before-install': [
     {
       hostPath: './[my-plugin-local-path]',
@@ -95,6 +117,13 @@ const cliServer = await runCLI({
     },
   ],
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 ## Combining mounts with blueprints
@@ -110,6 +139,7 @@ const cliServer: RunCLIServer = await runCLI({
     php: '8.3',
     wp: 'latest',
     login: true,
+    internalCookieStore: true,
     mount: [
         {
             "hostPath": "./plugin/",
@@ -125,6 +155,13 @@ const cliServer: RunCLIServer = await runCLI({
         ]
     }
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 ## Automated testing

@@ -38,18 +38,44 @@ const cliServer = await runCLI({
   php: '8.3',
   wp: 'latest',
   login: true,
+  internalCookieStore: true,
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
-Run the code above using your preferred TypeScript runtime, e.g. `tsx`:
+Save the code above as `my-script.mts` to use ECMAScript modules, then run it with `tsx`:
 -->
 
-আপনার পছন্দের TypeScript রানটাইম (যেমন `tsx`) ব্যবহার করে উপরের কোডটি চালান:
+ECMAScript মডিউল ব্যবহার করতে উপরের কোডটি `my-script.mts` নামে সেভ করুন, তারপর `tsx` দিয়ে চালান:
 
 ```sh
-npx tsx my-script.ts
+npx tsx my-script.mts
 ```
+
+<!--
+The example requests the site's home page, prints its HTTP status code, and stops the server. You should see `200` in your terminal. For a server that must keep running, call `cliServer[Symbol.asyncDispose]()` only when your application no longer needs it. The `finally` block ensures the server stops even if the request fails.
+-->
+
+উদাহরণটি সাইটের হোম পেজের জন্য রিকোয়েস্ট করে, এর HTTP স্ট্যাটাস কোড প্রিন্ট করে এবং সার্ভার বন্ধ করে। আপনার টার্মিনালে `200` দেখা উচিত। সার্ভারটি চালু রাখতে হলে আপনার অ্যাপ্লিকেশনে আর প্রয়োজন না হলেই কেবল `cliServer[Symbol.asyncDispose]()` কল করুন। `finally` ব্লক রিকোয়েস্ট ব্যর্থ হলেও সার্ভার বন্ধ হওয়া নিশ্চিত করে।
+
+<!--
+Use `internalCookieStore: true` for single-client scripts like these examples. For a server shared by multiple clients, leave `internalCookieStore` disabled and let each client manage its own cookies. The internal cookie store is shared across requests and can replace cookies sent by clients, so one client's login or logout can affect another client's session.
+-->
+
+এই উদাহরণগুলোর মতো একটি মাত্র ক্লায়েন্টের স্ক্রিপ্টে `internalCookieStore: true` ব্যবহার করুন। একাধিক ক্লায়েন্টের ব্যবহৃত সার্ভারের জন্য `internalCookieStore` নিষ্ক্রিয় রাখুন এবং প্রতিটি ক্লায়েন্টকে নিজস্ব কুকি পরিচালনা করতে দিন। অভ্যন্তরীণ কুকি স্টোর সব রিকোয়েস্টের মধ্যে শেয়ার করা হয় এবং ক্লায়েন্টদের পাঠানো কুকি প্রতিস্থাপন করতে পারে। ফলে একটি ক্লায়েন্টের লগইন বা লগআউট অন্য ক্লায়েন্টের সেশনকে প্রভাবিত করতে পারে।
+
+<!--
+On shared servers, restrict access to trusted clients and set `login: false` in `runCLI`. If you use a blueprint, remove its `login` option and any `login` steps. The blueprint’s `login` option overrides the CLI setting, so `login: true` can still sign new clients in automatically as administrators.
+-->
+
+শেয়ার করা সার্ভারে শুধু বিশ্বস্ত ক্লায়েন্টদের অ্যাক্সেস দিন এবং `runCLI`-এ `login: false` সেট করুন। ব্লুপ্রিন্ট ব্যবহার করলে সেখান থেকে `login` অপশন এবং সব `login` ধাপ সরিয়ে দিন। ব্লুপ্রিন্টের `login` অপশনটি CLI-এর সেটিংসের চেয়ে অগ্রাধিকার পায়। তাই ব্লুপ্রিন্টে `login: true` থাকলে নতুন ক্লায়েন্টরা এখনও স্বয়ংক্রিয়ভাবে অ্যাডমিনিস্ট্রেটর হিসেবে লগইন করতে পারে।
 
 <!--
 ## Setting a blueprint
@@ -82,6 +108,13 @@ const cliServer: RunCLIServer = await runCLI({
     ],
   },
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
@@ -128,6 +161,7 @@ import { runCLI } from "@wp-playground/cli";
 const cliServer = await runCLI({
   command: 'server',
   login: true,
+  internalCookieStore: true,
   'mount-before-install': [
     {
       hostPath: './[my-plugin-local-path]',
@@ -135,6 +169,13 @@ const cliServer = await runCLI({
     },
   ],
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
@@ -158,6 +199,7 @@ const cliServer: RunCLIServer = await runCLI({
     php: '8.3',
     wp: 'latest',
     login: true,
+    internalCookieStore: true,
     mount: [
         {
             "hostPath": "./plugin/",
@@ -173,6 +215,13 @@ const cliServer: RunCLIServer = await runCLI({
         ]
     }
 });
+
+try {
+	const response = await fetch(cliServer.serverUrl);
+	console.log(response.status);
+} finally {
+	await cliServer[Symbol.asyncDispose]();
+}
 ```
 
 <!--
