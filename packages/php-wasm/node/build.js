@@ -21,10 +21,7 @@ try {
 async function build() {
 	// CommonJS build
 	await esbuild.build({
-		entryPoints: [
-			'packages/php-wasm/node/src/index.ts',
-			'packages/php-wasm/node/src/noop.ts',
-		],
+		entryPoints: ['packages/php-wasm/node/src/index.ts'],
 		supported: {
 			'dynamic-import': true,
 		},
@@ -46,18 +43,11 @@ async function build() {
 			'ws',
 			'fs-ext-extra-prebuilt',
 		],
-		loader: {
-			'.php': 'text',
-			'.ini': 'file',
-		},
 	});
 
 	// ESM build
 	await esbuild.build({
-		entryPoints: [
-			'packages/php-wasm/node/src/index.ts',
-			'packages/php-wasm/node/src/noop.ts',
-		],
+		entryPoints: ['packages/php-wasm/node/src/index.ts'],
 		outdir: 'dist/packages/php-wasm/node',
 		platform: 'node',
 		assetNames: '[name]',
@@ -82,10 +72,6 @@ async function build() {
 			'top-level-await': true,
 		},
 		format: 'esm',
-		loader: {
-			'.php': 'text',
-			'.ini': 'file',
-		},
 	});
 
 	fs.copyFileSync(
