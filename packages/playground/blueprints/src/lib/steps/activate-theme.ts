@@ -1,3 +1,5 @@
+import { createProgressTranslator } from '../progress-translations';
+import { sprintf } from '@wordpress/i18n';
 import type { StepHandler } from '.';
 import { logger } from '@php-wasm/logger';
 
@@ -31,7 +33,10 @@ export const activateTheme: StepHandler<ActivateThemeStep> = async (
 	{ themeFolderName },
 	progress
 ) => {
-	progress?.tracker.setCaption(`Activating ${themeFolderName}`);
+	const __ = progress?.translate ?? createProgressTranslator();
+	progress?.tracker.setCaption(
+		sprintf(__('Activating %s', 'playground-website'), themeFolderName)
+	);
 	const docroot = await playground.documentRoot;
 
 	const themeFolderPath = `${docroot}/wp-content/themes/${themeFolderName}`;

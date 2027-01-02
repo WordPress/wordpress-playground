@@ -1,3 +1,5 @@
+import { createProgressTranslator } from '../progress-translations';
+import { sprintf } from '@wordpress/i18n';
 import type { StepHandler } from '.';
 import type { InstallAssetOptions } from './install-asset';
 import { installAsset } from './install-asset';
@@ -97,6 +99,11 @@ export interface InstallPluginOptions {
 	humanReadableName?: string;
 }
 
+export interface InstallPluginResult {
+	assetPath: string;
+	installationStatus: 'installed' | 'skipped-already-existed';
+}
+
 /**
  * Installs a WordPress plugin in the Playground.
  *
@@ -104,11 +111,6 @@ export interface InstallPluginOptions {
  * @param pluginData The plugin zip file.
  * @param options Optional. Set `activate` to false if you don't want to activate the plugin.
  */
-export interface InstallPluginResult {
-	assetPath: string;
-	installationStatus: 'installed' | 'skipped-already-existed';
-}
-
 export const installPlugin: StepHandler<
 	InstallPluginStep<File, Directory>,
 	Promise<InstallPluginResult | undefined>
@@ -117,6 +119,7 @@ export const installPlugin: StepHandler<
 	{ pluginData, pluginZipFile, ifAlreadyInstalled, options = {} },
 	progress?
 ) => {
+	const __ = progress?.translate ?? createProgressTranslator();
 	if (pluginZipFile) {
 		pluginData = pluginZipFile;
 		logger.warn(
@@ -164,7 +167,10 @@ export const installPlugin: StepHandler<
 				assetNiceName = zipNameToHumanName(zipFileName);
 
 				progress?.tracker.setCaption(
-					`Installing the ${progressName()} plugin`
+					sprintf(
+						__('Installing the %s plugin', 'playground-website'),
+						progressName()
+					)
 				);
 				const assetResult = await installAsset(playground, {
 					ifAlreadyInstalled,
@@ -195,7 +201,10 @@ export const installPlugin: StepHandler<
 		} else if (pluginData) {
 			assetNiceName = pluginData.name;
 			progress?.tracker.setCaption(
-				`Installing the ${progressName()} plugin`
+				sprintf(
+					__('Installing the %s plugin', 'playground-website'),
+					progressName()
+				)
 			);
 
 			const pluginDirectoryPath = joinPaths(

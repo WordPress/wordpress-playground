@@ -1,3 +1,4 @@
+import { createProgressTranslator } from '../progress-translations';
 import type { StepHandler } from '.';
 import { unzipFile } from '@wp-playground/common';
 import { logger } from '@php-wasm/logger';
@@ -35,7 +36,10 @@ export const setSiteLanguage: StepHandler<SetSiteLanguageStep> = async (
 	{ language: requestedLanguage },
 	progress
 ) => {
-	progress?.tracker.setCaption(progress?.initialCaption || 'Translating');
+	const __ = progress?.translate ?? createProgressTranslator();
+	progress?.tracker.setCaption(
+		progress?.initialCaption || __('Translating', 'playground-website')
+	);
 
 	const docroot = await playground.documentRoot;
 

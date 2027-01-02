@@ -1,3 +1,4 @@
+import { createProgressTranslator } from '../progress-translations';
 import type { StepHandler } from '.';
 import { rm } from './rm';
 import { phpVars, randomFilename } from '@php-wasm/util';
@@ -45,7 +46,10 @@ export const runSql: StepHandler<RunSqlStep<File>> = async (
 	{ sql },
 	progress?
 ) => {
-	progress?.tracker.setCaption(`Executing SQL Queries`);
+	const __ = progress?.translate ?? createProgressTranslator();
+	progress?.tracker.setCaption(
+		__('Executing SQL Queries', 'playground-website')
+	);
 
 	const sqlFilename = `/tmp/${randomFilename()}.sql`;
 	const streamClassFilename = `/tmp/${randomFilename()}.php`;

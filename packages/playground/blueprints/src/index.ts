@@ -97,3 +97,9 @@ export type {
  *             To be removed in v0.3.0
  */
 export function setPluginProxyURL() {}
+
+export { createProgressTranslator } from './lib/progress-translations';
+export type {
+	ProgressTranslations,
+	ProgressTranslator,
+} from './lib/progress-translations';

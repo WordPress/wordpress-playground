@@ -1,3 +1,5 @@
+import { sprintf } from '@wordpress/i18n';
+import { createProgressTranslator } from '../progress-translations';
 import type { StepHandler } from '.';
 import type { InstallAssetOptions } from './install-asset';
 import { installAsset } from './install-asset';
@@ -76,6 +78,11 @@ export interface InstallThemeOptions {
 	humanReadableName?: string;
 }
 
+export interface InstallThemeResult {
+	assetPath: string;
+	installationStatus: 'installed' | 'skipped-already-existed';
+}
+
 /**
  * Installs a WordPress theme in the Playground.
  *
@@ -83,11 +90,6 @@ export interface InstallThemeOptions {
  * @param themeZipFile The theme zip file.
  * @param options Optional. Set `activate` to false if you don't want to activate the theme.
  */
-export interface InstallThemeResult {
-	assetPath: string;
-	installationStatus: 'installed' | 'skipped-already-existed';
-}
-
 export const installTheme: StepHandler<
 	InstallThemeStep<File, Directory>,
 	Promise<InstallThemeResult | undefined>
@@ -96,6 +98,7 @@ export const installTheme: StepHandler<
 	{ themeData, themeZipFile, ifAlreadyInstalled, options = {} },
 	progress
 ) => {
+	const __ = progress?.translate ?? createProgressTranslator();
 	if (themeZipFile) {
 		themeData = themeZipFile;
 		logger.warn(
@@ -120,7 +123,10 @@ export const installTheme: StepHandler<
 			assetNiceName = zipNameToHumanName(zipFileName);
 
 			progress?.tracker.setCaption(
-				`Installing the ${progressName()} theme`
+				sprintf(
+					__('Installing the %s theme', 'playground-website'),
+					progressName()
+				)
 			);
 			const assetResult = await installAsset(playground, {
 				ifAlreadyInstalled,
@@ -144,7 +150,10 @@ export const installTheme: StepHandler<
 			}
 
 			progress?.tracker.setCaption(
-				`Installing the ${progressName()} theme`
+				sprintf(
+					__('Installing the %s theme', 'playground-website'),
+					progressName()
+				)
 			);
 			const themeDirectoryPath = joinPaths(
 				await playground.documentRoot,

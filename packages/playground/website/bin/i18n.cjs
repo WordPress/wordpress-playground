@@ -10,11 +10,18 @@ const gettextParser = require('gettext-parser');
 const TEXT_DOMAIN = 'playground-website';
 const WEBSITE_ROOT = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(WEBSITE_ROOT, '../../..');
-const SRC_ROOT = path.join(WEBSITE_ROOT, 'src');
+const SOURCE_PATTERNS = [
+	'website',
+	'client',
+	'remote',
+	'blueprints',
+	'wordpress',
+].map((pkg) => `packages/playground/${pkg}/src/**/*.{ts,tsx}`);
 const LANGUAGES_DIR = path.join(WEBSITE_ROOT, 'public/languages');
 const POT_FILE = path.join(LANGUAGES_DIR, `${TEXT_DOMAIN}.pot`);
 
-main();
+if (require.main === module) main();
+module.exports = { extractMessages };
 
 function main() {
 	if (process.argv[2] !== 'extract') {
@@ -29,17 +36,20 @@ function extract() {
 	console.log(`Extracted ${messages.size} strings to ${relative(POT_FILE)}`);
 }
 
-function extractMessages() {
+function extractMessages(patterns = SOURCE_PATTERNS, cwd = REPO_ROOT) {
 	const messages = new Map();
-	const files = fastGlob.sync(['**/*.{ts,tsx}'], {
-		cwd: SRC_ROOT,
+	const files = fastGlob.sync(patterns, {
+		cwd,
 		absolute: true,
 		ignore: [
+			'**/*.d.ts',
 			'**/*.spec.ts',
 			'**/*.spec.tsx',
 			'**/*.test.ts',
 			'**/*.test.tsx',
-			'lib/i18n/**',
+			'**/tests/**',
+			'**/test/**',
+			'**/lib/i18n/**',
 		],
 	});
 
@@ -47,6 +57,8 @@ function extractMessages() {
 		const source = fs.readFileSync(file, 'utf8');
 		const ast = parser.parse(source, {
 			sourceType: 'module',
+			// Type-only re-exports need no binding validation during string extraction.
+			allowUndeclaredExports: true,
 			plugins: ['typescript', 'jsx', 'importMeta', 'dynamicImport'],
 		});
 		traverse(ast, {

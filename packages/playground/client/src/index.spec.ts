@@ -1,3 +1,4 @@
+import type * as BlueprintsModule from '@wp-playground/blueprints';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ProgressTracker } from '@php-wasm/progress';
 import type { BlueprintBundle } from '@wp-playground/blueprints';
@@ -16,7 +17,8 @@ const mocks = vi.hoisted(() => {
 	};
 });
 
-vi.mock('@wp-playground/blueprints', () => ({
+vi.mock('@wp-playground/blueprints', async (importOriginal) => ({
+	...(await importOriginal<typeof BlueprintsModule>()),
 	BlueprintReflection: {
 		create: mocks.createBlueprintReflection,
 	},
@@ -62,6 +64,34 @@ describe('startPlaygroundWeb', () => {
 		expect(mocks.BlueprintsV2Handler).not.toHaveBeenCalled();
 		expect(iframe.src).not.toContain('blueprints-runner');
 		expect(iframe.src).toContain('existing=1');
+	});
+
+	it('relays the loaded catalog and encodes the translated first caption', async () => {
+		mocks.BlueprintsV1Handler.mockImplementation(() => ({
+			bootPlayground: mocks.bootPlaygroundV1,
+		}));
+		mocks.bootPlaygroundV1.mockResolvedValue({ connected: true });
+		const iframe = createIframe();
+		const progressTracker = createProgressTracker();
+		const progressTranslations = {
+			'Preparing WordPress': ['Preparando & <WordPress>'],
+		};
+		await startPlaygroundWeb({
+			iframe,
+			remoteUrl: 'http://localhost/remote.html',
+			progressTracker,
+			blueprint: {},
+			progressTranslations,
+		});
+		expect(new URL(iframe.src).searchParams.get('progress-caption')).toBe(
+			'Preparando & <WordPress>'
+		);
+		expect(progressTracker.setCaption).toHaveBeenCalledWith(
+			'Preparando & <WordPress>'
+		);
+		expect(mocks.BlueprintsV1Handler).toHaveBeenCalledWith(
+			expect.objectContaining({ progressTranslations })
+		);
 	});
 
 	it('routes Blueprint v2 declarations through the v2 handler', async () => {

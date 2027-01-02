@@ -1,3 +1,7 @@
+import {
+	createProgressTranslator,
+	type ProgressTranslations,
+} from '@wp-playground/blueprints';
 export * from '@wp-playground/blueprints';
 
 export type {
@@ -81,6 +85,8 @@ export interface StartPlaygroundOptions {
 	sharedWorkerClientVersion?: string;
 	progressTracker?: ProgressTracker;
 	disableProgressBar?: boolean;
+	/** Jed locale data shared with boot workers; no additional catalog requests are made. */
+	progressTranslations?: ProgressTranslations;
 	/**
 	 * Report fine-grained boot captions (runtime download percentage,
 	 * stall notices, individual WordPress boot steps) through the
@@ -213,6 +219,7 @@ export async function startPlaygroundWeb(
 		progressTracker = new ProgressTracker(),
 		disableProgressBar,
 	} = options;
+	const __ = createProgressTranslator(options.progressTranslations);
 	let { remoteUrl } = options;
 	if (options.workerMode === 'shared' && !options.scope) {
 		throw new Error(
@@ -229,6 +236,9 @@ export async function startPlaygroundWeb(
 	remoteUrlWithoutLegacyRunner.searchParams.delete('blueprints-runner');
 	remoteUrl = setQueryParams(remoteUrlWithoutLegacyRunner.toString(), {
 		progressbar: !disableProgressBar,
+		'progress-caption': options.progressTranslations
+			? __('Preparing WordPress', 'playground-website')
+			: undefined,
 		'shared-worker': options.workerMode === 'shared' ? '1' : undefined,
 		scope: options.workerMode === 'shared' ? options.scope : undefined,
 		'shared-worker-version':
@@ -248,13 +258,15 @@ export async function startPlaygroundWeb(
 	const { detailedProgressCaptions } = options;
 	progressTracker.setCaption(
 		detailedProgressCaptions
-			? 'Loading Playground iframe'
-			: 'Preparing WordPress'
+			? __('Loading Playground iframe', 'playground-website')
+			: __('Preparing WordPress', 'playground-website')
 	);
 
 	await loadIframe(iframe, remoteUrl);
 	if (detailedProgressCaptions) {
-		progressTracker.setCaption('Connecting to Playground runtime');
+		progressTracker.setCaption(
+			__('Connecting to Playground runtime', 'playground-website')
+		);
 	}
 
 	const handler = useBlueprintV2Handler

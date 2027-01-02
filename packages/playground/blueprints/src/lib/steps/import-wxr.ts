@@ -1,3 +1,4 @@
+import { createProgressTranslator } from '../progress-translations';
 import type { StepHandler, StepProgress } from '.';
 import { writeFile } from './write-file';
 import type { UniversalPHP } from '@php-wasm/universal';
@@ -129,7 +130,10 @@ async function importWithDefaultImporter(
 		importUsers: boolean;
 	}
 ) {
-	progress?.tracker?.setCaption('Importing content');
+	const __ = progress?.translate ?? createProgressTranslator();
+	progress?.tracker?.setCaption(
+		__('Importing content', 'playground-website')
+	);
 	await writeFile(playground, {
 		path: '/tmp/import.wxr',
 		data: file,

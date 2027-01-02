@@ -1,3 +1,5 @@
+import { createProgressTranslator } from '../progress-translations';
+import { sprintf } from '@wordpress/i18n';
 import type { StepHandler } from '.';
 import { logger } from '@php-wasm/logger';
 import { joinPaths, randomString } from '@php-wasm/util';
@@ -35,7 +37,13 @@ export const activatePlugin: StepHandler<ActivatePluginStep> = async (
 	{ pluginPath, pluginName },
 	progress
 ) => {
-	progress?.tracker.setCaption(`Activating ${pluginName || pluginPath}`);
+	const __ = progress?.translate ?? createProgressTranslator();
+	progress?.tracker.setCaption(
+		sprintf(
+			__('Activating %s', 'playground-website'),
+			pluginName || pluginPath
+		)
+	);
 
 	const docroot = await playground.documentRoot;
 

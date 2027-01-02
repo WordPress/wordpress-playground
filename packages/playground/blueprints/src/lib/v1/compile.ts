@@ -1,3 +1,4 @@
+import type { ProgressTranslator } from '../progress-translations';
 import type { WordPressPreInstallStep } from '@wp-playground/wordpress';
 import { ProgressTracker } from '@php-wasm/progress';
 import { Semaphore } from '@php-wasm/util';
@@ -108,6 +109,8 @@ export type OnStepCompleted = (output: any, step: StepDefinition) => any;
 export interface CompileBlueprintV1Options {
 	/** Optional progress tracker to monitor progress */
 	progress?: ProgressTracker;
+	/** Translate built-in progress captions before formatting their placeholders. */
+	translate?: ProgressTranslator;
 	/** Optional semaphore to control access to a shared resource */
 	semaphore?: Semaphore;
 	/** Optional callback with step output */
@@ -185,6 +188,7 @@ function compileBlueprintJson(
 	blueprint: BlueprintV1Declaration,
 	{
 		progress = new ProgressTracker(),
+		translate,
 		semaphore = new Semaphore({ concurrency: 3 }),
 		onStepCompleted = () => {},
 		onBlueprintValidated = () => {},
@@ -392,6 +396,7 @@ function compileBlueprintJson(
 		compileStep(step, {
 			semaphore,
 			rootProgressTracker: progress,
+			translate,
 			totalProgressWeight,
 			corsProxy,
 			streamBundledFile,
@@ -668,6 +673,7 @@ interface CompileStepArgsOptions {
 	semaphore?: Semaphore;
 	/** The root progress tracker for the compilation */
 	rootProgressTracker: ProgressTracker;
+	translate?: ProgressTranslator;
 	/** The total progress weight of all the steps in the blueprint */
 	totalProgressWeight: number;
 	/**
@@ -700,6 +706,7 @@ function compileStep<S extends StepDefinition>(
 	{
 		semaphore,
 		rootProgressTracker,
+		translate,
 		totalProgressWeight,
 		corsProxy,
 		streamBundledFile,
@@ -716,6 +723,7 @@ function compileStep<S extends StepDefinition>(
 		let value = (step as any)[key];
 		if (isResourceReference(value)) {
 			value = Resource.create(value, {
+				translate,
 				semaphore,
 				corsProxy,
 				streamBundledFile,
@@ -737,6 +745,7 @@ function compileStep<S extends StepDefinition>(
 				{
 					tracker: stepProgress,
 					initialCaption: step.progress?.caption,
+					translate,
 				}
 			);
 		} finally {
