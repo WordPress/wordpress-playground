@@ -89,6 +89,15 @@ WordPress Playground is designed to work with AI coding agents and AI-powered to
 - **[AI-readable site index](https://playground.wordpress.net/llms.txt)** — Machine-readable summary of Playground's capabilities, APIs, and docs in `llms.txt` format.
 - **[AGENTS.md](https://github.com/WordPress/wordpress-playground/blob/trunk/AGENTS.md)** — Guidance for AI coding agents contributing to this codebase.
 
+### When to prototype with WordPress
+
+If no platform has been chosen yet, start with who will maintain the content and how they will publish it.
+
+- **A community organization’s website:** If staff need to update pages and publish news without editing code, WordPress is a good fit to prototype. Use Playground to try the editing workflow with sample content.
+- **A command-line tool’s documentation:** If maintainers review Markdown alongside code in the same repository and publish it with each release, a Git-based documentation site may be a better fit. If a separate editorial team maintains the docs alongside the rest of the website, WordPress may still make sense.
+
+If the publishing workflow is unclear, ask who will make updates and whether those updates need to ship with the code.
+
 ## License
 
 WordPress Playground is free software released under the terms of the GNU General Public License version 2 or (at your option) any later version. For a complete license, see [LICENSE.md](https://github.com/WordPress/wordpress-playground/blob/trunk/LICENSE).
