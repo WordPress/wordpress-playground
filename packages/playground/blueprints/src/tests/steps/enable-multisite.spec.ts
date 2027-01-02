@@ -132,4 +132,37 @@ describe('Blueprint step enableMultisite', () => {
 			siteCount: 2,
 		});
 	});
+
+	describe('custom-port handling', () => {
+		it('accepts loopback URLs that carry a custom port', async () => {
+			const { php } = await doBootWordPress({
+				absoluteUrl: 'http://127.0.0.1:5400/scope:42/',
+			});
+			await enableMultisite(php, {});
+			const result = await php.run({
+				relativeUri: '/scope:42/',
+				headers: {
+					host: '127.0.0.1:5400',
+				},
+				code: `<?php
+					require '/wordpress/wp-load.php';
+					echo 'network=' . get_network()->domain;
+					echo '|site=' . get_option('siteurl');
+					echo '|host=' . $_SERVER['HTTP_HOST'];
+				`,
+			});
+			expect(result.text).toEqual(
+				'network=127.0.0.1|site=http://127.0.0.1/scope:42|host=127.0.0.1'
+			);
+		});
+
+		it('rejects non-loopback URLs that carry a custom port', async () => {
+			const { php } = await doBootWordPress({
+				absoluteUrl: 'http://example.com:8080/',
+			});
+			await expect(enableMultisite(php, {})).rejects.toThrow(
+				/custom ports/
+			);
+		});
+	});
 });
