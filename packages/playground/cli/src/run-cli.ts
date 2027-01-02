@@ -1800,9 +1800,17 @@ export async function runCLI(
 						)}`
 					);
 				}
-				throw args.verbosity === 'debug'
-					? new Error(phpLogs, { cause: error })
-					: error;
+				if (!phpLogs.trim()) {
+					throw error;
+				}
+				// The log may be unrelated to the failure, so keep the
+				// error's own message in front of it.
+				throw new Error(
+					`${describeError(
+						error
+					)}\n\n==== PHP error log ====\n\n${phpLogs}`,
+					{ cause: error }
+				);
 			}
 		},
 		async handleRequest(request: PHPRequest): Promise<StreamedPHPResponse> {

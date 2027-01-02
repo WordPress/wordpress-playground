@@ -1962,35 +1962,71 @@ describe('other run-cli behaviors', () => {
 			expect(response.status).toBe(500);
 		});
 
-		test(
-			'disposes spawned workers when boot fails on the non-debug path',
-			async () => {
-				// Regression: a boot failure now rejects instead of calling
-				// process.exit(), so the non-debug catch must still run
-				// disposeCLI() to terminate spawned workers — otherwise they keep
-				// a library caller's event loop alive. An invalid Blueprint step
-				// fails boot after the worker has spawned.
-				const terminateSpy = vi.spyOn(Worker.prototype, 'terminate');
-				try {
-					await expect(
-						runCLI({
-							command: 'server',
-							wordpressInstallMode: 'do-not-attempt-installing',
-							skipSqliteSetup: true,
-							verbosity: 'normal',
-							workers: 1,
-							blueprint: {
-								steps: [
-									{
-										step: 'thisStepDoesNotExistForTesting',
-									} as any,
-								],
+		test('disposes spawned workers when boot fails on the non-debug path', async () => {
+			// Regression: a boot failure now rejects instead of calling
+			// process.exit(), so the non-debug catch must still run
+			// disposeCLI() to terminate spawned workers — otherwise they keep
+			// a library caller's event loop alive. An invalid Blueprint step
+			// fails boot after the worker has spawned.
+			const terminateSpy = vi.spyOn(Worker.prototype, 'terminate');
+			try {
+				await expect(
+					runCLI({
+						command: 'server',
+						wordpressInstallMode: 'do-not-attempt-installing',
+						skipSqliteSetup: true,
+						verbosity: 'normal',
+						workers: 1,
+						blueprint: {
+							steps: [
+								{
+									step: 'thisStepDoesNotExistForTesting',
+								} as any,
+							],
+						},
+					} as RunCLIArgs & { command: 'server' })
+				).rejects.toThrow();
+				expect(terminateSpy).toHaveBeenCalled();
+			} finally {
+				terminateSpy.mockRestore();
+			}
+		}, 60_000 /* full boot before the failing step; allow Windows headroom */);
+
+		test.each([
+			{ logState: 'a', phpLog: 'PHP Warning: Unrelated' },
+			{ logState: 'an empty', phpLog: '' },
+		])(
+			'reports why the boot failed in debug mode with $logState PHP error log',
+			async ({ phpLog }) => {
+				const bootError = await runCLI({
+					command: 'server',
+					wordpressInstallMode: 'do-not-attempt-installing',
+					skipSqliteSetup: true,
+					verbosity: 'debug',
+					workers: 1,
+					blueprint: {
+						steps: [
+							{ step: 'mkdir', path: '/wordpress/wp-content' },
+							{
+								step: 'writeFile',
+								path: '/wordpress/wp-content/debug.log',
+								data: phpLog,
 							},
-						} as RunCLIArgs & { command: 'server' })
-					).rejects.toThrow();
-					expect(terminateSpy).toHaveBeenCalled();
-				} finally {
-					terminateSpy.mockRestore();
+							{ step: 'rm', path: '/this-file-does-not-exist' },
+						],
+					},
+				}).then(
+					() => undefined,
+					(error) => error
+				);
+
+				expect(bootError?.message).toMatch(
+					/^Error when executing the blueprint step #3/
+				);
+				if (phpLog) {
+					expect(bootError.message).toContain(phpLog);
+				} else {
+					expect(bootError.message).not.toContain('PHP error log');
 				}
 			},
 			60_000 /* full boot before the failing step; allow Windows headroom */
