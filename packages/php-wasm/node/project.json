@@ -271,8 +271,7 @@
 					"php-worker.spec.ts",
 					"unzip-file.spec.ts",
 					"php-vars.spec.ts",
-					"php-memory.spec.ts",
-					"php-opcache.spec.ts"
+					"php-memory.spec.ts"
 				]
 			}
 		},
@@ -289,7 +288,8 @@
 					"php-worker.spec.ts",
 					"unzip-file.spec.ts",
 					"php-vars.spec.ts",
-					"php-memory.spec.ts"
+					"php-memory.spec.ts",
+					"php-opcache.spec.ts"
 				]
 			}
 		},

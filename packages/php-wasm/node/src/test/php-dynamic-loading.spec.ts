@@ -340,9 +340,12 @@ describe.each(phpVersions)('PHP %s', (phpVersion) => {
 					?>`,
 			});
 
+			// runStream() can resolve before PHP writes any output, so exit
+			// the runtime only after reading it.
+			const stdout = await response.stdoutText;
 			newPhp.exit();
 
-			expect(await response.stdoutText).toEqual(
+			expect(stdout).toEqual(
 				'array(3) {\n  ["Br"]=>\n  string(3) "Bar"\n  ["Bz"]=>\n  string(2) "Bz"\n  ["F"]=>\n  string(3) "Foo"\n}\n'
 			);
 		});

@@ -6,6 +6,7 @@ import type {
 	FileNotFoundGetActionCallback,
 } from '@php-wasm/universal';
 import {
+	__private__dont__use,
 	HttpCookieStore,
 	PHP,
 	PHPRequestHandler,
@@ -633,6 +634,72 @@ describe.each(configsForRequestTests)(
 			expect(response.text).toEqual('foo');
 		});
 
+		it('should abort PHP when the client disconnects', async () => {
+			const exitCode = await disconnectDuringRequest(`
+				echo 'more output';
+				file_put_contents('/finished', 'yes');
+			`);
+
+			expect(exitCode).toBe(0);
+			expect(php.readFileAsText('/connection-aborted')).toBe('1');
+			expect(php.fileExists('/finished')).toBe(false);
+
+			php.writeFile(
+				joinPaths(docRoot, 'next.php'),
+				`<?php echo 'Aborted: ' . connection_aborted();`
+			);
+			const response = await handler.request({ url: '/next.php' });
+			expect(response.text).toBe('Aborted: 0');
+		});
+
+		it.each([false, true])(
+			'should detect disconnect on response output after php://stdout writes (ignore_user_abort: %s)',
+			async (ignoreUserAbort) => {
+				const exitCode = await disconnectDuringRequest(`
+					ignore_user_abort(${ignoreUserAbort});
+					$stdout = fopen('php://stdout', 'w');
+					@fwrite($stdout, 'direct output');
+					@fwrite($stdout, 'direct output');
+					file_put_contents('/aborted-after-stdout-writes', connection_aborted());
+					echo str_repeat('x', 100000);
+					file_put_contents('/finished', 'yes');
+				`);
+
+				expect(exitCode).toBe(0);
+				expect(php.readFileAsText('/aborted-after-stdout-writes')).toBe(
+					'0'
+				);
+				expect(php.readFileAsText('/connection-aborted')).toBe('1');
+				expect(php.fileExists('/finished')).toBe(ignoreUserAbort);
+			}
+		);
+
+		it('should respect ignore_user_abort when the client disconnects', async () => {
+			const exitCode = await disconnectDuringRequest(`
+				ignore_user_abort(true);
+				echo str_repeat('x', 100000);
+				flush();
+				echo 'more output';
+				file_put_contents('/finished', 'yes');
+			`);
+
+			expect(exitCode).toBe(0);
+			expect(php.readFileAsText('/connection-aborted')).toBe('1');
+			expect(php.readFileAsText('/finished')).toBe('yes');
+		});
+
+		it('should let PHP finish when abort on disconnect is disabled', async () => {
+			php[__private__dont__use].disableAbortOnDisconnect = true;
+			const exitCode = await disconnectDuringRequest(`
+				echo 'more output';
+				file_put_contents('/finished', 'yes');
+			`);
+
+			expect(exitCode).toBe(0);
+			expect(php.readFileAsText('/connection-aborted')).toBe('0');
+			expect(php.readFileAsText('/finished')).toBe('yes');
+		});
+
 		describe('WordPress requests', () => {
 			beforeEach(() => {
 				getFileNotFoundActionForTest =
@@ -675,6 +742,32 @@ describe.each(configsForRequestTests)(
 				expect(response.text).toEqual('value');
 			});
 		});
+
+		/**
+		 * Cancels the response body as soon as PHP sends the first output, then
+		 * runs the rest of the script.
+		 */
+		async function disconnectDuringRequest(codeAfterDisconnect: string) {
+			php.writeFile(
+				joinPaths(docRoot, 'disconnect.php'),
+				`<?php
+				register_shutdown_function(function () {
+					file_put_contents('/connection-aborted', connection_aborted());
+				});
+				echo 'first output';
+				flush();
+				// Let JavaScript handle the disconnect.
+				usleep(100000);
+				${codeAfterDisconnect}`
+			);
+			const response = await handler.requestStreamed({
+				url: '/disconnect.php',
+			});
+			const reader = response.stdout.getReader();
+			await reader.read();
+			await reader.cancel();
+			return await response.exitCode;
+		}
 	}
 );
 

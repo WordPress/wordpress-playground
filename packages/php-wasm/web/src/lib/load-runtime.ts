@@ -6,6 +6,7 @@ import type {
 import {
 	createLegacyPhpIniPreRunStep,
 	isLegacyPHPVersion,
+	isPHPNextVersion,
 	loadPHPRuntime,
 } from '@php-wasm/universal';
 import { getPHPLoaderModule } from './get-php-loader-module';
@@ -87,6 +88,9 @@ export async function loadWebRuntime(
 		...fakeWebsocket(),
 		...(loaderOptions.emscriptenOptions || {}),
 		phpWasmAsyncMode,
+		// TODO: Remove this once PHP Next is rebuilt with the disconnect fix.
+		// https://github.com/WordPress/wordpress-playground/pull/4715
+		disableAbortOnDisconnect: isPHPNextVersion(phpVersion),
 	};
 
 	if (loaderOptions.tcpOverFetch) {

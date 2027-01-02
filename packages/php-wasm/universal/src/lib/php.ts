@@ -34,6 +34,8 @@ import {
 
 const STRING = 'string';
 const NUMBER = 'number';
+/** Emscripten's error number for a broken pipe. */
+const EPIPE = 64;
 
 export const __private__dont__use = Symbol('__private__dont__use');
 
@@ -77,7 +79,6 @@ export const PHP_INI_PATH = '/internal/shared/php.ini';
 const AUTO_PREPEND_SCRIPT = '/internal/shared/auto_prepend_file.php';
 
 export const USE_OPCACHE = true;
-const OPCACHE_FILE_FOLDER = '/internal/shared/opcache';
 
 type MountObject = {
 	mountHandler: MountHandler;
@@ -394,41 +395,25 @@ export class PHP implements Disposable {
 		);
 
 		if (!this.fileExists(PHP_INI_PATH)) {
+			/*
+			 * OPcache keeps compiled scripts in the shared memory of this
+			 * runtime only. Each runtime compiles the scripts it runs, and a
+			 * rotated runtime starts with an empty cache.
+			 */
 			const opcacheConfig = USE_OPCACHE
 				? [
-						// OPCache
 						'opcache.enable = 1',
 						'opcache.enable_cli = 1',
 						'opcache.jit = 0',
 						'opcache.interned_strings_buffer = 8',
-						'opcache.max_accelerated_files = 1000',
 						'opcache.memory_consumption = 64',
 						'opcache.max_wasted_percentage = 5',
-						'opcache.file_cache = ' + OPCACHE_FILE_FOLDER,
-						// Always enable the file cache.
-						'opcache.file_cache_only = 1',
-						'opcache.file_cache_consistency_checks = 1',
+						// Use runtime-local storage because /tmp may be read-only.
+						'opcache.lockfile_path = /request',
+						// Check timestamps on every request so changed files run right away.
+						'opcache.revalidate_freq = 0',
 					]
 				: [];
-
-			/*if (
-				USE_OPCACHE &&
-				!(
-					runtime.phpVersion.major === 8 &&
-					runtime.phpVersion.minor === 4
-				)
-			) {
-				// Old versions of PHP are RAM hungry. By using the file cache, we can reduce
-				// the RAM usage during the first caching.
-				opcacheConfig.push(
-					'opcache.file_cache_only = 1',
-					'opcache.file_cache_consistency_checks = 1'
-				);
-			}*/
-
-			if (!this.fileExists(OPCACHE_FILE_FOLDER)) {
-				this.mkdir(OPCACHE_FILE_FOLDER);
-			}
 
 			this.writeFile(
 				PHP_INI_PATH,
@@ -738,9 +723,19 @@ export class PHP implements Disposable {
 	 *
 	 * @see run() – a synchronous version of this method.
 	 * @param request - PHP runtime options.
+	 * @param options - Streaming options.
+	 * @param options.abortOnDisconnect - Where supported, cancelling `stdout`
+	 *        signals a client disconnect. Once PHP yields to JavaScript and
+	 *        receives the cancellation, it stops at its next response write
+	 *        unless `ignore_user_abort(true)` is active. Cancelling `stdout`
+	 *        always discards remaining output. Direct writes to `php://stdout`
+	 *        can fail without PHP recording the disconnect.
 	 * @returns A StreamedPHPResponse object.
 	 */
-	async runStream(request: PHPRunOptions): Promise<StreamedPHPResponse> {
+	async runStream(
+		request: PHPRunOptions,
+		{ abortOnDisconnect = false }: { abortOnDisconnect?: boolean } = {}
+	): Promise<StreamedPHPResponse> {
 		/*
 		 * Prevent multiple requests from running at the same time.
 		 * For example, if a request is made to a PHP file that
@@ -820,7 +815,8 @@ export class PHP implements Disposable {
 					[],
 					{ async: true }
 				);
-			}
+			},
+			{ abortOnDisconnect }
 		);
 
 		const cleanup = () => {
@@ -1086,10 +1082,12 @@ export class PHP implements Disposable {
 	 * Sets up streaming infrastructure and returns a StreamedPHPResponse.
 	 *
 	 * @param executionFn - Function that returns the exit code or a promise of exit code
+	 * @param options - Streaming options. See runStream().
 	 * @returns Promise that resolves to a StreamedPHPResponse
 	 */
 	async #executeWithErrorHandling(
-		executionFn: () => any
+		executionFn: () => any,
+		{ abortOnDisconnect = false }: { abortOnDisconnect?: boolean } = {}
 	): Promise<StreamedPHPResponse> {
 		if (
 			this.#rotationOptions.enabled &&
@@ -1109,7 +1107,7 @@ export class PHP implements Disposable {
 
 		const headers = await createInvertedReadableStream<Uint8Array>();
 		emscriptenModule.onHeaders = (chunk: Uint8Array) => {
-			if (streamsClosed || headersClosed) {
+			if (streamsClosed || headersClosed || headers.cancelled) {
 				return;
 			}
 			// slice() chunk to clone the data and preserve it for the reader later on.
@@ -1120,7 +1118,7 @@ export class PHP implements Disposable {
 		};
 		let headersClosed = false;
 		const closeHeadersStream = () => {
-			if (!headersClosed) {
+			if (!headersClosed && !headers.cancelled) {
 				headersClosed = true;
 				headers.controller.close();
 			}
@@ -1128,16 +1126,27 @@ export class PHP implements Disposable {
 
 		const stdout = await createInvertedReadableStream<Uint8Array>();
 		emscriptenModule.onStdout = (chunk: Uint8Array) => {
-			closeHeadersStream();
 			if (streamsClosed) {
 				return;
 			}
-			stdout.controller.enqueue(chunk.slice());
+			closeHeadersStream();
+			if (!stdout.cancelled) {
+				stdout.controller.enqueue(chunk.slice());
+				return;
+			}
+			if (
+				abortOnDisconnect &&
+				!emscriptenModule.disableAbortOnDisconnect
+			) {
+				// PHP handles a failed write as a client disconnect.
+				// See wasm_sapi_ub_write() in php_wasm.c.
+				throw new emscriptenModule.FS.ErrnoError(EPIPE);
+			}
 		};
 
 		const stderr = await createInvertedReadableStream<Uint8Array>();
 		emscriptenModule.onStderr = (chunk: Uint8Array) => {
-			if (streamsClosed) {
+			if (streamsClosed || stderr.cancelled) {
 				return;
 			}
 			stderr.controller.enqueue(chunk.slice());
@@ -1695,12 +1704,20 @@ export class PHP implements Disposable {
 	 * longer usable and should be discarded. This is because PHP
 	 * internally cleans up all the resources and calls exit().
 	 *
-	 * @param  argv - The arguments to pass to the CLI.
-	 * @returns The exit code of the CLI session.
+	 * @param argv - The arguments to pass to the CLI.
+	 * @param options - CLI options.
+	 * @param options.abortOnDisconnect - Where supported, cancelling stdout signals a
+	 *        disconnect to PHP at its next write after it receives the cancellation.
+	 *        PHP can continue with `ignore_user_abort(true)`.
+	 * @returns The streamed response from the CLI session.
 	 */
 	async cli(
 		argv: string[],
-		options: { env?: Record<string, string>; cwd?: string } = {}
+		options: {
+			env?: Record<string, string>;
+			cwd?: string;
+			abortOnDisconnect?: boolean;
+		} = {}
 	): Promise<StreamedPHPResponse> {
 		if (basename(argv[0] ?? '') !== 'php') {
 			return this.subProcess(argv, options);
@@ -1712,26 +1729,35 @@ export class PHP implements Disposable {
 			this.#rotationOptions.needsRotating = true;
 		}
 
-		return await this.#executeWithErrorHandling(() => {
-			const env = options.env || {};
-			for (const [key, value] of Object.entries(env)) {
-				this.#setEnv(key, value);
-			}
-			// Enforce the use of the internal php.ini file.
-			argv = [argv[0], '-c', PHP_INI_PATH, ...argv.slice(1)];
-			for (const arg of argv) {
-				this[__private__dont__use].ccall(
-					'wasm_add_cli_arg',
-					null,
-					[STRING],
-					[arg]
-				);
-			}
+		return await this.#executeWithErrorHandling(
+			() => {
+				const env = options.env || {};
+				for (const [key, value] of Object.entries(env)) {
+					this.#setEnv(key, value);
+				}
+				// Enforce the use of the internal php.ini file.
+				argv = [argv[0], '-c', PHP_INI_PATH, ...argv.slice(1)];
+				for (const arg of argv) {
+					this[__private__dont__use].ccall(
+						'wasm_add_cli_arg',
+						null,
+						[STRING],
+						[arg]
+					);
+				}
 
-			return this[__private__dont__use].ccall('run_cli', null, [], [], {
-				async: true,
-			});
-		})
+				return this[__private__dont__use].ccall(
+					'run_cli',
+					null,
+					[],
+					[],
+					{
+						async: true,
+					}
+				);
+			},
+			{ abortOnDisconnect: options.abortOnDisconnect }
+		)
 			.then(
 				(response) => {
 					response.finished.finally(release);
@@ -1997,14 +2023,16 @@ function isMissingMountTargetPathError(error: unknown) {
  * so the consumer can insert data into the stream.
  *
  * @param source - The underlying source to use.
- * @returns The resulting stream and its associated controller.
+ * @returns The stream, its controller, and its cancellation state.
  */
 async function createInvertedReadableStream<T = BufferSource>(
 	source: UnderlyingSource<T> = {}
 ): Promise<{
 	stream: ReadableStream<T>;
 	controller: ReadableStreamDefaultController<T>;
+	readonly cancelled: boolean;
 }> {
+	let cancelled = false;
 	let controllerResolve: (
 		controller: ReadableStreamDefaultController<T>
 	) => void;
@@ -2024,6 +2052,10 @@ async function createInvertedReadableStream<T = BufferSource>(
 			}
 			return undefined;
 		},
+		cancel(reason) {
+			cancelled = true;
+			return source.cancel?.(reason);
+		},
 	});
 
 	const controller = await controllerPromise;
@@ -2031,6 +2063,9 @@ async function createInvertedReadableStream<T = BufferSource>(
 	return {
 		stream,
 		controller,
+		get cancelled() {
+			return cancelled;
+		},
 	};
 }
 

@@ -398,10 +398,10 @@ if(!function_exists('grapheme_substr')) {
 			options: { env?: Record<string, string> } = {}
 		) => {
 			const client = await ensureBootReady();
-			const response = (await client.cli(
-				argv,
-				options
-			)) as StreamedPHPResponse & {
+			const response = (await client.cli(argv, {
+				...options,
+				abortOnDisconnect: true,
+			})) as StreamedPHPResponse & {
 				terminate?: () => Promise<void> | void;
 			};
 			const stdoutReader = response.stdout.getReader();
@@ -416,7 +416,7 @@ if(!function_exists('grapheme_substr')) {
 							} catch {
 								/* ignore errors */
 							}
-					  }
+						}
 					: null;
 			let aborted = false;
 			const activeProcess = {

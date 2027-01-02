@@ -35,9 +35,10 @@ SupportedPHPVersions.forEach((phpVersion) => {
 						var_dump(class_exists('Collator'));`,
 				});
 
+				const stdout = await response.stdoutText;
 				php.exit();
 
-				return await response.stdoutText;
+				return stdout;
 			}, phpVersion);
 
 			test.expect(result).toEqual('bool(false)\nbool(false)\n');
@@ -57,9 +58,10 @@ SupportedPHPVersions.forEach((phpVersion) => {
 						var_dump(class_exists('Collator'));`,
 				});
 
+				const stdout = await response.stdoutText;
 				php.exit();
 
-				return await response.stdoutText;
+				return stdout;
 			}, phpVersion);
 
 			test.expect(result).toEqual('bool(true)\nbool(true)\n');
@@ -81,9 +83,10 @@ SupportedPHPVersions.forEach((phpVersion) => {
 						var_dump(class_exists('Collator'));`,
 					});
 
+					const stdout = await response.stdoutText;
 					php.exit();
 
-					return await response.stdoutText;
+					return stdout;
 				}, phpVersion);
 
 				test.expect(result).toEqual('bool(true)\nbool(true)\n');
@@ -269,10 +272,11 @@ SupportedPHPVersions.forEach((phpVersion) => {
 						?>`,
 				});
 
+				const stdout = await response.stdoutText;
 				newPhp.exit();
 				oldPhp.exit();
 
-				return await response.stdoutText;
+				return stdout;
 			}, phpVersion);
 
 			test.expect(result).toEqual(
@@ -297,9 +301,10 @@ SupportedPHPVersions.forEach((phpVersion) => {
 						?>`,
 				});
 
+				const stdout = await response.stdoutText;
 				php.exit();
 
-				return await response.stdoutText;
+				return stdout;
 			}, phpVersion);
 
 			test.expect(result).toEqual('$100.00100,00\xA0€');
@@ -327,9 +332,10 @@ SupportedPHPVersions.forEach((phpVersion) => {
 						?>`,
 				});
 
+				const stdout = await response.stdoutText;
 				php.exit();
 
-				return await response.stdoutText;
+				return stdout;
 			}, phpVersion);
 
 			test.expect(result).toEqual(
@@ -400,9 +406,10 @@ test.describe('External PHP side modules', () => {
 				`,
 			});
 
+			const stdout = await response.stdoutText;
 			php.exit();
 
-			return JSON.parse(await response.stdoutText);
+			return JSON.parse(stdout);
 		}, sqliteParserManifestUrl);
 
 		test.expect(result).toEqual({
@@ -480,9 +487,10 @@ test.describe('External PHP side modules', () => {
 				`,
 			});
 
+			const stdout = await response.stdoutText;
 			php.exit();
 
-			return JSON.parse(await response.stdoutText);
+			return JSON.parse(stdout);
 		}, sqliteMarkdownManifestUrl);
 
 		test.expect(result).toEqual({

@@ -1,7 +1,7 @@
 const dependencyFilename = new URL('./8_5_14/php_8_5.wasm', import.meta.url)
 	.href;
 export { dependencyFilename };
-export const dependenciesTotalSize = 21152747;
+export const dependenciesTotalSize = 21152814;
 const phpVersionString = '8.5.14';
 export function init(RuntimeName, PHPLoader) {
 	// The rest of the code comes from the built php.js file and esm-suffix.js
@@ -8936,7 +8936,7 @@ export function init(RuntimeName, PHPLoader) {
 		15809296);
 	var _timelib_timezone_db_data_builtin = (Module[
 		'_timelib_timezone_db_data_builtin'
-	] = 812448);
+	] = 812464);
 	var _timelib_error_messages = (Module['_timelib_error_messages'] =
 		15814096);
 	var _libxml_module_entry = (Module['_libxml_module_entry'] = 16807532);
@@ -8945,7 +8945,7 @@ export function init(RuntimeName, PHPLoader) {
 	var _openssl_globals = (Module['_openssl_globals'] = 17531708);
 	var _openssl_module_entry = (Module['_openssl_module_entry'] = 16809708);
 	var __pcre2_default_tables_8 = (Module['__pcre2_default_tables_8'] =
-		2114832);
+		2114848);
 	var __pcre2_default_compile_context_8 = (Module[
 		'__pcre2_default_compile_context_8'
 	] = 16814080);
@@ -8955,38 +8955,38 @@ export function init(RuntimeName, PHPLoader) {
 	var __pcre2_default_convert_context_8 = (Module[
 		'__pcre2_default_convert_context_8'
 	] = 16814172);
-	var __pcre2_OP_lengths_8 = (Module['__pcre2_OP_lengths_8'] = 2115920);
-	var __pcre2_hspace_list_8 = (Module['__pcre2_hspace_list_8'] = 2116096);
-	var __pcre2_vspace_list_8 = (Module['__pcre2_vspace_list_8'] = 2116176);
+	var __pcre2_OP_lengths_8 = (Module['__pcre2_OP_lengths_8'] = 2115936);
+	var __pcre2_hspace_list_8 = (Module['__pcre2_hspace_list_8'] = 2116112);
+	var __pcre2_vspace_list_8 = (Module['__pcre2_vspace_list_8'] = 2116192);
 	var __pcre2_callout_start_delims_8 = (Module[
 		'__pcre2_callout_start_delims_8'
-	] = 2116208);
+	] = 2116224);
 	var __pcre2_callout_end_delims_8 = (Module['__pcre2_callout_end_delims_8'] =
-		2116256);
-	var __pcre2_utf8_table1 = (Module['__pcre2_utf8_table1'] = 2116304);
+		2116272);
+	var __pcre2_utf8_table1 = (Module['__pcre2_utf8_table1'] = 2116320);
 	var __pcre2_utf8_table1_size = (Module['__pcre2_utf8_table1_size'] =
-		2116328);
-	var __pcre2_utf8_table2 = (Module['__pcre2_utf8_table2'] = 2116336);
-	var __pcre2_utf8_table3 = (Module['__pcre2_utf8_table3'] = 2116368);
-	var __pcre2_utf8_table4 = (Module['__pcre2_utf8_table4'] = 2116400);
-	var __pcre2_ucp_gentype_8 = (Module['__pcre2_ucp_gentype_8'] = 2116464);
-	var __pcre2_ucp_gbtable_8 = (Module['__pcre2_ucp_gbtable_8'] = 2116592);
-	var __pcre2_utt_names_8 = (Module['__pcre2_utt_names_8'] = 2116656);
-	var __pcre2_utt_8 = (Module['__pcre2_utt_8'] = 2120256);
-	var __pcre2_utt_size_8 = (Module['__pcre2_utt_size_8'] = 2123192);
+		2116344);
+	var __pcre2_utf8_table2 = (Module['__pcre2_utf8_table2'] = 2116352);
+	var __pcre2_utf8_table3 = (Module['__pcre2_utf8_table3'] = 2116384);
+	var __pcre2_utf8_table4 = (Module['__pcre2_utf8_table4'] = 2116416);
+	var __pcre2_ucp_gentype_8 = (Module['__pcre2_ucp_gentype_8'] = 2116480);
+	var __pcre2_ucp_gbtable_8 = (Module['__pcre2_ucp_gbtable_8'] = 2116608);
+	var __pcre2_utt_names_8 = (Module['__pcre2_utt_names_8'] = 2116672);
+	var __pcre2_utt_8 = (Module['__pcre2_utt_8'] = 2120272);
+	var __pcre2_utt_size_8 = (Module['__pcre2_utt_size_8'] = 2123208);
 	var __pcre2_unicode_version_8 = (Module['__pcre2_unicode_version_8'] =
 		16814192);
 	var __pcre2_ucd_caseless_sets_8 = (Module['__pcre2_ucd_caseless_sets_8'] =
-		2123200);
+		2123216);
 	var __pcre2_ucd_digit_sets_8 = (Module['__pcre2_ucd_digit_sets_8'] =
-		2123648);
+		2123664);
 	var __pcre2_ucd_script_sets_8 = (Module['__pcre2_ucd_script_sets_8'] =
-		2123936);
+		2123952);
 	var __pcre2_ucd_boolprop_sets_8 = (Module['__pcre2_ucd_boolprop_sets_8'] =
-		2124704);
-	var __pcre2_ucd_records_8 = (Module['__pcre2_ucd_records_8'] = 2126128);
-	var __pcre2_ucd_stage1_8 = (Module['__pcre2_ucd_stage1_8'] = 2143216);
-	var __pcre2_ucd_stage2_8 = (Module['__pcre2_ucd_stage2_8'] = 2160624);
+		2124720);
+	var __pcre2_ucd_records_8 = (Module['__pcre2_ucd_records_8'] = 2126144);
+	var __pcre2_ucd_stage1_8 = (Module['__pcre2_ucd_stage1_8'] = 2143232);
+	var __pcre2_ucd_stage2_8 = (Module['__pcre2_ucd_stage2_8'] = 2160640);
 	var _pcre_globals = (Module['_pcre_globals'] = 17532040);
 	var _php_pcre_version = (Module['_php_pcre_version'] = 17532236);
 	var _pcre_module_entry = (Module['_pcre_module_entry'] = 16814800);
@@ -9011,7 +9011,7 @@ export function init(RuntimeName, PHPLoader) {
 	var _FrenchMonthName = (Module['_FrenchMonthName'] = 16823312);
 	var _MonthNameShort = (Module['_MonthNameShort'] = 16823184);
 	var _MonthNameLong = (Module['_MonthNameLong'] = 16823248);
-	var _monthsPerYear = (Module['_monthsPerYear'] = 2248768);
+	var _monthsPerYear = (Module['_monthsPerYear'] = 2248784);
 	var _JewishMonthNameLeap = (Module['_JewishMonthNameLeap'] = 16822928);
 	var _JewishMonthName = (Module['_JewishMonthName'] = 16822992);
 	var _JewishMonthHebNameLeap = (Module['_JewishMonthHebNameLeap'] =
@@ -9208,9 +9208,9 @@ export function init(RuntimeName, PHPLoader) {
 	var _exif_module_entry = (Module['_exif_module_entry'] = 16936252);
 	var _finfo_class_entry = (Module['_finfo_class_entry'] = 17537796);
 	var _fileinfo_module_entry = (Module['_fileinfo_module_entry'] = 16944596);
-	var _php_magic_database = (Module['_php_magic_database'] = 3166792);
+	var _php_magic_database = (Module['_php_magic_database'] = 3166808);
 	var _file_names = (Module['_file_names'] = 17537296);
-	var _file_nnames = (Module['_file_nnames'] = 3166788);
+	var _file_nnames = (Module['_file_nnames'] = 3166804);
 	var _filter_globals = (Module['_filter_globals'] = 17537904);
 	var _php_filter_exception_ce = (Module['_php_filter_exception_ce'] =
 		17538e3);
@@ -9348,32 +9348,32 @@ export function init(RuntimeName, PHPLoader) {
 		16829412);
 	var _lexbor_str_res_map_lowercase = (Module[
 		'_lexbor_str_res_map_lowercase'
-	] = 2106240);
+	] = 2106256);
 	var _lexbor_str_res_ansi_replacement_character = (Module[
 		'_lexbor_str_res_ansi_replacement_character'
-	] = 2105712);
+	] = 2105728);
 	var _lexbor_str_res_map_uppercase = (Module[
 		'_lexbor_str_res_map_uppercase'
-	] = 2106496);
-	var _lexbor_str_res_map_num = (Module['_lexbor_str_res_map_num'] = 2105728);
-	var _lexbor_str_res_map_hex = (Module['_lexbor_str_res_map_hex'] = 2105984);
+	] = 2106512);
+	var _lexbor_str_res_map_num = (Module['_lexbor_str_res_map_num'] = 2105744);
+	var _lexbor_str_res_map_hex = (Module['_lexbor_str_res_map_hex'] = 2106e3);
 	var _lexbor_str_res_replacement_character = (Module[
 		'_lexbor_str_res_replacement_character'
-	] = 2106752);
+	] = 2106768);
 	var _lexbor_str_res_alphanumeric_character = (Module[
 		'_lexbor_str_res_alphanumeric_character'
-	] = 2107392);
+	] = 2107408);
 	var _lexbor_str_res_alpha_character = (Module[
 		'_lexbor_str_res_alpha_character'
-	] = 2108416);
+	] = 2108432);
 	var _lexbor_tokenizer_chars_map = (Module['_lexbor_tokenizer_chars_map'] =
-		2109440);
+		2109456);
 	var _lexbor_str_res_map_hex_to_char = (Module[
 		'_lexbor_str_res_map_hex_to_char'
-	] = 2109696);
+	] = 2109712);
 	var _lexbor_str_res_map_hex_to_char_lowercase = (Module[
 		'_lexbor_str_res_map_hex_to_char_lowercase'
-	] = 2109728);
+	] = 2109744);
 	var _lexbor_str_res_char_to_two_hex_value = (Module[
 		'_lexbor_str_res_char_to_two_hex_value'
 	] = 16765840);
@@ -9381,7 +9381,7 @@ export function init(RuntimeName, PHPLoader) {
 		'_lexbor_str_res_char_to_two_hex_value_lowercase'
 	] = 16766880);
 	var _lxb_css_syntax_res_name_map = (Module['_lxb_css_syntax_res_name_map'] =
-		2389552);
+		2389568);
 	var _lxb_encoding_multi_big5_map = (Module['_lxb_encoding_multi_big5_map'] =
 		15997632);
 	var _lxb_encoding_multi_euc_kr_map = (Module[
@@ -9464,173 +9464,173 @@ export function init(RuntimeName, PHPLoader) {
 	] = 16762352);
 	var _lxb_encoding_range_index_gb18030 = (Module[
 		'_lxb_encoding_range_index_gb18030'
-	] = 1352048);
+	] = 1352064);
 	var _lxb_encoding_res_map = (Module['_lxb_encoding_res_map'] = 16767920);
 	var _lxb_encoding_res_shs_entities = (Module[
 		'_lxb_encoding_res_shs_entities'
 	] = 16768960);
 	var _lxb_encoding_single_index_ibm866 = (Module[
 		'_lxb_encoding_single_index_ibm866'
-	] = 1189728);
+	] = 1189744);
 	var _lxb_encoding_single_index_iso_8859_10 = (Module[
 		'_lxb_encoding_single_index_iso_8859_10'
-	] = 1191264);
+	] = 1191280);
 	var _lxb_encoding_single_index_iso_8859_13 = (Module[
 		'_lxb_encoding_single_index_iso_8859_13'
-	] = 1192800);
+	] = 1192816);
 	var _lxb_encoding_single_index_iso_8859_14 = (Module[
 		'_lxb_encoding_single_index_iso_8859_14'
-	] = 1194336);
+	] = 1194352);
 	var _lxb_encoding_single_index_iso_8859_15 = (Module[
 		'_lxb_encoding_single_index_iso_8859_15'
-	] = 1195872);
+	] = 1195888);
 	var _lxb_encoding_single_index_iso_8859_16 = (Module[
 		'_lxb_encoding_single_index_iso_8859_16'
-	] = 1197408);
+	] = 1197424);
 	var _lxb_encoding_single_index_iso_8859_2 = (Module[
 		'_lxb_encoding_single_index_iso_8859_2'
-	] = 1198944);
+	] = 1198960);
 	var _lxb_encoding_single_index_iso_8859_3 = (Module[
 		'_lxb_encoding_single_index_iso_8859_3'
-	] = 1200480);
+	] = 1200496);
 	var _lxb_encoding_single_index_iso_8859_4 = (Module[
 		'_lxb_encoding_single_index_iso_8859_4'
-	] = 1202016);
+	] = 1202032);
 	var _lxb_encoding_single_index_iso_8859_5 = (Module[
 		'_lxb_encoding_single_index_iso_8859_5'
-	] = 1203552);
+	] = 1203568);
 	var _lxb_encoding_single_index_iso_8859_6 = (Module[
 		'_lxb_encoding_single_index_iso_8859_6'
-	] = 1205088);
+	] = 1205104);
 	var _lxb_encoding_single_index_iso_8859_7 = (Module[
 		'_lxb_encoding_single_index_iso_8859_7'
-	] = 1206624);
+	] = 1206640);
 	var _lxb_encoding_single_index_iso_8859_8 = (Module[
 		'_lxb_encoding_single_index_iso_8859_8'
-	] = 1208160);
+	] = 1208176);
 	var _lxb_encoding_single_index_koi8_r = (Module[
 		'_lxb_encoding_single_index_koi8_r'
-	] = 1209696);
+	] = 1209712);
 	var _lxb_encoding_single_index_koi8_u = (Module[
 		'_lxb_encoding_single_index_koi8_u'
-	] = 1211232);
+	] = 1211248);
 	var _lxb_encoding_single_index_macintosh = (Module[
 		'_lxb_encoding_single_index_macintosh'
-	] = 1212768);
+	] = 1212784);
 	var _lxb_encoding_single_index_windows_1250 = (Module[
 		'_lxb_encoding_single_index_windows_1250'
-	] = 1214304);
+	] = 1214320);
 	var _lxb_encoding_single_index_windows_1251 = (Module[
 		'_lxb_encoding_single_index_windows_1251'
-	] = 1215840);
+	] = 1215856);
 	var _lxb_encoding_single_index_windows_1252 = (Module[
 		'_lxb_encoding_single_index_windows_1252'
-	] = 1217376);
+	] = 1217392);
 	var _lxb_encoding_single_index_windows_1253 = (Module[
 		'_lxb_encoding_single_index_windows_1253'
-	] = 1218912);
+	] = 1218928);
 	var _lxb_encoding_single_index_windows_1254 = (Module[
 		'_lxb_encoding_single_index_windows_1254'
-	] = 1220448);
+	] = 1220464);
 	var _lxb_encoding_single_index_windows_1255 = (Module[
 		'_lxb_encoding_single_index_windows_1255'
-	] = 1221984);
+	] = 1222e3);
 	var _lxb_encoding_single_index_windows_1256 = (Module[
 		'_lxb_encoding_single_index_windows_1256'
-	] = 1223520);
+	] = 1223536);
 	var _lxb_encoding_single_index_windows_1257 = (Module[
 		'_lxb_encoding_single_index_windows_1257'
-	] = 1225056);
+	] = 1225072);
 	var _lxb_encoding_single_index_windows_1258 = (Module[
 		'_lxb_encoding_single_index_windows_1258'
-	] = 1226592);
+	] = 1226608);
 	var _lxb_encoding_single_index_windows_874 = (Module[
 		'_lxb_encoding_single_index_windows_874'
-	] = 1228128);
+	] = 1228144);
 	var _lxb_encoding_single_index_x_mac_cyrillic = (Module[
 		'_lxb_encoding_single_index_x_mac_cyrillic'
-	] = 1229664);
+	] = 1229680);
 	var _lxb_encoding_single_hash_ibm866 = (Module[
 		'_lxb_encoding_single_hash_ibm866'
-	] = 1231200);
+	] = 1231216);
 	var _lxb_encoding_single_hash_iso_8859_10 = (Module[
 		'_lxb_encoding_single_hash_iso_8859_10'
-	] = 1235344);
+	] = 1235360);
 	var _lxb_encoding_single_hash_iso_8859_13 = (Module[
 		'_lxb_encoding_single_hash_iso_8859_13'
-	] = 1239472);
+	] = 1239488);
 	var _lxb_encoding_single_hash_iso_8859_14 = (Module[
 		'_lxb_encoding_single_hash_iso_8859_14'
-	] = 1243632);
+	] = 1243648);
 	var _lxb_encoding_single_hash_iso_8859_15 = (Module[
 		'_lxb_encoding_single_hash_iso_8859_15'
-	] = 1248528);
+	] = 1248544);
 	var _lxb_encoding_single_hash_iso_8859_16 = (Module[
 		'_lxb_encoding_single_hash_iso_8859_16'
-	] = 1252672);
+	] = 1252688);
 	var _lxb_encoding_single_hash_iso_8859_2 = (Module[
 		'_lxb_encoding_single_hash_iso_8859_2'
-	] = 1257648);
+	] = 1257664);
 	var _lxb_encoding_single_hash_iso_8859_3 = (Module[
 		'_lxb_encoding_single_hash_iso_8859_3'
-	] = 1262080);
+	] = 1262096);
 	var _lxb_encoding_single_hash_iso_8859_4 = (Module[
 		'_lxb_encoding_single_hash_iso_8859_4'
-	] = 1266208);
+	] = 1266224);
 	var _lxb_encoding_single_hash_iso_8859_5 = (Module[
 		'_lxb_encoding_single_hash_iso_8859_5'
-	] = 1270336);
+	] = 1270352);
 	var _lxb_encoding_single_hash_iso_8859_6 = (Module[
 		'_lxb_encoding_single_hash_iso_8859_6'
-	] = 1274464);
+	] = 1274480);
 	var _lxb_encoding_single_hash_iso_8859_7 = (Module[
 		'_lxb_encoding_single_hash_iso_8859_7'
-	] = 1278592);
+	] = 1278608);
 	var _lxb_encoding_single_hash_iso_8859_8 = (Module[
 		'_lxb_encoding_single_hash_iso_8859_8'
-	] = 1282736);
+	] = 1282752);
 	var _lxb_encoding_single_hash_koi8_r = (Module[
 		'_lxb_encoding_single_hash_koi8_r'
-	] = 1286912);
+	] = 1286928);
 	var _lxb_encoding_single_hash_koi8_u = (Module[
 		'_lxb_encoding_single_hash_koi8_u'
-	] = 1292768);
+	] = 1292784);
 	var _lxb_encoding_single_hash_macintosh = (Module[
 		'_lxb_encoding_single_hash_macintosh'
-	] = 1297344);
+	] = 1297360);
 	var _lxb_encoding_single_hash_windows_1250 = (Module[
 		'_lxb_encoding_single_hash_windows_1250'
-	] = 1301568);
+	] = 1301584);
 	var _lxb_encoding_single_hash_windows_1251 = (Module[
 		'_lxb_encoding_single_hash_windows_1251'
-	] = 1306768);
+	] = 1306784);
 	var _lxb_encoding_single_hash_windows_1252 = (Module[
 		'_lxb_encoding_single_hash_windows_1252'
-	] = 1311136);
+	] = 1311152);
 	var _lxb_encoding_single_hash_windows_1253 = (Module[
 		'_lxb_encoding_single_hash_windows_1253'
-	] = 1315632);
+	] = 1315648);
 	var _lxb_encoding_single_hash_windows_1254 = (Module[
 		'_lxb_encoding_single_hash_windows_1254'
-	] = 1319904);
+	] = 1319920);
 	var _lxb_encoding_single_hash_windows_1255 = (Module[
 		'_lxb_encoding_single_hash_windows_1255'
-	] = 1324176);
+	] = 1324192);
 	var _lxb_encoding_single_hash_windows_1256 = (Module[
 		'_lxb_encoding_single_hash_windows_1256'
-	] = 1329792);
+	] = 1329808);
 	var _lxb_encoding_single_hash_windows_1257 = (Module[
 		'_lxb_encoding_single_hash_windows_1257'
-	] = 1334080);
+	] = 1334096);
 	var _lxb_encoding_single_hash_windows_1258 = (Module[
 		'_lxb_encoding_single_hash_windows_1258'
-	] = 1338352);
+	] = 1338368);
 	var _lxb_encoding_single_hash_windows_874 = (Module[
 		'_lxb_encoding_single_hash_windows_874'
-	] = 1343232);
+	] = 1343248);
 	var _lxb_encoding_single_hash_x_mac_cyrillic = (Module[
 		'_lxb_encoding_single_hash_x_mac_cyrillic'
-	] = 1347552);
+	] = 1347568);
 	var _lxb_html_tag_res_cats = (Module['_lxb_html_tag_res_cats'] = 16856416);
 	var _lxb_html_tag_res_fixname_svg = (Module[
 		'_lxb_html_tag_res_fixname_svg'
@@ -9649,112 +9649,112 @@ export function init(RuntimeName, PHPLoader) {
 	var _mbfl_encoding_base64 = (Module['_mbfl_encoding_base64'] = 16918768);
 	var _vtbl_8bit_b64 = (Module['_vtbl_8bit_b64'] = 16918816);
 	var _vtbl_b64_8bit = (Module['_vtbl_b64_8bit'] = 16918844);
-	var _jisx0208_ucs_table = (Module['_jisx0208_ucs_table'] = 2391232);
-	var _jisx0212_ucs_table = (Module['_jisx0212_ucs_table'] = 2406864);
-	var _ucs_a1_jis_table = (Module['_ucs_a1_jis_table'] = 2421296);
-	var _ucs_a2_jis_table = (Module['_ucs_a2_jis_table'] = 2423552);
-	var _ucs_i_jis_table = (Module['_ucs_i_jis_table'] = 2432272);
+	var _jisx0208_ucs_table = (Module['_jisx0208_ucs_table'] = 2391248);
+	var _jisx0212_ucs_table = (Module['_jisx0212_ucs_table'] = 2406880);
+	var _ucs_a1_jis_table = (Module['_ucs_a1_jis_table'] = 2421312);
+	var _ucs_a2_jis_table = (Module['_ucs_a2_jis_table'] = 2423568);
+	var _ucs_i_jis_table = (Module['_ucs_i_jis_table'] = 2432288);
 	var _ucs_r_jis_table_min = (Module['_ucs_r_jis_table_min'] = 16922648);
 	var _ucs_r_jis_table_max = (Module['_ucs_r_jis_table_max'] = 16922652);
-	var _ucs_r_jis_table = (Module['_ucs_r_jis_table'] = 2474272);
-	var _cp932ext1_ucs_table = (Module['_cp932ext1_ucs_table'] = 2474736);
-	var _cp932ext2_ucs_table = (Module['_cp932ext2_ucs_table'] = 2475280);
-	var _cp932ext3_ucs_table = (Module['_cp932ext3_ucs_table'] = 2476048);
-	var _uhc1_ucs_table = (Module['_uhc1_ucs_table'] = 2624e3);
-	var _uhc3_ucs_table = (Module['_uhc3_ucs_table'] = 2650608);
-	var _ucs_a1_uhc_table = (Module['_ucs_a1_uhc_table'] = 2660960);
-	var _ucs_a2_uhc_table = (Module['_ucs_a2_uhc_table'] = 2663184);
-	var _ucs_a3_uhc_table = (Module['_ucs_a3_uhc_table'] = 2666496);
-	var _ucs_i_uhc_table = (Module['_ucs_i_uhc_table'] = 2669008);
-	var _ucs_s_uhc_table = (Module['_ucs_s_uhc_table'] = 2711328);
-	var _ucs_r1_uhc_table = (Module['_ucs_r1_uhc_table'] = 2734192);
-	var _ucs_r2_uhc_table = (Module['_ucs_r2_uhc_table'] = 2735248);
+	var _ucs_r_jis_table = (Module['_ucs_r_jis_table'] = 2474288);
+	var _cp932ext1_ucs_table = (Module['_cp932ext1_ucs_table'] = 2474752);
+	var _cp932ext2_ucs_table = (Module['_cp932ext2_ucs_table'] = 2475296);
+	var _cp932ext3_ucs_table = (Module['_cp932ext3_ucs_table'] = 2476064);
+	var _uhc1_ucs_table = (Module['_uhc1_ucs_table'] = 2624016);
+	var _uhc3_ucs_table = (Module['_uhc3_ucs_table'] = 2650624);
+	var _ucs_a1_uhc_table = (Module['_ucs_a1_uhc_table'] = 2660976);
+	var _ucs_a2_uhc_table = (Module['_ucs_a2_uhc_table'] = 2663200);
+	var _ucs_a3_uhc_table = (Module['_ucs_a3_uhc_table'] = 2666512);
+	var _ucs_i_uhc_table = (Module['_ucs_i_uhc_table'] = 2669024);
+	var _ucs_s_uhc_table = (Module['_ucs_s_uhc_table'] = 2711344);
+	var _ucs_r1_uhc_table = (Module['_ucs_r1_uhc_table'] = 2734208);
+	var _ucs_r2_uhc_table = (Module['_ucs_r2_uhc_table'] = 2735264);
 	var _cp932ext1_ucs_table_paired_sorted = (Module[
 		'_cp932ext1_ucs_table_paired_sorted'
-	] = 2474944);
+	] = 2474960);
 	var _cp932ext3_ucs_table_paired_sorted = (Module[
 		'_cp932ext3_ucs_table_paired_sorted'
-	] = 2476832);
-	var _cp936_ucs_table = (Module['_cp936_ucs_table'] = 2478384);
-	var _ucs_a1_cp936_table = (Module['_ucs_a1_cp936_table'] = 2529648);
-	var _ucs_a2_cp936_table = (Module['_ucs_a2_cp936_table'] = 2531872);
-	var _ucs_a3_cp936_table = (Module['_ucs_a3_cp936_table'] = 2535088);
-	var _ucs_i_cp936_table = (Module['_ucs_i_cp936_table'] = 2537072);
-	var _ucs_hff_s_cp936_table = (Module['_ucs_hff_s_cp936_table'] = 2579288);
-	var _cp936_pua_tbl1 = (Module['_cp936_pua_tbl1'] = 2526592);
-	var _cp936_pua_tbl2 = (Module['_cp936_pua_tbl2'] = 2529450);
-	var _ucs_ci_s_cp936_table = (Module['_ucs_ci_s_cp936_table'] = 2579072);
-	var _ucs_cf_cp936_table = (Module['_ucs_cf_cp936_table'] = 2579136);
-	var _ucs_sfv_cp936_table = (Module['_ucs_sfv_cp936_table'] = 2579216);
-	var _cp936_pua_tbl3 = (Module['_cp936_pua_tbl3'] = 2529472);
-	var _gb18030_2022_pua_tbl1 = (Module['_gb18030_2022_pua_tbl1'] = 2579312);
-	var _ucs_i_gb2312_table = (Module['_ucs_i_gb2312_table'] = 2582176);
+	] = 2476848);
+	var _cp936_ucs_table = (Module['_cp936_ucs_table'] = 2478400);
+	var _ucs_a1_cp936_table = (Module['_ucs_a1_cp936_table'] = 2529664);
+	var _ucs_a2_cp936_table = (Module['_ucs_a2_cp936_table'] = 2531888);
+	var _ucs_a3_cp936_table = (Module['_ucs_a3_cp936_table'] = 2535104);
+	var _ucs_i_cp936_table = (Module['_ucs_i_cp936_table'] = 2537088);
+	var _ucs_hff_s_cp936_table = (Module['_ucs_hff_s_cp936_table'] = 2579304);
+	var _cp936_pua_tbl1 = (Module['_cp936_pua_tbl1'] = 2526608);
+	var _cp936_pua_tbl2 = (Module['_cp936_pua_tbl2'] = 2529466);
+	var _ucs_ci_s_cp936_table = (Module['_ucs_ci_s_cp936_table'] = 2579088);
+	var _ucs_cf_cp936_table = (Module['_ucs_cf_cp936_table'] = 2579152);
+	var _ucs_sfv_cp936_table = (Module['_ucs_sfv_cp936_table'] = 2579232);
+	var _cp936_pua_tbl3 = (Module['_cp936_pua_tbl3'] = 2529488);
+	var _gb18030_2022_pua_tbl1 = (Module['_gb18030_2022_pua_tbl1'] = 2579328);
+	var _ucs_i_gb2312_table = (Module['_ucs_i_gb2312_table'] = 2582192);
 	var _mbfl_encoding_sjis_sb = (Module['_mbfl_encoding_sjis_sb'] = 16924200);
 	var _mbfl_encoding_sjis_docomo = (Module['_mbfl_encoding_sjis_docomo'] =
 		16923944);
 	var _mbfl_encoding_sjis_kddi = (Module['_mbfl_encoding_sjis_kddi'] =
 		16924072);
 	var _jisx0208_ucs_table_size = (Module['_jisx0208_ucs_table_size'] =
-		2406848);
+		2406864);
 	var _jisx0212_ucs_table_size = (Module['_jisx0212_ucs_table_size'] =
-		2421288);
-	var _ucs_a1_jis_table_min = (Module['_ucs_a1_jis_table_min'] = 2423536);
-	var _ucs_a1_jis_table_max = (Module['_ucs_a1_jis_table_max'] = 2423540);
-	var _ucs_a2_jis_table_min = (Module['_ucs_a2_jis_table_min'] = 2432256);
-	var _ucs_a2_jis_table_max = (Module['_ucs_a2_jis_table_max'] = 2432260);
-	var _ucs_i_jis_table_min = (Module['_ucs_i_jis_table_min'] = 2474256);
-	var _ucs_i_jis_table_max = (Module['_ucs_i_jis_table_max'] = 2474260);
+		2421304);
+	var _ucs_a1_jis_table_min = (Module['_ucs_a1_jis_table_min'] = 2423552);
+	var _ucs_a1_jis_table_max = (Module['_ucs_a1_jis_table_max'] = 2423556);
+	var _ucs_a2_jis_table_min = (Module['_ucs_a2_jis_table_min'] = 2432272);
+	var _ucs_a2_jis_table_max = (Module['_ucs_a2_jis_table_max'] = 2432276);
+	var _ucs_i_jis_table_min = (Module['_ucs_i_jis_table_min'] = 2474272);
+	var _ucs_i_jis_table_max = (Module['_ucs_i_jis_table_max'] = 2474276);
 	var _cp932ext1_ucs_table_min = (Module['_cp932ext1_ucs_table_min'] =
-		2474924);
+		2474940);
 	var _cp932ext1_ucs_table_max = (Module['_cp932ext1_ucs_table_max'] =
-		2474928);
+		2474944);
 	var _cp932ext2_ucs_table_min = (Module['_cp932ext2_ucs_table_min'] =
-		2476032);
+		2476048);
 	var _cp932ext2_ucs_table_max = (Module['_cp932ext2_ucs_table_max'] =
-		2476036);
+		2476052);
 	var _cp932ext3_ucs_table_min = (Module['_cp932ext3_ucs_table_min'] =
-		2476824);
+		2476840);
 	var _cp932ext3_ucs_table_max = (Module['_cp932ext3_ucs_table_max'] =
-		2476828);
-	var _cp936_ucs_table_size = (Module['_cp936_ucs_table_size'] = 2526576);
-	var _ucs_a1_cp936_table_min = (Module['_ucs_a1_cp936_table_min'] = 2531860);
-	var _ucs_a1_cp936_table_max = (Module['_ucs_a1_cp936_table_max'] = 2531864);
-	var _ucs_a2_cp936_table_min = (Module['_ucs_a2_cp936_table_min'] = 2535080);
-	var _ucs_a2_cp936_table_max = (Module['_ucs_a2_cp936_table_max'] = 2535084);
-	var _ucs_a3_cp936_table_min = (Module['_ucs_a3_cp936_table_min'] = 2537052);
-	var _ucs_a3_cp936_table_max = (Module['_ucs_a3_cp936_table_max'] = 2537056);
-	var _ucs_i_cp936_table_min = (Module['_ucs_i_cp936_table_min'] = 2579056);
-	var _ucs_i_cp936_table_max = (Module['_ucs_i_cp936_table_max'] = 2579060);
-	var _ucs_ci_cp936_table_min = (Module['_ucs_ci_cp936_table_min'] = 2579064);
-	var _ucs_ci_cp936_table_max = (Module['_ucs_ci_cp936_table_max'] = 2579068);
-	var _ucs_cf_cp936_table_min = (Module['_ucs_cf_cp936_table_min'] = 2579200);
-	var _ucs_cf_cp936_table_max = (Module['_ucs_cf_cp936_table_max'] = 2579204);
+		2476844);
+	var _cp936_ucs_table_size = (Module['_cp936_ucs_table_size'] = 2526592);
+	var _ucs_a1_cp936_table_min = (Module['_ucs_a1_cp936_table_min'] = 2531876);
+	var _ucs_a1_cp936_table_max = (Module['_ucs_a1_cp936_table_max'] = 2531880);
+	var _ucs_a2_cp936_table_min = (Module['_ucs_a2_cp936_table_min'] = 2535096);
+	var _ucs_a2_cp936_table_max = (Module['_ucs_a2_cp936_table_max'] = 2535100);
+	var _ucs_a3_cp936_table_min = (Module['_ucs_a3_cp936_table_min'] = 2537068);
+	var _ucs_a3_cp936_table_max = (Module['_ucs_a3_cp936_table_max'] = 2537072);
+	var _ucs_i_cp936_table_min = (Module['_ucs_i_cp936_table_min'] = 2579072);
+	var _ucs_i_cp936_table_max = (Module['_ucs_i_cp936_table_max'] = 2579076);
+	var _ucs_ci_cp936_table_min = (Module['_ucs_ci_cp936_table_min'] = 2579080);
+	var _ucs_ci_cp936_table_max = (Module['_ucs_ci_cp936_table_max'] = 2579084);
+	var _ucs_cf_cp936_table_min = (Module['_ucs_cf_cp936_table_min'] = 2579216);
+	var _ucs_cf_cp936_table_max = (Module['_ucs_cf_cp936_table_max'] = 2579220);
 	var _ucs_sfv_cp936_table_min = (Module['_ucs_sfv_cp936_table_min'] =
-		2579280);
+		2579296);
 	var _ucs_sfv_cp936_table_max = (Module['_ucs_sfv_cp936_table_max'] =
-		2579284);
-	var _ucs_hff_cp936_table_min = (Module['_ucs_hff_cp936_table_min'] =
 		2579300);
+	var _ucs_hff_cp936_table_min = (Module['_ucs_hff_cp936_table_min'] =
+		2579316);
 	var _ucs_hff_cp936_table_max = (Module['_ucs_hff_cp936_table_max'] =
-		2579304);
-	var _ucs_i_gb2312_table_min = (Module['_ucs_i_gb2312_table_min'] = 2623984);
-	var _ucs_i_gb2312_table_max = (Module['_ucs_i_gb2312_table_max'] = 2623988);
-	var _uhc1_ucs_table_size = (Module['_uhc1_ucs_table_size'] = 2650600);
-	var _uhc3_ucs_table_size = (Module['_uhc3_ucs_table_size'] = 2660948);
-	var _ucs_a1_uhc_table_min = (Module['_ucs_a1_uhc_table_min'] = 2663172);
-	var _ucs_a1_uhc_table_max = (Module['_ucs_a1_uhc_table_max'] = 2663176);
-	var _ucs_a2_uhc_table_min = (Module['_ucs_a2_uhc_table_min'] = 2666476);
-	var _ucs_a2_uhc_table_max = (Module['_ucs_a2_uhc_table_max'] = 2666480);
-	var _ucs_a3_uhc_table_min = (Module['_ucs_a3_uhc_table_min'] = 2668988);
-	var _ucs_a3_uhc_table_max = (Module['_ucs_a3_uhc_table_max'] = 2668992);
-	var _ucs_i_uhc_table_min = (Module['_ucs_i_uhc_table_min'] = 2711308);
-	var _ucs_i_uhc_table_max = (Module['_ucs_i_uhc_table_max'] = 2711312);
-	var _ucs_s_uhc_table_min = (Module['_ucs_s_uhc_table_min'] = 2734184);
-	var _ucs_s_uhc_table_max = (Module['_ucs_s_uhc_table_max'] = 2734188);
-	var _ucs_r1_uhc_table_min = (Module['_ucs_r1_uhc_table_min'] = 2735240);
-	var _ucs_r1_uhc_table_max = (Module['_ucs_r1_uhc_table_max'] = 2735244);
-	var _ucs_r2_uhc_table_min = (Module['_ucs_r2_uhc_table_min'] = 2735712);
-	var _ucs_r2_uhc_table_max = (Module['_ucs_r2_uhc_table_max'] = 2735716);
+		2579320);
+	var _ucs_i_gb2312_table_min = (Module['_ucs_i_gb2312_table_min'] = 2624e3);
+	var _ucs_i_gb2312_table_max = (Module['_ucs_i_gb2312_table_max'] = 2624004);
+	var _uhc1_ucs_table_size = (Module['_uhc1_ucs_table_size'] = 2650616);
+	var _uhc3_ucs_table_size = (Module['_uhc3_ucs_table_size'] = 2660964);
+	var _ucs_a1_uhc_table_min = (Module['_ucs_a1_uhc_table_min'] = 2663188);
+	var _ucs_a1_uhc_table_max = (Module['_ucs_a1_uhc_table_max'] = 2663192);
+	var _ucs_a2_uhc_table_min = (Module['_ucs_a2_uhc_table_min'] = 2666492);
+	var _ucs_a2_uhc_table_max = (Module['_ucs_a2_uhc_table_max'] = 2666496);
+	var _ucs_a3_uhc_table_min = (Module['_ucs_a3_uhc_table_min'] = 2669004);
+	var _ucs_a3_uhc_table_max = (Module['_ucs_a3_uhc_table_max'] = 2669008);
+	var _ucs_i_uhc_table_min = (Module['_ucs_i_uhc_table_min'] = 2711324);
+	var _ucs_i_uhc_table_max = (Module['_ucs_i_uhc_table_max'] = 2711328);
+	var _ucs_s_uhc_table_min = (Module['_ucs_s_uhc_table_min'] = 2734200);
+	var _ucs_s_uhc_table_max = (Module['_ucs_s_uhc_table_max'] = 2734204);
+	var _ucs_r1_uhc_table_min = (Module['_ucs_r1_uhc_table_min'] = 2735256);
+	var _ucs_r1_uhc_table_max = (Module['_ucs_r1_uhc_table_max'] = 2735260);
+	var _ucs_r2_uhc_table_min = (Module['_ucs_r2_uhc_table_min'] = 2735728);
+	var _ucs_r2_uhc_table_max = (Module['_ucs_r2_uhc_table_max'] = 2735732);
 	var _mbfl_encoding_jis = (Module['_mbfl_encoding_jis'] = 16922712);
 	var _mbfl_encoding_2022jp = (Module['_mbfl_encoding_2022jp'] = 16922816);
 	var _mbfl_encoding_2022jp_kddi = (Module['_mbfl_encoding_2022jp_kddi'] =
@@ -9865,7 +9865,7 @@ export function init(RuntimeName, PHPLoader) {
 	var _vtbl_wchar_utf7imap = (Module['_vtbl_wchar_utf7imap'] = 16926976);
 	var _mbfl_encoding_utf7imap = (Module['_mbfl_encoding_utf7imap'] =
 		16927004);
-	var _mblen_table_utf8 = (Module['_mblen_table_utf8'] = 3056560);
+	var _mblen_table_utf8 = (Module['_mblen_table_utf8'] = 3056576);
 	var _vtbl_utf8_wchar = (Module['_vtbl_utf8_wchar'] = 16926268);
 	var _vtbl_wchar_utf8 = (Module['_vtbl_wchar_utf8'] = 16926296);
 	var _mbfl_encoding_utf8 = (Module['_mbfl_encoding_utf8'] = 16926324);
@@ -10204,27 +10204,27 @@ export function init(RuntimeName, PHPLoader) {
 		16775876);
 	var _php_stream_http_wrapper = (Module['_php_stream_http_wrapper'] =
 		16775820);
-	var _php_sig_gif = (Module['_php_sig_gif'] = 1187344);
-	var _php_sig_psd = (Module['_php_sig_psd'] = 1187347);
-	var _php_sig_bmp = (Module['_php_sig_bmp'] = 1187351);
-	var _php_sig_swf = (Module['_php_sig_swf'] = 1187353);
-	var _php_sig_swc = (Module['_php_sig_swc'] = 1187356);
-	var _php_sig_jpg = (Module['_php_sig_jpg'] = 1187359);
-	var _php_sig_png = (Module['_php_sig_png'] = 1187362);
-	var _php_sig_tif_ii = (Module['_php_sig_tif_ii'] = 1187370);
-	var _php_sig_tif_mm = (Module['_php_sig_tif_mm'] = 1187374);
-	var _php_sig_jpc = (Module['_php_sig_jpc'] = 1187378);
-	var _php_sig_jp2 = (Module['_php_sig_jp2'] = 1187381);
-	var _php_sig_iff = (Module['_php_sig_iff'] = 1187393);
-	var _php_sig_ico = (Module['_php_sig_ico'] = 1187397);
-	var _php_sig_riff = (Module['_php_sig_riff'] = 1187401);
-	var _php_sig_webp = (Module['_php_sig_webp'] = 1187405);
-	var _php_sig_ftyp = (Module['_php_sig_ftyp'] = 1187409);
-	var _php_sig_mif1 = (Module['_php_sig_mif1'] = 1187413);
-	var _php_sig_heic = (Module['_php_sig_heic'] = 1187417);
-	var _php_sig_heix = (Module['_php_sig_heix'] = 1187421);
+	var _php_sig_gif = (Module['_php_sig_gif'] = 1187360);
+	var _php_sig_psd = (Module['_php_sig_psd'] = 1187363);
+	var _php_sig_bmp = (Module['_php_sig_bmp'] = 1187367);
+	var _php_sig_swf = (Module['_php_sig_swf'] = 1187369);
+	var _php_sig_swc = (Module['_php_sig_swc'] = 1187372);
+	var _php_sig_jpg = (Module['_php_sig_jpg'] = 1187375);
+	var _php_sig_png = (Module['_php_sig_png'] = 1187378);
+	var _php_sig_tif_ii = (Module['_php_sig_tif_ii'] = 1187386);
+	var _php_sig_tif_mm = (Module['_php_sig_tif_mm'] = 1187390);
+	var _php_sig_jpc = (Module['_php_sig_jpc'] = 1187394);
+	var _php_sig_jp2 = (Module['_php_sig_jp2'] = 1187397);
+	var _php_sig_iff = (Module['_php_sig_iff'] = 1187409);
+	var _php_sig_ico = (Module['_php_sig_ico'] = 1187413);
+	var _php_sig_riff = (Module['_php_sig_riff'] = 1187417);
+	var _php_sig_webp = (Module['_php_sig_webp'] = 1187421);
+	var _php_sig_ftyp = (Module['_php_sig_ftyp'] = 1187425);
+	var _php_sig_mif1 = (Module['_php_sig_mif1'] = 1187429);
+	var _php_sig_heic = (Module['_php_sig_heic'] = 1187433);
+	var _php_sig_heix = (Module['_php_sig_heix'] = 1187437);
 	var _php_tiff_bytes_per_format = (Module['_php_tiff_bytes_per_format'] =
-		1187440);
+		1187456);
 	var _php_ce_incomplete_class = (Module['_php_ce_incomplete_class'] =
 		17442180);
 	var _rounding_mode_ce = (Module['_rounding_mode_ce'] = 17442212);
@@ -10297,10 +10297,10 @@ export function init(RuntimeName, PHPLoader) {
 	var _output_globals = (Module['_output_globals'] = 17525032);
 	var _php_output_default_handler_name = (Module[
 		'_php_output_default_handler_name'
-	] = 2114640);
+	] = 2114656);
 	var _php_output_devnull_handler_name = (Module[
 		'_php_output_devnull_handler_name'
-	] = 2114672);
+	] = 2114688);
 	var _php_ini_opened_path = (Module['_php_ini_opened_path'] = 17441328);
 	var _php_ini_scanned_path = (Module['_php_ini_scanned_path'] = 17441332);
 	var _php_ini_scanned_files = (Module['_php_ini_scanned_files'] = 17441336);

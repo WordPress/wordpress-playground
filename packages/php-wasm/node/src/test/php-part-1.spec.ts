@@ -112,6 +112,9 @@ phpLoaderOptions.forEach((options) => {
 				expect(streamed.stderr).toBeInstanceOf(ReadableStream);
 				expect(streamed.exitCode).toBeInstanceOf(Promise);
 				expect(streamed.headers).toBeInstanceOf(Promise);
+				// runStream() can resolve before the request starts. Let it
+				// finish before afterEach() exits the runtime.
+				await streamed.exitCode;
 			});
 
 			it('should provide stdout bytes through stdoutBytes property', async () => {
@@ -145,6 +148,7 @@ phpLoaderOptions.forEach((options) => {
 					code: '<?php header("Content-Type: application/json"); header("X-Custom: value"); echo "{}";',
 				});
 				const headers = await streamed.headers;
+				await streamed.finished;
 				expect(headers['content-type']).toEqual(['application/json']);
 				expect(headers['x-custom']).toEqual(['value']);
 			});
@@ -206,7 +210,9 @@ phpLoaderOptions.forEach((options) => {
 				const http500 = await php.runStream({
 					code: '<?php http_response_code(500); ',
 				});
-				expect(await http500.ok()).toBe(false);
+				const ok = await http500.ok();
+				await http500.finished;
+				expect(ok).toBe(false);
 			});
 
 			it('should provide finished promise that resolves when complete', async () => {
@@ -224,6 +230,7 @@ phpLoaderOptions.forEach((options) => {
 					code: '<?php http_response_code(404); echo "Not found";',
 				});
 				const statusCode = await streamed.httpStatusCode;
+				await streamed.finished;
 				expect(statusCode).toBe(404);
 			});
 
