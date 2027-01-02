@@ -64,30 +64,24 @@ export default function FileExplorerSidebar({
 	currentPath,
 	selectedDirPath,
 	setSelectedDirPath,
-	forceSelectedPath,
-	setForceSelectedPath,
 }: {
 	filesystem: AsyncWritableFilesystem;
 	currentPath: string | null;
 	selectedDirPath: string | null;
 	setSelectedDirPath: React.Dispatch<React.SetStateAction<string | null>>;
-	forceSelectedPath: string | null;
-	setForceSelectedPath: React.Dispatch<React.SetStateAction<string | null>>;
 }) {
 	const treeRef = useRef<FilePickerTreeHandle | null>(null);
 	const dispatch = useAppDispatch();
 
-	// Only set initial path once to prevent jumping between directories
+	// Browsing folders should not reset the tree's initial selection.
 	const treeInitialPath = useMemo(() => {
 		return normalizeFsPath(
-			forceSelectedPath ??
-				(currentPath
-					? dirnameSafe(currentPath)
-					: (selectedDirPath ?? DEFAULT_WORKSPACE_DIR))
+			currentPath
+				? dirnameSafe(currentPath)
+				: (selectedDirPath ?? DEFAULT_WORKSPACE_DIR)
 		);
-		// Remove selectedDirPath from dependencies to prevent unwanted updates
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [forceSelectedPath, currentPath]);
+	}, [currentPath]);
 	const [lastSelectedPath, setLastSelectedPath] = useState<string | null>(
 		null
 	);
@@ -150,12 +144,10 @@ export default function FileExplorerSidebar({
 					onSelect={async (path) => {
 						setLastSelectedPath(path);
 						if (!path) {
-							setForceSelectedPath(null);
 							dispatch(setCode(''));
 							dispatch(setCurrentPath(null));
 							return;
 						}
-						setForceSelectedPath(null);
 						if (filesystem && (await filesystem.isDir(path))) {
 							setSelectedDirPath(path);
 							return;

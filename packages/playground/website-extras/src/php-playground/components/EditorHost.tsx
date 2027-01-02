@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Compartment, EditorState } from '@codemirror/state';
 import {
 	EditorView,
@@ -75,11 +75,7 @@ const getLanguageExtension = (filePath: string | null) => {
 	}
 };
 
-export type EditorHostHandle = {
-	focus: () => void;
-};
-
-export const EditorHost = forwardRef<EditorHostHandle>((_, ref) => {
+export const EditorHost = () => {
 	const dispatch = useAppDispatch();
 	const code = useAppSelector((state) => state.playground.code);
 	// @TODO: tricky – the parent may be renamed, moved, etc. Make
@@ -91,12 +87,6 @@ export const EditorHost = forwardRef<EditorHostHandle>((_, ref) => {
 	const viewRef = useRef<EditorView | null>(null);
 	const languageCompartmentRef = useRef(new Compartment());
 	const saveTimeoutRef = useRef<number | null>(null);
-
-	useImperativeHandle(ref, () => ({
-		focus: () => {
-			viewRef.current?.focus();
-		},
-	}));
 
 	useEffect(() => {
 		if (viewRef.current) {
@@ -205,12 +195,7 @@ export const EditorHost = forwardRef<EditorHostHandle>((_, ref) => {
 		}
 		saveTimeoutRef.current = window.setTimeout(() => {
 			// Best-effort save; ignore errors (e.g., read-only files)
-			client
-				.writeFile(currentPath, code)
-				.catch(() => {})
-				.finally(() => {
-					/* noop */
-				});
+			client.writeFile(currentPath, code).catch(() => {});
 		}, 500);
 		return () => {
 			if (saveTimeoutRef.current) {
@@ -221,6 +206,4 @@ export const EditorHost = forwardRef<EditorHostHandle>((_, ref) => {
 	}, [client, currentPath, code]);
 
 	return <div id="editor" ref={editorRef} className={styles.editor} />;
-});
-
-EditorHost.displayName = 'EditorHost';
+};
