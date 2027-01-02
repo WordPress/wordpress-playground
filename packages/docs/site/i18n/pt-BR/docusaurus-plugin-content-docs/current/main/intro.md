@@ -83,13 +83,11 @@ Esta área ajuda você a dar os primeiros passos com o WordPress Playground. Con
 
 <!--
 - **[About Playground](/about)**: To learn about WordPress Playground, how safe it is, what you can do with and some of its current limitations, visit this section.
+
+    Discover how you can leverage WordPress Playground to [Build](./about/build), [Test](./about/test), and [Launch](./about/launch) your products.
 -->
 
 - **[Sobre o Playground](/about)** — Saiba o que é o WordPress Playground, como ele protege seu ambiente, o que você pode fazer com ele e quais são as limitações atuais.
-
-      <!--
-      Discover how you can leverage WordPress Playground to [Build](./about/build), [Test](./about/test), and [Launch](./about/launch) your products.
-      -->
 
     Descubra como usar o WordPress Playground para [criar](./about/build), [testar](./about/test) e [lançar](./about/launch) seus produtos.
 
@@ -132,7 +130,7 @@ Se você desenvolve, usa o WordPress sem conhecimento técnico ou contribui com 
 -->
 
 - [Comece a usar o WordPress Playground](/quick-start-guide) em 5 minutos e conheça o [site de demonstração](https://playground.wordpress.net/).
-- [Dê os primeiros passos no desenvolvimento](https://developer.wordpress.org/playground/developers/build-an-app/) com o WordPress Playground.
+- [Dê os primeiros passos no desenvolvimento](/developers/build-your-first-app) com o WordPress Playground.
 - Use o Playground como [ambiente de desenvolvimento local](/developers/local-development/) sem precisar configurá-lo.
 - Conheça as [limitações](/developers/limitations).
 - Participe do [Dia da Contribuição do WordCamp](/contributing/contributor-day).
@@ -213,7 +211,9 @@ Como em todos os projetos do WordPress, queremos um ambiente acolhedor para toda
 WordPress Playground is designed to work with AI coding agents and AI-powered tools. In the browser, it runs entirely client-side in WebAssembly, with no authentication and no backend required. The browser instance is isolated, with no persistent side effects outside the sandbox, which makes it a safe, reliable environment for AI-generated demos and prototypes. The Playground CLI works differently: when an agent runs `server --auto-mount`, the CLI mounts your local project into the site, so the site works on your real files.
 -->
 
-O WordPress Playground funciona com agentes de programação e ferramentas de IA. No navegador, ele roda inteiramente no lado do cliente com WebAssembly, sem exigir autenticação ou servidor. A instância fica isolada e não deixa alterações persistentes fora desse ambiente, o que permite testar demonstrações e protótipos gerados por IA com segurança. A CLI do Playground funciona de outra maneira. Quando um agente executa `server --auto-mount`, a CLI monta seu projeto local no site. Nesse caso, o site trabalha diretamente com seus arquivos reais.
+O WordPress Playground funciona com agentes de programação e ferramentas de IA. No navegador, ele roda inteiramente no lado do cliente com WebAssembly, sem exigir autenticação ou servidor. Por padrão, as alterações feitas ao testar um protótipo ficam isoladas no navegador. Se você conectar o site a um diretório local e conceder permissão de escrita, o Playground poderá gravar as alterações nesse diretório.
+
+Na CLI, quando um agente executa `server --auto-mount`, o Playground monta o projeto local no site e trabalha diretamente com os arquivos do projeto.
 
 <!--
 - **[Using Playground with AI agents](/guides/agent-skill-wp-playground)** — Install the `wp-playground` skill for Claude Code, Cursor, Gemini CLI, GitHub Copilot, and other coding agents. Describe what you need; the agent runs the commands.

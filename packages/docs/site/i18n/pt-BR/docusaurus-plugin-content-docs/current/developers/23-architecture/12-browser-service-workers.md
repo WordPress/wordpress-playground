@@ -57,7 +57,7 @@ Os [service workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Wo
 ### Service Worker setup
 -->
 
-### Configuração do service worker
+## Configuração do service worker {#service-worker-setup}
 
 <!--
 The main application living in `/index.html` is responsible for registering the service worker.
@@ -75,11 +75,11 @@ Veja uma versão simplificada da configuração.
 
 ```js
 async function main() {
-	// Must point to a valid Service Worker implementation:
+	// Use a URL do script do service worker.
 	await navigator.serviceWorker.register('/service-worker.js', {
 		type: 'module',
 	});
-	// Wait until the Service Worker is active:
+	// Aguarde a ativação do service worker.
 	await navigator.serviceWorker.ready;
 }
 main();
@@ -103,15 +103,15 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// Passes the HTTP requests to scoped URLs to the browser tab,
-	// which forwards them to the Worker Thread.
+	// Envie as requisições HTTP de URLs com escopo para a aba do navegador.
+	// A aba as encaminha para a thread do worker.
 	if (isURLScoped(url)) {
 		event.respondWith(convertFetchEventToPHPRequest(event));
 		return;
 	}
 
-	// A same-origin link on a scoped page, such as /blog, loses the
-	// scope. Redirect it to the scoped URL so the next click keeps it.
+	// Um link da mesma origem, como /blog, perde o escopo da página.
+	// Redirecione para a URL com escopo para preservá-lo no próximo clique.
 	const referrer = event.request.referrer ? new URL(event.request.referrer) : null;
 	if (referrer && referrer.origin === url.origin && isURLScoped(referrer)) {
 		event.respondWith(Response.redirect(setURLScope(url, getURLScope(referrer)), 307));

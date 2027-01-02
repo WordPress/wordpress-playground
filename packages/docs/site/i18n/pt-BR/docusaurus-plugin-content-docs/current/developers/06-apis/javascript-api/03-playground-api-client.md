@@ -73,7 +73,14 @@ allowing reload. A `shared-runtime-retirement-error` message reports a retiremen
 Validate the message origin and source against the embedded remote iframe.
 -->
 
-O aplicativo que incorpora o Playground precisa tratar as mensagens `playground-reload-required` do iframe remoto de mesma origem e oferecer a opção de recarregar a aba. O campo `ready` indica se o encerramento terminou. Se ainda estiver em andamento, aguarde `playground-runtime-closed` antes de permitir a recarga. A mensagem `shared-runtime-retirement-error` indica uma falha no encerramento. Verifique se a origem e o remetente da mensagem correspondem ao iframe remoto incorporado.
+Antes de tratar qualquer mensagem do iframe remoto, verifique se `event.origin` corresponde à origem do aplicativo e se `event.source` é o `contentWindow` do iframe. Ao receber `playground-reload-required` com `ready: true`, ofereça a opção de recarregar a aba.
+
+Se a mensagem indicar `ready: false`, a próxima ação depende do estado da conexão.
+
+- **A aba já estava conectada.** Mantenha o iframe aberto e aguarde `playground-runtime-closed` antes de liberar a recarga.
+- **A aba tentou se conectar durante o encerramento.** A tentativa falha e o iframe fecha o canal de comunicação antes de receber `playground-runtime-closed`. Ofereça a opção de recarregar a aba manualmente para tentar de novo mais tarde, sem depender dessa mensagem.
+
+Se receber `shared-runtime-retirement-error`, informe que houve uma falha no encerramento.
 
 <!--
 `await client.shutdownSharedRuntime()` explicitly retires the runtime for all connected
@@ -143,22 +150,22 @@ O objeto `client` oferece uma API de baixo nível para gerenciar arquivos e dire
 
 ```ts
 await client.mkdirTree('/wordpress/test');
-// Create a new PHP file
+// Crie um arquivo PHP.
 await client.writeFile(
 	'/wordpress/test/index.php',
 	`<?php
      echo "Hello, world!<br/>";
-     // List all the files in current directory
+     // Liste os arquivos do diretório atual.
      print_r(glob(__DIR__ . '/*'));
   `
 );
-// Create files named 1, 2, and 3
+// Crie os arquivos 1, 2 e 3.
 await client.writeFile('/wordpress/test/1', '');
 await client.writeFile('/wordpress/test/2', '');
 await client.writeFile('/wordpress/test/3', '');
-// Remove the file named 1
+// Exclua o arquivo 1.
 await client.unlink('/wordpress/test/1');
-// Navigate to our PHP file
+// Abra o arquivo PHP.
 await client.goTo('/test/index.php');
 ```
 
@@ -189,15 +196,14 @@ import { loadNodeRuntime } from '@php-wasm/node';
 const php = new PHP(await loadNodeRuntime('8.3'));
 
 php.onMessage(
-	// The data is always passed as a string
+	// Os dados sempre chegam como uma string.
 	function (data: string) {
-		// Let's decode and log the data:
+		// Decodifique o JSON e exiba os dados no console.
 		console.log(JSON.parse(data));
 	}
 );
 
-// Now that we have a listener in place, let's
-// dispatch a message:
+// Com o listener registrado, envie uma mensagem do PHP para o JavaScript.
 await php.runStream({
 	code: `<?php
         post_message_to_js(
@@ -209,7 +215,7 @@ await php.runStream({
     `,
 });
 
-// You will see the following output in the console:
+// O console exibirá a seguinte mensagem.
 // { post_id: '15', post_title: 'This is a blog post!' }
 ```
 
@@ -224,10 +230,10 @@ await php.runStream({
 No Node.js, você também tem acesso ao método `cli()`, que executa o PHP no modo CLI:
 
 ```ts
-// Run PHP in a CLI mode
+// Execute o PHP no modo CLI.
 const response = await client.cli(['php', '-r', 'echo "Hello, world!";']);
 console.log(await response.stdoutText);
-// Outputs "Hello, world!"
+// O console exibe "Hello, world!"
 ```
 
 <!-- Once cli() method finishes running, the PHP instance is no* longer usable and should be discarded. This is because PHP internally cleans up all the resources and calls exit(). -->

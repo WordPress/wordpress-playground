@@ -26,7 +26,7 @@ Tenha isso em mente ao continuar a leitura. A distinção pode parecer óbvia ag
 ## Boot sequence
 -->
 
-## Sequência de inicialização
+## Sequência de inicialização {#boot-sequence}
 
 <!--
 Here's what a boot sequence for a minimal app looks like:
@@ -74,7 +74,7 @@ import { spawnPHPWorkerThread } from '@php-wasm/web';
 const workerUrl = '/worker-thread.js';
 
 export async function startApp() {
-	// Must point to a valid Service Worker script:
+	// Use a URL do script compilado do service worker.
 	await navigator.serviceWorker.register('/service-worker.js', {
 		type: 'module',
 	});
@@ -82,18 +82,18 @@ export async function startApp() {
 
 	const phpClient = consumeAPI<PHPWorker>(
 		await spawnPHPWorkerThread(
-			workerUrl // Valid Worker script URL, see the Scopes page.
+			workerUrl // URL do worker. Consulte a página sobre escopos.
 		)
 	);
 
-	// Await the two-way communication channel
+	// Aguarde a abertura do canal de comunicação bidirecional.
 	await phpClient.isReady();
 
-	// Create a few PHP files to browse:
+	// Crie dois arquivos PHP para testar a navegação.
 	await phpClient.writeFile('/index.php', '<a href="page.php">Go to page.php</a>');
 	await phpClient.writeFile('/page.php', '<?php echo "Hello from PHP!"; ?>');
 
-	// Navigate to index.php:
+	// Abra o arquivo index.php no iframe.
 	const frame = document.getElementById('my-app');
 	if (!(frame instanceof HTMLIFrameElement)) {
 		throw new Error('Expected an iframe with id="my-app".');
@@ -113,7 +113,7 @@ Continue a leitura para entender como essas partes se encaixam.
 ### Data flow
 -->
 
-### Fluxo de dados
+### Fluxo de dados {#data-flow}
 
 <!--
 Here's what happens whenever the iframe issues a same-domain request:

@@ -36,7 +36,7 @@ Assim que você clicar no botão, o navegador vai travar e você não conseguir�
 ### Initiating web workers
 -->
 
-### Como iniciar web workers
+## Como iniciar web workers {#initiating-web-workers}
 
 <!--
 Web workers are separate programs that can process heavy tasks outside of the main application. They must be initiated by the main JavaScript program living in the browser tab. Here's how:
@@ -50,7 +50,7 @@ import { spawnPHPWorkerThread } from '@php-wasm/web';
 
 const phpClient = consumeAPI<PHPWorker>(
 	await spawnPHPWorkerThread(
-		'/worker-thread.js' // Valid Worker script URL
+		'/worker-thread.js' // URL do arquivo compilado do worker
 	)
 );
 await phpClient.isReady();
@@ -61,13 +61,15 @@ await phpClient.run({ code: `<?php echo "Hello from the thread!";` });
 The worker script has two jobs. `spawnPHPWorkerThread()` resolves only after the script posts the `worker-script-started` message, and `phpClient.isReady()` resolves only after the script calls the ready callback that `exposeAPI()` returns. Here is a minimal `/worker-thread.js`, written in TypeScript like the [worker in Playground's tests](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/web/src/test/playwright/sendmail-worker.ts):
 -->
 
-O script do worker tem duas tarefas. A promessa retornada por `spawnPHPWorkerThread()` só é resolvida quando o script envia a mensagem `worker-script-started`. Já a de `phpClient.isReady()` só é resolvida quando o script chama a função de retorno que `exposeAPI()` fornece para indicar que a API está pronta. Veja um exemplo mínimo de `/worker-thread.js` em TypeScript, como o [worker dos testes do Playground](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/web/src/test/playwright/sendmail-worker.ts).
+O navegador não consegue carregar pacotes npm como `@php-wasm/web` pelo nome. Use um empacotador como o Vite para compilar o script do worker como um ponto de entrada separado do aplicativo. Passe a `spawnPHPWorkerThread()` a URL do arquivo JavaScript gerado, neste caso `/worker-thread.js`.
+
+O exemplo em TypeScript a seguir usa os mesmos dois sinais do [worker dos testes do Playground](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/web/src/test/playwright/sendmail-worker.ts). A chamada a `spawnPHPWorkerThread()` aguarda a mensagem `worker-script-started`. Já `phpClient.isReady()` aguarda o worker chamar a função `setApiReady` retornada por `exposeAPI()`.
 
 ```ts
 import { exposeAPI, PHP, PHPWorker } from '@php-wasm/universal';
 import { loadWebRuntime } from '@php-wasm/web';
 
-// Tells spawnPHPWorkerThread() that the worker script is running.
+// Avise a spawnPHPWorkerThread() que o script já está em execução.
 self.postMessage('worker-script-started');
 
 class MyPHPWorker extends PHPWorker {
@@ -79,7 +81,7 @@ class MyPHPWorker extends PHPWorker {
 
 const endpoint = new MyPHPWorker();
 const [setApiReady, setAPIError] = exposeAPI(endpoint);
-// Resolves phpClient.isReady() in the main thread once PHP is loaded.
+// Quando o PHP terminar de carregar, sinalize que a API está pronta.
 endpoint.initialize().then(setApiReady, setAPIError);
 ```
 
@@ -87,7 +89,7 @@ endpoint.initialize().then(setApiReady, setAPIError);
 ### Controlling web workers
 -->
 
-### Como controlar web workers
+## Como controlar web workers {#controlling-web-workers}
 
 <!--
 Exchanging messages is the only way to control web workers. The main application has no access to functions or variables inside of a web worker. It can only send and receive messages using `worker.postMessage` and `worker.onmessage = function(msg) { }`.

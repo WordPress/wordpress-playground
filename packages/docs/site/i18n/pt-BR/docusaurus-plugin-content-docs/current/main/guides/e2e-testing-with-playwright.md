@@ -190,7 +190,7 @@ test.afterAll(async () => {
 
 test('WordPress dashboard loads', async ({ page }) => {
 	await page.goto(`${cli.serverUrl}/wp-admin/`);
-	// WordPress core admin elements lack ARIA roles — CSS selectors are acceptable here
+	// Este elemento do painel não tem uma função ARIA específica. Use o ID.
 	await expect(page.locator('#wpbody-content')).toBeVisible();
 	await expect(page).toHaveTitle(/Dashboard/);
 });
@@ -274,13 +274,13 @@ await page.locator("#submit").click();
 > Observação: o WordPress Playground usa a interface de administração em inglês por padrão, então os textos dos botões (como "Save Changes") aparecem em inglês.
 
 ```typescript
-// ✅ Preferred: semantic locator (works because WP renders a real <button>)
+// Prefira o localizador semântico. O WordPress renderiza um elemento <button>.
 await page.getByRole('button', { name: 'Save Changes' }).click();
 
-// ⚠️ Acceptable: test ID you added to your plugin markup
+// Você também pode usar o ID de teste que adicionou ao HTML do plugin.
 await page.getByTestId('save-settings').click();
 
-// ❌ Avoid: brittle CSS selector tied to WordPress markup
+// Evite seletores CSS que podem deixar de funcionar se o HTML do WordPress mudar.
 await page.locator('#submit').click();
 ```
 
@@ -337,10 +337,10 @@ Os localizadores do Playwright esperam automaticamente que os elementos apareça
 Asserções web-first repetem automaticamente até a condição ser atendida ou o timeout expirar. Sempre prefira-as em vez de verificações manuais:
 
 ```typescript
-// ✅ Web-first assertion (auto-retries until visible or timeout)
+// A asserção web-first se repete até o texto aparecer ou o tempo limite expirar.
 await expect(page.getByText('Settings saved')).toBeVisible();
 
-// ❌ Manual check (no retry — flaky if the element appears after a delay)
+// A verificação manual ocorre uma única vez e pode falhar se o texto demorar a aparecer.
 expect(await page.getByText('Settings saved').isVisible()).toBe(true);
 ```
 
@@ -409,7 +409,7 @@ test.describe('Plugin settings', () => {
 	test.afterAll(async () => {
 		await cli?.[Symbol.asyncDispose]();
 	});
-	// Tests share the same WordPress instance
+	// Os testes compartilham a mesma instância do WordPress.
 });
 ```
 
@@ -586,13 +586,13 @@ await page.getByRole("link", { name: "My Plugin" }).first().click();
 #### Lidando com elementos comuns da UI do admin
 
 ```typescript
-// Dismiss WordPress admin notices (WP adds aria-label to dismiss buttons)
+// Dispense o primeiro aviso do painel. O WordPress usa aria-label nesses botões.
 await page.getByRole('button', { name: 'Dismiss this notice' }).first().click();
 
-// Wait for admin bar to load — no ARIA role available, use locator
+// Aguarde a barra de administração pelo ID, pois ela não tem uma função ARIA específica.
 await page.locator('#wpadminbar').waitFor();
 
-// Navigate via admin menu
+// Acesse a página do plugin pelo menu do painel.
 await page.getByRole('link', { name: 'My Plugin' }).first().click();
 ```
 
@@ -604,13 +604,13 @@ await page.getByRole('link', { name: 'My Plugin' }).first().click();
 
 ```typescript
 test('plugin shortcode renders on front end', async ({ page }) => {
-	// Navigate to a page with the shortcode
+	// Acesse uma página que contém o shortcode.
 	await page.goto(`${cli.serverUrl}/?p=2`);
 
-	// Recommend: add data-testid="my-plugin-widget" to your plugin markup
+	// Adicione data-testid="my-plugin-widget" ao HTML do plugin.
 	await expect(page.getByTestId('my-plugin-widget')).toBeVisible();
 	await expect(page.getByTestId('my-plugin-widget')).toContainText('Expected content');
-	// Or use CSS if you don't control the markup:
+	// Se você não puder alterar o HTML, use um seletor CSS.
 	// await expect(page.locator(".my-plugin-widget")).toBeVisible();
 });
 
@@ -730,7 +730,7 @@ for (const { php, wp } of versionMatrix) {
 
 		test('admin page loads without errors', async ({ page }) => {
 			await page.goto(`${versionCli.serverUrl}/wp-admin/options-general.php?page=my-plugin`);
-			// WordPress core elements use CSS selectors — no ARIA roles available
+			// Use seletores CSS para elementos sem uma função ARIA específica.
 			await expect(page.locator('.error')).not.toBeVisible();
 			await expect(page.locator('#wpbody-content')).toBeVisible();
 		});

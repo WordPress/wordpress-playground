@@ -206,7 +206,7 @@ npx @wp-playground/cli@latest server --auto-mount
 3. Instale as dependências necessárias e compile o código em modo de desenvolvimento.
 
 ```bash
-# replace <your-username> with your GitHub username #
+# Substitua <your-username> pelo seu nome de usuário no GitHub, sem os sinais < e >.
 git clone git@github.com:<your-username>/gutenberg.git
 cd gutenberg
 npm install
@@ -263,14 +263,14 @@ Quando estiver pronto, faça commit e push das suas alterações para o seu repo
 4. Compile o código em modo de desenvolvimento.
 
 ```bash
-# copy the PR number from GitHub, then fetch and check out its latest changes #
-# run these two commands again to test another PR or to update the same PR #
+# Substitua <pr-number> pelo número do PR no GitHub, sem os sinais < e >.
+# Repita os dois comandos a seguir para testar outro PR ou atualizar o atual.
 git fetch https://github.com/WordPress/gutenberg.git pull/<pr-number>/head
 git checkout FETCH_HEAD
 npm install
 npm run dev
 
-# In a different terminal inside the Gutenberg directory *
+# Em outro terminal, execute o comando a seguir no diretório do Gutenberg.
 npx @wp-playground/cli@latest server --auto-mount
 ```
 

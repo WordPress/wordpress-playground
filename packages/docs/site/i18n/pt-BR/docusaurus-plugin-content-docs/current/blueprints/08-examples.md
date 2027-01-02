@@ -126,7 +126,7 @@ wp_insert_post(array(
 ## Run Symfony without WordPress
 -->
 
-## Como executar o Symfony sem o WordPress
+## Como executar o Symfony no Playground
 
 <!--
 Blueprints can also skip the WordPress download and boot a standalone PHP app.
@@ -135,7 +135,9 @@ installed, so it starts without cloning a Git repository or running a Node/Sass
 build in the browser.
 -->
 
-Um Blueprint também pode pular o download do WordPress e iniciar um aplicativo PHP independente. Este exemplo carrega um aplicativo Symfony empacotado com as dependências do Composer já instaladas. Assim, o aplicativo inicia sem clonar um repositório Git nem executar uma compilação com Node e Sass no navegador.
+Neste exemplo, o Playground carrega o Blueprint pelo parâmetro `blueprint-url`. Como o navegador trata esse Blueprint como um pacote, o Playground instala o WordPress junto com o Symfony. Para [executar o Symfony sem instalar o WordPress](/guides/php-frameworks#try-a-symfony-app), use o exemplo com `<php-snippet>`.
+
+O aplicativo Symfony já inclui as dependências do Composer. Por isso, você pode iniciá-lo sem clonar um repositório Git nem compilar o código com Node e Sass no navegador.
 
 <!--
 The app demonstrates Symfony attribute routes, autowired services, Twig, and

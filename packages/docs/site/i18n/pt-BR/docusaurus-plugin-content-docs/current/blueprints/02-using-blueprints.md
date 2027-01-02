@@ -207,7 +207,13 @@ const blueprintJson = `{
 	}
 }`;
 const utf8Bytes = new TextEncoder().encode(blueprintJson);
-const minifiedBlueprintJson = btoa(String.fromCharCode(...utf8Bytes)); // ewoJIiRzY2hlbWEiOiAiaHR0cHM6Ly9wbGF5Z3JvdW5kLndvcmRwcmVzcy5uZXQvYmx1ZXByaW50LXNjaGVtYS5qc29uIiwKCSJwcmVmZXJyZWRWZXJzaW9ucyI6IHsKCQkicGhwIjogIjguMyIsCgkJIndwIjogIjYuNSIKCX0KfQ==
+// Converta os bytes em blocos para respeitar o limite de argumentos de String.fromCharCode().
+const chunkSize = 32768;
+const chunks = [];
+for (let i = 0; i < utf8Bytes.length; i += chunkSize) {
+	chunks.push(String.fromCharCode(...utf8Bytes.subarray(i, i + chunkSize)));
+}
+const minifiedBlueprintJson = btoa(chunks.join('')); // ewoJIiRzY2hlbWEiOiAiaHR0cHM6Ly9wbGF5Z3JvdW5kLndvcmRwcmVzcy5uZXQvYmx1ZXByaW50LXNjaGVtYS5qc29uIiwKCSJwcmVmZXJyZWRWZXJzaW9ucyI6IHsKCQkicGhwIjogIjguMyIsCgkJIndwIjogIjYuNSIKCX0KfQ==
 ```
 
 </div>

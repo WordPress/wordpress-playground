@@ -240,7 +240,7 @@ Se o Emscripten 4.0.19 estiver instalado localmente, você pode compilar fora da
 ## Makefile dependencies
 -->
 
-## Dependências com Makefile
+## Dependências com Makefile {#makefile-dependencies}
 
 <!--
 Force Makefile dependencies to use Emscripten tools and compile with `-fPIC`,

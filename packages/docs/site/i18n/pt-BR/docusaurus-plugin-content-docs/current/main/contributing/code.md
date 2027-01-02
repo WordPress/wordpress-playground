@@ -75,7 +75,7 @@ Certifique-se de revisar os seguintes recursos antes de começar:
 [Faça um fork do repositório do Playground](https://github.com/WordPress/wordpress-playground/fork) e clone-o para sua máquina local. Para fazer isso, copie e cole estes comandos em seu terminal:
 
 ```bash
-# replace `YOUR-GITHUB-USERNAME` with your GitHub username:
+# Substitua YOUR-GITHUB-USERNAME pelo seu nome de usuário no GitHub.
 git clone -b trunk --single-branch --depth 1 --recurse-submodules git@github.com:YOUR-GITHUB-USERNAME/wordpress-playground.git
 cd wordpress-playground
 npm install
