@@ -65,26 +65,30 @@ O navegador não consegue carregar pacotes npm como `@php-wasm/web` pelo nome. C
 
 Se usar o Vite, siga as [instruções de empacotamento de `@php-wasm/web`](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/web#usage-with-bundlers). Inclua `@php-wasm/web` em `optimizeDeps.exclude` para que o carregador encontre o arquivo `.wasm` durante o desenvolvimento. Configure `assetsInclude` para os arquivos `.dat`, `.so` e `.la`.
 
+Para atender às requisições do [iframe do exemplo de inicialização](/developers/architecture/browser-tab-orchestrates-execution#boot-sequence), o worker precisa de um `PHPRequestHandler`. Ele associa uma URL com [escopo](/developers/architecture/browser-scopes) próprio a cada aba e serve os arquivos de `/www/`. Com `maxPhpInstances: 1`, as requisições usam a mesma instância do PHP que recebeu os arquivos.
+
 O exemplo em TypeScript a seguir usa os mesmos dois sinais do [worker dos testes do Playground](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/web/src/test/playwright/sendmail-worker.ts). A chamada a `spawnPHPWorkerThread()` aguarda a mensagem `worker-script-started`. Já `phpClient.isReady()` aguarda o worker chamar a função `setApiReady` retornada por `exposeAPI()`.
 
 ```ts
-import { exposeAPI, PHP, PHPWorker } from '@php-wasm/universal';
+import { setURLScope } from '@php-wasm/scopes';
+import { exposeAPI, PHP, PHPRequestHandler, PHPWorker } from '@php-wasm/universal';
 import { loadWebRuntime } from '@php-wasm/web';
 
-// Avise a spawnPHPWorkerThread() que o script já está em execução.
+const requestHandler = new PHPRequestHandler({
+	phpFactory: async () => new PHP(await loadWebRuntime('8.4')),
+	documentRoot: '/www/',
+	absoluteUrl: setURLScope(self.location.origin, crypto.randomUUID()).href,
+	maxPhpInstances: 1,
+});
+const endpoint = new PHPWorker(requestHandler);
+const [setApiReady, setAPIError] = exposeAPI(endpoint);
 self.postMessage('worker-script-started');
 
-class MyPHPWorker extends PHPWorker {
-	async initialize() {
-		const php = new PHP(await loadWebRuntime('8.4'));
-		await this.setPrimaryPHP(php);
-	}
-}
-
-const endpoint = new MyPHPWorker();
-const [setApiReady, setAPIError] = exposeAPI(endpoint);
 // Quando o PHP terminar de carregar, sinalize que a API está pronta.
-endpoint.initialize().then(setApiReady, setAPIError);
+requestHandler
+	.getPrimaryPhp()
+	.then((php) => endpoint.setPrimaryPHP(php))
+	.then(setApiReady, setAPIError);
 ```
 
 <!--

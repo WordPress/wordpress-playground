@@ -50,7 +50,7 @@ O aplicativo principal inicia o iframe, o service worker e a thread do worker. E
 Here's a simplified sketch of that boot sequence in code. It leaves out how the browser tab passes the Service Worker's requests to the Worker Thread. Playground's full version is in [`boot-playground-remote.ts`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/src/lib/boot-playground-remote.ts).
 -->
 
-O exemplo simplificado a seguir omite a etapa em que a aba repassa as requisições do service worker à thread do worker. Veja a implementação completa do Playground em [`boot-playground-remote.ts`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/src/lib/boot-playground-remote.ts).
+O exemplo a seguir usa o [worker do PHP](/developers/architecture/browser-php-worker-threads#initiating-web-workers) e o [service worker](/developers/architecture/browser-service-workers#service-worker-setup) das próximas seções. A aba encaminha as requisições do iframe ao worker do PHP e devolve as respostas ao service worker. Para ver como o Playground faz isso com respostas em streaming, consulte [`boot-playground-remote.ts`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/src/lib/boot-playground-remote.ts).
 
 **/index.html**:
 
@@ -67,11 +67,15 @@ O arquivo `app.ts` e os dois scripts de worker importam pacotes npm que o navega
 
 Se usar o Vite, siga as [instruções de empacotamento de `@php-wasm/web`](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/web#usage-with-bundlers). Inclua `@php-wasm/web` em `optimizeDeps.exclude` para que o carregador encontre o arquivo `.wasm` durante o desenvolvimento. Configure `assetsInclude` para os arquivos `.dat`, `.so` e `.la`.
 
+Ao usar os três scripts como entradas de `build.rollupOptions.input` no Vite 5, defina `build.modulePreload` como `false`. Isso evita que o código de pré-carregamento tente acessar `document` no worker. Sirva o `index.html` e os três arquivos JavaScript na raiz do site, em `localhost` ou por HTTPS, para que o service worker controle as URLs do iframe.
+
 **/app.ts**:
 
 ```ts
-import { consumeAPI, type PHPWorker } from '@php-wasm/universal';
+import { getURLScope } from '@php-wasm/scopes';
+import { consumeAPI, PHPResponse, type PHPWorker } from '@php-wasm/universal';
 import { spawnPHPWorkerThread } from '@php-wasm/web';
+import { responseTo } from '@php-wasm/web-service-worker';
 
 const workerUrl = '/worker-thread.js';
 
@@ -80,27 +84,42 @@ export async function startApp() {
 	await navigator.serviceWorker.register('/service-worker.js', {
 		type: 'module',
 	});
-	await navigator.serviceWorker.ready;
+	const registration = await navigator.serviceWorker.ready;
 
-	const phpClient = consumeAPI<PHPWorker>(
-		await spawnPHPWorkerThread(
-			workerUrl // URL do worker. Consulte a página sobre escopos.
-		)
-	);
+	const phpClient = consumeAPI<PHPWorker>(await spawnPHPWorkerThread(workerUrl));
 
 	// Aguarde a abertura do canal de comunicação bidirecional.
 	await phpClient.isReady();
 
-	// Crie dois arquivos PHP para testar a navegação.
-	await phpClient.writeFile('/index.php', '<a href="page.php">Go to page.php</a>');
-	await phpClient.writeFile('/page.php', '<?php echo "Hello from PHP!"; ?>');
+	// O PHPRequestHandler serve os arquivos do diretório /www/.
+	await phpClient.writeFile('/www/index.php', '<a href="page.php">Go to page.php</a>');
+	await phpClient.writeFile('/www/page.php', '<?php echo "Hello from PHP!"; ?>');
+
+	const indexUrl = await phpClient.pathToInternalUrl('/index.php');
+	const scope = getURLScope(new URL(indexUrl));
+
+	// Só responda às requisições do service worker destinadas a esta aba.
+	navigator.serviceWorker.addEventListener('message', async ({ source, data }) => {
+		if (!source || source !== registration.active) {
+			return;
+		}
+		if (!scope || data?.scope !== scope || data.method !== 'request') {
+			return;
+		}
+		const response = await phpClient.request(data.args[0]).catch((error) => {
+			console.error(error);
+			return PHPResponse.forHttpCode(500);
+		});
+		source.postMessage(responseTo(data.requestId, response));
+	});
+	navigator.serviceWorker.startMessages();
 
 	// Abra o arquivo index.php no iframe.
 	const frame = document.getElementById('my-app');
 	if (!(frame instanceof HTMLIFrameElement)) {
 		throw new Error('Expected an iframe with id="my-app".');
 	}
-	frame.src = await phpClient.pathToInternalUrl('/index.php');
+	frame.src = indexUrl;
 }
 startApp();
 ```
@@ -144,9 +163,9 @@ Acompanhe cada etapa.
 -->
 
 1. O service worker intercepta a requisição.
-2. O service worker repassa a requisição à thread do worker.
-3. A thread do worker chama `PHP.request` para gerar uma resposta.
-4. A thread do worker devolve a resposta ao service worker.
+2. O service worker envia a requisição às abas. Só a aba com o escopo da URL a encaminha ao worker do PHP.
+3. O `PHPRequestHandler` executa o arquivo PHP solicitado e gera a resposta.
+4. A aba devolve a resposta do worker ao service worker com o identificador da requisição.
 5. O service worker entrega a resposta ao navegador.
 
 <!--
