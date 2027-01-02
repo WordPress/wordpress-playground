@@ -52,7 +52,7 @@ Here's a simplified sketch of that boot sequence in code. It leaves out how the 
 
 O exemplo a seguir usa o [worker do PHP](/developers/architecture/browser-php-worker-threads#initiating-web-workers) e o [service worker](/developers/architecture/browser-service-workers#service-worker-setup) das próximas seções. A aba encaminha as requisições do iframe ao worker do PHP e devolve as respostas ao service worker. Para ver como o Playground faz isso com respostas em streaming, consulte [`boot-playground-remote.ts`](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/playground/remote/src/lib/boot-playground-remote.ts).
 
-**/index.html**:
+**public/index.html**
 
 ```html
 <script type="module" src="/app.js"></script>
@@ -63,13 +63,35 @@ O exemplo a seguir usa o [worker do PHP](/developers/architecture/browser-php-wo
 `app.ts` and both worker scripts import npm packages such as `@php-wasm/web`, which the browser cannot load by name. Build each of them as its own entry with a bundler such as Vite, then load the built `/app.js` and point the worker URLs at the built worker files.
 -->
 
-O arquivo `app.ts` e os dois scripts de worker importam pacotes npm que o navegador não consegue carregar pelo nome. Configure o empacotador para compilar cada script como um ponto de entrada separado e gerar módulos ES. Carregue o arquivo `/app.js` gerado e use as URLs dos arquivos compilados para iniciar os workers.
+Salve os três scripts na raiz do projeto. Use `app.ts` para o código da aba, `worker-thread.ts` para o worker com `PHPRequestHandler` e `service-worker.js` para o service worker. Como o navegador não carrega pacotes npm pelo nome, compile cada script como um módulo ES separado.
 
-Se usar o Vite, siga as [instruções de empacotamento de `@php-wasm/web`](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/web#usage-with-bundlers). Inclua `@php-wasm/web` em `optimizeDeps.exclude` para que o carregador encontre o arquivo `.wasm` durante o desenvolvimento. Configure `assetsInclude` para os arquivos `.dat`, `.so` e `.la`.
+Esta configuração do Vite 5 segue as [instruções de empacotamento de `@php-wasm/web`](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/web#usage-with-bundlers). A opção `entryFileNames` mantém os nomes usados no exemplo. A opção `modulePreload: false` evita que o código de pré-carregamento tente acessar `document` no worker.
 
-Ao usar os três scripts como entradas de `build.rollupOptions.input` no Vite 5, defina `build.modulePreload` como `false`. Isso evita que o código de pré-carregamento tente acessar `document` no worker. Sirva o `index.html` e os três arquivos JavaScript na raiz do site, em `localhost` ou por HTTPS, para que o service worker controle as URLs do iframe.
+**vite.config.ts**
 
-**/app.ts**:
+```ts
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+	assetsInclude: [/\.dat$/, /\.so$/, /\.la$/],
+	optimizeDeps: { exclude: ['@php-wasm/web'] },
+	build: {
+		modulePreload: false,
+		rollupOptions: {
+			input: {
+				app: 'app.ts',
+				'worker-thread': 'worker-thread.ts',
+				'service-worker': 'service-worker.js',
+			},
+			output: { format: 'es', entryFileNames: '[name].js' },
+		},
+	},
+});
+```
+
+Execute `npx vite build`. O Vite copia `public/index.html` e gera `app.js`, `worker-thread.js` e `service-worker.js` na raiz de `dist/`. Use `npx vite preview` em `localhost` ou sirva o conteúdo de `dist/` na raiz de um site com HTTPS.
+
+**app.ts**
 
 ```ts
 import { getURLScope } from '@php-wasm/scopes';
