@@ -326,6 +326,7 @@ The `server` command supports these common optional arguments. Run `npx @wp-play
 - `--follow-symlinks`: Allow Playground to follow symlinks by automatically mounting symlinked directories and files encountered in mounted directories.
 - `--internal-cookie-store`: Enable internal cookie handling. When enabled, Playground will manage cookies internally using an HttpCookieStore that persists cookies across requests. When disabled, cookies are handled externally (e.g., by a browser in Node.js environments). Defaults to false.
 - `--phpmyadmin[=<path>]`: Install phpMyAdmin for database management. The phpMyAdmin URL will be printed after boot. Optionally specify a custom URL path (default: `/phpmyadmin`).
+- `--redis`, `--memcached`: Load the PHP extensions for [persistent object caching](#persistent-object-caching-with-redis-or-memcached).
 - `--xdebug`: Enable Xdebug. Defaults to false.
 - `--php-extension=<manifest>`: Load a PHP.wasm extension manifest before PHP starts. Accepts local paths, `file:` URLs, and HTTP(S) URLs. Can be used multiple times.
 - `--experimental-devtools`: Enable experimental browser development tools. Defaults to false.
@@ -338,6 +339,50 @@ The `server` command supports these common optional arguments. Run `npx @wp-play
 With `--follow-symlinks`, Playground follows symlinks, which can expose files outside mounted directories and could be a security risk.
 
 </div>
+
+### Persistent object caching with Redis or Memcached
+
+By default, the WordPress object cache lasts for one request. To reuse cached
+objects across requests, run a Redis or Memcached server and connect WordPress
+to it with a `wp-content/object-cache.php` drop-in.
+
+The `redis` and `memcached` PHP extensions require JavaScript Promise Integration
+(JSPI), available in Node.js 23+. The [current CLI](#requirements) requires
+Node.js 24.18 or later. Neither extension is available when Playground runs
+entirely in the browser.
+
+With JSPI, the CLI loads both PHP clients by default, so the `--redis` and
+`--memcached` flags in these examples are optional.
+
+#### Redis
+
+Start Redis on `127.0.0.1:6379` and unzip
+[Redis Object Cache](https://wordpress.org/plugins/redis-cache/) in your current
+directory. Mount the plugin's drop-in when you start Playground.
+
+```bash
+npx @wp-playground/cli@latest server --redis \
+	--mount=./redis-cache/includes/object-cache.php:/wordpress/wp-content/object-cache.php
+```
+
+#### Memcached
+
+Start Memcached on `127.0.0.1:11211`. Choose a
+[WordPress drop-in](https://developer.wordpress.org/reference/classes/wp_object_cache/#persistent-cache-plugins)
+that uses PHP's `Memcached` class. The CLI doesn't include the separate
+`Memcache` extension. Run this command from the directory containing the
+drop-in's `object-cache.php` file.
+
+```bash
+npx @wp-playground/cli@latest server --memcached \
+	--mount=./object-cache.php:/wordpress/wp-content/object-cache.php
+```
+
+#### Verify the object cache
+
+For either server, call `wp_cache_set( 'playground_test', 'hello' )` in one
+WordPress request. In a separate request, `wp_cache_get( 'playground_test' )`
+should return `'hello'`.
 
 ### Loading PHP.wasm extensions
 
