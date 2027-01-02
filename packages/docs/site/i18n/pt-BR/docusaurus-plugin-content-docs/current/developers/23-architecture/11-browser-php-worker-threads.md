@@ -61,7 +61,9 @@ await phpClient.run({ code: `<?php echo "Hello from the thread!";` });
 The worker script has two jobs. `spawnPHPWorkerThread()` resolves only after the script posts the `worker-script-started` message, and `phpClient.isReady()` resolves only after the script calls the ready callback that `exposeAPI()` returns. Here is a minimal `/worker-thread.js`, written in TypeScript like the [worker in Playground's tests](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/web/src/test/playwright/sendmail-worker.ts):
 -->
 
-O navegador não consegue carregar pacotes npm como `@php-wasm/web` pelo nome. Use um empacotador como o Vite para compilar o script do worker como um ponto de entrada separado do aplicativo. Passe a `spawnPHPWorkerThread()` a URL do arquivo JavaScript gerado, neste caso `/worker-thread.js`.
+O navegador não consegue carregar pacotes npm como `@php-wasm/web` pelo nome. Configure o empacotador para compilar o worker como um ponto de entrada separado do aplicativo e gerar um módulo ES. O carregador do PHP usa `import.meta.url` para localizar o arquivo `.wasm`. Em `spawnPHPWorkerThread()`, informe a URL do arquivo JavaScript gerado para o worker, neste caso `/worker-thread.js`.
+
+Se usar o Vite, siga as [instruções de empacotamento de `@php-wasm/web`](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/web#usage-with-bundlers). Inclua `@php-wasm/web` em `optimizeDeps.exclude` para que o carregador encontre o arquivo `.wasm` durante o desenvolvimento. Configure `assetsInclude` para os arquivos `.dat`, `.so` e `.la`.
 
 O exemplo em TypeScript a seguir usa os mesmos dois sinais do [worker dos testes do Playground](https://github.com/WordPress/wordpress-playground/blob/trunk/packages/php-wasm/web/src/test/playwright/sendmail-worker.ts). A chamada a `spawnPHPWorkerThread()` aguarda a mensagem `worker-script-started`. Já `phpClient.isReady()` aguarda o worker chamar a função `setApiReady` retornada por `exposeAPI()`.
 

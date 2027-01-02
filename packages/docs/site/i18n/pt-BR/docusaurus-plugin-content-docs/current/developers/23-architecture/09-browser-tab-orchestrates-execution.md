@@ -63,7 +63,9 @@ O exemplo simplificado a seguir omite a etapa em que a aba repassa as requisiç�
 `app.ts` and both worker scripts import npm packages such as `@php-wasm/web`, which the browser cannot load by name. Build each of them as its own entry with a bundler such as Vite, then load the built `/app.js` and point the worker URLs at the built worker files.
 -->
 
-O arquivo `app.ts` e os dois scripts de worker importam pacotes npm como `@php-wasm/web`, que o navegador não consegue carregar pelo nome. Use um empacotador como o Vite para compilar cada script como um ponto de entrada separado. Depois, carregue o arquivo `/app.js` gerado e aponte as URLs dos workers para os respectivos arquivos compilados.
+O arquivo `app.ts` e os dois scripts de worker importam pacotes npm que o navegador não consegue carregar pelo nome. Configure o empacotador para compilar cada script como um ponto de entrada separado e gerar módulos ES. Carregue o arquivo `/app.js` gerado e use as URLs dos arquivos compilados para iniciar os workers.
+
+Se usar o Vite, siga as [instruções de empacotamento de `@php-wasm/web`](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/web#usage-with-bundlers). Inclua `@php-wasm/web` em `optimizeDeps.exclude` para que o carregador encontre o arquivo `.wasm` durante o desenvolvimento. Configure `assetsInclude` para os arquivos `.dat`, `.so` e `.la`.
 
 **/app.ts**:
 
