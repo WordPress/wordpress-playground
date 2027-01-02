@@ -7016,7 +7016,11 @@ export function init(RuntimeName, PHPLoader) {
 					} catch (e) {
 						// If the entry is not a directory, file, or symlink, nodefs
 						// lookupNode will raise EINVAL. Skip these and continue.
-						if (e?.errno === 28) {
+						if (e?.errno === 28 || e?.errno === 44) {
+							endIdx = Math.min(
+								endIdx + 1,
+								stream.getdents.length
+							);
 							continue;
 						}
 						throw e;
@@ -10593,6 +10597,54 @@ export function init(RuntimeName, PHPLoader) {
 				return;
 			}
 			return originalHashAddNode.apply(FS, arguments);
+		};
+
+		// NODEFS.createNode() sets `isSharedFS` only after FS.createNode() has
+		// cached the node, so shared nodes are in the name table anyway. Check a
+		// cached node against the host, as another instance may have deleted or
+		// replaced the file. Mountpoints are kept, their node holds the mount.
+		const originalLookupNode = FS.lookupNode;
+		FS.lookupNode = function lookupNodeIfSharedFSNodeIsFresh(parent, name) {
+			const node = originalLookupNode.apply(FS, arguments);
+			if (!node?.isSharedFS || FS.isMountpoint(node)) {
+				return node;
+			}
+			let hostMode;
+			try {
+				hostMode = NODEFS.getMode(NODEFS.realPath(node));
+			} catch (e) {
+				// FS.lookup() below reports the error.
+			}
+			// 61440 is S_IFMT, the file type bits.
+			if (
+				hostMode !== undefined &&
+				(hostMode & 61440) === (node.mode & 61440)
+			) {
+				return node;
+			}
+			// Drop the node and the nodes cached below it, as they would never be
+			// found again. Keep it when a mount lives below it, or the mount would
+			// become unreachable.
+			const staleNodes = [node];
+			if (FS.isDir(node.mode)) {
+				for (let cached of FS.nameTable) {
+					for (; cached; cached = cached.name_next) {
+						let ancestor = cached.parent;
+						while (ancestor !== node && !FS.isRoot(ancestor)) {
+							ancestor = ancestor.parent;
+						}
+						if (ancestor !== node) {
+							continue;
+						}
+						if (FS.isMountpoint(cached)) {
+							return node;
+						}
+						staleNodes.push(cached);
+					}
+				}
+			}
+			staleNodes.forEach((staleNode) => FS.hashRemoveNode(staleNode));
+			return FS.lookup(parent, name);
 		};
 	}
 
